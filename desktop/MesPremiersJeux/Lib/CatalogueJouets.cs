@@ -73,6 +73,48 @@ namespace MesPremiersJeux.Lib
             return false;
         }
 
+        // ── le lot de la maison : livré avec l'application, mais chiffré ; il ne s'ouvre qu'avec le code de la famille ──
+        private static string LotMaison => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Lots", "catalogue-maison.lot");
+        /// <summary>Y a-t-il un lot chiffré à ouvrir (et pas encore de jouets installés) ?</summary>
+        public static bool LotMaisonAOuvrir => File.Exists(LotMaison) && Jouets().Count == 0;
+
+        /// <summary>Ouvre le lot chiffré avec le code tapé par le parent et installe ses jouets dans le contenu de la famille
+        /// (d'où ils suivent, comme le reste, sur les autres tablettes de la famille). Faux si le code n'est pas le bon.</summary>
+        public static bool OuvreLotMaison(string code)
+        {
+            string tmp = null;
+            try
+            {
+                code = new string((code ?? "").Where(char.IsDigit).ToArray());
+                var tout = File.ReadAllBytes(LotMaison);
+                if (code.Length == 0 || tout.Length < 5 + 16 + 16 + 32 + 16 || System.Text.Encoding.ASCII.GetString(tout, 0, 5) != "EYZC1") return false;
+                var sel = new byte[16]; System.Buffer.BlockCopy(tout, 5, sel, 0, 16);
+                var iv = new byte[16]; System.Buffer.BlockCopy(tout, 21, iv, 0, 16);
+                byte[] cles;
+                using (var kdf = new System.Security.Cryptography.Rfc2898DeriveBytes(code, sel, 200000, System.Security.Cryptography.HashAlgorithmName.SHA256)) cles = kdf.GetBytes(64);
+                var cleAes = new byte[32]; System.Buffer.BlockCopy(cles, 0, cleAes, 0, 32);
+                var cleMac = new byte[32]; System.Buffer.BlockCopy(cles, 32, cleMac, 0, 32);
+                // le sceau d'abord : un mauvais code s'arrête ici
+                using (var h = new System.Security.Cryptography.HMACSHA256(cleMac))
+                {
+                    h.TransformBlock(tout, 5, 32, null, 0); h.TransformFinalBlock(tout, 69, tout.Length - 69);
+                    int ecart = 0; for (int i = 0; i < 32; i++) ecart |= h.Hash[i] ^ tout[37 + i];
+                    if (ecart != 0) return false;
+                }
+                tmp = Path.Combine(Path.GetTempPath(), "eyzi-lot-" + Guid.NewGuid().ToString("N") + ".zip");
+                using (var aes = System.Security.Cryptography.Aes.Create())
+                {
+                    aes.Key = cleAes; aes.IV = iv;
+                    using (var dec = aes.CreateDecryptor()) File.WriteAllBytes(tmp, dec.TransformFinalBlock(tout, 69, tout.Length - 69));
+                }
+                bool ok = UserContent.ImportZip(tmp) && Jouets().Count > 0;
+                Log.Write("catalogue", ok ? "Lot de la maison installé : " + Jouets().Count + " jouets" : "Lot de la maison : rien d'installé");
+                return ok;
+            }
+            catch (Exception ex) { Log.Write("catalogue", "Lot de la maison : " + ex.Message); return false; }
+            finally { try { if (tmp != null && File.Exists(tmp)) File.Delete(tmp); } catch { } }
+        }
+
         /// <summary>Les PDF du dossier qui n'ont pas encore été découpés en pages.</summary>
         public static List<string> PdfADecouper()
         {

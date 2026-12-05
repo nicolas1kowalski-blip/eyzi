@@ -40,6 +40,8 @@
     <None Update="Histoires\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Humeurs animées (vidéos, vignettes et catalogue fabriqués par desktop/humeurs/fabrique.js). -->
     <None Update="Humeurs\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Lots de contenu chiffrés : ils ne s'ouvrent qu'avec le code de la famille à qui ils appartiennent. -->
+    <None Update="Lots\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
