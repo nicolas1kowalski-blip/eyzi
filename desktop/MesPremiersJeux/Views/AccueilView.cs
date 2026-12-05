@@ -180,6 +180,15 @@ namespace MesPremiersJeux.Views
                 Speech.Say(wow[_rng.Next(wow.Length)]);
             };
             cards.Children.Add(giftCard);
+            _giftCard = giftCard;
+
+            // 🎄 Pendant l'Avent (jusqu'au 25 décembre inclus), la carte « Surprise ! » laisse sa place au calendrier.
+            var sapin = Art.ForEmoji("🎄", 175);
+            int jour = Games.AventGame.Jour(now);
+            _aventCard = Card(sapin, "Calendrier de l'Avent", jour >= 1 ? "Case numéro " + jour : "Bientôt décembre", Color.FromRgb(0xDF, 0xF3, 0xE6));
+            _aventCard.Click += (s, e) => { Bounce(sapin); SoundFx.PopSound(); Navigate?.Invoke("avent"); };
+            cards.Children.Add(_aventCard);
+            MontreAvent(true);
 
             // Les grands boutons vers les activités.
             // Les trois PORTES : Jouer, Apprendre, Parler. Un regard, et on entre dans le monde.
@@ -444,6 +453,15 @@ namespace MesPremiersJeux.Views
         }
 
         private UniformGrid _doors;
+        private Button _giftCard, _aventCard;
+        /// <summary>Le calendrier de l'Avent prend la place de la carte « Surprise ! » pendant sa saison, si le monde Jouer est compris.</summary>
+        private void MontreAvent(bool jouer)
+        {
+            if (_giftCard == null || _aventCard == null) return;
+            bool avent = jouer && Games.AventGame.EnSaison(DateTime.Now);
+            _aventCard.Visibility = avent ? Visibility.Visible : Visibility.Collapsed;
+            _giftCard.Visibility = avent ? Visibility.Collapsed : Visibility.Visible;
+        }
 
         /// <summary>Les portes selon la licence : un monde non compris n'est simplement pas là.</summary>
         public void SetWorlds(bool jouer, bool apprendre, bool parler)
@@ -453,6 +471,7 @@ namespace MesPremiersJeux.Views
             int n = 0;
             for (int i = 0; i < 4; i++) { _doors.Children[i].Visibility = flags[i] ? Visibility.Visible : Visibility.Collapsed; if (flags[i]) n++; }
             _doors.Columns = Math.Max(1, n);
+            MontreAvent(jouer);
         }
 
         // Une grande porte colorée vers un monde.

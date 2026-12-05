@@ -73,6 +73,7 @@ namespace MesPremiersJeux
             {
                 if (id.StartsWith("monde:")) SelectWorld(id.Substring(6));
                 else if (id == "parcours") Parcours_Click(this, null);
+                else if (id == "avent") { Select("games"); (_views["games"] as GamesView)?.OuvreAvent(); }      // le calendrier de l'Avent, tout droit
                 else Select(id);
             };
             accueil.ShopRequested += () => Shop_Click(this, null);

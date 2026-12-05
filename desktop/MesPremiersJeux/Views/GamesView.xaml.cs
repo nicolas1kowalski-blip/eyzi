@@ -124,6 +124,9 @@ namespace MesPremiersJeux.Views
             Cats.Children.Add(_tvTile);
         }
 
+        /// <summary>Ouvre directement le calendrier de l'Avent (depuis la page d'accueil).</summary>
+        public void OuvreAvent() { ShowRoot(); Play(c => new AventGame(c)); }
+
         /// <summary>Vers un autre écran du monde Jouer (coloriage, musique).</summary>
         public event Action<string> Navigate;
 

@@ -29,16 +29,16 @@ namespace MesPremiersJeux.Games
             moteur.Demande = s => { if (s.StartsWith("ouvre:") && int.TryParse(s.Substring(6), out int j)) Retient(j); };
         }
 
-        /// <summary>Le calendrier se montre du 24 novembre au 6 janvier.</summary>
-        public static bool EnSaison(DateTime d) => d.Month == 12 || (d.Month == 11 && d.Day >= 24) || (d.Month == 1 && d.Day <= 6);
-        /// <summary>Le jour du calendrier : 0 avant le 1er décembre, puis 1 à 24 (24 jusqu'à la fin de la saison).</summary>
-        private static int Jour(DateTime d) => d.Month == 12 ? Math.Min(24, d.Day) : d.Month == 1 ? 24 : 0;
+        /// <summary>Le calendrier se montre du 24 novembre au 25 décembre inclus : il disparaît le 26.</summary>
+        public static bool EnSaison(DateTime d) => (d.Month == 12 && d.Day <= 25) || (d.Month == 11 && d.Day >= 24);
+        /// <summary>Le jour du calendrier : 0 avant le 1er décembre, puis 1 à 24 (encore 24 le jour de Noël).</summary>
+        public static int Jour(DateTime d) => d.Month == 12 ? Math.Min(24, d.Day) : 0;
 
         private static string Fichier
         {
             get
             {
-                var d = DateTime.Now; int saison = d.Month == 1 ? d.Year - 1 : d.Year;
+                int saison = DateTime.Now.Year;
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "avent-" + saison + ".txt");
             }
         }
