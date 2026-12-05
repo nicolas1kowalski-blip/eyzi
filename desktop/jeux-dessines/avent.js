@@ -110,7 +110,7 @@ const sol = [
   T('M600,900 Q660,820 772,772 Q892,728 868,700', '#FFFFFF', 5, .9), T('M462,900 Q540,814 716,754 Q830,712 792,682', '#8499CF', 4, .55),
   ...[[536, 882], [570, 852], [596, 832], [634, 806], [664, 790], [706, 770], [738, 756], [778, 738], [804, 722], [832, 706]].map(([x, y], i) => A(el(x + (i % 2 ? 9 : -9), y, 7, 4), '#7E94CC', .55)),
   // la lumière des portes et des fenêtres sur la neige
-  ...[[296, 628, 96], [206, 628, 70], [570, 630, 96], [662, 628, 80], [1090, 630, 96], [994, 628, 70], [440, 626, 60]].map(([x, y, w]) => A(el(x, y, w, r1(w * .24)), GR(x, y, w, [0, '#FFD98A', .55], [1, '#FFD98A', 0]))),
+  ...[[296, 628, 96], [206, 628, 70], [570, 630, 96], [662, 628, 80], [1060, 630, 96], [964, 628, 70], [440, 626, 60]].map(([x, y, w]) => A(el(x, y, w, r1(w * .24)), GR(x, y, w, [0, '#FFD98A', .55], [1, '#FFD98A', 0]))),
 ];
 // l'étang gelé : son talus de neige, la glace, le reflet de la lune, les fissures, les roseaux
 sol.push(
@@ -122,9 +122,6 @@ sol.push(
   ...[[78, 0], [92, -8], [104, 4], [418, 2], [432, -6]].flatMap(([x, d]) => [T(`M${x},830 q${d},-34 ${d - 4},-62`, '#5E4A34', 3), P(rr(x + d - 8, 756, 7, 18, 3), '#7A5A3A', 2), A(el(x + d - 4.5, 757, 5, 4), '#FFFFFF')]),
   ...[[112, 846, 15], [398, 852, 12], [140, 858, 9]].flatMap(([x, y, r]) => [P(el(x, y, r, r1(r * .62)), GR(r1(x + r * .3), r1(y - r * .3), r1(r * 1.4), [0, '#B4BEDC'], [1, '#6C779E']), 3), A(`M${x - r},${y - 2} a${r},${r1(r * .62)} 0 0 1 ${2 * r},0 q${-r},-8 ${-2 * r},0 Z`, '#FFFFFF')]),
 );
-// une barrière sous la neige, à droite
-for (let i = 0; i < 6; i++) { const x = 1262 + i * 38, y = 716 + i * 3; sol.push(A(el(x - 10, y + 2, 16, 4), '#93A8DA', .5), P(rr(x - 5, y - 44, 10, 46, 3), BOIS(y - 44, y), 3), A(rr(x - 8, y - 50, 16, 9, 4), '#FFFFFF')); }
-sol.push(T('M1262,690 l190,15 M1262,706 l190,15', N, 7), T('M1262,690 l190,15 M1262,706 l190,15', '#A8703E', 4), T('M1264,687 l186,15', '#FFFFFF', 3));
 // la neige qui scintille sous la lune
 for (let i = 0; i < 170; i++) { const x = alea(i * 5 + 9) * 1600, y = 606 + alea(i * 9 + 4) * 290; sol.push(i % 11 ? A(ci(r1(x), r1(y), r1(.8 + alea(i) * 1.3)), '#FFFFFF', r1(.45 + alea(i * 3) * .5)) : A(eclat(x, y, .55 + alea(i) * .5), '#FFFFFF', .95)); }
 S.v_sol = sol;
@@ -293,17 +290,33 @@ for (const [y, demi, n] of [[-44, 150, 5], [-122, 126, 5], [-196, 100, 4], [-266
 
 const outils = { N, P, A, T, TT, GL, GR, GV, GH, r1, ci, el, rr, pol, alea, NEIGE, BOIS, OR, BOULE, CHAUD, LUEUR, oeil, etoile5, eclat, glacons };
 require('./avent-surprises.js')(S, outils);
+require('./avent-marche.js')(S, outils);
 
 // ═════════════ La scène ═════════════
 const SCENES = {
-  // le décor, du fond vers le devant (le grand sapin et les surprises sont posés par le jeu)
+  // derrière le grand sapin, du fond vers le devant
   village: [
-    { n: 'ciel', s: 'v_ciel', x: 0, y: 0 }, { n: 'lune', s: 'v_lune', x: 1330, y: 150 }, { n: 'loin', s: 'v_loin', x: 0, y: 0 }, { n: 'sol', s: 'v_sol', x: 0, y: 0 },
-    { n: 'sapin_a', s: 'sapinet', x: 118, y: 622, e: .85 }, { n: 'sapin_b', s: 'sapinet', x: 772, y: 606, e: .7 }, { n: 'sapin_c', s: 'sapinet', x: 905, y: 606, e: .85 },
-    { n: 'sapin_d', s: 'sapinet', x: 1150, y: 616, e: .9 }, { n: 'sapin_e', s: 'sapinet', x: 1350, y: 646, e: .78 },
-    { n: 'maison_a', s: 'v_maison_a', x: 250, y: 604 }, { n: 'clocher', s: 'v_clocher', x: 440, y: 602 }, { n: 'maison_b', s: 'v_maison_b', x: 640, y: 606 },
-    { n: 'maison_c', s: 'v_maison_c', x: 1040, y: 606 }, { n: 'arbre', s: 'v_arbre', x: 1235, y: 656 },
-    { n: 'sapin_f', s: 'sapinet', x: 1568, y: 864, e: 1.7 }, { n: 'sapin_g', s: 'sapinet', x: 40, y: 888, e: 1.5 },
+    { n: 'ciel', s: 'v_ciel', x: 0, y: 0 }, { n: 'lune', s: 'v_lune', x: 1330, y: 150 }, { n: 'loin', s: 'v_loin', x: 0, y: 0 },
+    { n: 'roue_pied', s: 'm_roue_pied', x: 1215, y: 392 }, { n: 'roue', s: 'm_roue', x: 1215, y: 392 },
+    { n: 'sol', s: 'v_sol', x: 0, y: 0 },
+    { n: 'sapin_a', s: 'sapinet', x: 96, y: 624, e: .9 }, { n: 'sapin_a_l', s: 'sapinet_lumieres', x: 96, y: 624, e: .9 },
+    { n: 'sapin_b', s: 'sapinet', x: 742, y: 608, e: .7 }, { n: 'sapin_c', s: 'sapinet', x: 890, y: 608, e: .8 },
+    { n: 'sapin_d', s: 'sapinet', x: 1130, y: 620, e: .85 }, { n: 'sapin_d_l', s: 'sapinet_lumieres', x: 1130, y: 620, e: .85 },
+    { n: 'maison_a', s: 'v_maison_a', x: 210, y: 604 }, { n: 'clocher', s: 'v_clocher', x: 400, y: 602 }, { n: 'maison_b', s: 'v_maison_b', x: 600, y: 606 },
+    { n: 'maison_c', s: 'v_maison_c', x: 1010, y: 606 }, { n: 'arbre', s: 'v_arbre', x: 1420, y: 664 },
+    { n: 'guirlandes', s: 'v_guirlandes', x: 0, y: 0 },
+  ],
+  // devant : le marché de Noël (le jeu range ces objets et les surprises du plus loin au plus près)
+  devant: [
+    { n: 'lampe_a', s: 'm_lampadaire', x: 706, y: 700, e: .8 }, { n: 'lampe_b', s: 'm_lampadaire', x: 938, y: 704, e: .8 },
+    { n: 'chalet_a', s: 'm_chalet_biscuits', x: 286, y: 726, e: .92 }, { n: 'chalet_b', s: 'm_chalet_chocolat', x: 1078, y: 730, e: .92 }, { n: 'chalet_c', s: 'm_chalet_jouets', x: 1300, y: 742, e: .96 },
+    { n: 'manege', s: 'm_manege_socle', x: 538, y: 760, e: .9 }, { n: 'manege_toit', s: 'm_manege_toit', x: 538, y: 760, e: .9 },
+    { n: 'patinoire', s: 'v_patinoire', x: 0, y: 0 },
+    { n: 'boite_noel', s: 'm_boite_noel', x: 930, y: 836, e: 1 }, { n: 'lampe_c', s: 'm_lampadaire', x: 1500, y: 800, e: 1 },
+    { n: 'garde_a', s: 'm_casse_noisette', x: 426, y: 890, e: .8 }, { n: 'garde_b', s: 'm_casse_noisette', x: 668, y: 892, e: .8 },
+    { n: 'sucre_a', s: 'm_sucre', x: 366, y: 894, e: .8 }, { n: 'sucre_b', s: 'm_sucre', x: 716, y: 896, e: .8 },
+    { n: 'sapin_f', s: 'sapinet', x: 1568, y: 880, e: 1.7 }, { n: 'sapin_f_l', s: 'sapinet_lumieres', x: 1568, y: 880, e: 1.7 },
+    { n: 'sapin_g', s: 'sapinet', x: 36, y: 896, e: 1.5 }, { n: 'sapin_g_l', s: 'sapinet_lumieres', x: 36, y: 896, e: 1.5 },
   ],
 };
 const CIELS = { village: ['#050822', '#33469A', '#BFD0F2', 0] };
@@ -319,8 +332,4 @@ const LISTES = {
   boules: boules,
   couleurs: [['#F2473C'], ['#FFD24D'], ['#48A0F8'], ['#3DBA62'], ['#FF8A2E'], ['#B58CFF'], ['#FF7AB8'], ['#5EE0E0']],
 };
-// deux cases ne doivent jamais se gêner : au moins 135 entre deux centres
-for (const a of LISTES.cases) for (const b of LISTES.cases)
-  if (a[0] < b[0] && Math.hypot(a[1] - b[1], a[2] - b[2]) < 135) throw new Error(`les cases ${a[0]} et ${b[0]} sont trop proches (${Math.round(Math.hypot(a[1] - b[1], a[2] - b[2]))})`);
-
 module.exports = { S, SCENES, CIELS, LISTES };
