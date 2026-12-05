@@ -48,7 +48,8 @@ namespace MesPremiersJeux.Games
         private sealed class Surprise
         {
             public int Jour; public bool Grand; public double X, Y, E = 1, Angle, Alpha = 1, T, Coup;
-            public readonly List<Piece> P = new List<Piece>(); public readonly double[] Elan = new double[4];
+            public readonly List<Piece> P = new List<Piece>(), F = new List<Piece>();     // ses pièces ; le fond de la boule (quand elle est en grand)
+            public readonly double[] Elan = new double[4];
         }
         private readonly Surprise[] _petite = new Surprise[25];
         private Surprise _grande;
@@ -106,7 +107,7 @@ namespace MesPremiersJeux.Games
             s[6] = Air(.15, .9, "tambour", 0, 0, 0, 0, 0, 0, 0);
             s[7] = new[] { (.3, "pop", 0) };
             s[8] = Air(.08, .92, "note", 2, 2, 2, 2, 2, 2, 2, 4, 0, 1, 2);                  // Vive le vent
-            s[9] = new[] { (.22, "lancer", 0) };
+            s[9] = new[] { (.22, "lancer", 0), (.6, "pof", 0) };
             s[10] = new[] { (.5, "note", -3), (.62, "note", -3) };
             s[11] = Air(.15, .95, "note", 0, 2, 4, 7, 4, 2, 0, 2, 4, 7, 9, 7);
             s[12] = new[] { (.36, "pof", 0), (.6, "note", 7) };
@@ -116,11 +117,11 @@ namespace MesPremiersJeux.Games
             s[16] = Air(.15, .95, "note", 0, 4, 2, 5, 4, 7, 5, 9);
             s[17] = new[] { (.38, "pop", 0) };
             s[18] = Air(.2, .8, "note", 4, 5, 4, 2);                                         // Douce nuit
-            s[19] = Air(.3, .8, "plouf", 0, 0, 0);
+            s[19] = Air(.3, .8, "pof", 0, 0, 0);
             s[20] = new[] { (.2, "pof", 0) };
             s[21] = Air(.15, .75, "note", 4, 7, 9);
             s[22] = Air(.15, .75, "note", 9, 11, 12);
-            s[23] = new[] { (.2, "note", 4), (.3, "note", 4), (.4, "note", 4), (.72, "pop", 0), (.82, "pop", 0), (.92, "pop", 0) };
+            s[23] = new[] { (.12, "note", 4), (.22, "note", 4), (.32, "note", 4), (.79, "pop", 0), (.84, "pop", 0), (.89, "pop", 0), (.94, "pop", 0) };
             s[24] = new[] { (.1, "lancer", 0), (.38, "pop", 0), (.52, "pop", 0), (.66, "pop", 0), (.9, "note", 7), (.95, "note", 9), (.99, "note", 11) };
             return s;
         }
@@ -143,7 +144,7 @@ namespace MesPremiersJeux.Games
                 var o = new VecObjet { Genre = VecGenre.Dessin, Dessin = p.Dessin }.En(p.X, p.Y, p.E, p.R);
                 _decor[p.Nom] = o;
                 if (p.Nom == "ciel") { Ciel.Ajoute(o); string[] c = { "#5EF0A0", "#5EE0E0", "#B58CFF" }; for (int i = 0; i < 3; i++) { _aurore[i] = Pose(Ciel, "a_aurore", 300 + i * 330, 170 + (i % 2) * 40, 4.2, "c", c[i]); _aurore[i].Op = 0; } }
-                else if (p.Nom == "lune") { Ciel.Ajoute(o); for (int i = 0; i < 3; i++) { _filantes[i] = Pose(Ciel, "a_filante", 0, 0, 1.5); _filantes[i].Op = 0; } _traineau = Pose(Ciel, "a_traineau", -300, 200, 1.1); _traineau.Op = 0; }
+                else if (p.Nom == "lune") { Ciel.Ajoute(o); for (int i = 0; i < 3; i++) { _filantes[i] = Pose(Ciel, "a_filante", 0, 0, 2.1); _filantes[i].Op = 0; } _traineau = Pose(Ciel, "a_traineau", -300, 200, 1.1); _traineau.Op = 0; }
                 else
                 {
                     Decor.Ajoute(o);
@@ -299,7 +300,8 @@ namespace MesPremiersJeux.Games
         {
             _jourMontre = j; _apercu = apercu; _phase = Phase.Ouvre; _tPhase = 0; _p = 0;
             _grande = Fabrique(j, true);
-            _grande.X = BulleX; _grande.Y = BulleY + 6; _grande.E = j == 2 || j == 6 ? 1.75 : j == 24 ? 1.5 : j == 4 || j == 5 || j == 11 || j == 16 ? 1.9 : 2.1; _grande.Alpha = 0;
+            _grande.X = BulleX; _grande.Y = BulleY + 6; _grande.E = Echelle(j); _grande.Alpha = 0;
+            foreach (var q in _grande.F) { q.O.Op = 0; Bulle.Ajoute(q.O); }
             foreach (var q in _grande.P) { q.O.Op = 0; Bulle.Ajoute(q.O); }
             Son("note", 4); RefaitZones();
         }
@@ -402,6 +404,7 @@ namespace MesPremiersJeux.Games
                     s.X = _bulle.X; s.Y = _bulle.Y; s.E *= Math.Pow(.03, dt / .8);
                     if (u >= 1)
                     {
+                        foreach (var q in s.F) Bulle.Retire(q.O);
                         foreach (var q in s.P) Bulle.Retire(q.O);
                         _grande = null; _phase = Phase.Rien; _ouverte[j] = true; _silence = 0; _rappel = 4;
                         for (int i = 0; i < 12; i++) _etoiles.Lance(_x[j], _y[j], Entre(-200, 200), Entre(-300, -60), 460, .9, Entre(.5, 1), 0, Entre(-200, 200));
@@ -447,7 +450,7 @@ namespace MesPremiersJeux.Games
             _angleTrain += dt * (.8 + 2 * _coup[15]);
             for (int i = 0; i < 3; i++)
             {
-                double a = _angleTrain - (2 - i) * .2, s = Math.Sin(a);
+                double a = _angleTrain - (i == 0 ? .46 : i == 1 ? .26 : 0), s = Math.Sin(a);
                 _train[i].X = _sx + Math.Cos(a) * 190; _train[i].Y = _sy + 26 + s * 20;
                 double e = .62 + .12 * s; _train[i].SY = e; _train[i].SX = -Math.Sin(a) >= 0 ? e : -e;
                 _train[i].Op = _vie[15] * Borne((s + .35) / .3);
@@ -480,11 +483,18 @@ namespace MesPremiersJeux.Games
         // ------------------------------------------------------------------
         //  Les vingt-quatre surprises : leurs pièces
         // ------------------------------------------------------------------
+        /// <summary>La taille d'une surprise dans la grande boule.</summary>
+        private static double Echelle(int j) => j == 2 || j == 6 ? 1.75 : j == 24 ? 1.5 : j == 10 || j == 17 || j == 18 ? 1.55 : j == 19 ? 1.8 : j == 4 || j == 5 || j == 11 || j == 14 || j == 16 || j == 20 ? 1.9 : j == 15 ? 2 : 2.1;
+        private const double EchelleFond = 2.2;
+
         private Surprise Fabrique(int jour, bool grand)
         {
             var s = new Surprise { Jour = jour, Grand = grand };
             Piece p(string dessin, double x = 0, double y = 0, double e = 1, double r = 0, params string[] couleurs)
             { var q = new Piece { O = Dessin(dessin, couleurs), X = x, Y = y, E = e, R = r }; s.P.Add(q); return q; }
+            // un décor au fond de la grande boule (il garde sa taille, quelle que soit celle de la surprise)
+            void f(string dessin, double x = 0, double y = 0)
+            { if (!grand) return; double k = EchelleFond / Echelle(jour); s.F.Add(new Piece { O = Dessin(dessin), x = x * k, y = y * k, e = k, op = 1 }); }
             var couleurs8 = AventArt.Listes["couleurs"];
             switch (jour)
             {
@@ -503,49 +513,61 @@ namespace MesPremiersJeux.Games
                     for (int i = 0; i < 10; i++) { p("a_ampoule_eteinte", b[i, 0], b[i, 1]); p("a_ampoule", b[i, 0], b[i, 1], 1, 0, "c", couleurs8[i % couleurs8.Length][0]); }
                     p("a_etoile_papier", 0, -110, .5);
                     break;
-                case 4: p("m_boite_noel", -10, 100, 1.05); p("a_rougegorge", 22, -46, .55); break;
-                case 5: p("m_chalet_biscuits", 0, 100, .8); p("a_biscuit_etoile", -46, 34, .9); p("a_biscuit_coeur", 0, 36, .9); p("a_biscuit_bonhomme", 46, 30, .9); break;
+                case 4: f("f_foret"); p("m_boite_noel", -10, 100, 1.05); p("a_rougegorge", 22, -46, .55); p("a_note"); p("a_note"); p("a_note"); break;
+                case 5: f("f_foret"); p("m_chalet_biscuits", 0, 100, .8); p("a_biscuit_etoile", -46, 34, .9); p("a_biscuit_coeur", 0, 36, .9); p("a_biscuit_bonhomme", 46, 30, .9); break;
                 case 6: p("m_casse_noisette", -34, 96, .82); p("a_tambour", 58, 62, .85); p("a_baguette", 40, 28, .85); p("a_baguette", 76, 28, .85).Miroir = true; break;
                 case 7: p("a_renard", -30, 10); p("v_sapin", -34, 94, .42); break;
-                case 8: p("a_poutre", 0, -70); p("a_cloche", -58, -62, .9, 0, "c", "#FFD24D"); p("a_cloche", 0, -62, 1.1, 0, "c", "#FFD24D"); p("a_cloche", 58, -62, .9, 0, "c", "#FFD24D"); break;
-                case 9: p("a_pente"); p("a_luge"); p("lot_ours", 0, 0, .34); break;
-                case 10: p("a_tronc"); p("a_hibou", 0, 8); p("a_hibou_yeux", 0, 8); p("a_hibou_dodo", 0, 8); break;
+                case 8:
+                    f("f_village");
+                    if (grand) { p("a_poutre", 0, -62, .84); p("a_cloche", -56, -56, .68, 0, "c", "#FFD24D"); p("a_cloche", 0, -56, .86, 0, "c", "#FFD24D"); p("a_cloche", 56, -56, .68, 0, "c", "#FFD24D"); }
+                    else { p("a_poutre", 0, -70); p("a_cloche", -58, -62, .9, 0, "c", "#FFD24D"); p("a_cloche", 0, -62, 1.1, 0, "c", "#FFD24D"); p("a_cloche", 58, -62, .9, 0, "c", "#FFD24D"); }
+                    break;
+                case 9: f("f_montagnes", 0, -14); p("a_pente"); p("a_luge"); p("lot_ours", 0, 0, .34); p("a_giclee"); break;
+                case 10: f("f_foret"); p("a_tronc"); p("a_hibou", 0, 8); p("a_hibou_yeux", 0, 8); p("a_hibou_dodo", 0, 8); p("a_zzz"); p("a_zzz"); break;
                 case 11:
                     p("m_manege_socle", 0, 100, .68);
                     p("m_manege_cheval", 0, 0, .58, 0, "c", "#F2473C"); p("m_manege_cheval", 0, 0, .58, 0, "c", "#48A0F8"); p("m_manege_cheval", 0, 0, .58, 0, "c", "#3DBA62");
                     p("m_manege_toit", 0, 100, .68);
                     break;
                 case 12:
-                    p("a_cadeau", -36, 6, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D"); p("a_toupie", 40, 10, .8);
-                    p("a_couvercle", -36, 6, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D");
+                    p("a_cadeau", -44, 0, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D"); p("a_tourbillon", 48, 56); p("a_toupie", 48, 4, .8);
+                    p("a_couvercle", -44, 0, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D");
                     break;
-                case 13: p("a_glace"); p("a_canard", 0, 8, .8); break;
+                case 13: f("f_foret"); p("a_glace", 0, 8, .9); p("a_canard", 0, 8, .8); break;
                 case 14:
                     p("a_globe_socle"); p("a_globe_dedans");
                     for (int i = 0; i < 8; i++) p("flocon", 0, -24, .9);
                     p("a_globe_verre");
                     break;
-                case 15: p("a_rails"); p("a_wagon", 0, 0, 1, 0, "c", "#48A0F8", "f", "#1E68C6"); p("a_wagon", 0, 0, 1, 0, "c", "#3DBA62", "f", "#1E7A3A"); p("a_loco"); break;
+                case 15:
+                    f("f_foret"); p("a_rails", 0, 10, .84); p("v_sapin", 0, 64, .3);
+                    p("a_wagon", 0, 0, .62, 0, "c", "#48A0F8", "f", "#1E68C6"); p("a_wagon", 0, 0, .62, 0, "c", "#3DBA62", "f", "#1E7A3A"); p("a_loco", 0, 0, .62);
+                    p("v_sapin", 0, 64, .3); p("a_vapeur"); p("a_vapeur"); p("a_vapeur");
+                    break;
                 case 16:
                     p("m_roue_pied", 0, -24, .52); p("m_roue", 0, -24, .52);
                     for (int i = 0; i < 8; i++) { string c = couleurs8[i % couleurs8.Length][0]; p("m_nacelle", 0, 0, .8, 0, "c", c, "f", c); }
                     break;
-                case 17: p("a_fenetre"); p("a_fenetre_feu"); p("a_chat_queue", 30, 44); p("a_chat"); p("a_fenetre_cadre"); break;
+                case 17: f("f_mur"); p("a_fenetre"); p("a_fenetre_feu"); p("a_chat_queue", 30, 44); p("a_chat"); p("a_fenetre_cadre"); p("coeur"); p("coeur"); break;
                 case 18:
-                    p("a_fenetre"); p("a_fenetre_feu"); p("a_fenetre_cadre");
+                    f("f_mur"); p("a_fenetre"); p("a_fenetre_feu"); p("a_fenetre_cadre");
                     for (int i = 0; i < 4; i++) p("a_bougie", -54 + i * 36, 4, 1, 0, "c", i % 2 == 0 ? "#F25F52" : "#FFF4E4", "f", i % 2 == 0 ? "#B5261F" : "#E0D0B8");
                     for (int i = 0; i < 4; i++) p("a_flamme", -54 + i * 36, 4);
+                    p("a_couronne");
                     break;
                 case 19:
-                    p("a_tasse"); p("a_volute", -24, -34); p("a_volute", 0, -34); p("a_volute", 24, -34);
-                    p("a_guimauve", -22, -24, 1, 0, "c", "#FFC2DC"); p("a_guimauve", 2, -28, 1, 0, "c", "#E8ECFA"); p("a_guimauve", 24, -23, 1, 0, "c", "#FFC2DC");
+                    p("a_tasse", 0, 14); p("a_volute", -24, -42); p("a_volute", 0, -52); p("a_volute", 24, -42);
+                    p("a_guimauve", -20, -22, 1, 0, "c", "#FFC2DC"); p("a_guimauve", 4, -34, 1, 0, "c", "#E8ECFA"); p("a_guimauve", 24, -18, 1, 0, "c", "#FFC2DC");
                     break;
-                case 20: p("v_sapin", -62, 84, .38); p("a_cerf", 0, 80, .9); p("a_cerf_tete", 0, 0, .9); p("v_sapin", -98, 96, .28); break;
-                case 21: p("a_aurore", -40, -10, 1.3, 0, "c", "#5EF0A0"); p("a_aurore", 30, -30, 1.1, 0, "c", "#5EE0E0"); p("a_aurore", 60, 0, 1.2, 0, "c", "#B58CFF"); break;
-                case 22: p("a_filante"); p("a_filante"); p("a_filante"); break;
-                case 23: p("a_renne", 0, 80, .85); p("a_renne_tete", 0, 0, .85); p("a_carotte", 86, 60, .9); break;
+                case 20: f("f_foret"); p("v_sapin", -56, 82, .32); p("a_cerf", 0, 80, .9); p("a_cerf_tete", 0, 0, .9); p("v_sapin", -84, 74, .14); p("a_souffle"); p("a_souffle"); break;
+                case 21:
+                    p("a_aurore", -20, -18, .78, 0, "c", "#5EF0A0"); p("a_aurore", -8, -30, .66, 0, "c", "#5EE0E0"); p("a_aurore", 0, -8, .7, 0, "c", "#B58CFF");
+                    if (grand) { double k = EchelleFond / Echelle(jour); p("f_montagnes", 0, -3 * k, k); }
+                    break;
+                case 22: f("f_village"); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); break;
+                case 23: f("f_foret"); p("a_renne", 0, 80, .85); p("a_renne_tete", 0, 0, .85); p("a_carotte", 74, 64, .9); break;
                 default:
-                    p("v_lune", 30, -24, .9); p("a_traineau", 0, 0, .8);
+                    f("f_village"); p("v_lune", 30, -24, .9); p("a_traineau", 0, 0, .8);
                     p("a_parachute", 0, 0, 1, 0, "c", "#F2473C", "p", "#3DBA62"); p("a_parachute", 0, 0, 1, 0, "c", "#48A0F8", "p", "#FFD24D"); p("a_parachute", 0, 0, 1, 0, "c", "#3DBA62", "p", "#F2473C");
                     break;
             }
@@ -592,6 +614,13 @@ namespace MesPremiersJeux.Games
                         double saut = Math.Pow(Math.Max(0, Math.Sin(t * 2.1)), 10) * 16 + coup * 14 * Math.Abs(Math.Sin(t * 12));
                         if (p > .44 && p < 1) saut += 14 * Math.Abs(Math.Sin(p * 40));
                         o.y -= saut; o.r = 6 * Math.Sin(t * 4) * a;
+                        // il chante : les notes s'envolent de son bec
+                        double chante = (p < 1 ? Ap(p, .44, .06) : 1) * (grand ? 1 : Borne(coup * 2));
+                        for (int i = 0; i < 3; i++)
+                        {
+                            var n = q[2 + i]; double u = (t * .55 + i / 3.0) % 1;
+                            n.x = o.x + 24 + 22 * u + 7 * Math.Sin(u * 9 + i * 2); n.y = o.y - 12 - 34 * u; n.e = .6 + .4 * u; n.r = 14 * Math.Sin(u * 7 + i * 2); n.op = Math.Sqrt(Math.Sin(Math.PI * u)) * chante;
+                        }
                         break;
                     }
                 case 5:
@@ -624,21 +653,27 @@ namespace MesPremiersJeux.Games
                     break;
                 case 9:
                     {
-                        double u, op = 1;
-                        if (p < 1) u = Doux(Ap(p, .2, .7)) * .9 + .05;
-                        else { double cycle = (t % 5) / 5; if (cycle > .9) { u = .05; op = (cycle - .9) / .1; } else { u = Doux(Math.Min(1, cycle / .55)) * .9 + .05; op = Borne((.82 - cycle) / .08); } }
-                        double x = (1 - u) * (1 - u) * -110 + 2 * u * (1 - u) * -20 + u * u * 110, y = (1 - u) * (1 - u) * -40 + 2 * u * (1 - u) * -30 + u * u * 70;
-                        double dx = 2 * (1 - u) * 90 + 2 * u * 130, dy = 2 * (1 - u) * 10 + 2 * u * 100, r = Math.Atan2(dy, dx) * 180 / Math.PI;
+                        double v, op = 1;        // v : sa descente, de 0 à 1
+                        if (p < 1) v = Ap(p, .2, .7);
+                        else { double cycle = (t % 5) / 5; if (cycle > .9) { v = 0; op = (cycle - .9) / .1; } else { v = Math.Min(1, cycle / .55); op = Borne((.82 - cycle) / .08); } }
+                        double u = .28 + Doux(v) * .52, saut = 12 * Math.Sin(Math.PI * Borne((u - .5) / .16));
+                        double x = (1 - u) * (1 - u) * -108 + 2 * u * (1 - u) * -20 + u * u * 100, y = (1 - u) * (1 - u) * -30 + 2 * u * (1 - u) * -34 + u * u * 50 - saut;
+                        double dx = 2 * (1 - u) * 88 + 2 * u * 120, dy = 2 * (1 - u) * -4 + 2 * u * 84, r = Math.Atan2(dy, dx) * 180 / Math.PI - saut;
                         q[1].x = x; q[1].y = y - 14; q[1].r = r; q[1].op = op; q[2].x = x - 4; q[2].y = y - 22; q[2].r = r; q[2].op = op;
+                        // la neige gicle derrière la luge tant qu'elle glisse
+                        double rad = r * Math.PI / 180, glisse = v > 0 && v < 1 && saut < 3 ? 1 : 0;
+                        var g = q[3]; g.x = x - 44 * Math.Cos(rad); g.y = y - 6 - 44 * Math.Sin(rad); g.r = r; g.e *= .8 + .4 * Math.Abs(Math.Sin(t * 17)); g.op = op * glisse * (.6 + .4 * Math.Sin(t * 31));
                         break;
                     }
                 case 10:
                     {
                         double a = Rebond(Ap(p, .08, .3)); q[1].e *= a; q[2].e *= a; q[3].e *= a;
-                        bool dort = p < .4 || (p >= 1 && t % 4 < .16);
+                        bool sommeil = p < .4, dort = sommeil || (p >= 1 && t % 4 < .16);
                         q[2].op = dort ? 0 : 1; q[3].op = dort ? 1 : 0;
-                        double tete = (p > .5 ? 12 * Math.Sin(t * 1.3) : 0) + 20 * coup * Math.Sin(t * 12);
-                        q[1].r = tete * .4; q[2].r = q[3].r = tete;
+                        double tete = (p > .5 ? 12 * Math.Sin(t * 1.3) : 0) + 20 * coup * Math.Sin(t * 12), sursaut = 9 * Math.Sin(Math.PI * Ap(p, .4, .1));
+                        q[1].r = tete * .4; q[2].r = q[3].r = tete; q[1].y -= sursaut; q[2].y -= sursaut; q[3].y -= sursaut;
+                        // tant qu'il dort, les « z » montent
+                        for (int i = 0; i < 2; i++) { var z = q[4 + i]; double u = (t * .5 + i * .5) % 1; z.x = 36 + 18 * u + 4 * Math.Sin(u * 8); z.y = -46 - 44 * u; z.e = .5 + .6 * u; z.r = 10 * Math.Sin(u * 6 + i); z.op = sommeil ? Math.Sin(Math.PI * u) * a : 0; }
                         break;
                     }
                 case 11:
@@ -653,17 +688,22 @@ namespace MesPremiersJeux.Games
                     }
                 case 12:
                     {
-                        if (!grand) { q[0].op = 0; q[2].op = 0; }
+                        if (!grand) { q[0].op = 0; q[3].op = 0; }
                         double secoue = p < .35 ? 5 * Math.Sin(t * 30) * p / .35 : 0, a = Ap(p, .35, .25), b = Ap(p, .5, .3);
-                        q[0].r = secoue; q[2].r = secoue + 200 * a; q[2].x += 114 * a; q[2].y += 78 * a - 120 * Math.Sin(Math.PI * a);
-                        var o = q[1]; o.op = b > 0 ? 1 : 0; o.x = Mel(-36, 40, Doux(b)) + (b >= 1 ? 8 * Math.Sin(t * 1.7) : 0); o.y = Mel(6, 10, b) - 90 * Math.Sin(Math.PI * b); o.e *= .3 + .7 * b;
-                        o.r = 10 * Math.Sin(t * 5) + 30 * coup * Math.Sin(t * 9);
+                        // le couvercle saute et retombe de travers sur la boîte
+                        q[0].r = secoue; q[3].r = secoue + 30 * Math.Sin(Math.PI * a) - 22 * Rebond(a); q[3].y -= 34 * Math.Sin(Math.PI * a);
+                        var o = q[2]; o.op = b > 0 ? 1 : 0; o.x = Mel(-44, 48, Doux(b)) + (b >= 1 ? 6 * Math.Sin(t * 1.7) : 0); o.y = Mel(0, 4, b) - 90 * Math.Sin(Math.PI * b); o.e *= .3 + .7 * b;
+                        o.r = 9 * Math.Sin(t * 5) + 30 * coup * Math.Sin(t * 9);
+                        // elle tourne sur sa pointe : le tourbillon la suit
+                        double rad = o.r * Math.PI / 180; var w = q[1];
+                        w.x = o.x - 52 * .8 * Math.Sin(rad); w.y = o.y + 52 * .8 * Math.Cos(rad) + 10; w.miroir = Math.Sin(t * 26) > 0; w.e *= 1 + .1 * Math.Sin(t * 9); w.op = Ap(p, .8, .08) * (.65 + .35 * Math.Abs(Math.Sin(t * 13)));
                         break;
                     }
                 case 13:
                     {
+                        if (!grand) q[0].op = 0;        // dans le village, il patine sur la vraie patinoire
                         var o = q[1]; double a = Sortant(Ap(p, .1, .4));
-                        o.x = 68 * Math.Sin(t * 1.1) - 200 * (1 - a); o.y += 6 * Math.Sin(t * 2.2); o.miroir = Math.Cos(t * 1.1) < 0;
+                        o.x = 58 * Math.Sin(t * 1.1) - 170 * (1 - a); o.y += 6 * Math.Sin(t * 2.2); o.miroir = Math.Cos(t * 1.1) < 0; o.op = Ap(p, .1, .06);
                         double tour = p < 1 ? Doux(Ap(p, .75, .2)) : t % 7 < 1 ? Doux(t % 7) : 0;
                         o.r = 360 * tour + 360 * coup * 2;
                         break;
@@ -675,18 +715,24 @@ namespace MesPremiersJeux.Games
                         for (int i = 0; i < 8; i++)
                         {
                             double a = t * (.8 + .12 * i) * (1 + 3 * secoue) + i * .8, r = 18 + (i * 17 % 52);
-                            var o = q[2 + i]; o.x = Math.Cos(a) * r; o.y = -24 + Math.Sin(a) * r * .9; o.op = Ap(p, .25, .2); o.e *= .7 + .5 * ((i * 7 % 5) / 5.0);
+                            var o = q[2 + i]; o.x = Math.Cos(a) * r; o.y = -24 + Math.Sin(a) * r * .9; o.op = Ap(p, .25, .2); o.e *= 1 + .6 * ((i * 7 % 5) / 5.0);
                         }
                         break;
                     }
                 case 15:
                     {
                         s.Elan[0] = p < 1 ? Math.PI / 2 + 4 * Math.PI * Doux(Ap(p, .25, .75)) : s.Elan[0] + dt * (1.2 + 2 * coup);
+                        bool derriere = false;         // un wagon passe derrière le sapin : on le recouvre
                         for (int i = 0; i < 3; i++)
                         {
-                            double a = s.Elan[0] - (2 - i) * .42, si = Math.Sin(a); var o = q[1 + i];
-                            o.x = Math.Cos(a) * 100; o.y = 60 + si * 26 + 4; o.e *= .9 + .15 * si; o.miroir = -Math.Sin(a) < 0;
+                            double a = s.Elan[0] - (i == 0 ? 1.05 : i == 1 ? .6 : 0), si = Math.Sin(a); var o = q[2 + i];
+                            o.x = Math.Cos(a) * 84; o.y = 60 + si * 22 + 4; o.e *= .9 + .15 * si; o.miroir = si > 0;
+                            if (si < 0 && Math.Abs(o.x) < 70) derriere = true;
                         }
+                        q[5].op = derriere ? 1 : 0;
+                        // la vapeur sort de la cheminée et reste en arrière
+                        var loco = q[4]; double sens = loco.miroir ? -1 : 1, roule = p < 1 ? Ap(p, .25, .05) : 1;
+                        for (int i = 0; i < 3; i++) { var v = q[6 + i]; double u = (t * 1.3 + i / 3.0) % 1; v.x = loco.x + sens * (17 - 36 * u) * loco.e / .62; v.y = loco.y - 44 * loco.e / .62 - 30 * u; v.e = .3 + .55 * u; v.op = (1 - u) * .95 * roule; }
                         break;
                     }
                 case 16:
@@ -702,6 +748,9 @@ namespace MesPremiersJeux.Games
                         double a = Sortant(Ap(p, .35, .3));
                         q[3].op = Ap(p, .35, .08); q[3].y += 40 * (1 - a); q[2].op = q[3].op; q[2].y += 40 * (1 - a);
                         q[2].r = 22 * Math.Sin(t * 2.5) + 30 * coup * Math.Sin(t * 10); q[3].r = 3 * Math.Sin(t * 1.2) + 8 * coup * Math.Sin(t * 12);
+                        // il ronronne : des petits cœurs montent
+                        double ronron = Ap(p, .6, .1) * (grand ? 1 : Borne(coup * 2));
+                        for (int i = 0; i < 2; i++) { var c = q[5 + i]; double u = (t * .4 + i * .5) % 1; c.x = (i == 0 ? -30 : 30) + 8 * Math.Sin(u * 6 + i); c.y = -44 - 44 * u; c.e = .3 + .3 * u; c.r = 12 * Math.Sin(u * 5 + i * 2); c.op = Math.Sin(Math.PI * u) * ronron; }
                         break;
                     }
                 case 18:
@@ -714,35 +763,43 @@ namespace MesPremiersJeux.Games
                 case 19:
                     for (int i = 0; i < 3; i++)
                     {
-                        double u = (t * .5 + i / 3.0) % 1; var v = q[1 + i]; v.y -= 52 * u; v.x += 6 * Math.Sin(u * 6 + i); v.op = Math.Sin(Math.PI * u) * .85 * Ap(p, .08, .15); v.e *= .8 + .5 * u;
+                        double u = (t * .5 + i / 3.0) % 1; var v = q[1 + i]; v.y -= 36 * u; v.x += 6 * Math.Sin(u * 6 + i); v.op = Math.Sin(Math.PI * u) * .85 * Ap(p, .08, .15); v.e *= .8 + .5 * u;
                         var g = q[4 + i]; Tombe(g, Ap(p, .3 + i * .25)); g.y += 2 * Math.Sin(t * 2 + i); g.r = 8 * Math.Sin(t * 1.5 + i * 2) + 40 * coup * Math.Sin(t * 9);
                     }
                     break;
                 case 20:
                     {
-                        double a = p < 1 ? Doux(Ap(p, .12, .5)) : 1, x = -70 + 92 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 20)) : 0;
-                        q[1].x = x; q[1].y -= pas; q[2].x = x + 38 * .9; q[2].y = 80 - 78 * .9 - pas;
-                        q[2].r = p < 1 ? -8 * Ap(p, .7, .2) : 30 * Math.Pow(Math.Max(0, Math.Sin(t * .8)), 2) - 14 * coup;
+                        double a = p < 1 ? Doux(Ap(p, .12, .5)) : 1, x = -58 + 68 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 20)) : 0;
+                        double hx = x + 38 * .9, hy = 80 - 78 * .9 - pas, hr = p < 1 ? -8 * Ap(p, .7, .2) : 30 * Math.Pow(Math.Max(0, Math.Sin(t * .8)), 2) - 14 * coup;
+                        q[1].x = x; q[1].y -= pas; q[2].x = hx; q[2].y = hy; q[2].r = hr;
                         q[1].op = q[2].op = Ap(p, .1, .1);
+                        // son souffle fait de la buée dans le froid
+                        double rad = hr * Math.PI / 180, nx = hx + 60 * Math.Cos(rad) + 36 * Math.Sin(rad), ny = hy + 60 * Math.Sin(rad) - 36 * Math.Cos(rad);
+                        for (int i = 0; i < 2; i++) { var b = q[4 + i]; double u = (t * .45 + i * .5) % 1; b.x = nx + 8 + 22 * u; b.y = ny - 8 * u; b.e = .5 + .6 * u; b.op = Math.Sin(Math.PI * u) * .85 * Ap(p, .66, .1); }
                         break;
                     }
                 case 21:
-                    for (int i = 0; i < 3; i++) { var o = q[i]; o.op = Ap(p, .1 + i * .25, .3) * (.6 + .4 * Math.Sin(t * .9 + i * 2)); o.x += 12 * Math.Sin(t * .5 + i); o.e *= 1 + .08 * Math.Sin(t * .7 + i); }
+                    for (int i = 0; i < 3; i++) { var o = q[i]; o.op = Ap(p, .1 + i * .25, .3) * (.6 + .4 * Math.Sin(t * .9 + i * 2)); o.x += 6 * Math.Sin(t * .5 + i); o.e *= 1 + .04 * Math.Sin(t * .7 + i); }
                     break;
                 case 22:
                     for (int i = 0; i < 3; i++)
                     {
-                        double a = p < 1 ? Ap(p, .15 + i * .3, .22) : ((t * .35 + i / 3.0) % 1) / .25; var o = q[i];
+                        double a = p < 1 ? Ap(p, .1 + i * .27, .3) : ((t * .3 + i / 3.0) % 1) / .4; var o = q[i];
                         if (a <= 0 || a >= 1) { o.op = 0; continue; }
-                        o.x = -100 + 34 * i + 190 * a; o.y = -92 + 16 * i + 112 * a; o.op = Math.Sin(Math.PI * a);
+                        o.x = -50 + 26 * i + 110 * a; o.y = -88 + 12 * i + 66 * a; o.op = Math.Sin(Math.PI * a);
                     }
                     break;
                 case 23:
                     {
-                        double a = p < 1 ? Doux(Ap(p, .08, .45)) : 1, x = -150 + 130 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 18)) : 0;
-                        q[0].x = x; q[0].y -= pas; q[1].x = x + 40 * .85; q[1].y = 80 - 84 * .85 - pas;
-                        q[1].r = p < 1 ? 34 * Ap(p, .62, .1) : 6 * Math.Sin(t * 1.5) + 30 * Math.Pow(Math.Max(0, Math.Sin(t * .6)), 3) - 16 * coup;
-                        q[2].e *= 1 - Ap(p, .7, .25); q[2].op = p < .95 ? 1 : 0;
+                        double a = p < 1 ? Doux(Ap(p, .08, .4)) : 1, x = -62 + 48 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 14)) : 0;
+                        double hx = x + 40 * .85, hy = 80 - 84 * .85 - pas;
+                        // il baisse la tête, attrape la carotte, la relève et la croque
+                        double hr = p < 1 ? 80 * Doux(Ap(p, .5, .1)) - 70 * Doux(Ap(p, .66, .08)) + (p > .76 ? 4 * Math.Sin(t * 18) : 0) : 6 * Math.Sin(t * 1.5) + 30 * Math.Pow(Math.Max(0, Math.Sin(t * .6)), 3) - 16 * coup;
+                        q[0].x = x; q[0].y -= pas; q[1].x = hx; q[1].y = hy; q[1].r = hr; q[0].op = q[1].op = Ap(p, .06, .1);
+                        var c = q[2]; double rad = hr * Math.PI / 180, mx = 62 * .85, my = -34 * .85, prise = Doux(Ap(p, .59, .04));
+                        c.x = Mel(c.x, hx + mx * Math.Cos(rad) - my * Math.Sin(rad), prise); c.y = Mel(c.y, hy + mx * Math.Sin(rad) + my * Math.Cos(rad) + 4, prise); c.r = (hr - 80) * prise;
+                        int bouchees = (int)(Ap(p, .74, .2) * 4);
+                        c.e *= 1 - .25 * bouchees; c.op = p < 1 && bouchees < 4 ? Ap(p, .04, .08) : 0;
                         break;
                     }
                 default:
@@ -752,7 +809,7 @@ namespace MesPremiersJeux.Games
                         for (int i = 0; i < 3; i++)
                         {
                             double depart = .32 + i * .16, v = p < 1 ? Ap(p, .1 + depart * .62, .3) : Borne((a - depart) / .5); var c = q[2 + i];
-                            c.x = -290 + 580 * depart + 16 * Math.Sin(t * 2 + i); c.y = 30 - 86 * Math.Sin(Math.PI * depart) + 30 + 150 * v; c.r = 10 * Math.Sin(t * 2.4 + i); c.op = v > 0 && v < 1 ? 1 : v >= 1 && p >= 1 ? 0 : v > 0 ? 1 : 0;
+                            c.x = -290 + 580 * depart + 16 * Math.Sin(t * 2 + i); c.y = 30 - 86 * Math.Sin(Math.PI * depart) + 30 + (i == 1 ? 118 : 84) * v; c.r = 10 * Math.Sin(t * 2.4 + i); c.op = v > 0 && v < 1 ? 1 : v >= 1 && p >= 1 ? 0 : v > 0 ? 1 : 0;
                         }
                         break;
                     }
@@ -763,6 +820,8 @@ namespace MesPremiersJeux.Games
         private static void Place(Surprise s)
         {
             double a = s.Angle * Math.PI / 180, c = Math.Cos(a), si = Math.Sin(a);
+            // le fond ne penche pas avec la surprise
+            foreach (var q in s.F) { q.O.X = s.X + q.x * s.E; q.O.Y = s.Y + q.y * s.E; q.O.SX = q.O.SY = s.E * q.e; q.O.Op = s.Alpha; }
             foreach (var q in s.P)
             {
                 double x = q.x * s.E, y = q.y * s.E;

@@ -290,6 +290,7 @@ for (const [y, demi, n] of [[-44, 150, 5], [-122, 126, 5], [-196, 100, 4], [-266
 
 const outils = { N, P, A, T, TT, GL, GR, GV, GH, r1, ci, el, rr, pol, alea, NEIGE, BOIS, OR, BOULE, CHAUD, LUEUR, oeil, etoile5, eclat, glacons };
 require('./avent-surprises.js')(S, outils);
+require('./avent-surprises2.js')(S, outils);
 require('./avent-marche.js')(S, outils);
 
 // ═════════════ La scène ═════════════
