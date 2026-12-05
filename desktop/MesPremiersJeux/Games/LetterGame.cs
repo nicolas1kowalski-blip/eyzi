@@ -1,0 +1,435 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using MesPremiersJeux.Gaze;
+using MesPremiersJeux.Lib;
+using MesPremiersJeux.Views;
+
+namespace MesPremiersJeux.Games
+{
+    /// <summary>
+    /// ✉️ « La lettre au Père Noël » — comme à la maison : l'enfant feuillette le catalogue de jouets de la famille
+    /// (les pages déposées par le parent : un PDF ou des photos), regarde ce qui lui plaît — des ciseaux le
+    /// découpent — et le colle sur sa lettre (cinq souhaits au plus). Puis la lettre se compose phrase par
+    /// phrase, au regard : « cette année j'ai été… », « ce que je préfère à Noël… », « pour toi et tes rennes je
+    /// prépare… ». La voix la relit, elle s'envole vers le pôle Nord, et une image en est gardée dans les Images
+    /// de la tablette (dossier Eyzi) pour l'imprimer ou la poster pour de bon. Le lendemain, une réponse attend
+    /// l'enfant : elle cite ses souhaits sans jamais rien promettre.
+    ///
+    /// Sans catalogue, une page de jouets dessinés (des émojis) le remplace. Le catalogue reste sur la tablette
+    /// de la famille : il n'est ni fourni avec l'application, ni envoyé où que ce soit.
+    /// </summary>
+    public sealed class LetterGame : UserControl
+    {
+        private const int Max = 5;
+        private sealed class Voeu { public BitmapSource Image; public string Emoji; }
+
+        private readonly Action _fete;
+        private readonly Grid _scene = new Grid { Width = 1600, Height = 900 };
+        private readonly Canvas _fx = new Canvas { IsHitTestVisible = false };
+        private readonly List<Voeu> _voeux = new List<Voeu>();
+        private readonly string[] _mots = new string[3];
+        private readonly string _prenom;
+        private List<string> _pages = new List<string>();
+        private int _numero;
+        private BitmapSource _image;
+        private FrameworkElement _papier, _voile;
+        private static readonly FontFamily Main = new FontFamily("Segoe Print, Comic Sans MS, Segoe UI");
+        private static readonly Brush Encre = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x5A));
+
+        private static readonly (string Question, (string Icone, string Mot, string Phrase)[] Choix)[] Questions =
+        {
+            ("Cette année, j'ai été…", new[] { ("😇", "très sage", "très sage"), ("🙂", "sage", "sage"), ("😜", "presque sage", "presque sage") }),
+            ("Ce que je préfère à Noël…", new[] { ("🎄", "le sapin", "le sapin"), ("🍫", "les chocolats", "les chocolats"), ("❄️", "la neige", "la neige"), ("🎶", "les chansons", "les chansons") }),
+            ("Pour toi et tes rennes, je prépare…", new[] { ("🍪", "du lait et des biscuits", "du lait et des biscuits"), ("🥕", "des carottes", "des carottes"), ("🖍️", "un dessin", "un dessin") }),
+        };
+        private static readonly (string, string)[] Jouets =
+        {
+            ("🧸", "un nounours"), ("🚂", "un train"), ("🚗", "une voiture"), ("🪀", "un yoyo"), ("🎨", "de la peinture"), ("⚽", "un ballon"),
+            ("🧩", "un puzzle"), ("🎸", "une guitare"), ("🚲", "un vélo"), ("📚", "des livres"), ("🪁", "un cerf-volant"), ("🤖", "un robot"),
+        };
+
+        public LetterGame(Action celebrate)
+        {
+            _fete = celebrate;
+            _prenom = (Settings.Load().ChildName ?? "").Trim();
+            var fond = new Grid
+            {
+                Background = new LinearGradientBrush(Color.FromRgb(0x14, 0x1E, 0x5A), Color.FromRgb(0x3A, 0x4F, 0xA6), 90),
+            };
+            fond.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Child = _scene });
+            Content = fond;
+            Loaded += (s, e) => Debut();
+            Unloaded += (s, e) => { if (_voile != null && ReferenceEquals(GazeTargets.ModalRoot, _voile)) GazeTargets.ModalRoot = null; try { Speech.Stop(); } catch { } };
+        }
+
+        /// <summary>La lettre se montre avec le calendrier de l'Avent : du 24 novembre au 25 décembre.</summary>
+        public static bool EnSaison(DateTime d) => AventGame.EnSaison(d);
+
+        // ------------------------------------------------------------------
+        //  Ce qui est retenu d'une fois sur l'autre
+        // ------------------------------------------------------------------
+        private static string Dossier => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "lettre-" + DateTime.Now.Year);
+        private static string FichierEtat => Path.Combine(Dossier, "etat.txt");
+        private static Dictionary<string, string> LitEtat()
+        {
+            var d = new Dictionary<string, string>();
+            try { if (File.Exists(FichierEtat)) foreach (var l in File.ReadAllLines(FichierEtat)) { int i = l.IndexOf('='); if (i > 0) d[l.Substring(0, i)] = l.Substring(i + 1); } }
+            catch (Exception ex) { Log.Write("lettre", "Lecture : " + ex.Message); }
+            return d;
+        }
+
+        private void Debut()
+        {
+            var etat = LitEtat();
+            if (etat.TryGetValue("envoyee", out var jour) && DateTime.TryParseExact(jour, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var quand))
+            {
+                etat.TryGetValue("sage", out _mots[0]); etat.TryGetValue("prefere", out _mots[1]); etat.TryGetValue("offre", out _mots[2]);
+                int n = etat.TryGetValue("voeux", out var v) && int.TryParse(v, out int k) ? k : 0;
+                if (DateTime.Today > quand.Date) Reponse(n); else Partie();
+            }
+            else MontreCatalogue();
+        }
+
+        // ------------------------------------------------------------------
+        //  Les petits outils d'écran
+        // ------------------------------------------------------------------
+        private void Efface() { _scene.Children.Clear(); _scene.Children.Add(_fx); }
+        private static TextBlock Texte(string t, double taille, Brush couleur = null, bool gras = true) => new TextBlock
+        {
+            Text = t, FontSize = taille, FontWeight = gras ? FontWeights.ExtraBold : FontWeights.SemiBold, Foreground = couleur ?? Brushes.White,
+            TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        private static Button Bouton(string icone, string mot, double largeur, double hauteur, Action clic)
+        {
+            var b = MenuKit.GameTile(icone, mot);
+            b.Width = largeur; b.Height = hauteur; b.Margin = new Thickness(10);
+            b.Click += (s, e) => { SoundFx.PopSound(); clic(); };
+            return b;
+        }
+        private FrameworkElement VueDuVoeu(Voeu v, double taille)
+        {
+            FrameworkElement dedans = v.Image != null
+                ? (FrameworkElement)new Image { Source = v.Image, Width = taille, Height = taille, Stretch = Stretch.UniformToFill }
+                : new Viewbox { Width = taille, Height = taille, Child = Art.ForEmoji(v.Emoji, 120) };
+            return new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(8), Margin = new Thickness(8), Child = dedans,
+                Effect = null, RenderTransformOrigin = new Point(.5, .5) };
+        }
+
+        // ------------------------------------------------------------------
+        //  1. Le catalogue : on feuillette, on regarde un jouet, les ciseaux le découpent
+        // ------------------------------------------------------------------
+        private void MontreCatalogue()
+        {
+            Efface();
+            var aFaire = CatalogueJouets.PdfADecouper();
+            if (aFaire.Count > 0)
+            {
+                var attente = Texte("Je prépare le catalogue…", 54);
+                attente.VerticalAlignment = VerticalAlignment.Center;
+                _scene.Children.Add(attente);
+                CatalogueJouets.Decoupe((i, n) => Dispatcher.BeginInvoke(new Action(() => attente.Text = "Je prépare le catalogue… page " + i + " sur " + n)),
+                                  n => Dispatcher.BeginInvoke(new Action(MontreCatalogue)));
+                return;
+            }
+            _pages = CatalogueJouets.Pages();
+            if (_numero >= _pages.Count) _numero = 0;
+
+            var grille = new Grid();
+            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1120) });
+            grille.ColumnDefinitions.Add(new ColumnDefinition());
+            _scene.Children.Add(grille);
+
+            // à droite : ma liste, les pages, « j'ai fini »
+            var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            Grid.SetColumn(droite, 1); grille.Children.Add(droite);
+            droite.Children.Add(Texte("Ma lettre au Père Noël", 34));
+            droite.Children.Add(Texte(_voeux.Count + " sur " + Max, 26, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x8A))));
+            var liste = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 6), MaxWidth = 450 };
+            foreach (var v in _voeux) liste.Children.Add(VueDuVoeu(v, 108));
+            droite.Children.Add(liste);
+
+            if (_pages.Count > 0)
+            {
+                var tourne = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                tourne.Children.Add(Bouton("⬅️", "Avant", 200, 170, () => Tourne(-1)));
+                tourne.Children.Add(Bouton("➡️", "Après", 200, 170, () => Tourne(1)));
+                droite.Children.Add(tourne);
+                var bas = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                bas.Children.Add(Bouton("⏩", "Plus loin", 200, 170, () => Tourne(5)));
+                if (_voeux.Count > 0) bas.Children.Add(Bouton("✅", "J'ai fini", 200, 170, () => Mots(0)));
+                droite.Children.Add(bas);
+                droite.Children.Add(Texte("Page " + (_numero + 1) + " sur " + _pages.Count, 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+            }
+            else if (_voeux.Count > 0) droite.Children.Add(Bouton("✅", "J'ai fini", 300, 190, () => Mots(0)));
+
+            // pour l'adulte seulement (appui au doigt ou à la souris, jamais le regard) : ajouter un catalogue
+            var ajoute = new Button { Content = "📄 Ajouter un catalogue (PDF ou photos)", FontSize = 18, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, Opacity = .8 };
+            GazeTargets.SetParentOnly(ajoute, true);
+            ajoute.Click += (s, e) => AjouteUnCatalogue();
+            droite.Children.Add(ajoute);
+
+            // à gauche : la page du catalogue (ou, sans catalogue, des jouets dessinés)
+            if (_pages.Count == 0)
+            {
+                var jouets = new UniformGrid { Columns = 4, Margin = new Thickness(20), VerticalAlignment = VerticalAlignment.Center };
+                foreach (var (emoji, nom) in Jouets)
+                {
+                    string e2 = emoji, n2 = nom;
+                    var b = Bouton(emoji, nom, 250, 240, () => Ajoute(new Voeu { Emoji = e2 }, n2));
+                    jouets.Children.Add(b);
+                }
+                grille.Children.Add(jouets);
+                Speech.Say(_voeux.Count == 0 ? "Écrivons au Père Noël ! Regarde le jouet que tu voudrais." : "Encore un ? Ou alors regarde : j'ai fini.");
+                return;
+            }
+            _image = CatalogueJouets.Charge(_pages[_numero]);
+            var page = new Image { Source = _image, Stretch = Stretch.Uniform, Cursor = System.Windows.Input.Cursors.Hand };
+            var cadre = new Border { Margin = new Thickness(20, 14, 20, 14), Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(10),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = page };
+            page.MouseLeftButtonUp += (s, e) =>
+            {
+                if (_image == null || page.ActualWidth < 10) return;
+                var p = e.GetPosition(page);
+                Propose(p.X / page.ActualWidth, p.Y / page.ActualHeight, false);
+            };
+            grille.Children.Add(cadre);
+            Speech.Say(_voeux.Count == 0 ? "Voici le catalogue ! Regarde le jouet que tu voudrais." : "Encore un ? Ou alors regarde : j'ai fini.");
+        }
+
+        private void Tourne(int pas)
+        {
+            if (_pages.Count == 0) return;
+            _numero = ((_numero + pas) % _pages.Count + _pages.Count) % _pages.Count;
+            MontreCatalogue();
+        }
+
+        private void AjouteUnCatalogue()
+        {
+            GazeGate.Push();
+            try
+            {
+                var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Le catalogue de jouets (PDF ou images)", Filter = "Catalogue|*.pdf;*.jpg;*.jpeg;*.png;*.bmp", Multiselect = true };
+                if (dlg.ShowDialog() == true) { CatalogueJouets.Ajoute(dlg.FileNames); _numero = 0; MontreCatalogue(); }
+            }
+            catch (Exception ex) { Log.Write("lettre", "Ajout d'un catalogue : " + ex.Message); }
+            finally { GazeGate.Pop(); }
+        }
+
+        /// <summary>Découpe un carré de la page autour du point regardé et le propose : « Tu veux ça ? »</summary>
+        private void Propose(double u, double v, bool grand)
+        {
+            if (_image == null) return;
+            int l = _image.PixelWidth, h = _image.PixelHeight;
+            int cote = Math.Max(40, Math.Min(Math.Min(l, h), (int)(l * (grand ? .58 : .36))));
+            int x = Math.Max(0, Math.Min(l - cote, (int)(u * l - cote / 2.0))), y = Math.Max(0, Math.Min(h - cote, (int)(v * h - cote / 2.0)));
+            BitmapSource morceau;
+            try { morceau = new CroppedBitmap(_image, new Int32Rect(x, y, cote, cote)); morceau.Freeze(); }
+            catch (Exception ex) { Log.Write("lettre", "Découpage : " + ex.Message); return; }
+
+            var voile = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x08, 0x0C, 0x30)) };
+            var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+            voile.Children.Add(colonne);
+            colonne.Children.Add(Texte("✂️ Tu veux ça ?", 46));
+            var photo = new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(12), CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 12, 0, 12), HorizontalAlignment = HorizontalAlignment.Center,
+                RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(-3), Child = new Image { Source = morceau, Width = 470, Height = 470 } };
+            colonne.Children.Add(photo);
+            var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            // tant que la question est posée, le regard ne vise que ses trois boutons
+            void Ferme() { _scene.Children.Remove(voile); if (ReferenceEquals(GazeTargets.ModalRoot, voile)) GazeTargets.ModalRoot = null; }
+            choix.Children.Add(Bouton("❌", "Non", 230, 190, Ferme));
+            if (!grand) choix.Children.Add(Bouton("🔍", "Plus grand", 230, 190, () => { Ferme(); Propose(u, v, true); }));
+            choix.Children.Add(Bouton("💚", "Oui, je le veux !", 300, 190, () => { Ferme(); Ajoute(new Voeu { Image = morceau }, null); }));
+            colonne.Children.Add(choix);
+            _scene.Children.Add(voile);
+            _voile = voile; GazeTargets.ModalRoot = voile;
+            Speech.Say("Tu veux ça ?");
+        }
+
+        private void Ajoute(Voeu v, string nom)
+        {
+            _voeux.Add(v);
+            if (_voeux.Count >= Max) { Speech.Say("Ta liste est pleine ! Maintenant, les mots de la lettre."); Mots(0); return; }
+            MontreCatalogue();
+            Speech.Say(nom != null ? "C'est noté : " + nom + " !" : "C'est noté !");
+        }
+
+        // ------------------------------------------------------------------
+        //  2. Les mots de la lettre : trois phrases à finir
+        // ------------------------------------------------------------------
+        private void Mots(int i)
+        {
+            if (i >= Questions.Length) { MontreLettre(true); return; }
+            Efface();
+            var q = Questions[i];
+            var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            _scene.Children.Add(colonne);
+            colonne.Children.Add(Texte("Cher Père Noël,", 40, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x8A))));
+            colonne.Children.Add(Texte(q.Question, 58));
+            var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 30, 0, 0) };
+            foreach (var c in q.Choix)
+            {
+                var c2 = c;
+                choix.Children.Add(Bouton(c.Icone, c.Mot, 330, 300, () => { _mots[i] = c2.Phrase; Mots(i + 1); }));
+            }
+            colonne.Children.Add(choix);
+            Speech.Say(q.Question);
+        }
+
+        // ------------------------------------------------------------------
+        //  3. La lettre : on la relit, puis elle s'envole
+        // ------------------------------------------------------------------
+        private string TexteDeLaLettre(bool pourLaVoix)
+        {
+            string souhaits = _voeux.Count == 1 ? "ce cadeau" : "ces " + _voeux.Count + " cadeaux";
+            return "Cher Père Noël,\n"
+                 + "Cette année, j'ai été " + (_mots[0] ?? "sage") + ".\n"
+                 + "Ce que je préfère à Noël, c'est " + (_mots[1] ?? "le sapin") + ".\n"
+                 + (pourLaVoix ? "Pour Noël, j'aimerais beaucoup " + souhaits + ".\n" : "Pour Noël, j'aimerais beaucoup :\n");
+        }
+        private string FinDeLaLettre() => "Pour toi et tes rennes, je prépare " + (_mots[2] ?? "des carottes") + ".\nMerci Père Noël ! Gros bisous." + (_prenom.Length > 0 ? "\n" + _prenom : "");
+
+        private FrameworkElement Papier(string debut, IEnumerable<Voeu> voeux, string fin, string signature)
+        {
+            var feuille = new StackPanel { Margin = new Thickness(46, 34, 46, 30) };
+            feuille.Children.Add(new TextBlock { Text = debut.TrimEnd('\n'), FontFamily = Main, FontSize = 30, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 46 });
+            if (voeux != null)
+            {
+                var colles = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 4) };
+                int k = 0;
+                foreach (var v in voeux) { var vue = VueDuVoeu(v, 132); ((Border)vue).BorderBrush = new SolidColorBrush(Color.FromRgb(0xF2, 0xE6, 0xC4)); vue.RenderTransform = new RotateTransform(k++ % 2 == 0 ? -4 : 3); colles.Children.Add(vue); }
+                feuille.Children.Add(colles);
+            }
+            feuille.Children.Add(new TextBlock { Text = fin, FontFamily = Main, FontSize = 30, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 46 });
+            if (!string.IsNullOrEmpty(signature)) feuille.Children.Add(new TextBlock { Text = signature, FontFamily = Main, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x26, 0x1F)), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 30, 0) });
+            var coins = new Grid();
+            coins.Children.Add(new Border { Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFB, 0xEE)), BorderBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0x4C, 0x4C)), BorderThickness = new Thickness(8), CornerRadius = new CornerRadius(18) });
+            coins.Children.Add(new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(0x3D, 0xA8, 0x68)), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(12), Margin = new Thickness(16) });
+            coins.Children.Add(new TextBlock { Text = "🎄", FontSize = 40, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 22, 28, 0) });
+            coins.Children.Add(new TextBlock { Text = "⭐", FontSize = 30, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(28, 0, 0, 22) });
+            coins.Children.Add(feuille);
+            coins.Width = 900; coins.RenderTransformOrigin = new Point(.5, .5);
+            return coins;
+        }
+
+        private void MontreLettre(bool lit)
+        {
+            Efface();
+            var grille = new Grid();
+            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1000) });
+            grille.ColumnDefinitions.Add(new ColumnDefinition());
+            _scene.Children.Add(grille);
+            string fin = "Pour toi et tes rennes, je prépare " + (_mots[2] ?? "des carottes") + ".\nMerci Père Noël ! Gros bisous,";
+            _papier = Papier(TexteDeLaLettre(false), _voeux, fin, _prenom);
+            grille.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(24, 16, 10, 16), Child = _papier });
+            var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(droite, 1); grille.Children.Add(droite);
+            droite.Children.Add(Bouton("🔊", "Relire ma lettre", 340, 210, () => Speech.Say(TexteDeLaLettre(true) + FinDeLaLettre())));
+            droite.Children.Add(Bouton("✉️", "Envoyer au Père Noël", 340, 230, Envoie));
+            droite.Children.Add(Bouton("✂️", "Changer mes jouets", 340, 190, () => { _voeux.Clear(); MontreCatalogue(); }));
+            if (lit) Speech.Say("Voici ta lettre. " + TexteDeLaLettre(true) + FinDeLaLettre());
+        }
+
+        private void Envoie()
+        {
+            // une image de la lettre, dans les Images de la tablette : pour l'imprimer ou la poster pour de bon
+            try
+            {
+                double l = _papier.ActualWidth, h = _papier.ActualHeight;
+                if (l > 10 && h > 10)
+                {
+                    var dessin = new DrawingVisual();
+                    using (var dc = dessin.RenderOpen()) dc.DrawRectangle(new VisualBrush(_papier), null, new Rect(0, 0, l, h));
+                    var image = new RenderTargetBitmap((int)(l * 2), (int)(h * 2), 192, 192, PixelFormats.Pbgra32);
+                    image.Render(dessin);
+                    var dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Eyzi");
+                    Directory.CreateDirectory(dossier);
+                    var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(image));
+                    using (var f = File.Create(Path.Combine(dossier, "Lettre au Père Noël " + DateTime.Now.Year + ".png"))) png.Save(f);
+                }
+            }
+            catch (Exception ex) { Log.Write("lettre", "Image de la lettre : " + ex.Message); }
+            try
+            {
+                Directory.CreateDirectory(Dossier);
+                File.WriteAllLines(FichierEtat, new[] { "envoyee=" + DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "sage=" + _mots[0], "prefere=" + _mots[1], "offre=" + _mots[2], "voeux=" + _voeux.Count });
+            }
+            catch (Exception ex) { Log.Write("lettre", "Écriture : " + ex.Message); }
+
+            // la lettre rapetisse, tourne et s'envole
+            var groupe = new TransformGroup(); var taille = new ScaleTransform(1, 1); var angle = new RotateTransform(0); var place = new TranslateTransform(0, 0);
+            groupe.Children.Add(taille); groupe.Children.Add(angle); groupe.Children.Add(place);
+            _papier.RenderTransform = groupe;
+            var duree = TimeSpan.FromSeconds(1.5);
+            var doux = new CubicEase { EasingMode = EasingMode.EaseIn };
+            taille.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, .06, duree) { EasingFunction = doux });
+            taille.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, .06, duree) { EasingFunction = doux });
+            angle.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 340, duree));
+            place.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, 700, duree) { EasingFunction = doux });
+            var monte = new DoubleAnimation(0, -900, duree) { EasingFunction = doux };
+            monte.Completed += (s, e) => Partie();
+            place.BeginAnimation(TranslateTransform.YProperty, monte);
+            Speech.Say("Ta lettre s'envole vers le pôle Nord !");
+            try { _fete?.Invoke(); } catch { }
+        }
+
+        /// <summary>La lettre est partie : on attend la réponse.</summary>
+        private void Partie()
+        {
+            Efface();
+            var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            _scene.Children.Add(colonne);
+            colonne.Children.Add(new Viewbox { Width = 240, Height = 240, Child = Art.ForEmoji("✉️", 200) });
+            colonne.Children.Add(Texte("Ta lettre est partie au pôle Nord !", 60));
+            colonne.Children.Add(Texte("Le Père Noël va la lire. Reviens demain : il t'aura peut-être répondu.", 32, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+            var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 26, 0, 0) };
+            choix.Children.Add(Bouton("✏️", "Refaire ma lettre", 340, 210, Recommence));
+            colonne.Children.Add(choix);
+            Speech.Say("Ta lettre est partie au pôle Nord ! Le Père Noël va la lire. Reviens demain : il t'aura peut-être répondu.");
+        }
+
+        private void Recommence()
+        {
+            try { if (File.Exists(FichierEtat)) File.Delete(FichierEtat); } catch { }
+            _voeux.Clear(); _mots[0] = _mots[1] = _mots[2] = null; _numero = 0;
+            MontreCatalogue();
+        }
+
+        // ------------------------------------------------------------------
+        //  4. La réponse du Père Noël (le lendemain) : elle ne promet rien
+        // ------------------------------------------------------------------
+        private void Reponse(int souhaits)
+        {
+            Efface();
+            string texte = (_prenom.Length > 0 ? "Bonjour " + _prenom + ",\n" : "Bonjour,\n")
+                + "J'ai bien reçu ta lettre, et elle m'a fait très plaisir.\n"
+                + "Tu me dis que tu as été " + (_mots[0] ?? "sage") + " : bravo, continue comme ça !\n"
+                + (souhaits > 1 ? "J'ai bien noté tes " + souhaits + " souhaits." : "J'ai bien noté ton souhait.")
+                + " Mes lutins font de leur mieux, mais je ne peux pas tout promettre : il y a beaucoup d'enfants sur la Terre.\n"
+                + "Merci pour " + (_mots[2] ?? "les carottes") + ", mes rennes adorent ça.\n"
+                + "Je passerai dans la nuit du 24. Dors bien !";
+            var grille = new Grid();
+            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1000) });
+            grille.ColumnDefinitions.Add(new ColumnDefinition());
+            _scene.Children.Add(grille);
+            _papier = Papier(texte, null, "Joyeux Noël !", "Le Père Noël");
+            grille.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(24, 16, 10, 16), Child = _papier });
+            var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(droite, 1); grille.Children.Add(droite);
+            droite.Children.Add(Texte("📬 Le Père Noël t'a répondu !", 34));
+            string voix = "Le Père Noël t'a répondu ! Je te lis sa lettre. " + texte + " Joyeux Noël ! Signé : le Père Noël.";
+            droite.Children.Add(Bouton("🔊", "Relire la réponse", 340, 210, () => Speech.Say(voix)));
+            droite.Children.Add(Bouton("✏️", "Refaire ma lettre", 340, 200, Recommence));
+            Speech.Say(voix);
+            try { _fete?.Invoke(); } catch { }
+        }
+    }
+}

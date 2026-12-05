@@ -115,6 +115,10 @@ namespace MesPremiersJeux.Views
                 var avent = MenuKit.ThemeTile("🎄", "Calendrier de l'Avent", Color.FromRgb(0xE2, 0xF3, 0xE8), "🎁  ⭐  ☃️");
                 avent.Click += (s, e) => Play(c => new AventGame(c));
                 Cats.Children.Insert(0, avent);
+                // ✉️ … et la lettre au Père Noël, avec le catalogue de jouets de la famille
+                var lettre = MenuKit.ThemeTile("✉️", "Lettre au Père Noël", Color.FromRgb(0xFF, 0xE8, 0xE4), "🧸  ✂️  🎅");
+                lettre.Click += (s, e) => Play(c => new LetterGame(c));
+                Cats.Children.Insert(1, lettre);
             }
             // Le coloriage et la musique ont déménagé dans le monde Créer (version 233).
             // 📺 La télé de la maison (si elle est réglée).
