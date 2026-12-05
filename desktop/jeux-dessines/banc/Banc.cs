@@ -33,7 +33,8 @@ static class Banc
         bool valise = scene == "valise";
         bool lit = scene == "lit";
         bool ordre = scene == "ordre";
-        VecMoteur m = ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
+        bool avent = scene == "avent";      // EYZI_JOUR : le jour du calendrier (24 par défaut) ; EYZI_OUVERTES : les cases déjà ouvertes (« 1,2,3 »)
+        VecMoteur m = avent ? new AventMoteur(graine) : ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
         // Patatou : ce que l'enfant choisit, écrit à l'avance (l'instant, la zone)
         var choix = new List<KeyValuePair<double, string>>();
         if (patate) foreach (var c in "1.6 c:0|4.0 c:1|6.4 c:0|11.0 f:3|12.2 c:3|14.5 f:4|15.6 c:7|18.0 f:5|19.0 c:0|21.5 f:6|22.5 c:0|25.0 photo|28.0 surprise|33.5 photo|36.5 f:3|37.5 c:10|40 f:0|41 c:4|43 nu".Split('|'))
@@ -42,7 +43,13 @@ static class Banc
         var journal = new StringBuilder();
         double t = 0;
         m.Dit = s => { journal.AppendLine(t.ToString("0.00", Inv) + "  VOIX  " + s); voixJusqua = t + 0.5 + s.Length * 0.055; };
-        if (patate || corps || panier || fil || gouter || train || maison || valise || lit || ordre) m.VoixOccupee = () => t < voixJusqua;
+        if (patate || corps || panier || fil || gouter || train || maison || valise || lit || ordre || avent) m.VoixOccupee = () => t < voixJusqua;
+        if (m is AventMoteur am)
+        {
+            var deja = new List<int>(); foreach (var v in (Environment.GetEnvironmentVariable("EYZI_OUVERTES") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) deja.Add(int.Parse(v));
+            am.Prepare(int.Parse(Environment.GetEnvironmentVariable("EYZI_JOUR") ?? "24"), deja);
+            am.Demande = s => journal.AppendLine(t.ToString("0.00", Inv) + "  DEMANDE " + s);
+        }
         double pose = 0; bool trompe = false;
         // EYZI_DOIGT=1 : les jeux qui suivent le pointeur (jet d'eau, pêche, chamboule-tout) sont joués au doigt
         bool doigt = Environment.GetEnvironmentVariable("EYZI_DOIGT") == "1"; double tape = 0.8; double poseX = 0, poseY = 0, poseJusqua = -1;
@@ -187,6 +194,17 @@ static class Banc
                 while (choix.Count > 0 && choix[0].Key <= t) { m.Appuie(choix[0].Value); journal.AppendLine(t.ToString("0.00", Inv) + "  CHOIX " + choix[0].Value); choix.RemoveAt(0); }
                 if (choix.Count > 0 && choix[0].Key - t < 0.9) { var z = m.Zones.Find(q => q.Id == choix[0].Value); if (z != null) { vx = z.X + z.L / 2; vy = z.Y + z.H / 2; } }
                 gx += (vx - gx) * 0.2; gy += (vy - gy) * 0.2;
+                m.Regard(gx, gy);
+            }
+            else if (avent)
+            {
+                // le regard va sur la case à ouvrir, la choisit, puis regarde la surprise s'animer dans la boule
+                if (m.ProchaineCible(out double ax, out double ay))
+                {
+                    gx += (ax - gx) * 0.14; gy += (ay - gy) * 0.14; pose += 1 / 30.0;
+                    if (pose > 1.2) { var z = m.Zones.Find(q => gx >= q.X && gx <= q.X + q.L && gy >= q.Y && gy <= q.Y + q.H); if (z != null && z.Id != "bulle") { m.Appuie(z.Id); journal.AppendLine(t.ToString("0.00", Inv) + "  CHOIX " + z.Id); } pose = 0; }
+                }
+                else { pose = 0; gx += (800 + 420 * Math.Sin(t * 0.5) - gx) * 0.04; gy += (430 + 220 * Math.Sin(t * 0.8) - gy) * 0.04; }
                 m.Regard(gx, gy);
             }
             else if (corps || panier || fil || gouter || train || maison || valise || lit || ordre)

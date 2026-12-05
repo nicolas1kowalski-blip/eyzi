@@ -80,6 +80,8 @@ namespace MesPremiersJeux.Games
         public virtual int EtatDesZones => 0;
         /// <summary>L'enfant a choisi une zone (au regard, au doigt ou à la souris).</summary>
         public virtual void Appuie(string id) { }
+        /// <summary>La zone a été tenue appuyée longtemps (un doigt ou une souris : le geste d'un adulte — le regard, lui, ne fait que des appuis brefs).</summary>
+        public virtual void AppuieLong(string id) { Appuie(id); }
 
         /// <summary>Le temps de fixation réglé pour l'enfant, en secondes : un jeu qui fait attendre le regard (le poisson qui mord) attend ce temps-là.</summary>
         public double Fixation = 0.9;

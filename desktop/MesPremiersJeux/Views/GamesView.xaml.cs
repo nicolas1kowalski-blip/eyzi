@@ -109,6 +109,13 @@ namespace MesPremiersJeux.Views
                 tile.Click += (s, e) => OpenTheme(theme);
                 Cats.Children.Add(tile);
             }
+            // 🎄 Le calendrier de l'Avent, le temps de la saison (du 24 novembre au 6 janvier) : il s'ouvre directement.
+            if (AventGame.EnSaison(DateTime.Now))
+            {
+                var avent = MenuKit.ThemeTile("🎄", "Calendrier de l'Avent", Color.FromRgb(0xE2, 0xF3, 0xE8), "🎁  ⭐  ☃️");
+                avent.Click += (s, e) => Play(c => new AventGame(c));
+                Cats.Children.Insert(0, avent);
+            }
             // Le coloriage et la musique ont déménagé dans le monde Créer (version 233).
             // 📺 La télé de la maison (si elle est réglée).
             _tvTile = MenuKit.ThemeTile("📺", "La télé", Color.FromRgb(0xE6, 0xEE, 0xFF), "🔊  ⏯  ▶️");

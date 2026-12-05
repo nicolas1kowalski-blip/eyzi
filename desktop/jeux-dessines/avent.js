@@ -312,9 +312,9 @@ const SCENES = {
     { n: 'chalet_a', s: 'm_chalet_biscuits', x: 286, y: 726, e: .92 }, { n: 'chalet_b', s: 'm_chalet_chocolat', x: 1078, y: 730, e: .92 }, { n: 'chalet_c', s: 'm_chalet_jouets', x: 1300, y: 742, e: .96 },
     { n: 'manege', s: 'm_manege_socle', x: 538, y: 760, e: .9 }, { n: 'manege_toit', s: 'm_manege_toit', x: 538, y: 760, e: .9 },
     { n: 'patinoire', s: 'v_patinoire', x: 0, y: 0 },
-    { n: 'boite_noel', s: 'm_boite_noel', x: 930, y: 836, e: 1 }, { n: 'lampe_c', s: 'm_lampadaire', x: 1500, y: 800, e: 1 },
-    { n: 'garde_a', s: 'm_casse_noisette', x: 426, y: 890, e: .8 }, { n: 'garde_b', s: 'm_casse_noisette', x: 668, y: 892, e: .8 },
-    { n: 'sucre_a', s: 'm_sucre', x: 366, y: 894, e: .8 }, { n: 'sucre_b', s: 'm_sucre', x: 716, y: 896, e: .8 },
+    { n: 'boite_noel', s: 'm_boite_noel', x: 930, y: 836, e: 1 }, { n: 'lampe_c', s: 'm_lampadaire', x: 1452, y: 716, e: .85 },
+    { n: 'garde_a', s: 'm_casse_noisette', x: 452, y: 890, e: .8 }, { n: 'garde_b', s: 'm_casse_noisette', x: 668, y: 892, e: .8 },
+    { n: 'sucre_a', s: 'm_sucre', x: 496, y: 896, e: .7 }, { n: 'sucre_b', s: 'm_sucre', x: 600, y: 898, e: .7 },
     { n: 'sapin_f', s: 'sapinet', x: 1568, y: 880, e: 1.7 }, { n: 'sapin_f_l', s: 'sapinet_lumieres', x: 1568, y: 880, e: 1.7 },
     { n: 'sapin_g', s: 'sapinet', x: 36, y: 896, e: 1.5 }, { n: 'sapin_g_l', s: 'sapinet_lumieres', x: 36, y: 896, e: 1.5 },
   ],
@@ -323,13 +323,19 @@ const CIELS = { village: ['#050822', '#33469A', '#BFD0F2', 0] };
 const LISTES = {
   // les cases : le jour, sa place dans le village (le centre de la surprise) et la taille de la surprise une fois ouverte
   cases: [
-    [1, 250, 115, .62], [2, 470, 752, .62], [3, 820, 400, 1], [4, 1060, 790, .6], [5, 662, 538, .5], [6, 322, 636, .5],
-    [7, 1510, 690, .62], [8, 440, 400, .36], [9, 1440, 455, .6], [10, 1235, 528, .34], [11, 640, 800, .6], [12, 705, 670, .5],
-    [13, 250, 800, .66], [14, 1340, 806, .6], [15, 900, 742, .62], [16, 1170, 708, .6], [17, 206, 526, .34], [18, 994, 526, .34],
-    [19, 500, 616, .5], [20, 62, 540, .6], [21, 620, 95, 1], [22, 960, 130, 1], [23, 110, 700, .62], [24, 1330, 150, 1],
+    [1, 560, 300, 1], [2, 1190, 850, .58], [3, 820, 330, 1], [4, 930, 772, .5, 939.5, 741, .952], [5, 286, 648, 1, 286, 611, 1.15], [6, 668, 806, 1, 696, 851, .34],
+    [7, 1500, 800, .6], [8, 400, 404, .34], [9, 1520, 440, .55], [10, 1420, 536, .34], [11, 538, 640, 1], [12, 1300, 664, .5, 1344, 676, .3],
+    [13, 250, 818, .62], [14, 1370, 850, .55], [15, 820, 650, 1], [16, 1215, 392, 1], [17, 166, 526, .34], [18, 964, 526, .34],
+    [19, 1078, 655, 1, 1126, 662, .26], [20, 56, 610, .55], [21, 700, 90, 1], [22, 1000, 120, 1], [23, 1050, 850, .55], [24, 1330, 150, 1],
   ],
+  // les ampoules du fil des illuminations (dans le carré de la surprise)
+  guirlande: [...Array(9)].map((_, i) => { const t = (i + .5) / 9, u = t < .5 ? t * 2 : t * 2 - 1, [x0, x1, x2, y0, y1, y2] = t < .5 ? [-112, -56, 0, -58, 6, -34] : [0, 56, 112, -34, 6, -58]; return [r1((1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * x1 + u * u * x2), r1((1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * y1 + u * u * y2 + 10)]; }),
   sapin: [[820, 704]],
   boules: boules,
   couleurs: [['#F2473C'], ['#FFD24D'], ['#48A0F8'], ['#3DBA62'], ['#FF8A2E'], ['#B58CFF'], ['#FF7AB8'], ['#5EE0E0']],
 };
+// deux cases ne doivent jamais se gêner : au moins 135 entre deux centres
+for (const a of LISTES.cases) for (const b of LISTES.cases)
+  if (a[0] < b[0] && Math.hypot(a[1] - b[1], a[2] - b[2]) < 135) throw new Error(`les cases ${a[0]} et ${b[0]} sont trop proches (${Math.round(Math.hypot(a[1] - b[1], a[2] - b[2]))})`);
+
 module.exports = { S, SCENES, CIELS, LISTES };

@@ -101,6 +101,7 @@ namespace MesPremiersJeux.Games
                     case "boite": SoundFx.Can(n); break;
                     case "choc": SoundFx.CanHit(); break;
                     case "lancer": SoundFx.Whoosh(); break;
+                    case "oiseau": SoundFx.BirdChirp(n); break;
                     case "note": SoundFx.PlayNote(n); break;
                     default: SoundFx.PopSound(); break;
                 }
@@ -320,7 +321,15 @@ namespace MesPremiersJeux.Games
                 {
                     string id = z.Id;
                     var b = new Button { Width = z.L, Height = z.H, Template = BoutonInvisible, Focusable = false, Cursor = System.Windows.Input.Cursors.Hand };
-                    b.Click += (s, e) => { if (!GameControl.Paused) _moteur.Appuie(id); };
+                    // un appui tenu plus d'une seconde et demie : le geste d'un adulte (le regard ne fait que des appuis brefs)
+                    double appuye = -1;
+                    b.PreviewMouseLeftButtonDown += (s, e) => { appuye = _montre.Elapsed.TotalSeconds; };
+                    b.Click += (s, e) =>
+                    {
+                        if (GameControl.Paused) return;
+                        bool tenu = appuye >= 0 && _montre.Elapsed.TotalSeconds - appuye > 1.5; appuye = -1;
+                        if (tenu) _moteur.AppuieLong(id); else _moteur.Appuie(id);
+                    };
                     Canvas.SetLeft(b, z.X); Canvas.SetTop(b, z.Y);
                     _boutons.Children.Add(b);
                 }
@@ -407,6 +416,9 @@ namespace MesPremiersJeux.Games
         private Canvas DessineDessin(VecObjet o)
         {
             var c = new Canvas();
+            // Un très grand dessin (un décor de plusieurs centaines de formes) est peint une fois pour toutes dans une
+            // image que la carte graphique garde : il ne coûte plus rien aux images suivantes.
+            if (_moteur.Dessins[o.Dessin].Length > 150) c.CacheMode = new BitmapCache { RenderAtScale = 2, SnapsToDevicePixels = true };
             foreach (var f in _moteur.Dessins[o.Dessin])
             {
                 var p = new Path { Data = Trace(f.D), StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
