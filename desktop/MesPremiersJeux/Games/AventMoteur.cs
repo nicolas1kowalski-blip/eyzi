@@ -56,8 +56,8 @@ namespace MesPremiersJeux.Games
 
         // ── le décor vivant ──
         private readonly Dictionary<string, VecObjet> _decor = new Dictionary<string, VecObjet>();
-        private readonly VecObjet[] _boulesSapin = new VecObjet[24], _chevaux = new VecObjet[4], _nacelles = new VecObjet[12], _train = new VecObjet[3], _aurore = new VecObjet[3], _filantes = new VecObjet[3], _cadeaux = new VecObjet[3], _lumSapin = new VecObjet[10];
-        private VecObjet _guirlandeSapin, _cime, _cimeLueur, _traineau, _voile, _bulle;
+        private readonly VecObjet[] _boulesSapin = new VecObjet[24], _chevaux = new VecObjet[4], _nacelles = new VecObjet[12], _train = new VecObjet[3], _aurore = new VecObjet[3], _filantes = new VecObjet[3], _cadeaux = new VecObjet[3], _lumSapin = new VecObjet[10], _attelage = new VecObjet[9];
+        private VecObjet _guirlandeSapin, _cime, _cimeLueur, _voile, _bulle;
         private double _sx, _sy, _mx, _my, _me, _rox, _roy, _angleRoue, _angleManege, _angleTrain;
         private sealed class Flocon { public VecObjet O; public double X, Y, V, Phase, Taille; }
         private readonly List<Flocon> _flocons = new List<Flocon>();
@@ -122,7 +122,7 @@ namespace MesPremiersJeux.Games
             s[21] = Air(.15, .75, "note", 4, 7, 9);
             s[22] = Air(.15, .75, "note", 9, 11, 12);
             s[23] = new[] { (.12, "note", 4), (.22, "note", 4), (.32, "note", 4), (.79, "pop", 0), (.84, "pop", 0), (.89, "pop", 0), (.94, "pop", 0) };
-            s[24] = new[] { (.1, "lancer", 0), (.38, "pop", 0), (.52, "pop", 0), (.66, "pop", 0), (.9, "note", 7), (.95, "note", 9), (.99, "note", 11) };
+            s[24] = new[] { (.06, "lancer", 0), (.14, "note", 9), (.2, "note", 9), (.26, "note", 9), (.42, "pop", 0), (.56, "pop", 0), (.7, "pop", 0), (.9, "note", 7), (.95, "note", 9), (.99, "note", 11) };
             return s;
         }
 
@@ -144,7 +144,7 @@ namespace MesPremiersJeux.Games
                 var o = new VecObjet { Genre = VecGenre.Dessin, Dessin = p.Dessin }.En(p.X, p.Y, p.E, p.R);
                 _decor[p.Nom] = o;
                 if (p.Nom == "ciel") { Ciel.Ajoute(o); string[] c = { "#5EF0A0", "#5EE0E0", "#B58CFF" }; for (int i = 0; i < 3; i++) { _aurore[i] = Pose(Ciel, "a_aurore", 300 + i * 330, 170 + (i % 2) * 40, 4.2, "c", c[i]); _aurore[i].Op = 0; } }
-                else if (p.Nom == "lune") { Ciel.Ajoute(o); for (int i = 0; i < 3; i++) { _filantes[i] = Pose(Ciel, "a_filante", 0, 0, 2.1); _filantes[i].Op = 0; } _traineau = Pose(Ciel, "a_traineau", -300, 200, 1.1); _traineau.Op = 0; }
+                else if (p.Nom == "lune") { Ciel.Ajoute(o); for (int i = 0; i < 3; i++) { _filantes[i] = Pose(Ciel, "a_filante", 0, 0, 2.1); _filantes[i].Op = 0; } for (int i = 0; i < 9; i++) { _attelage[i] = Pose(Ciel, PiecesAttelage[i], -300, 200, 1); _attelage[i].Op = 0; } }
                 else
                 {
                     Decor.Ajoute(o);
@@ -472,8 +472,16 @@ namespace MesPremiersJeux.Games
             // 24. le traîneau passe devant la lune ; les cadeaux sont au pied du sapin
             {
                 double cycle = (t / 15 + _coup[24]) % 1, u = cycle / .5;
-                if (_vie[24] > 0 && u <= 1) { _traineau.X = -240 + 2080 * u; _traineau.Y = 250 - 130 * Math.Sin(Math.PI * u); _traineau.R = -10 * Math.Cos(Math.PI * u); _traineau.Op = _vie[24]; }
-                else _traineau.Op = 0;
+                bool vole = _vie[24] > 0 && u <= 1;
+                double tx = -260 + 2140 * u, ty = 340 - 110 * Math.Sin(Math.PI * u), tr = -10 * Math.Cos(Math.PI * u), rad = tr * Math.PI / 180, co = Math.Cos(rad), si = Math.Sin(rad);
+                const double te = .7;
+                for (int i = 0; i < 9; i++)
+                {
+                    Attelage(i, t, 1, out double dx, out double dy, out double ke, out double dr, out double op);
+                    var o = _attelage[i]; o.X = tx + (dx * co - dy * si) * te; o.Y = ty + (dx * si + dy * co) * te; o.E = te * ke; o.R = tr + dr; o.Op = vole ? op * _vie[24] : 0;
+                }
+                // la poussière d'étoiles derrière le traîneau
+                if (vole && Hasard() < dt * 9) _etoiles.Lance(tx - 80 * te + Entre(-10, 10), ty - 20 * te + Entre(-14, 14), Entre(-90, -30), Entre(-20, 30), 30, Entre(.7, 1.2), Entre(.35, .7), 0, Entre(-200, 200));
                 for (int i = 0; i < 3; i++) _cadeaux[i].Op = _vie[24];
             }
             // la fumée de la boulangerie
@@ -483,6 +491,22 @@ namespace MesPremiersJeux.Games
         // ------------------------------------------------------------------
         //  Les vingt-quatre surprises : leurs pièces
         // ------------------------------------------------------------------
+        // ── l'attelage du Père Noël : ses pièces, de la plus lointaine à la plus proche ──
+        private static readonly string[] PiecesAttelage = { "a_renne_vol_a", "a_renne_vol_b", "a_renes", "a_renne_vol_a", "a_renne_vol_b", "a_traineau_fond", "a_pere_noel", "a_traineau", "a_pere_noel_bras" };
+        /// <summary>La place d'une pièce de l'attelage dans le repère du traîneau : les rennes galopent (deux poses qui alternent), le Père Noël salue.</summary>
+        private static void Attelage(int i, double t, double salut, out double dx, out double dy, out double ke, out double dr, out double op)
+        {
+            dx = 0; dy = 0; ke = 1; dr = 0; op = 1;
+            double galop = t * 7; bool tendu = Math.Sin(galop) > 0;
+            switch (i)
+            {
+                case 0: case 1: dx = 194; dy = -102 + 4 * Math.Sin(galop * .5 + 1.5); ke = .64; dr = 5 * Math.Sin(galop * .5 + 1.5); op = (i == 0) == tendu ? 0 : 1; break;
+                case 3: case 4: dx = 166; dy = -86 + 4 * Math.Sin(galop * .5); ke = .7; dr = 5 * Math.Sin(galop * .5); op = (i == 3) == tendu ? 1 : 0; break;
+                case 6: dy = -1.6 * Math.Abs(Math.Sin(t * 2.4)); break;
+                case 8: dx = -26; dy = -106 - 1.6 * Math.Abs(Math.Sin(t * 2.4)); dr = 6 + 17 * Math.Sin(t * 5.5) * salut; break;
+            }
+        }
+
         /// <summary>La taille d'une surprise dans la grande boule.</summary>
         private static double Echelle(int j) => j == 2 || j == 6 ? 1.75 : j == 24 ? 1.5 : j == 10 || j == 17 || j == 18 ? 1.55 : j == 19 ? 1.8 : j == 4 || j == 5 || j == 11 || j == 14 || j == 16 || j == 20 ? 1.9 : j == 15 ? 2 : 2.1;
         private const double EchelleFond = 2.2;
@@ -567,8 +591,9 @@ namespace MesPremiersJeux.Games
                 case 22: f("f_village"); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); break;
                 case 23: f("f_foret"); p("a_renne", 0, 80, .85); p("a_renne_tete", 0, 0, .85); p("a_carotte", 74, 64, .9); break;
                 default:
-                    f("f_village"); p("v_lune", 30, -24, .9); p("a_traineau", 0, 0, .8);
-                    p("a_parachute", 0, 0, 1, 0, "c", "#F2473C", "p", "#3DBA62"); p("a_parachute", 0, 0, 1, 0, "c", "#48A0F8", "p", "#FFD24D"); p("a_parachute", 0, 0, 1, 0, "c", "#3DBA62", "p", "#F2473C");
+                    f("f_village"); p("v_lune", 40, -30, .9);
+                    foreach (string piece in PiecesAttelage) p(piece);
+                    p("a_parachute", 0, 0, .8, 0, "c", "#F2473C", "p", "#3DBA62"); p("a_parachute", 0, 0, .8, 0, "c", "#48A0F8", "p", "#FFD24D"); p("a_parachute", 0, 0, .8, 0, "c", "#3DBA62", "p", "#F2473C");
                     break;
             }
             return s;
@@ -804,12 +829,24 @@ namespace MesPremiersJeux.Games
                     }
                 default:
                     {
-                        double a = p < 1 ? Ap(p, .1, .62) : (t % 6) / 3.2, u = Borne(a);
-                        var tr = q[1]; tr.x = -290 + 580 * u; tr.y = 30 - 86 * Math.Sin(Math.PI * u); tr.r = -12 * Math.Cos(Math.PI * u); tr.op = a > 0 && a < 1 ? 1 : 0;
+                        // le traîneau arrive du fond du ciel et vient planer devant la lune ; le Père Noël salue
+                        double a = p < 1 ? Sortant(Ap(p, .04, .32)) : 1, entree = Ap(p, .04, .1);
+                        double x = -32 - 60 * (1 - a) + 3 * Math.Sin(t * .9), y = 80 + 30 * (1 - a) + 4 * Math.Sin(t * 1.6), e = .77 * (.5 + .5 * a), r = -8 - 12 * (1 - a) + 2 * Math.Sin(t * 1.3);
+                        double rad = r * Math.PI / 180, co = Math.Cos(rad), si = Math.Sin(rad);
+                        for (int i = 0; i < 9; i++)
+                        {
+                            Attelage(i, t, .5 + .5 * a + coup, out double dx, out double dy, out double ke, out double dr, out double op);
+                            var z = q[1 + i]; z.x = x + (dx * co - dy * si) * e; z.y = y + (dx * si + dy * co) * e; z.e = e * ke; z.r = r + dr; z.op = op * entree;
+                        }
+                        // la poussière d'étoiles derrière les patins
+                        if (grand && entree > 0 && Hasard() < dt * 9) _etoiles.Lance(s.X + (x - 100 * e) * s.E + Entre(-12, 12), s.Y + (y - 16 * e) * s.E + Entre(-16, 16), Entre(-110, -40), Entre(-20, 40), 40, Entre(.7, 1.2), Entre(.4, .8), 0, Entre(-200, 200));
+                        // trois cadeaux descendent en parachute et se posent dans la neige
                         for (int i = 0; i < 3; i++)
                         {
-                            double depart = .32 + i * .16, v = p < 1 ? Ap(p, .1 + depart * .62, .3) : Borne((a - depart) / .5); var c = q[2 + i];
-                            c.x = -290 + 580 * depart + 16 * Math.Sin(t * 2 + i); c.y = 30 - 86 * Math.Sin(Math.PI * depart) + 30 + (i == 1 ? 118 : 84) * v; c.r = 10 * Math.Sin(t * 2.4 + i); c.op = v > 0 && v < 1 ? 1 : v >= 1 && p >= 1 ? 0 : v > 0 ? 1 : 0;
+                            double v = p < 1 ? Ap(p, .42 + i * .14, .26) : 1; var c = q[10 + i];
+                            double xe = i == 0 ? -70 : i == 1 ? 24 : 102, ye = i == 0 ? 96 : i == 1 ? 116 : 84, balance = Math.Sin(Math.PI * v);
+                            c.x = Mel(x - 50 + 46 * i, xe, Doux(v)) + 9 * Math.Sin(t * 2.2 + i) * balance; c.y = Mel(y - 34, ye, v); c.e *= .35 + .65 * Borne(v * 3);
+                            c.r = 12 * Math.Sin(t * 2.2 + i + 1) * balance; c.op = v > 0 ? 1 : 0;
                         }
                         break;
                     }

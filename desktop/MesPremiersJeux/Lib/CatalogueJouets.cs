@@ -52,6 +52,27 @@ namespace MesPremiersJeux.Lib
             catch { return new List<string>(); }
         }
 
+        /// <summary>Si la famille n'a encore aucun jouet détouré, cherche un lot tout prêt (« Catalogue-jouets….zip ») dans les
+        /// Téléchargements, sur le Bureau ou dans les Documents, et l'installe : il suffit d'avoir téléchargé le fichier sur la tablette.</summary>
+        public static bool ImporteLotTelecharge()
+        {
+            try
+            {
+                if (Jouets().Count > 0) return false;
+                string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                var dossiers = new[] { Path.Combine(profil, "Downloads"), Path.Combine(profil, "Téléchargements"), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+                foreach (var d in dossiers.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    var zip = Directory.GetFiles(d, "Catalogue-jouets*.zip").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+                    if (zip == null) continue;
+                    Log.Write("catalogue", "Lot trouvé : " + zip);
+                    if (UserContent.ImportZip(zip) && Jouets().Count > 0) return true;
+                }
+            }
+            catch (Exception ex) { Log.Write("catalogue", "Lot téléchargé : " + ex.Message); }
+            return false;
+        }
+
         /// <summary>Les PDF du dossier qui n'ont pas encore été découpés en pages.</summary>
         public static List<string> PdfADecouper()
         {

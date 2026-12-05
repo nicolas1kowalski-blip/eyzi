@@ -132,6 +132,7 @@ namespace MesPremiersJeux.Games
         private void MontreCatalogue()
         {
             Efface();
+            CatalogueJouets.ImporteLotTelecharge();      // un lot de jouets tout prêt, simplement téléchargé sur la tablette
             var aFaire = CatalogueJouets.PdfADecouper();
             if (aFaire.Count > 0)
             {
