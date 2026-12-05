@@ -33,11 +33,23 @@ namespace MesPremiersJeux.Lib
             {
                 if (!Directory.Exists(Dir)) return l;
                 l.AddRange(Directory.GetFiles(Dir).Where(EstImage).OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
-                foreach (var d in Directory.GetDirectories(Dir).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                foreach (var d in Directory.GetDirectories(Dir).Where(d => !string.Equals(Path.GetFileName(d), "Jouets", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                     l.AddRange(Directory.GetFiles(d).Where(EstImage).OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
             }
             catch (Exception ex) { Log.Write("catalogue", "Lecture : " + ex.Message); }
             return l;
+        }
+
+        /// <summary>Les jouets déjà détourés (dossier « Catalogue\Jouets » : une image par jouet). S'il y en a, la lettre
+        /// les montre six par six, au lieu des pages entières du catalogue.</summary>
+        public static List<string> Jouets()
+        {
+            try
+            {
+                var d = Path.Combine(Dir, "Jouets");
+                return Directory.Exists(d) ? Directory.GetFiles(d).Where(EstImage).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList() : new List<string>();
+            }
+            catch { return new List<string>(); }
         }
 
         /// <summary>Les PDF du dossier qui n'ont pas encore été découpés en pages.</summary>
@@ -60,6 +72,7 @@ namespace MesPremiersJeux.Lib
                 foreach (var f in fichiers)
                 {
                     string ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (ext == ".zip") { UserContent.ImportZip(f); continue; }      // un lot tout prêt (Catalogue\Jouets\…)
                     if (!EstImage(f) && ext != ".pdf") continue;
                     var dest = Path.Combine(Dir, Path.GetFileName(f));
                     if (!string.Equals(Path.GetFullPath(f), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase)) File.Copy(f, dest, true);
@@ -122,14 +135,14 @@ namespace MesPremiersJeux.Lib
         }
 
         /// <summary>Charge une page (réduite à 1400 points de large au plus), prête à être affichée et découpée.</summary>
-        public static BitmapSource Charge(string chemin)
+        public static BitmapSource Charge(string chemin, int largeur = 1400)
         {
             try
             {
                 var b = new BitmapImage();
                 b.BeginInit();
                 b.CacheOption = BitmapCacheOption.OnLoad;
-                b.DecodePixelWidth = 1400;
+                if (largeur > 0) b.DecodePixelWidth = largeur;
                 b.UriSource = new Uri(chemin);
                 b.EndInit();
                 b.Freeze();

@@ -38,7 +38,9 @@ namespace MesPremiersJeux.Games
         private readonly List<Voeu> _voeux = new List<Voeu>();
         private readonly string[] _mots = new string[3];
         private readonly string _prenom;
-        private List<string> _pages = new List<string>();
+        private List<string> _pages = new List<string>(), _jouets = new List<string>();
+        /// <summary>Le nombre de pages à feuilleter : six jouets détourés par page, ou les pages du catalogue.</summary>
+        private int NbPages => _jouets.Count > 0 ? (_jouets.Count + 5) / 6 : _pages.Count;
         private int _numero;
         private BitmapSource _image;
         private FrameworkElement _papier, _voile;
@@ -118,7 +120,7 @@ namespace MesPremiersJeux.Games
         private FrameworkElement VueDuVoeu(Voeu v, double taille)
         {
             FrameworkElement dedans = v.Image != null
-                ? (FrameworkElement)new Image { Source = v.Image, Width = taille, Height = taille, Stretch = Stretch.UniformToFill }
+                ? (FrameworkElement)new Image { Source = v.Image, Width = taille, Height = taille, Stretch = Stretch.Uniform }
                 : new Viewbox { Width = taille, Height = taille, Child = Art.ForEmoji(v.Emoji, 120) };
             return new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(8), Margin = new Thickness(8), Child = dedans,
                 Effect = null, RenderTransformOrigin = new Point(.5, .5) };
@@ -140,8 +142,9 @@ namespace MesPremiersJeux.Games
                                   n => Dispatcher.BeginInvoke(new Action(MontreCatalogue)));
                 return;
             }
-            _pages = CatalogueJouets.Pages();
-            if (_numero >= _pages.Count) _numero = 0;
+            _jouets = CatalogueJouets.Jouets();
+            _pages = _jouets.Count > 0 ? new List<string>() : CatalogueJouets.Pages();
+            if (_numero >= NbPages) _numero = 0;
 
             var grille = new Grid();
             grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1120) });
@@ -157,7 +160,7 @@ namespace MesPremiersJeux.Games
             foreach (var v in _voeux) liste.Children.Add(VueDuVoeu(v, 108));
             droite.Children.Add(liste);
 
-            if (_pages.Count > 0)
+            if (NbPages > 0)
             {
                 var tourne = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
                 tourne.Children.Add(Bouton("⬅️", "Avant", 200, 170, () => Tourne(-1)));
@@ -167,17 +170,36 @@ namespace MesPremiersJeux.Games
                 bas.Children.Add(Bouton("⏩", "Plus loin", 200, 170, () => Tourne(5)));
                 if (_voeux.Count > 0) bas.Children.Add(Bouton("✅", "J'ai fini", 200, 170, () => Mots(0)));
                 droite.Children.Add(bas);
-                droite.Children.Add(Texte("Page " + (_numero + 1) + " sur " + _pages.Count, 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+                droite.Children.Add(Texte("Page " + (_numero + 1) + " sur " + NbPages, 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
             }
             else if (_voeux.Count > 0) droite.Children.Add(Bouton("✅", "J'ai fini", 300, 190, () => Mots(0)));
 
             // pour l'adulte seulement (appui au doigt ou à la souris, jamais le regard) : ajouter un catalogue
-            var ajoute = new Button { Content = "📄 Ajouter un catalogue (PDF ou photos)", FontSize = 18, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, Opacity = .8 };
+            var ajoute = new Button { Content = "📄 Ajouter un catalogue (PDF, photos, ou lot de jouets .zip)", FontSize = 18, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, Opacity = .8 };
             GazeTargets.SetParentOnly(ajoute, true);
             ajoute.Click += (s, e) => AjouteUnCatalogue();
             droite.Children.Add(ajoute);
 
-            // à gauche : la page du catalogue (ou, sans catalogue, des jouets dessinés)
+            // à gauche : six jouets détourés, ou la page du catalogue (ou, sans catalogue, des jouets dessinés)
+            if (_jouets.Count > 0)
+            {
+                var cartes = new UniformGrid { Columns = 3, Rows = 2, Margin = new Thickness(20, 14, 10, 14) };
+                for (int k = _numero * 6; k < Math.Min(_jouets.Count, _numero * 6 + 6); k++)
+                {
+                    var image = CatalogueJouets.Charge(_jouets[k], 0);
+                    if (image == null) continue;
+                    var carte = new Button
+                    {
+                        Style = (Style)Application.Current.Resources["MenuTile"], Margin = new Thickness(10), Background = Brushes.White,
+                        Content = new Image { Source = image, Stretch = Stretch.Uniform, Margin = new Thickness(14) },
+                    };
+                    carte.Click += (s, e) => { SoundFx.PopSound(); DemandeSiVeut(image, null); };
+                    cartes.Children.Add(carte);
+                }
+                grille.Children.Add(cartes);
+                Speech.Say(_voeux.Count == 0 ? "Voici les jouets ! Regarde celui que tu voudrais." : "Encore un ? Ou alors regarde : j'ai fini.");
+                return;
+            }
             if (_pages.Count == 0)
             {
                 var jouets = new UniformGrid { Columns = 4, Margin = new Thickness(20), VerticalAlignment = VerticalAlignment.Center };
@@ -207,8 +229,8 @@ namespace MesPremiersJeux.Games
 
         private void Tourne(int pas)
         {
-            if (_pages.Count == 0) return;
-            _numero = ((_numero + pas) % _pages.Count + _pages.Count) % _pages.Count;
+            if (NbPages == 0) return;
+            _numero = ((_numero + pas) % NbPages + NbPages) % NbPages;
             MontreCatalogue();
         }
 
@@ -217,7 +239,7 @@ namespace MesPremiersJeux.Games
             GazeGate.Push();
             try
             {
-                var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Le catalogue de jouets (PDF ou images)", Filter = "Catalogue|*.pdf;*.jpg;*.jpeg;*.png;*.bmp", Multiselect = true };
+                var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Le catalogue de jouets (PDF, images, ou lot de jouets .zip)", Filter = "Catalogue|*.pdf;*.jpg;*.jpeg;*.png;*.bmp;*.zip", Multiselect = true };
                 if (dlg.ShowDialog() == true) { CatalogueJouets.Ajoute(dlg.FileNames); _numero = 0; MontreCatalogue(); }
             }
             catch (Exception ex) { Log.Write("lettre", "Ajout d'un catalogue : " + ex.Message); }
@@ -235,18 +257,24 @@ namespace MesPremiersJeux.Games
             try { morceau = new CroppedBitmap(_image, new Int32Rect(x, y, cote, cote)); morceau.Freeze(); }
             catch (Exception ex) { Log.Write("lettre", "Découpage : " + ex.Message); return; }
 
+            DemandeSiVeut(morceau, grand ? (Action)null : () => Propose(u, v, true));
+        }
+
+        /// <summary>« Tu veux ça ? » : le jouet en grand, et Oui, Non (et « Plus grand » pour un découpage dans une page).</summary>
+        private void DemandeSiVeut(BitmapSource morceau, Action plusGrand)
+        {
             var voile = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x08, 0x0C, 0x30)) };
             var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
             voile.Children.Add(colonne);
             colonne.Children.Add(Texte("✂️ Tu veux ça ?", 46));
             var photo = new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(12), CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 12, 0, 12), HorizontalAlignment = HorizontalAlignment.Center,
-                RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(-3), Child = new Image { Source = morceau, Width = 470, Height = 470 } };
+                RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(-3), Child = new Image { Source = morceau, Width = 470, Height = 470, Stretch = Stretch.Uniform } };
             colonne.Children.Add(photo);
             var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-            // tant que la question est posée, le regard ne vise que ses trois boutons
+            // tant que la question est posée, le regard ne vise que ses boutons
             void Ferme() { _scene.Children.Remove(voile); if (ReferenceEquals(GazeTargets.ModalRoot, voile)) GazeTargets.ModalRoot = null; }
             choix.Children.Add(Bouton("❌", "Non", 230, 190, Ferme));
-            if (!grand) choix.Children.Add(Bouton("🔍", "Plus grand", 230, 190, () => { Ferme(); Propose(u, v, true); }));
+            if (plusGrand != null) choix.Children.Add(Bouton("🔍", "Plus grand", 230, 190, () => { Ferme(); plusGrand(); }));
             choix.Children.Add(Bouton("💚", "Oui, je le veux !", 300, 190, () => { Ferme(); Ajoute(new Voeu { Image = morceau }, null); }));
             colonne.Children.Add(choix);
             _scene.Children.Add(voile);

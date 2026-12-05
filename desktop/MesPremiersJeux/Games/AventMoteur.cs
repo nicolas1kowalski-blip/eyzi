@@ -255,12 +255,12 @@ namespace MesPremiersJeux.Games
             _ouvert = true; _rappel = 5;
             int n = ProchaineCase();
             if (Jour == 0) Dit("Le calendrier de l'Avent commence le premier décembre.");
-            else if (n > 0) Dit(n == Jour ? "Voici le village de Noël ! Regarde la case qui brille." : "Voici le village de Noël ! Regarde la case numéro " + n + ".");
+            else if (n > 0) Dit(n == Jour ? "Voici le village de Noël ! Aujourd'hui, c'est la case numéro " + n + " : regarde, elle brille !" : "Voici le village de Noël ! Regarde la case numéro " + n + ".");
             else Dit(Jour >= 24 ? "Joyeux Noël !" : "Toutes les cases d'aujourd'hui sont ouvertes. À demain pour une nouvelle surprise !");
         }
 
-        /// <summary>La plus petite case qu'on peut ouvrir (0 : aucune).</summary>
-        private int ProchaineCase() { for (int j = 1; j <= Jour; j++) if (!_ouverte[j]) return j; return 0; }
+        /// <summary>La case à ouvrir : celle du jour si elle est encore fermée, sinon la plus petite des jours passés (0 : aucune).</summary>
+        private int ProchaineCase() { if (Jour >= 1 && !_ouverte[Jour]) return Jour; for (int j = 1; j <= Jour; j++) if (!_ouverte[j]) return j; return 0; }
 
         private void RefaitZones()
         {
@@ -340,13 +340,15 @@ namespace MesPremiersJeux.Games
                 _refus[j] = Math.Max(0, _refus[j] - dt); _coup[j] = Math.Max(0, _coup[j] - dt * .7);
                 bool visible = !_ouverte[j] && !(_phase != Phase.Rien && j == _jourMontre);
                 double but = visible ? 1 : 0, op = _boule[j].Op + (but - _boule[j].Op) * Math.Min(1, dt * 8);
-                bool dispo = j <= Jour, brille = j == prochaine && _phase == Phase.Rien;
-                double bat = brille ? 1.12 + .08 * Math.Sin(_temps * 4) : dispo ? 1 + .03 * Math.Sin(_temps * 2 + j) : .88;
+                // la case du jour est en pleine lumière : plus grande, elle bat, son halo tourne, des étoiles s'en échappent
+                bool dispo = j <= Jour, brille = j == prochaine && _phase == Phase.Rien, duJour = brille && j == Jour;
+                double bat = duJour ? 1.32 + .1 * Math.Sin(_temps * 4) : brille ? 1.12 + .08 * Math.Sin(_temps * 4) : dispo ? 1 + .03 * Math.Sin(_temps * 2 + j) : .88;
+                if (duJour && visible && Hasard() < dt * 5) { double a = Entre(0, 6.283); _etoiles.Lance(_x[j] + Math.Cos(a) * 46, _y[j] + Math.Sin(a) * 46, Math.Cos(a) * Entre(40, 110), Math.Sin(a) * Entre(40, 110) - 30, 60, Entre(.7, 1.1), Entre(.45, .8), 0, Entre(-180, 180)); }
                 double x = _x[j] + (_refus[j] > 0 ? 9 * Math.Sin(_refus[j] * 40) * _refus[j] / .7 : 0), y = _y[j] + (brille ? -5 * Math.Abs(Math.Sin(_temps * 2.2)) : 2 * Math.Sin(_temps * 1.3 + j));
                 _boule[j].X = x; _boule[j].Y = y; _boule[j].E = bat; _boule[j].R = 5 * Math.Sin(_temps * 1.1 + j * 2) + (_refus[j] > 0 ? 10 * Math.Sin(_refus[j] * 30) : 0); _boule[j].Op = op * (dispo ? 1 : .92);
                 _numero[j].X = x; _numero[j].Y = y + 2; _numero[j].E = bat; _numero[j].Op = op;
                 _cadenas[j].X = x + 30 * bat; _cadenas[j].Y = y + 30 * bat; _cadenas[j].Op = dispo ? 0 : op;
-                _halo[j].X = x; _halo[j].Y = y; _halo[j].E = brille ? 1.2 + .15 * Math.Sin(_temps * 4) : .8; _halo[j].R = _temps * 30; _halo[j].Op = op * (brille ? .95 : dispo ? .35 : 0);
+                _halo[j].X = x; _halo[j].Y = y; _halo[j].E = duJour ? 1.75 + .25 * Math.Sin(_temps * 4) : brille ? 1.2 + .15 * Math.Sin(_temps * 4) : .8; _halo[j].R = _temps * (duJour ? 50 : 30); _halo[j].Op = op * (brille ? 1 : dispo ? .35 : 0);
             }
             // un rappel de temps en temps, s'il reste une case à ouvrir
             if (_phase != Phase.Rien || !_ouvert) return;
