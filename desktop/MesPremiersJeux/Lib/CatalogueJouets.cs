@@ -37,6 +37,14 @@ namespace MesPremiersJeux.Lib
                     l.AddRange(Directory.GetFiles(d).Where(EstImage).OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
             }
             catch (Exception ex) { Log.Write("catalogue", "Lecture : " + ex.Message); }
+            // puis les catalogues livrés avec l'application
+            try
+            {
+                if (Directory.Exists(DirLivres))
+                    foreach (var d in Directory.GetDirectories(DirLivres).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                        l.AddRange(Directory.GetFiles(d).Where(EstImage).OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
+            }
+            catch (Exception ex) { Log.Write("catalogue", "Lecture des catalogues livrés : " + ex.Message); }
             return l;
         }
 
@@ -73,41 +81,47 @@ namespace MesPremiersJeux.Lib
             return false;
         }
 
-        // ── le catalogue livré avec l'application : un lot (Lots\catalogue-maison.lot) qui s'installe à la première ouverture de la lettre ──
-        private static string LotMaison => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Lots", "catalogue-maison.lot");
+        // ── les catalogues livrés avec l'application : des lots (Lots\catalogue-<nom>.lot) qui s'installent à la première ouverture de la lettre ──
+        private static List<string> Lots()
+        {
+            try { var d = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Lots"); return Directory.Exists(d) ? Directory.GetFiles(d, "catalogue-*.lot").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList() : new List<string>(); }
+            catch { return new List<string>(); }
+        }
+        /// <summary>Là où s'installent les catalogues livrés avec l'application : sur la tablette, hors du contenu de la famille
+        /// (ils sont les mêmes pour tous : inutile de les envoyer dans le nuage de chaque famille).</summary>
+        public static string DirLivres => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "Catalogues");
+        // ce lot-ci est-il déjà installé ? (son empreinte est notée à côté : lot-<nom>.txt)
+        private static string Marque(string lot) => Path.Combine(DirLivres, "lot-" + Path.GetFileNameWithoutExtension(lot).Substring("catalogue-".Length) + ".txt");
+        private static string Empreinte(string lot)
+        {
+            using (var f = File.OpenRead(lot)) { var b = new byte[21]; int n = f.Read(b, 0, 21); return n < 21 ? "" : BitConverter.ToString(b, 5, 16).Replace("-", ""); }
+        }
+        private static bool AOuvrir(string lot)
+        {
+            try { return !(File.Exists(Marque(lot)) && File.ReadAllText(Marque(lot)).Trim() == Empreinte(lot)); }
+            catch { return false; }
+        }
         /// <summary>Y a-t-il un lot à installer (pas encore fait sur cette tablette, ou plus récent que celui qui l'est) ?</summary>
-        public static bool LotMaisonAOuvrir
-        {
-            get
-            {
-                try { return File.Exists(LotMaison) && !(File.Exists(Marque) && File.ReadAllText(Marque).Trim() == Empreinte()); }
-                catch { return false; }
-            }
-        }
-        // ce lot-ci est-il déjà installé ? (son empreinte est notée dans le contenu de la famille)
-        private static string Marque => Path.Combine(Dir, "lot-maison.txt");
-        private static string Empreinte()
-        {
-            using (var f = File.OpenRead(LotMaison)) { var b = new byte[21]; int n = f.Read(b, 0, 21); return n < 21 ? "" : BitConverter.ToString(b, 5, 16).Replace("-", ""); }
-        }
-        // Le catalogue est en libre service : sa clé est la même pour toutes les familles, et elle est ici. Le lot reste
+        public static bool LotMaisonAOuvrir => Lots().Any(AOuvrir);
+        // Les catalogues sont en libre service : leur clé est la même pour toutes les familles, et elle est ici. Un lot reste
         // un fichier fermé (les pages n'apparaissent pas telles quelles dans le dépôt), mais l'application l'ouvre toute seule.
         private const string CleDuLot = "896778327538281499606661";
-        /// <summary>Installe le catalogue livré avec l'application, s'il ne l'est pas déjà (ou si une mise à jour en apporte un plus récent).</summary>
+        /// <summary>Installe les catalogues livrés avec l'application qui ne le sont pas déjà (ou qu'une mise à jour a renouvelés).</summary>
         public static bool OuvreLot()
         {
-            try { return LotMaisonAOuvrir && OuvreLotMaison(CleDuLot); }
-            catch { return false; }
+            bool fait = false;
+            foreach (var lot in Lots()) { try { if (AOuvrir(lot) && OuvreLotMaison(lot, CleDuLot)) fait = true; } catch { } }
+            return fait;
         }
 
         /// <summary>Ouvre le lot avec sa clé et installe ses pages dans le contenu de la famille. Faux si la clé n'est pas la bonne.</summary>
-        private static bool OuvreLotMaison(string code)
+        private static bool OuvreLotMaison(string lot, string code)
         {
             string tmp = null;
             try
             {
                 code = new string((code ?? "").Where(char.IsDigit).ToArray());
-                var tout = File.ReadAllBytes(LotMaison);
+                var tout = File.ReadAllBytes(lot);
                 if (code.Length == 0 || tout.Length < 5 + 16 + 16 + 32 + 16 || System.Text.Encoding.ASCII.GetString(tout, 0, 5) != "EYZC1") return false;
                 var sel = new byte[16]; System.Buffer.BlockCopy(tout, 5, sel, 0, 16);
                 var iv = new byte[16]; System.Buffer.BlockCopy(tout, 21, iv, 0, 16);
@@ -128,21 +142,41 @@ namespace MesPremiersJeux.Lib
                     aes.Key = cleAes; aes.IV = iv;
                     using (var dec = aes.CreateDecryptor()) File.WriteAllBytes(tmp, dec.TransformFinalBlock(tout, 69, tout.Length - 69));
                 }
-                bool ok = UserContent.ImportZip(tmp) && (Pages().Count > 0 || Jouets().Count > 0);
-                Log.Write("catalogue", ok ? "Lot de la maison installé : " + Pages().Count + " pages, " + Jouets().Count + " jouets détourés" : "Lot de la maison : rien d'installé");
+                // les pages du lot (« Catalogue/<dossier>/… ») vont dans le dossier des catalogues livrés
+                int n = 0;
+                using (var zip = System.IO.Compression.ZipFile.OpenRead(tmp))
+                    foreach (var e in zip.Entries)
+                    {
+                        string nom = e.FullName.Replace('\\', '/');
+                        if (nom.Contains("..") || string.IsNullOrEmpty(e.Name) || !nom.StartsWith("Catalogue/", StringComparison.OrdinalIgnoreCase)) continue;
+                        var dest = Path.Combine(DirLivres, nom.Substring("Catalogue/".Length).Replace('/', Path.DirectorySeparatorChar));
+                        Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                        using (var entree = e.Open()) using (var sortie = File.Create(dest)) entree.CopyTo(sortie);
+                        n++;
+                    }
+                bool ok = n > 0;
+                // une version d'essai avait installé le premier catalogue dans le contenu de la famille : on l'en retire
+                try
+                {
+                    var ancienne = Path.Combine(Dir, "lot-maison.txt");
+                    if (File.Exists(ancienne)) { var pages = Path.Combine(Dir, "Pages"); if (Directory.Exists(pages)) Directory.Delete(pages, true); File.Delete(ancienne); }
+                }
+                catch { }
+                Log.Write("catalogue", Path.GetFileName(lot) + (ok ? " installé : " + Pages().Count + " pages en tout" : " : rien d'installé"));
                 if (ok)
                 {
                     _zones.Clear();
-                    try { Directory.CreateDirectory(Dir); File.WriteAllText(Marque, Empreinte()); } catch { }
+                    try { Directory.CreateDirectory(DirLivres); File.WriteAllText(Marque(lot), Empreinte(lot)); } catch { }
                 }
                 return ok;
             }
-            catch (Exception ex) { Log.Write("catalogue", "Lot de la maison : " + ex.Message); return false; }
+            catch (Exception ex) { Log.Write("catalogue", Path.GetFileName(lot) + " : " + ex.Message); return false; }
             finally { try { if (tmp != null && File.Exists(tmp)) File.Delete(tmp); } catch { } }
         }
 
         // ── les zones d'une page : là où sont les jouets (un fichier « zones.txt » à côté des pages : page;x;y;largeur;hauteur;rond, en parts de la page) ──
-        public struct Zone { public double X, Y, L, H; public bool Rond; }
+        /// <summary>La place d'un jouet sur une page (en parts de la page). PL > 0 : la photo du jouet, dans la zone (c'est elle qu'on découpe).</summary>
+        public struct Zone { public double X, Y, L, H; public bool Rond; public double PX, PY, PL, PH; }
         private static readonly Dictionary<string, Dictionary<string, List<Zone>>> _zones = new Dictionary<string, Dictionary<string, List<Zone>>>(StringComparer.OrdinalIgnoreCase);
         private static Dictionary<string, List<Zone>> ZonesDuDossier(string dossier)
         {
@@ -157,7 +191,9 @@ namespace MesPremiersJeux.Lib
                     {
                         var c = l.Split(';'); if (c.Length < 5) continue;
                         if (!d.TryGetValue(c[0], out var liste)) d[c[0]] = liste = new List<Zone>();
-                        liste.Add(new Zone { X = double.Parse(c[1], inv), Y = double.Parse(c[2], inv), L = double.Parse(c[3], inv), H = double.Parse(c[4], inv), Rond = c.Length > 5 && c[5] == "1" });
+                        var z = new Zone { X = double.Parse(c[1], inv), Y = double.Parse(c[2], inv), L = double.Parse(c[3], inv), H = double.Parse(c[4], inv), Rond = c.Length > 5 && c[5] == "1" };
+                        if (c.Length > 9) { z.PX = double.Parse(c[6], inv); z.PY = double.Parse(c[7], inv); z.PL = double.Parse(c[8], inv); z.PH = double.Parse(c[9], inv); }
+                        liste.Add(z);
                     }
             }
             catch (Exception ex) { Log.Write("catalogue", "Zones : " + ex.Message); }
@@ -176,13 +212,21 @@ namespace MesPremiersJeux.Lib
             try { return pages.Select(Path.GetDirectoryName).Distinct(StringComparer.OrdinalIgnoreCase).Any(d => ZonesDuDossier(d).Count > 0); }
             catch { return false; }
         }
-        /// <summary>Découpe un jouet le long de son cadre (un peu à l'intérieur des pointillés), en rond ou à coins arrondis.</summary>
+        /// <summary>Sur cette page, peut-on aussi choisir en dehors des zones (un carré se découpe là où l'on regarde) ? C'est le cas
+        /// des catalogues dont tous les jouets n'ont pas pu être repérés : un fichier « libre.txt » à côté des pages le dit.</summary>
+        public static bool Libre(string page)
+        {
+            try { return File.Exists(Path.Combine(Path.GetDirectoryName(page), "libre.txt")); } catch { return false; }
+        }
+
+        /// <summary>Découpe un jouet : sa photo si la zone la connaît, sinon le long de son cadre (un peu à l'intérieur des pointillés), en rond ou à coins arrondis.</summary>
         public static BitmapSource Decoupe(BitmapSource page, Zone z)
         {
             try
             {
                 int l = page.PixelWidth, h = page.PixelHeight;
-                const double marge = .035;
+                double marge = .035;
+                if (z.PL > 0) { z.X = z.PX; z.Y = z.PY; z.L = z.PL; z.H = z.PH; z.Rond = false; marge = 0; }
                 int x = Math.Max(0, (int)((z.X + z.L * marge) * l)), y = Math.Max(0, (int)((z.Y + z.H * marge) * h));
                 int w = Math.Min(l - x, (int)(z.L * (1 - 2 * marge) * l)), hh = Math.Min(h - y, (int)(z.H * (1 - 2 * marge) * h));
                 if (w < 8 || hh < 8) return null;

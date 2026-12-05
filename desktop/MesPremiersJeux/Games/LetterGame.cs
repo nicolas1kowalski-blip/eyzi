@@ -176,7 +176,7 @@ namespace MesPremiersJeux.Games
             droite.Children.Add(Texte("Ma lettre au Père Noël", 34));
             droite.Children.Add(Texte(_voeux.Count + " sur " + Max, 26, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x8A))));
             var liste = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 6), MaxWidth = 450 };
-            foreach (var v in _voeux) liste.Children.Add(VueDuVoeu(v, 108));
+            foreach (var v in _voeux) liste.Children.Add(VueDuVoeu(v, 84));
             droite.Children.Add(liste);
 
             if (NbPages > 0)
@@ -187,9 +187,23 @@ namespace MesPremiersJeux.Games
                 droite.Children.Add(tourne);
                 var bas = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
                 bas.Children.Add(Bouton("⏩", "Plus loin", 200, 170, () => Tourne(5)));
-                if (_voeux.Count > 0) bas.Children.Add(Bouton("✅", "J'ai fini", 200, 170, () => Mots(0)));
-                droite.Children.Add(bas);
-                droite.Children.Add(Texte("Page " + (_numero + 1) + " sur " + NbPages, 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+                // plusieurs catalogues (un dossier de pages chacun) : un bouton saute au suivant
+                var debuts = DebutsDesCatalogues();
+                if (debuts.Count > 1)
+                {
+                    var autre = Bouton("📚", "Autre catalogue", 200, 170, () => { int suivant = debuts.FirstOrDefault(d => d > _numero); _numero = suivant; MontreCatalogue(); });
+                    if (autre.Content is StackPanel contenu) foreach (var t in contenu.Children.OfType<TextBlock>()) t.FontSize = 21;
+                    bas.Children.Add(autre);
+                    droite.Children.Add(bas);
+                    if (_voeux.Count > 0) droite.Children.Add(Bouton("✅", "J'ai fini", 300, 170, () => Mots(0)));
+                }
+                else
+                {
+                    if (_voeux.Count > 0) bas.Children.Add(Bouton("✅", "J'ai fini", 200, 170, () => Mots(0)));
+                    droite.Children.Add(bas);
+                }
+                int catalogue = debuts.Count(d => d <= _numero), debut = debuts.Where(d => d <= _numero).DefaultIfEmpty(0).Max(), fin = debuts.Where(d => d > _numero).DefaultIfEmpty(NbPages).Min();
+                droite.Children.Add(Texte((debuts.Count > 1 ? "Catalogue " + catalogue + " · page " : "Page ") + (_numero - debut + 1) + " sur " + (fin - debut), 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
             }
             else if (_voeux.Count > 0) droite.Children.Add(Bouton("✅", "J'ai fini", 300, 190, () => Mots(0)));
 
@@ -254,9 +268,10 @@ namespace MesPremiersJeux.Games
                 }
                 feuille.Children.Add(dessus);
             }
-            else
+            if (zones.Count == 0 || CatalogueJouets.Libre(_pages[_numero]))
             {
-                // une page sans zones (un catalogue photographié par la famille) : un carré se découpe là où l'on regarde
+                // une page sans zones (un catalogue photographié par la famille), ou dont tous les jouets n'ont pas de zone :
+                // ailleurs que sur une zone, un carré se découpe là où l'on regarde
                 page.Cursor = System.Windows.Input.Cursors.Hand;
                 page.MouseLeftButtonUp += (s, e) =>
                 {
@@ -287,6 +302,16 @@ namespace MesPremiersJeux.Games
             survol.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(0x38, 0xFF, 0xE0, 0x8A)), "bord"));
             modele.Triggers.Add(survol);
             return modele;
+        }
+
+        /// <summary>Le numéro de la première page de chaque catalogue (les pages d'un même dossier forment un catalogue).</summary>
+        private List<int> DebutsDesCatalogues()
+        {
+            var debuts = new List<int>();
+            if (_enCartes) { debuts.Add(0); return debuts; }
+            string avant = null;
+            for (int i = 0; i < _pages.Count; i++) { string d = Path.GetDirectoryName(_pages[i]); if (!string.Equals(d, avant, StringComparison.OrdinalIgnoreCase)) { debuts.Add(i); avant = d; } }
+            return debuts;
         }
 
         private void Tourne(int pas)
