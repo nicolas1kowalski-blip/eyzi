@@ -508,7 +508,7 @@ namespace MesPremiersJeux.Games
         }
 
         /// <summary>La taille d'une surprise dans la grande boule.</summary>
-        private static double Echelle(int j) => j == 2 || j == 6 ? 1.75 : j == 24 ? 1.5 : j == 10 || j == 17 || j == 18 ? 1.55 : j == 19 ? 1.8 : j == 4 || j == 5 || j == 11 || j == 14 || j == 16 || j == 20 ? 1.9 : j == 15 ? 2 : 2.1;
+        private static double Echelle(int j) => j == 1 || j == 6 ? 1.75 : j == 2 ? 1.6 : j == 24 ? 1.5 : j == 10 || j == 17 || j == 18 ? 1.55 : j == 19 ? 1.8 : j == 4 || j == 5 || j == 7 || j == 11 || j == 14 || j == 16 || j == 20 ? 1.9 : j == 15 ? 2 : 2.1;
         private const double EchelleFond = 2.2;
 
         private Surprise Fabrique(int jour, bool grand)
@@ -517,49 +517,59 @@ namespace MesPremiersJeux.Games
             Piece p(string dessin, double x = 0, double y = 0, double e = 1, double r = 0, params string[] couleurs)
             { var q = new Piece { O = Dessin(dessin, couleurs), X = x, Y = y, E = e, R = r }; s.P.Add(q); return q; }
             // un décor au fond de la grande boule (il garde sa taille, quelle que soit celle de la surprise)
-            void f(string dessin, double x = 0, double y = 0)
-            { if (!grand) return; double k = EchelleFond / Echelle(jour); s.F.Add(new Piece { O = Dessin(dessin), x = x * k, y = y * k, e = k, op = 1 }); }
+            void f(string dessin, double x = 0, double y = 0, double e = 1, params string[] couleurs)
+            { if (!grand) return; double k = EchelleFond / Echelle(jour); s.F.Add(new Piece { O = Dessin(dessin, couleurs), x = x * k, y = y * k, e = k * e, op = 1 }); }
+            // un accessoire immobile derrière la surprise, à sa taille (dans la grande boule seulement)
+            void d(string dessin, double x, double y, double e = 1, params string[] couleurs)
+            { if (grand) s.F.Add(new Piece { O = Dessin(dessin, couleurs), x = x, y = y, e = e, op = 1 }); }
+            string[] rouge = { "papier", "#F2473C", "fonce", "#B5261F", "ruban", "#FFFFFF" }, vert = { "papier", "#3DBA62", "fonce", "#1E7A3A", "ruban", "#FFD24D" };
             var couleurs8 = AventArt.Listes["couleurs"];
             switch (jour)
             {
                 case 1:
+                    f("f_village"); d("a_poteau", -112, -58); d("a_poteau", 112, -58);
                     p("a_fil_lum");
                     foreach (var g in AventArt.Listes["guirlande"]) { p("a_ampoule_grosse_eteinte", D(g[0]), D(g[1])); p("a_ampoule_grosse", D(g[0]), D(g[1]), 1, 0, "c", couleurs8[(s.P.Count / 2) % couleurs8.Length][0]); }
                     p("a_etoile_papier", 0, 30, .8);
                     break;
                 case 2:
+                    f("f_foret"); f("sapinet", -78, 46, .5); f("sapinet", 80, 42, .4);
                     p("a_boule", 0, 40); p("a_boule", 0, -18, .74); p("a_boutons", 0, -18); p("a_bras", -30, -26).Miroir = true; p("a_bras", 30, -26);
                     p("a_tete", 0, -70); p("a_echarpe", 0, -44, .82); p("a_chapeau", 0, -100);
+                    if (grand) foreach (var q in s.P) q.Y += 10;
                     break;
                 case 3:
-                    p("v_sapin", 0, 98, .44); p("a_fil_sapin");
+                    f("f_foret"); p("v_sapin", 0, 98, .44); p("a_fil_sapin");
                     double[,] b = { { -56, 66 }, { 0, 74 }, { 56, 66 }, { -44, 34 }, { 44, 34 }, { -32, 2 }, { 30, 0 }, { -20, -30 }, { 20, -32 }, { 0, -58 } };
                     for (int i = 0; i < 10; i++) { p("a_ampoule_eteinte", b[i, 0], b[i, 1]); p("a_ampoule", b[i, 0], b[i, 1], 1, 0, "c", couleurs8[i % couleurs8.Length][0]); }
                     p("a_etoile_papier", 0, -110, .5);
+                    // deux cadeaux au pied du sapin
+                    p("a_cadeau", -52, 78, .42, 0, rouge); p("a_couvercle", -52, 78, .42, 0, rouge); p("a_cadeau", 50, 82, .34, 0, vert); p("a_couvercle", 50, 82, .34, 0, vert);
                     break;
                 case 4: f("f_foret"); p("m_boite_noel", -10, 100, 1.05); p("a_rougegorge", 22, -46, .55); p("a_note"); p("a_note"); p("a_note"); break;
                 case 5: f("f_foret"); p("m_chalet_biscuits", 0, 100, .8); p("a_biscuit_etoile", -46, 34, .9); p("a_biscuit_coeur", 0, 36, .9); p("a_biscuit_bonhomme", 46, 30, .9); break;
-                case 6: p("m_casse_noisette", -34, 96, .82); p("a_tambour", 58, 62, .85); p("a_baguette", 40, 28, .85); p("a_baguette", 76, 28, .85).Miroir = true; break;
-                case 7: p("a_renard", -30, 10); p("v_sapin", -34, 94, .42); break;
+                case 6: f("f_village"); d("m_sucre", -92, 96, .5); d("m_sucre", 94, 96, .5); p("m_casse_noisette", -34, 96, .82); p("a_tambour", 58, 62, .85); p("a_baguette", 40, 28, .85); p("a_baguette", 76, 28, .85).Miroir = true; break;
+                case 7: f("f_foret"); p("a_renard", -30, 10); p("v_sapin", grand ? -40 : -34, 94, grand ? .36 : .42); break;
                 case 8:
                     f("f_village");
                     if (grand) { p("a_poutre", 0, -62, .84); p("a_cloche", -56, -56, .68, 0, "c", "#FFD24D"); p("a_cloche", 0, -56, .86, 0, "c", "#FFD24D"); p("a_cloche", 56, -56, .68, 0, "c", "#FFD24D"); }
                     else { p("a_poutre", 0, -70); p("a_cloche", -58, -62, .9, 0, "c", "#FFD24D"); p("a_cloche", 0, -62, 1.1, 0, "c", "#FFD24D"); p("a_cloche", 58, -62, .9, 0, "c", "#FFD24D"); }
                     break;
-                case 9: f("f_montagnes", 0, -14); p("a_pente"); p("a_luge"); p("lot_ours", 0, 0, .34); p("a_giclee"); break;
+                case 9: f("f_montagnes", 0, -14); f("sapinet", -72, -22, .32); f("sapinet", -44, -27, .24); p("a_pente"); p("a_luge"); p("lot_ours", 0, 0, .34); p("a_giclee"); break;
                 case 10: f("f_foret"); p("a_tronc"); p("a_hibou", 0, 8); p("a_hibou_yeux", 0, 8); p("a_hibou_dodo", 0, 8); p("a_zzz"); p("a_zzz"); break;
                 case 11:
-                    p("m_manege_socle", 0, 100, .68);
+                    f("f_village"); p("m_manege_socle", 0, 100, .68);
                     p("m_manege_cheval", 0, 0, .58, 0, "c", "#F2473C"); p("m_manege_cheval", 0, 0, .58, 0, "c", "#48A0F8"); p("m_manege_cheval", 0, 0, .58, 0, "c", "#3DBA62");
                     p("m_manege_toit", 0, 100, .68);
                     break;
                 case 12:
+                    f("f_foret"); d("a_cadeau", 92, 34, .46, rouge); d("a_couvercle", 92, 34, .46, rouge); d("a_cadeau", -96, 46, .34, vert); d("a_couvercle", -96, 46, .34, vert);
                     p("a_cadeau", -44, 0, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D"); p("a_tourbillon", 48, 56); p("a_toupie", 48, 4, .8);
                     p("a_couvercle", -44, 0, 1, 0, "papier", "#48A0F8", "fonce", "#1E68C6", "ruban", "#FFD24D");
                     break;
                 case 13: f("f_foret"); p("a_glace", 0, 8, .9); p("a_canard", 0, 8, .8); break;
                 case 14:
-                    p("a_globe_socle"); p("a_globe_dedans");
+                    f("f_village"); p("a_globe_socle"); p("a_globe_dedans");
                     for (int i = 0; i < 8; i++) p("flocon", 0, -24, .9);
                     p("a_globe_verre");
                     break;
@@ -569,7 +579,7 @@ namespace MesPremiersJeux.Games
                     p("v_sapin", 0, 64, .3); p("a_vapeur"); p("a_vapeur"); p("a_vapeur");
                     break;
                 case 16:
-                    p("m_roue_pied", 0, -24, .52); p("m_roue", 0, -24, .52);
+                    f("f_village"); p("m_roue_pied", 0, -24, .52); p("m_roue", 0, -24, .52);
                     for (int i = 0; i < 8; i++) { string c = couleurs8[i % couleurs8.Length][0]; p("m_nacelle", 0, 0, .8, 0, "c", c, "f", c); }
                     break;
                 case 17: f("f_mur"); p("a_fenetre"); p("a_fenetre_feu"); p("a_chat_queue", 30, 44); p("a_chat"); p("a_fenetre_cadre"); p("coeur"); p("coeur"); break;
@@ -580,15 +590,15 @@ namespace MesPremiersJeux.Games
                     p("a_couronne");
                     break;
                 case 19:
-                    p("a_tasse", 0, 14); p("a_volute", -24, -42); p("a_volute", 0, -52); p("a_volute", 24, -42);
+                    f("f_foret"); p("a_tasse", 0, 14); p("a_volute", -24, -42); p("a_volute", 0, -52); p("a_volute", 24, -42);
                     p("a_guimauve", -20, -22, 1, 0, "c", "#FFC2DC"); p("a_guimauve", 4, -34, 1, 0, "c", "#E8ECFA"); p("a_guimauve", 24, -18, 1, 0, "c", "#FFC2DC");
                     break;
                 case 20: f("f_foret"); p("v_sapin", -56, 82, .32); p("a_cerf", 0, 80, .9); p("a_cerf_tete", 0, 0, .9); p("v_sapin", -84, 74, .14); p("a_souffle"); p("a_souffle"); break;
                 case 21:
                     p("a_aurore", -20, -18, .78, 0, "c", "#5EF0A0"); p("a_aurore", -8, -30, .66, 0, "c", "#5EE0E0"); p("a_aurore", 0, -8, .7, 0, "c", "#B58CFF");
-                    if (grand) { double k = EchelleFond / Echelle(jour); p("f_montagnes", 0, -3 * k, k); }
+                    if (grand) { double k = EchelleFond / Echelle(jour); p("f_montagnes", 0, -3 * k, k); p("sapinet", -70, 72, .42); p("sapinet", 76, 68, .36); }
                     break;
-                case 22: f("f_village"); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); break;
+                case 22: f("f_village"); d("sapinet", -74, 76, .42); d("sapinet", 78, 72, .36); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); p("a_filante", 0, 0, .8); break;
                 case 23: f("f_foret"); p("a_renne", 0, 80, .85); p("a_renne_tete", 0, 0, .85); p("a_carotte", 74, 64, .9); break;
                 default:
                     f("f_village"); p("v_lune", 40, -30, .9);
@@ -665,7 +675,7 @@ namespace MesPremiersJeux.Games
                 case 7:
                     {
                         double a = p < 1 ? Doux(Ap(p, .15, .45)) : .6 + .4 * Math.Sin(t * .8) + coup;
-                        a = Borne(a); q[0].x += 112 * a; q[0].r = 9 * Math.Sin(t * 2) * a;
+                        a = Borne(a); q[0].x += (grand ? 60 : 112) * a; q[0].r = 9 * Math.Sin(t * 2) * a;
                         break;
                     }
                 case 8:
@@ -795,7 +805,7 @@ namespace MesPremiersJeux.Games
                 case 20:
                     {
                         double a = p < 1 ? Doux(Ap(p, .12, .5)) : 1, x = -58 + 68 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 20)) : 0;
-                        double hx = x + 38 * .9, hy = 80 - 78 * .9 - pas, hr = p < 1 ? -8 * Ap(p, .7, .2) : 30 * Math.Pow(Math.Max(0, Math.Sin(t * .8)), 2) - 14 * coup;
+                        double hx = x + 40 * .9, hy = 80 - 82 * .9 - pas, hr = p < 1 ? -8 * Ap(p, .7, .2) : 30 * Math.Pow(Math.Max(0, Math.Sin(t * .8)), 2) - 14 * coup;
                         q[1].x = x; q[1].y -= pas; q[2].x = hx; q[2].y = hy; q[2].r = hr;
                         q[1].op = q[2].op = Ap(p, .1, .1);
                         // son souffle fait de la buée dans le froid
@@ -817,7 +827,7 @@ namespace MesPremiersJeux.Games
                 case 23:
                     {
                         double a = p < 1 ? Doux(Ap(p, .08, .4)) : 1, x = -62 + 48 * a, pas = p < 1 ? 3 * Math.Abs(Math.Sin(a * 14)) : 0;
-                        double hx = x + 40 * .85, hy = 80 - 84 * .85 - pas;
+                        double hx = x + 40 * .85, hy = 80 - 82 * .85 - pas;
                         // il baisse la tête, attrape la carotte, la relève et la croque
                         double hr = p < 1 ? 80 * Doux(Ap(p, .5, .1)) - 70 * Doux(Ap(p, .66, .08)) + (p > .76 ? 4 * Math.Sin(t * 18) : 0) : 6 * Math.Sin(t * 1.5) + 30 * Math.Pow(Math.Max(0, Math.Sin(t * .6)), 3) - 16 * coup;
                         q[0].x = x; q[0].y -= pas; q[1].x = hx; q[1].y = hy; q[1].r = hr; q[0].op = q[1].op = Ap(p, .06, .1);
