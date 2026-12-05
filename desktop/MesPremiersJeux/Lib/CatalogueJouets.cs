@@ -13,10 +13,10 @@ using Windows.Storage.Streams;
 namespace MesPremiersJeux.Lib
 {
     /// <summary>
-    /// 📖 Le catalogue de jouets de la famille, pour la lettre au Père Noël : les pages que le parent a déposées
-    /// dans le dossier « Catalogue » du contenu de la famille — des images (photos ou captures des pages du
-    /// catalogue reçu à la maison) ou un PDF, que l'application découpe en pages une fois pour toutes, à côté
-    /// de lui (dossier « nom-pages »). Rien n'est fourni avec l'application et rien ne sort de la tablette.
+    /// 📖 Le catalogue de jouets, pour la lettre au Père Noël. Un catalogue de Noël est livré avec l'application (ses
+    /// vraies pages, avec la place de chaque jouet) : il s'installe tout seul dans le dossier « Catalogue » du contenu
+    /// de la famille. La famille peut aussi y déposer le sien : des images (photos ou captures des pages du catalogue
+    /// reçu à la maison) ou un PDF, que l'application découpe en pages une fois pour toutes (dossier « nom-pages »).
     /// </summary>
     public static class CatalogueJouets
     {
@@ -73,9 +73,9 @@ namespace MesPremiersJeux.Lib
             return false;
         }
 
-        // ── le lot de la maison : livré avec l'application, mais chiffré ; il ne s'ouvre qu'avec le code de la famille ──
+        // ── le catalogue livré avec l'application : un lot (Lots\catalogue-maison.lot) qui s'installe à la première ouverture de la lettre ──
         private static string LotMaison => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Lots", "catalogue-maison.lot");
-        /// <summary>Y a-t-il un lot chiffré à ouvrir (et pas encore de jouets installés) ?</summary>
+        /// <summary>Y a-t-il un lot à installer (pas encore fait sur cette tablette, ou plus récent que celui qui l'est) ?</summary>
         public static bool LotMaisonAOuvrir
         {
             get
@@ -86,21 +86,22 @@ namespace MesPremiersJeux.Lib
         }
         // ce lot-ci est-il déjà installé ? (son empreinte est notée dans le contenu de la famille)
         private static string Marque => Path.Combine(Dir, "lot-maison.txt");
-        private static string CodeRetenu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "catalogue-code.txt");
         private static string Empreinte()
         {
             using (var f = File.OpenRead(LotMaison)) { var b = new byte[21]; int n = f.Read(b, 0, 21); return n < 21 ? "" : BitConverter.ToString(b, 5, 16).Replace("-", ""); }
         }
-        /// <summary>Un lot plus récent est arrivé avec une mise à jour : on l'ouvre avec le code déjà tapé sur cette tablette.</summary>
-        public static bool OuvreLotMaisonRetenu()
+        // Le catalogue est en libre service : sa clé est la même pour toutes les familles, et elle est ici. Le lot reste
+        // un fichier fermé (les pages n'apparaissent pas telles quelles dans le dépôt), mais l'application l'ouvre toute seule.
+        private const string CleDuLot = "896778327538281499606661";
+        /// <summary>Installe le catalogue livré avec l'application, s'il ne l'est pas déjà (ou si une mise à jour en apporte un plus récent).</summary>
+        public static bool OuvreLot()
         {
-            try { return LotMaisonAOuvrir && File.Exists(CodeRetenu) && OuvreLotMaison(File.ReadAllText(CodeRetenu)); }
+            try { return LotMaisonAOuvrir && OuvreLotMaison(CleDuLot); }
             catch { return false; }
         }
 
-        /// <summary>Ouvre le lot chiffré avec le code tapé par le parent et installe ses jouets dans le contenu de la famille
-        /// (d'où ils suivent, comme le reste, sur les autres tablettes de la famille). Faux si le code n'est pas le bon.</summary>
-        public static bool OuvreLotMaison(string code)
+        /// <summary>Ouvre le lot avec sa clé et installe ses pages dans le contenu de la famille. Faux si la clé n'est pas la bonne.</summary>
+        private static bool OuvreLotMaison(string code)
         {
             string tmp = null;
             try
@@ -133,7 +134,6 @@ namespace MesPremiersJeux.Lib
                 {
                     _zones.Clear();
                     try { Directory.CreateDirectory(Dir); File.WriteAllText(Marque, Empreinte()); } catch { }
-                    try { Directory.CreateDirectory(Path.GetDirectoryName(CodeRetenu)); File.WriteAllText(CodeRetenu, code); } catch { }
                 }
                 return ok;
             }

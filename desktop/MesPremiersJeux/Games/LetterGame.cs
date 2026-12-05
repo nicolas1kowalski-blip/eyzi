@@ -39,7 +39,7 @@ namespace MesPremiersJeux.Games
         private readonly LettreMoteur _moteur = new LettreMoteur();
         private readonly UserControl _decor = new UserControl { IsHitTestVisible = false };
         private readonly VecToile _toile;
-        private bool _enCartes, _attendLeDepart;
+        private bool _enCartes, _attendLeDepart, _lotEssaye;
         private readonly List<Voeu> _voeux = new List<Voeu>();
         private readonly string[] _mots = new string[3];
         private readonly string _prenom;
@@ -148,7 +148,16 @@ namespace MesPremiersJeux.Games
                                   n => Dispatcher.BeginInvoke(new Action(MontreCatalogue)));
                 return;
             }
-            CatalogueJouets.OuvreLotMaisonRetenu();      // un catalogue plus récent livré avec une mise à jour : le code est déjà connu ici
+            // le catalogue livré avec l'application s'installe à la première ouverture (ou quand une mise à jour en apporte un plus récent)
+            if (CatalogueJouets.LotMaisonAOuvrir && !_lotEssaye)
+            {
+                _lotEssaye = true;
+                var patience = Texte("Je prépare le catalogue de Noël…", 54);
+                patience.VerticalAlignment = VerticalAlignment.Center;
+                _scene.Children.Add(patience);
+                System.Threading.Tasks.Task.Run(() => CatalogueJouets.OuvreLot()).ContinueWith(t => Dispatcher.BeginInvoke(new Action(MontreCatalogue)));
+                return;
+            }
             _jouets = CatalogueJouets.Jouets();
             _pages = CatalogueJouets.Pages();
             // un vrai catalogue (des pages et leurs zones) passe avant les cartes de jouets détourés
@@ -189,14 +198,6 @@ namespace MesPremiersJeux.Games
             GazeTargets.SetParentOnly(ajoute, true);
             ajoute.Click += (s, e) => AjouteUnCatalogue();
             droite.Children.Add(ajoute);
-            // le catalogue de la maison, livré chiffré avec l'application : l'adulte tape son code une fois
-            if (CatalogueJouets.LotMaisonAOuvrir)
-            {
-                var cle = new Button { Content = "🔑 J'ai un code", FontSize = 18, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, Opacity = .8 };
-                GazeTargets.SetParentOnly(cle, true);
-                cle.Click += (s, e) => DemandeLeCode();
-                droite.Children.Add(cle);
-            }
 
             // à gauche : six jouets détourés, ou la page du catalogue (ou, sans catalogue, des jouets dessinés)
             if (_enCartes)
@@ -305,50 +306,6 @@ namespace MesPremiersJeux.Games
             }
             catch (Exception ex) { Log.Write("lettre", "Ajout d'un catalogue : " + ex.Message); }
             finally { GazeGate.Pop(); }
-        }
-
-        /// <summary>Pour l'adulte : un pavé de chiffres (au doigt ou à la souris, jamais au regard) pour taper le code du catalogue de la maison.</summary>
-        private void DemandeLeCode()
-        {
-            var voile = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x08, 0x0C, 0x30)) };
-            var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-            voile.Children.Add(colonne);
-            colonne.Children.Add(Texte("🔑 Le code du catalogue", 40));
-            string code = "";
-            var affiche = Texte("", 50);
-            var message = Texte("Tapez les 12 chiffres.", 24, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false);
-            colonne.Children.Add(affiche); colonne.Children.Add(message);
-            void Montre() => affiche.Text = string.Join("", Enumerable.Range(0, 12).Select(i => (i > 0 && i % 4 == 0 ? "   " : i > 0 ? " " : "") + (i < code.Length ? code[i].ToString() : "–")));
-            Montre();
-            void Ferme() { _scene.Children.Remove(voile); if (ReferenceEquals(GazeTargets.ModalRoot, voile)) GazeTargets.ModalRoot = null; }
-            var pave = new UniformGrid { Columns = 3, Width = 420, Margin = new Thickness(0, 14, 0, 0) };
-            Button Touche(string texte, Action action)
-            {
-                var b = new Button { Content = texte, FontSize = 34, Height = 84, Margin = new Thickness(6) };
-                GazeTargets.SetParentOnly(b, true);
-                b.Click += (s, e) => action();
-                return b;
-            }
-            bool occupe = false;
-            async void Valide()
-            {
-                if (occupe || code.Length == 0) return;
-                occupe = true; message.Text = "Un instant…";
-                string essai = code;
-                bool ok = await System.Threading.Tasks.Task.Run(() => CatalogueJouets.OuvreLotMaison(essai));
-                occupe = false;
-                if (ok) { Ferme(); _numero = 0; MontreCatalogue(); }
-                else { code = ""; Montre(); message.Text = "Ce n'est pas le bon code."; }
-            }
-            foreach (char c in "123456789") { char chiffre = c; pave.Children.Add(Touche(c.ToString(), () => { if (code.Length < 12) { code += chiffre; Montre(); } })); }
-            pave.Children.Add(Touche("⌫", () => { if (code.Length > 0) { code = code.Substring(0, code.Length - 1); Montre(); } }));
-            pave.Children.Add(Touche("0", () => { if (code.Length < 12) { code += '0'; Montre(); } }));
-            pave.Children.Add(Touche("OK", Valide));
-            colonne.Children.Add(pave);
-            var annule = Touche("Annuler", Ferme); annule.FontSize = 22; annule.Height = 56; annule.Width = 200; annule.Margin = new Thickness(0, 12, 0, 0);
-            colonne.Children.Add(annule);
-            GazeTargets.ModalRoot = voile;
-            _scene.Children.Add(voile);
         }
 
         /// <summary>Découpe un carré de la page autour du point regardé et le propose : « Tu veux ça ? »</summary>
