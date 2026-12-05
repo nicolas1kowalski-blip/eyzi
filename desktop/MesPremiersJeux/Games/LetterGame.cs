@@ -517,28 +517,16 @@ namespace MesPremiersJeux.Games
             droite.Children.Add(Bouton("🔊", "Relire ma lettre", 340, 210, () => Speech.Say(TexteDeLaLettre(true) + FinDeLaLettre())));
             droite.Children.Add(Bouton("✉️", "Envoyer au Père Noël", 340, 230, Envoie));
             droite.Children.Add(Bouton("✂️", "Changer mes jouets", 340, 190, () => { _voeux.Clear(); MontreCatalogue(); }));
+            // pour l'adulte (au doigt ou à la souris, jamais au regard) : l'adresse pour la réponse, et l'impression pour la poster pour de bon
+            droite.Children.Add(BoutonAdulte("🏠 Notre adresse, pour la réponse", () => DemandeAdresse(null)));
+            droite.Children.Add(BoutonAdulte("🖨️ Imprimer la lettre et les étiquettes", () => { var image = ImageDuPapier(); if (image != null) Imprime(image); }));
             if (lit) Speech.Say("Voici ta lettre. " + TexteDeLaLettre(true) + FinDeLaLettre());
         }
 
         private void Envoie()
         {
-            // une image de la lettre, dans les Images de la tablette : pour l'imprimer ou la poster pour de bon
-            try
-            {
-                double l = _papier.ActualWidth, h = _papier.ActualHeight;
-                if (l > 10 && h > 10)
-                {
-                    var dessin = new DrawingVisual();
-                    using (var dc = dessin.RenderOpen()) dc.DrawRectangle(new VisualBrush(_papier), null, new Rect(0, 0, l, h));
-                    var image = new RenderTargetBitmap((int)(l * 2), (int)(h * 2), 192, 192, PixelFormats.Pbgra32);
-                    image.Render(dessin);
-                    var dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Eyzi");
-                    Directory.CreateDirectory(dossier);
-                    var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(image));
-                    using (var f = File.Create(Path.Combine(dossier, "Lettre au Père Noël " + DateTime.Now.Year + ".png"))) png.Save(f);
-                }
-            }
-            catch (Exception ex) { Log.Write("lettre", "Image de la lettre : " + ex.Message); }
+            // la lettre, et ses deux pages à imprimer, sont gardées dans les Images de la tablette : pour la poster pour de bon
+            Enregistre(ImageDuPapier());
             try
             {
                 Directory.CreateDirectory(Dossier);
@@ -571,6 +559,211 @@ namespace MesPremiersJeux.Games
             try { _fete?.Invoke(); } catch { }
         }
 
+        // ------------------------------------------------------------------
+        //  Pour la poster pour de bon : l'adresse de la famille, les pages à imprimer
+        // ------------------------------------------------------------------
+        private static string DossierImages => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Eyzi");
+        private static string FichierImage => Path.Combine(DossierImages, "Lettre au Père Noël " + DateTime.Now.Year + ".png");
+        private static string FichierAdresse => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "adresse-famille.txt");
+
+        /// <summary>L'adresse de la famille (le nom de l'enfant, la rue, le code postal et la ville) : elle reste sur la tablette, elle ne sert qu'à l'impression.</summary>
+        private string[] LitAdresse()
+        {
+            var a = new[] { _prenom, "", "" };
+            try { if (File.Exists(FichierAdresse)) { var l = File.ReadAllLines(FichierAdresse); for (int i = 0; i < 3 && i < l.Length; i++) a[i] = l[i].Trim(); } }
+            catch (Exception ex) { Log.Write("lettre", "Adresse : " + ex.Message); }
+            return a;
+        }
+
+        private Button BoutonAdulte(string texte, Action clic)
+        {
+            var b = new Button { Content = texte, FontSize = 18, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(6, 10, 6, 0), HorizontalAlignment = HorizontalAlignment.Center, Opacity = .85 };
+            GazeTargets.SetParentOnly(b, true);
+            b.Click += (s, e) => clic();
+            return b;
+        }
+
+        /// <summary>Pour l'adulte : l'adresse où le Père Noël répondra. La Poste répond aux lettres qui portent, au dos de l'enveloppe, le nom et l'adresse de l'enfant.</summary>
+        private void DemandeAdresse(Action apres)
+        {
+            var voile = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x08, 0x0C, 0x30)) };
+            var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 60, 0, 0), Width = 760 };
+            voile.Children.Add(colonne);
+            colonne.Children.Add(Texte("🏠 Notre adresse, pour la réponse du Père Noël", 34));
+            colonne.Children.Add(Texte("Elle sera imprimée sur l'étiquette à coller au dos de l'enveloppe : c'est elle qui permet au Père Noël de répondre. Elle reste sur cette tablette.", 20, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+            var adresse = LitAdresse();
+            string[] titres = { "Le prénom et le nom de l'enfant", "Le numéro et la rue", "Le code postal et la ville" };
+            var champs = new TextBox[3];
+            for (int i = 0; i < 3; i++)
+            {
+                colonne.Children.Add(new TextBlock { Text = titres[i], FontSize = 20, Foreground = Brushes.White, Margin = new Thickness(0, 16, 0, 4) });
+                champs[i] = new TextBox { Text = adresse[i], FontSize = 28, Padding = new Thickness(10, 6, 10, 6), MaxLength = 60 };
+                GazeTargets.SetParentOnly(champs[i], true);
+                colonne.Children.Add(champs[i]);
+            }
+            void Ferme() { _scene.Children.Remove(voile); if (ReferenceEquals(GazeTargets.ModalRoot, voile)) GazeTargets.ModalRoot = null; }
+            var boutons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 22, 0, 0) };
+            var annule = BoutonAdulte("Annuler", Ferme); annule.FontSize = 24; annule.Width = 200;
+            var garde = BoutonAdulte("Enregistrer", () =>
+            {
+                try { Directory.CreateDirectory(Path.GetDirectoryName(FichierAdresse)); File.WriteAllLines(FichierAdresse, champs.Select(c => (c.Text ?? "").Trim())); }
+                catch (Exception ex) { Log.Write("lettre", "Adresse : " + ex.Message); }
+                Ferme(); apres?.Invoke();
+            });
+            garde.FontSize = 24; garde.Width = 240; garde.FontWeight = FontWeights.Bold;
+            boutons.Children.Add(annule); boutons.Children.Add(garde);
+            colonne.Children.Add(boutons);
+            GazeTargets.ModalRoot = voile; _voile = voile;
+            _scene.Children.Add(voile);
+            champs[adresse[1].Length == 0 ? 1 : 0].Focus();
+        }
+
+        /// <summary>Une image du papier à lettres tel qu'il est à l'écran (deux fois plus fine).</summary>
+        private BitmapSource ImageDuPapier()
+        {
+            try
+            {
+                double l = _papier.ActualWidth, h = _papier.ActualHeight;
+                if (l < 10 || h < 10) return null;
+                var dessin = new DrawingVisual();
+                using (var dc = dessin.RenderOpen()) dc.DrawRectangle(new VisualBrush(_papier), null, new Rect(0, 0, l, h));
+                var image = new RenderTargetBitmap((int)(l * 2), (int)(h * 2), 192, 192, PixelFormats.Pbgra32);
+                image.Render(dessin); image.Freeze();
+                return image;
+            }
+            catch (Exception ex) { Log.Write("lettre", "Image de la lettre : " + ex.Message); return null; }
+        }
+
+        private const double PageL = 794, PageH = 1123;      // une feuille A4, en points d'écran
+        private static readonly Brush Gris = new SolidColorBrush(Color.FromRgb(0x6A, 0x6A, 0x8A));
+        private static TextBlock Ligne(string t, double taille, Brush couleur = null, bool gras = false) => new TextBlock { Text = t, FontFamily = Main, FontSize = taille, FontWeight = gras ? FontWeights.Bold : FontWeights.Normal, Foreground = couleur ?? Encre, TextWrapping = TextWrapping.Wrap };
+        // un cadre en pointillés, à découper
+        private static FrameworkElement Etiquette(string titre, FrameworkElement dedans, double largeur, double hauteur)
+        {
+            var g = new Grid { Width = largeur, Height = hauteur, Margin = new Thickness(8) };
+            g.Children.Add(new System.Windows.Shapes.Rectangle { Stroke = Gris, StrokeThickness = 2, StrokeDashArray = new DoubleCollection { 5, 4 }, RadiusX = 12, RadiusY = 12 });
+            g.Children.Add(new TextBlock { Text = "✂ " + titre, FontSize = 12, Foreground = Gris, Margin = new Thickness(14, 8, 0, 0) });
+            dedans.VerticalAlignment = VerticalAlignment.Center; dedans.HorizontalAlignment = HorizontalAlignment.Center; dedans.Margin = new Thickness(18, 22, 18, 10);
+            g.Children.Add(dedans);
+            return g;
+        }
+
+        /// <summary>La première page à imprimer : la lettre, et dessous l'adresse où répondre.</summary>
+        private FrameworkElement PageDeLaLettre(BitmapSource lettre)
+        {
+            var page = new Grid { Width = PageL, Height = PageH, Background = Brushes.White };
+            var colonne = new StackPanel { Margin = new Thickness(38, 34, 38, 30) };
+            page.Children.Add(colonne);
+            colonne.Children.Add(new Image { Source = lettre, Stretch = Stretch.Uniform, MaxHeight = 850, HorizontalAlignment = HorizontalAlignment.Center });
+            var a = LitAdresse();
+            var cadre = new StackPanel();
+            cadre.Children.Add(Ligne("Pour me répondre, voici mon adresse :", 17, Rouge, true));
+            bool vide = a[1].Length == 0 && a[2].Length == 0;
+            cadre.Children.Add(Ligne(a[0].Length > 0 ? a[0] : "…………………………………………", 21));
+            cadre.Children.Add(Ligne(vide ? "…………………………………………" : a[1], 21));
+            cadre.Children.Add(Ligne(vide ? "…………………………………………" : a[2], 21));
+            colonne.Children.Add(new Border { BorderBrush = Rouge, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(12), Padding = new Thickness(20, 12, 20, 12), Margin = new Thickness(40, 18, 40, 0), Child = cadre });
+            return page;
+        }
+
+        /// <summary>La seconde page : comment la poster, et les deux étiquettes à coller sur l'enveloppe.</summary>
+        private FrameworkElement PageDeLEnveloppe()
+        {
+            var page = new Grid { Width = PageL, Height = PageH, Background = Brushes.White };
+            var colonne = new StackPanel { Margin = new Thickness(60, 70, 60, 40) };
+            page.Children.Add(colonne);
+            page.Children.Add(Orne("l_houx", HorizontalAlignment.Left, VerticalAlignment.Top, 26, 26));
+            page.Children.Add(Orne("l_houx", HorizontalAlignment.Right, VerticalAlignment.Top, 26, 26, 1, 0, true));
+            page.Children.Add(Orne("l_sceau", HorizontalAlignment.Right, VerticalAlignment.Bottom, 90, 130, 1, -8));
+            colonne.Children.Add(new TextBlock { Text = "Pour poster la lettre au Père Noël", FontFamily = Main, FontSize = 32, FontWeight = FontWeights.Bold, Foreground = Rouge, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 18) });
+            string[] etapes =
+            {
+                "1.  Plie la lettre et glisse-la dans une enveloppe.",
+                "2.  Découpe l'étiquette « Père Noël » et colle-la sur le devant de l'enveloppe (ou recopie l'adresse).",
+                "3.  Découpe l'étiquette avec ton adresse et colle-la au dos : c'est elle qui permet au Père Noël de te répondre.",
+                "4.  Pas besoin de timbre ! Poste l'enveloppe dans n'importe quelle boîte aux lettres, avant la mi-décembre.",
+            };
+            foreach (var e in etapes) { var l = Ligne(e, 21); l.Margin = new Thickness(0, 0, 0, 12); l.LineHeight = 32; colonne.Children.Add(l); }
+
+            var devant = new StackPanel();
+            devant.Children.Add(new TextBlock { Text = "PÈRE NOËL", FontFamily = Main, FontSize = 40, FontWeight = FontWeights.Bold, Foreground = Rouge, HorizontalAlignment = HorizontalAlignment.Center });
+            devant.Children.Add(new TextBlock { Text = "1 rue du Ciel Étoilé", FontFamily = Main, FontSize = 30, Foreground = Encre, HorizontalAlignment = HorizontalAlignment.Center });
+            devant.Children.Add(new TextBlock { Text = "PÔLE NORD", FontFamily = Main, FontSize = 34, FontWeight = FontWeights.Bold, Foreground = Encre, HorizontalAlignment = HorizontalAlignment.Center });
+            var grande = Etiquette("à coller sur le devant de l'enveloppe", devant, 560, 230);
+            grande.HorizontalAlignment = HorizontalAlignment.Center; grande.Margin = new Thickness(0, 20, 0, 8);
+            colonne.Children.Add(grande);
+
+            var a = LitAdresse();
+            bool vide = a[1].Length == 0 && a[2].Length == 0;
+            var dos = new StackPanel();
+            dos.Children.Add(Ligne("De la part de :", 16, Gris));
+            dos.Children.Add(Ligne(a[0].Length > 0 ? a[0] : "……………………………………", 26, Encre, true));
+            dos.Children.Add(Ligne(vide ? "……………………………………" : a[1], 24));
+            dos.Children.Add(Ligne(vide ? "……………………………………" : a[2], 24));
+            var petite = Etiquette("à coller au dos de l'enveloppe", dos, 560, 210);
+            petite.HorizontalAlignment = HorizontalAlignment.Center; petite.Margin = new Thickness(0, 8, 0, 18);
+            colonne.Children.Add(petite);
+
+            var note = Ligne("En France, c'est le secrétariat du Père Noël de La Poste qui reçoit les lettres et qui y répond. Il lui faut le nom et l'adresse de l'enfant, au dos de l'enveloppe. Il ferme vers la mi-décembre : mieux vaut poster la lettre tôt.", 15, Gris);
+            note.Margin = new Thickness(0, 0, 150, 0); note.LineHeight = 22;
+            colonne.Children.Add(note);
+            return page;
+        }
+
+        // met une page en place hors de l'écran, à la taille voulue, pour la peindre ou l'imprimer
+        private static void Installe(FrameworkElement page, double largeur, double hauteur)
+        {
+            page.Measure(new Size(largeur, hauteur)); page.Arrange(new Rect(0, 0, largeur, hauteur)); page.UpdateLayout();
+        }
+        private static void EcritPng(FrameworkElement page, string fichier)
+        {
+            Installe(page, PageL, PageH);
+            var image = new RenderTargetBitmap((int)(PageL * 2), (int)(PageH * 2), 192, 192, PixelFormats.Pbgra32);
+            image.Render(page);
+            var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(image));
+            using (var f = File.Create(fichier)) png.Save(f);
+        }
+
+        /// <summary>Garde la lettre dans les Images de la tablette (dossier Eyzi) : l'image du papier, et les deux pages prêtes à imprimer.</summary>
+        private void Enregistre(BitmapSource lettre)
+        {
+            if (lettre == null) return;
+            try
+            {
+                Directory.CreateDirectory(DossierImages);
+                var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(lettre));
+                using (var f = File.Create(FichierImage)) png.Save(f);
+                string nom = Path.Combine(DossierImages, "Lettre au Père Noël " + DateTime.Now.Year + " - à imprimer ");
+                EcritPng(PageDeLaLettre(lettre), nom + "1 (la lettre).png");
+                EcritPng(PageDeLEnveloppe(), nom + "2 (l'enveloppe).png");
+            }
+            catch (Exception ex) { Log.Write("lettre", "Image de la lettre : " + ex.Message); }
+        }
+
+        /// <summary>Pour l'adulte : imprime la lettre, puis la page des étiquettes de l'enveloppe. Sans adresse encore, on la demande d'abord.</summary>
+        private void Imprime(BitmapSource lettre)
+        {
+            var a = LitAdresse();
+            if (a[1].Length == 0 && a[2].Length == 0 && !_adresseDemandee) { _adresseDemandee = true; DemandeAdresse(() => Imprime(lettre)); return; }
+            Enregistre(lettre);
+            GazeGate.Push();
+            try
+            {
+                var imprimante = new PrintDialog();
+                if (imprimante.ShowDialog() != true) return;
+                foreach (var page in new[] { PageDeLaLettre(lettre), PageDeLEnveloppe() })
+                {
+                    double k = Math.Min(imprimante.PrintableAreaWidth / PageL, imprimante.PrintableAreaHeight / PageH);
+                    page.LayoutTransform = new ScaleTransform(k, k);
+                    Installe(page, imprimante.PrintableAreaWidth, imprimante.PrintableAreaHeight);
+                    imprimante.PrintVisual(page, "Lettre au Père Noël");
+                }
+            }
+            catch (Exception ex) { Log.Write("lettre", "Impression : " + ex.Message); MessageBox.Show("Impression impossible : " + ex.Message + "\n\nLes deux pages sont aussi dans les Images de la tablette, dossier Eyzi.", "Lettre au Père Noël"); }
+            finally { GazeGate.Pop(); }
+        }
+        private bool _adresseDemandee;
+
         /// <summary>La lettre est partie : on attend la réponse.</summary>
         private void Partie()
         {
@@ -585,6 +778,14 @@ namespace MesPremiersJeux.Games
             var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 26, 0, 0) };
             choix.Children.Add(Bouton("✏️", "Refaire ma lettre", 340, 210, Recommence));
             colonne.Children.Add(choix);
+            if (File.Exists(FichierImage))
+            {
+                colonne.Children.Add(Texte("Pour qu'elle parte vraiment par la poste : imprimez-la, avec ses étiquettes pour l'enveloppe.", 22, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
+                var adulte = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                adulte.Children.Add(BoutonAdulte("🏠 Notre adresse, pour la réponse", () => DemandeAdresse(null)));
+                adulte.Children.Add(BoutonAdulte("🖨️ Imprimer la lettre et les étiquettes", () => { var image = CatalogueJouets.Charge(FichierImage, 0); if (image != null) Imprime(image); }));
+                colonne.Children.Add(adulte);
+            }
             Speech.Say("Ta lettre est partie au pôle Nord ! Le Père Noël va la lire. Reviens demain : il t'aura peut-être répondu.");
         }
 
