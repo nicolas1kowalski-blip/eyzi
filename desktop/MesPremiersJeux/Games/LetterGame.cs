@@ -337,7 +337,7 @@ namespace MesPremiersJeux.Games
             void Ferme() { _scene.Children.Remove(voile); if (ReferenceEquals(GazeTargets.ModalRoot, voile)) GazeTargets.ModalRoot = null; }
             choix.Children.Add(Bouton("❌", "Non", 230, 190, Ferme));
             if (plusGrand != null) choix.Children.Add(Bouton("🔍", "Plus grand", 230, 190, () => { Ferme(); plusGrand(); }));
-            choix.Children.Add(Bouton("💚", "Oui, je le veux !", 300, 190, () => { Ferme(); Ajoute(new Voeu { Image = morceau }, null); }));
+            choix.Children.Add(Bouton("❤️", "Oui, je le veux !", 300, 190, () => { Ferme(); Ajoute(new Voeu { Image = morceau }, null); }));
             colonne.Children.Add(choix);
             _scene.Children.Add(voile);
             _voile = voile; GazeTargets.ModalRoot = voile;
