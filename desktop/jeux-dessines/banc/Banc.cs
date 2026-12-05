@@ -34,7 +34,8 @@ static class Banc
         bool lit = scene == "lit";
         bool ordre = scene == "ordre";
         bool avent = scene == "avent";      // EYZI_JOUR : le jour du calendrier (24 par défaut) ; EYZI_OUVERTES : les cases déjà ouvertes (« 1,2,3 »)
-        VecMoteur m = avent ? new AventMoteur(graine) : ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
+        bool lettre = scene == "lettre";    // le décor de la lettre au Père Noël : la lettre part à 2 s, le traîneau repasse à 9 s
+        VecMoteur m = lettre ? new LettreMoteur(graine) : avent ? new AventMoteur(graine) : ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
         // Patatou : ce que l'enfant choisit, écrit à l'avance (l'instant, la zone)
         var choix = new List<KeyValuePair<double, string>>();
         if (patate) foreach (var c in "1.6 c:0|4.0 c:1|6.4 c:0|11.0 f:3|12.2 c:3|14.5 f:4|15.6 c:7|18.0 f:5|19.0 c:0|21.5 f:6|22.5 c:0|25.0 photo|28.0 surprise|33.5 photo|36.5 f:3|37.5 c:10|40 f:0|41 c:4|43 nu".Split('|'))
@@ -237,6 +238,7 @@ static class Banc
                 m.Regard(gx + 9 * Math.Sin(t * 7.3), gy + 7 * Math.Cos(t * 5.9));      // un regard n'est jamais tout à fait immobile
                 if (alea.NextDouble() < 0.004) ailleurs = 1.0;
             }
+            if (m is LettreMoteur facteur) { if (t >= 2 && t < 2 + 1 / 30.0) facteur.Envoie(520, 460); if (t >= 9 && t < 9 + 1 / 30.0) facteur.Passe(); }
             m.Avance(1 / 30.0);
             Ecran.Image(m, t, journal);
             if (i % chaque == 0) File.WriteAllText(Path.Combine(dossier, (image++).ToString("0000") + ".svg"), Svg(m));

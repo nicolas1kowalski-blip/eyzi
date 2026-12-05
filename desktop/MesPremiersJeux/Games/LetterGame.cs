@@ -35,12 +35,17 @@ namespace MesPremiersJeux.Games
         private readonly Action _fete;
         private readonly Grid _scene = new Grid { Width = 1600, Height = 900 };
         private readonly Canvas _fx = new Canvas { IsHitTestVisible = false };
+        // le décor : une nuit de Noël (les étoiles, la forêt, la guirlande, la neige qui tombe, le traîneau qui emporte la lettre)
+        private readonly LettreMoteur _moteur = new LettreMoteur();
+        private readonly UserControl _decor = new UserControl { IsHitTestVisible = false };
+        private readonly VecToile _toile;
+        private bool _enCartes, _attendLeDepart;
         private readonly List<Voeu> _voeux = new List<Voeu>();
         private readonly string[] _mots = new string[3];
         private readonly string _prenom;
         private List<string> _pages = new List<string>(), _jouets = new List<string>();
         /// <summary>Le nombre de pages à feuilleter : six jouets détourés par page, ou les pages du catalogue.</summary>
-        private int NbPages => _jouets.Count > 0 ? (_jouets.Count + 5) / 6 : _pages.Count;
+        private int NbPages => _enCartes ? (_jouets.Count + 5) / 6 : _pages.Count;
         private int _numero;
         private BitmapSource _image;
         private FrameworkElement _papier, _voile;
@@ -63,10 +68,10 @@ namespace MesPremiersJeux.Games
         {
             _fete = celebrate;
             _prenom = (Settings.Load().ChildName ?? "").Trim();
-            var fond = new Grid
-            {
-                Background = new LinearGradientBrush(Color.FromRgb(0x14, 0x1E, 0x5A), Color.FromRgb(0x3A, 0x4F, 0xA6), 90),
-            };
+            var fond = new Grid { Background = new SolidColorBrush(Color.FromRgb(0x05, 0x08, 0x22)) };
+            _toile = new VecToile(_decor, _moteur, null, nameof(LetterGame), null, incruste: true);
+            _moteur.Demande = quoi => { if (quoi == "partie") Dispatcher.BeginInvoke(new Action(() => { if (_attendLeDepart) { _attendLeDepart = false; Partie(); } })); };
+            fond.Children.Add(_decor);
             fond.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Child = _scene });
             Content = fond;
             Loaded += (s, e) => Debut();
@@ -143,8 +148,12 @@ namespace MesPremiersJeux.Games
                                   n => Dispatcher.BeginInvoke(new Action(MontreCatalogue)));
                 return;
             }
+            CatalogueJouets.OuvreLotMaisonRetenu();      // un catalogue plus récent livré avec une mise à jour : le code est déjà connu ici
             _jouets = CatalogueJouets.Jouets();
-            _pages = _jouets.Count > 0 ? new List<string>() : CatalogueJouets.Pages();
+            _pages = CatalogueJouets.Pages();
+            // un vrai catalogue (des pages et leurs zones) passe avant les cartes de jouets détourés
+            _enCartes = _jouets.Count > 0 && !CatalogueJouets.AvecZones(_pages);
+            if (_enCartes) _pages = new List<string>();
             if (_numero >= NbPages) _numero = 0;
 
             var grille = new Grid();
@@ -190,7 +199,7 @@ namespace MesPremiersJeux.Games
             }
 
             // à gauche : six jouets détourés, ou la page du catalogue (ou, sans catalogue, des jouets dessinés)
-            if (_jouets.Count > 0)
+            if (_enCartes)
             {
                 var cartes = new UniformGrid { Columns = 3, Rows = 2, Margin = new Thickness(20, 14, 10, 14) };
                 for (int k = _numero * 6; k < Math.Min(_jouets.Count, _numero * 6 + 6); k++)
@@ -223,17 +232,60 @@ namespace MesPremiersJeux.Games
                 return;
             }
             _image = CatalogueJouets.Charge(_pages[_numero]);
-            var page = new Image { Source = _image, Stretch = Stretch.Uniform, Cursor = System.Windows.Input.Cursors.Hand };
-            var cadre = new Border { Margin = new Thickness(20, 14, 20, 14), Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(10),
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = page };
-            page.MouseLeftButtonUp += (s, e) =>
+            if (_image == null) { grille.Children.Add(Texte("Cette page ne s'ouvre pas.", 30)); return; }
+            var zones = CatalogueJouets.Zones(_pages[_numero]);
+            double pl = _image.PixelWidth, ph = _image.PixelHeight;
+            var feuille = new Grid { Width = pl, Height = ph };
+            var page = new Image { Source = _image, Stretch = Stretch.Fill };
+            feuille.Children.Add(page);
+            if (zones.Count > 0)
             {
-                if (_image == null || page.ActualWidth < 10) return;
-                var p = e.GetPosition(page);
-                Propose(p.X / page.ActualWidth, p.Y / page.ActualHeight, false);
-            };
+                // chaque jouet de la page est une cible : on le regarde, il se découpe le long de ses pointillés
+                var dessus = new Canvas();
+                foreach (var z in zones)
+                {
+                    var zone = z;
+                    double l = z.L * pl, h = z.H * ph;
+                    var cible = new Button { Width = l, Height = h, Template = ModeleDeZone(z.Rond ? Math.Min(l, h) / 2 : Math.Min(l, h) * .1), Cursor = System.Windows.Input.Cursors.Hand, Focusable = false };
+                    Canvas.SetLeft(cible, z.X * pl); Canvas.SetTop(cible, z.Y * ph);
+                    cible.Click += (s, e) => { SoundFx.PopSound(); var morceau = CatalogueJouets.Decoupe(_image, zone); if (morceau != null) DemandeSiVeut(morceau, null); };
+                    dessus.Children.Add(cible);
+                }
+                feuille.Children.Add(dessus);
+            }
+            else
+            {
+                // une page sans zones (un catalogue photographié par la famille) : un carré se découpe là où l'on regarde
+                page.Cursor = System.Windows.Input.Cursors.Hand;
+                page.MouseLeftButtonUp += (s, e) =>
+                {
+                    if (_image == null || page.ActualWidth < 10) return;
+                    var p = e.GetPosition(page);
+                    Propose(p.X / page.ActualWidth, p.Y / page.ActualHeight, false);
+                };
+            }
+            var cadre = new Border { Margin = new Thickness(20, 14, 20, 14), Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(10),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = new Viewbox { Stretch = Stretch.Uniform, Child = feuille },
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 30, ShadowDepth = 8, Opacity = .55, Color = Color.FromRgb(0x05, 0x08, 0x22) } };
             grille.Children.Add(cadre);
             Speech.Say(_voeux.Count == 0 ? "Voici le catalogue ! Regarde le jouet que tu voudrais." : "Encore un ? Ou alors regarde : j'ai fini.");
+        }
+
+        /// <summary>Une zone de la page : invisible (les pointillés du catalogue la montrent déjà), elle se dore quand on la vise.</summary>
+        private static ControlTemplate ModeleDeZone(double rayon)
+        {
+            var modele = new ControlTemplate(typeof(Button));
+            var bord = new FrameworkElementFactory(typeof(Border), "bord");
+            bord.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            bord.SetValue(Border.BorderBrushProperty, Brushes.Transparent);
+            bord.SetValue(Border.BorderThicknessProperty, new Thickness(8));
+            bord.SetValue(Border.CornerRadiusProperty, new CornerRadius(rayon));
+            modele.VisualTree = bord;
+            var survol = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            survol.Setters.Add(new Setter(Border.BorderBrushProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xC2, 0x2E)), "bord"));
+            survol.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(0x38, 0xFF, 0xE0, 0x8A)), "bord"));
+            modele.Triggers.Add(survol);
+            return modele;
         }
 
         private void Tourne(int pas)
@@ -378,26 +430,75 @@ namespace MesPremiersJeux.Games
         }
         private string FinDeLaLettre() => "Pour toi et tes rennes, je prépare " + (_mots[2] ?? "des carottes") + ".\nMerci Père Noël ! Gros bisous." + (_prenom.Length > 0 ? "\n" + _prenom : "");
 
-        private FrameworkElement Papier(string debut, IEnumerable<Voeu> voeux, string fin, string signature)
+        // un ornement dessiné (houx, nœud, timbre, sceau…) posé sur le papier : son origine se place depuis un bord
+        private static Canvas Orne(string dessin, HorizontalAlignment h, VerticalAlignment v, double dx, double dy, double echelle = 1, double angle = 0, bool miroirX = false, bool miroirY = false)
         {
-            var feuille = new StackPanel { Margin = new Thickness(46, 34, 46, 30) };
-            feuille.Children.Add(new TextBlock { Text = debut.TrimEnd('\n'), FontFamily = Main, FontSize = 30, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 46 });
+            var c = VecToile.Vignette(AventArt.Dessins[dessin], echelle, angle, miroirX, miroirY);
+            c.HorizontalAlignment = h; c.VerticalAlignment = v;
+            c.Margin = new Thickness(h == HorizontalAlignment.Left ? dx : 0, v == VerticalAlignment.Top ? dy : 0, h == HorizontalAlignment.Right ? dx : 0, v == VerticalAlignment.Bottom ? dy : 0);
+            return c;
+        }
+        private static readonly Brush Rouge = new SolidColorBrush(Color.FromRgb(0xC2, 0x26, 0x1F));
+
+        /// <summary>Le papier à lettres de Noël : un parchemin bordé de sucre d'orge, du houx aux quatre coins, un grand nœud,
+        /// le timbre du pôle Nord et son cachet, un sceau de cire. La première ligne est écrite en grand, en rouge.</summary>
+        private FrameworkElement Papier(string debut, IEnumerable<Voeu> voeux, string fin, string signature, bool duPereNoel = false)
+        {
+            var lignes = debut.TrimEnd('\n').Split(new[] { '\n' }, 2);
+            var feuille = new StackPanel { Margin = new Thickness(66, 64, 66, 44) };
+            feuille.Children.Add(new TextBlock { Text = lignes[0], FontFamily = Main, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = Rouge, Margin = new Thickness(0, 0, 0, 6) });
+            if (lignes.Length > 1) feuille.Children.Add(new TextBlock { Text = lignes[1], FontFamily = Main, FontSize = 29, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 45, Margin = new Thickness(0, duPereNoel ? 52 : 0, 0, 0) });
             if (voeux != null)
             {
-                var colles = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 4) };
+                // les jouets, collés comme des images découpées : un peu de travers, un bout de ruban adhésif doré
+                var colles = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 6) };
                 int k = 0;
-                foreach (var v in voeux) { var vue = VueDuVoeu(v, 132); ((Border)vue).BorderBrush = new SolidColorBrush(Color.FromRgb(0xF2, 0xE6, 0xC4)); vue.RenderTransform = new RotateTransform(k++ % 2 == 0 ? -4 : 3); colles.Children.Add(vue); }
+                foreach (var v in voeux)
+                {
+                    var vue = VueDuVoeu(v, 128); ((Border)vue).BorderBrush = Brushes.White;
+                    vue.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 3, Opacity = .3, Color = Color.FromRgb(0x4A, 0x30, 0x10) };
+                    var colle = new Grid { RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(k % 2 == 0 ? -4 : 3) };
+                    colle.Children.Add(vue);
+                    colle.Children.Add(new Border { Width = 56, Height = 20, Background = new SolidColorBrush(Color.FromArgb(0xD8, 0xFF, 0xDD, 0x80)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(k % 2 == 0 ? 5 : -4) });
+                    colles.Children.Add(colle); k++;
+                }
                 feuille.Children.Add(colles);
             }
-            feuille.Children.Add(new TextBlock { Text = fin, FontFamily = Main, FontSize = 30, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 46 });
-            if (!string.IsNullOrEmpty(signature)) feuille.Children.Add(new TextBlock { Text = signature, FontFamily = Main, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x26, 0x1F)), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 30, 0) });
-            var coins = new Grid();
-            coins.Children.Add(new Border { Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFB, 0xEE)), BorderBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0x4C, 0x4C)), BorderThickness = new Thickness(8), CornerRadius = new CornerRadius(18) });
-            coins.Children.Add(new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(0x3D, 0xA8, 0x68)), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(12), Margin = new Thickness(16) });
-            coins.Children.Add(new TextBlock { Text = "🎄", FontSize = 40, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 22, 28, 0) });
-            coins.Children.Add(new TextBlock { Text = "⭐", FontSize = 30, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(28, 0, 0, 22) });
+            feuille.Children.Add(new TextBlock { Text = fin, FontFamily = Main, FontSize = 29, Foreground = Encre, TextWrapping = TextWrapping.Wrap, LineHeight = 45 });
+            var bas = new Grid { Margin = new Thickness(0, 4, 150, 0), MinHeight = duPereNoel ? 176 : 70 };
+            if (duPereNoel)
+            {
+                // le portrait du Père Noël, dans un médaillon doré
+                var medaillon = new Grid { Width = 172, Height = 172, HorizontalAlignment = HorizontalAlignment.Left };
+                medaillon.Children.Add(new System.Windows.Shapes.Ellipse { Fill = new RadialGradientBrush(Color.FromRgb(0x4A, 0x5E, 0xC0), Color.FromRgb(0x14, 0x1C, 0x5C)), Stroke = new SolidColorBrush(Color.FromRgb(0xE0, 0xB4, 0x3C)), StrokeThickness = 5 });
+                var portrait = VecToile.Vignette(AventArt.Dessins["a_pere_noel"], .9);
+                portrait.Clip = new EllipseGeometry(new Point(2, -132), 90, 90);
+                portrait.HorizontalAlignment = HorizontalAlignment.Left; portrait.VerticalAlignment = VerticalAlignment.Top; portrait.Margin = new Thickness(86 - 2 * .9, 86 + 132 * .9, 0, 0);
+                medaillon.Children.Add(portrait);
+                bas.Children.Add(medaillon);
+            }
+            if (!string.IsNullOrEmpty(signature)) bas.Children.Add(new TextBlock { Text = signature, FontFamily = Main, FontSize = 46, FontWeight = FontWeights.Bold, Foreground = Rouge, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center });
+            feuille.Children.Add(bas);
+
+            var coins = new Grid { Width = 900, RenderTransformOrigin = new Point(.5, .5) };
+            var sucre = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = new Point(0, 0), EndPoint = new Point(14, 14), SpreadMethod = GradientSpreadMethod.Repeat };
+            sucre.GradientStops.Add(new GradientStop(Color.FromRgb(0xE0, 0x48, 0x3C), 0)); sucre.GradientStops.Add(new GradientStop(Color.FromRgb(0xE0, 0x48, 0x3C), .5));
+            sucre.GradientStops.Add(new GradientStop(Colors.White, .5)); sucre.GradientStops.Add(new GradientStop(Colors.White, 1));
+            coins.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromRgb(0xFF, 0xFE, 0xF6), Color.FromRgb(0xFB, 0xEF, 0xD2), 90), BorderBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xB4, 0x3C)), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(16),
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 30, ShadowDepth = 9, Opacity = .55, Color = Color.FromRgb(0x05, 0x08, 0x22) } });
+            coins.Children.Add(new Border { BorderBrush = sucre, BorderThickness = new Thickness(7), CornerRadius = new CornerRadius(12), Margin = new Thickness(13) });
+            coins.Children.Add(new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x94, 0x68)), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(8), Margin = new Thickness(26) });
             coins.Children.Add(feuille);
-            coins.Width = 900; coins.RenderTransformOrigin = new Point(.5, .5);
+            coins.Children.Add(Orne("l_cachet", HorizontalAlignment.Right, VerticalAlignment.Top, 250, 98, 1, -8));
+            coins.Children.Add(Orne("l_timbre", HorizontalAlignment.Right, VerticalAlignment.Top, 116, 114, 1, 6));
+            coins.Children.Add(Orne("l_houx", HorizontalAlignment.Left, VerticalAlignment.Top, 22, 22));
+            coins.Children.Add(Orne("l_houx", HorizontalAlignment.Right, VerticalAlignment.Top, 22, 22, 1, 0, true));
+            coins.Children.Add(Orne("l_houx", HorizontalAlignment.Left, VerticalAlignment.Bottom, 22, 22, 1, 0, false, true));
+            coins.Children.Add(Orne("l_houx", HorizontalAlignment.Right, VerticalAlignment.Bottom, 22, 22, 1, 0, true, true));
+            coins.Children.Add(Orne("l_noeud", HorizontalAlignment.Center, VerticalAlignment.Top, 0, 30, .9));
+            coins.Children.Add(Orne("l_sceau", HorizontalAlignment.Right, VerticalAlignment.Bottom, 118, 128, 1.1, -8));
+            coins.Children.Add(Orne("l_paillette", HorizontalAlignment.Left, VerticalAlignment.Top, 470, 86, .9));
+            coins.Children.Add(Orne("l_paillette", HorizontalAlignment.Left, VerticalAlignment.Top, 506, 112, .5));
             return coins;
         }
 
@@ -445,20 +546,28 @@ namespace MesPremiersJeux.Games
             }
             catch (Exception ex) { Log.Write("lettre", "Écriture : " + ex.Message); }
 
-            // la lettre rapetisse, tourne et s'envole
-            var groupe = new TransformGroup(); var taille = new ScaleTransform(1, 1); var angle = new RotateTransform(0); var place = new TranslateTransform(0, 0);
-            groupe.Children.Add(taille); groupe.Children.Add(angle); groupe.Children.Add(place);
-            _papier.RenderTransform = groupe;
-            var duree = TimeSpan.FromSeconds(1.5);
+            // la lettre se replie ; son enveloppe s'envole dans le ciel, le traîneau du Père Noël passe et l'emporte
+            double cx = 520, cy = 450;
+            try { var centre = _papier.TransformToAncestor(_scene).Transform(new Point(_papier.ActualWidth / 2, _papier.ActualHeight / 2)); cx = centre.X; cy = centre.Y; } catch { }
+            var taille = new ScaleTransform(1, 1);
+            _papier.RenderTransformOrigin = new Point(.5, .5); _papier.RenderTransform = taille;
+            var duree = TimeSpan.FromSeconds(.7);
             var doux = new CubicEase { EasingMode = EasingMode.EaseIn };
-            taille.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, .06, duree) { EasingFunction = doux });
-            taille.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, .06, duree) { EasingFunction = doux });
-            angle.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 340, duree));
-            place.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, 700, duree) { EasingFunction = doux });
-            var monte = new DoubleAnimation(0, -900, duree) { EasingFunction = doux };
-            monte.Completed += (s, e) => Partie();
-            place.BeginAnimation(TranslateTransform.YProperty, monte);
-            Speech.Say("Ta lettre s'envole vers le pôle Nord !");
+            taille.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, .12, duree) { EasingFunction = doux });
+            var plie = new DoubleAnimation(1, .12, duree) { EasingFunction = doux };
+            plie.Completed += (s, e) =>
+            {
+                Efface();
+                _attendLeDepart = true;
+                _moteur.Envoie(cx, cy);
+                // si le décor ne répondait pas, on n'attend pas pour rien
+                var garde = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+                garde.Tick += (s2, e2) => { garde.Stop(); if (_attendLeDepart) { _attendLeDepart = false; Partie(); } };
+                garde.Start();
+            };
+            taille.BeginAnimation(ScaleTransform.ScaleYProperty, plie);
+            _papier.BeginAnimation(OpacityProperty, new DoubleAnimation(1, .2, duree));
+            Speech.Say("Ta lettre s'envole vers le pôle Nord ! Regarde : le Père Noël l'attrape au passage.");
             try { _fete?.Invoke(); } catch { }
         }
 
@@ -468,7 +577,9 @@ namespace MesPremiersJeux.Games
             Efface();
             var colonne = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             _scene.Children.Add(colonne);
-            colonne.Children.Add(new Viewbox { Width = 240, Height = 240, Child = Art.ForEmoji("✉️", 200) });
+            var enveloppe = new Grid { Width = 300, Height = 220 };
+            enveloppe.Children.Add(Orne("l_enveloppe", HorizontalAlignment.Center, VerticalAlignment.Center, 0, 0, 1.3, -6));
+            colonne.Children.Add(enveloppe);
             colonne.Children.Add(Texte("Ta lettre est partie au pôle Nord !", 60));
             colonne.Children.Add(Texte("Le Père Noël va la lire. Reviens demain : il t'aura peut-être répondu.", 32, new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xFF)), false));
             var choix = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 26, 0, 0) };
@@ -501,7 +612,8 @@ namespace MesPremiersJeux.Games
             grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1000) });
             grille.ColumnDefinitions.Add(new ColumnDefinition());
             _scene.Children.Add(grille);
-            _papier = Papier(texte, null, "Joyeux Noël !", "Le Père Noël");
+            _papier = Papier(texte, null, "Joyeux Noël !", "Le Père Noël", true);
+            _moteur.Passe();
             grille.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(24, 16, 10, 16), Child = _papier });
             var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(droite, 1); grille.Children.Add(droite);

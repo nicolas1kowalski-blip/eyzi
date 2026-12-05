@@ -76,7 +76,27 @@ namespace MesPremiersJeux.Lib
         // ── le lot de la maison : livré avec l'application, mais chiffré ; il ne s'ouvre qu'avec le code de la famille ──
         private static string LotMaison => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Lots", "catalogue-maison.lot");
         /// <summary>Y a-t-il un lot chiffré à ouvrir (et pas encore de jouets installés) ?</summary>
-        public static bool LotMaisonAOuvrir => File.Exists(LotMaison) && Jouets().Count == 0;
+        public static bool LotMaisonAOuvrir
+        {
+            get
+            {
+                try { return File.Exists(LotMaison) && !(File.Exists(Marque) && File.ReadAllText(Marque).Trim() == Empreinte()); }
+                catch { return false; }
+            }
+        }
+        // ce lot-ci est-il déjà installé ? (son empreinte est notée dans le contenu de la famille)
+        private static string Marque => Path.Combine(Dir, "lot-maison.txt");
+        private static string CodeRetenu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "catalogue-code.txt");
+        private static string Empreinte()
+        {
+            using (var f = File.OpenRead(LotMaison)) { var b = new byte[21]; int n = f.Read(b, 0, 21); return n < 21 ? "" : BitConverter.ToString(b, 5, 16).Replace("-", ""); }
+        }
+        /// <summary>Un lot plus récent est arrivé avec une mise à jour : on l'ouvre avec le code déjà tapé sur cette tablette.</summary>
+        public static bool OuvreLotMaisonRetenu()
+        {
+            try { return LotMaisonAOuvrir && File.Exists(CodeRetenu) && OuvreLotMaison(File.ReadAllText(CodeRetenu)); }
+            catch { return false; }
+        }
 
         /// <summary>Ouvre le lot chiffré avec le code tapé par le parent et installe ses jouets dans le contenu de la famille
         /// (d'où ils suivent, comme le reste, sur les autres tablettes de la famille). Faux si le code n'est pas le bon.</summary>
@@ -107,12 +127,80 @@ namespace MesPremiersJeux.Lib
                     aes.Key = cleAes; aes.IV = iv;
                     using (var dec = aes.CreateDecryptor()) File.WriteAllBytes(tmp, dec.TransformFinalBlock(tout, 69, tout.Length - 69));
                 }
-                bool ok = UserContent.ImportZip(tmp) && Jouets().Count > 0;
-                Log.Write("catalogue", ok ? "Lot de la maison installé : " + Jouets().Count + " jouets" : "Lot de la maison : rien d'installé");
+                bool ok = UserContent.ImportZip(tmp) && (Pages().Count > 0 || Jouets().Count > 0);
+                Log.Write("catalogue", ok ? "Lot de la maison installé : " + Pages().Count + " pages, " + Jouets().Count + " jouets détourés" : "Lot de la maison : rien d'installé");
+                if (ok)
+                {
+                    _zones.Clear();
+                    try { Directory.CreateDirectory(Dir); File.WriteAllText(Marque, Empreinte()); } catch { }
+                    try { Directory.CreateDirectory(Path.GetDirectoryName(CodeRetenu)); File.WriteAllText(CodeRetenu, code); } catch { }
+                }
                 return ok;
             }
             catch (Exception ex) { Log.Write("catalogue", "Lot de la maison : " + ex.Message); return false; }
             finally { try { if (tmp != null && File.Exists(tmp)) File.Delete(tmp); } catch { } }
+        }
+
+        // ── les zones d'une page : là où sont les jouets (un fichier « zones.txt » à côté des pages : page;x;y;largeur;hauteur;rond, en parts de la page) ──
+        public struct Zone { public double X, Y, L, H; public bool Rond; }
+        private static readonly Dictionary<string, Dictionary<string, List<Zone>>> _zones = new Dictionary<string, Dictionary<string, List<Zone>>>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, List<Zone>> ZonesDuDossier(string dossier)
+        {
+            if (_zones.TryGetValue(dossier, out var d)) return d;
+            d = new Dictionary<string, List<Zone>>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                var f = Path.Combine(dossier, "zones.txt");
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                if (File.Exists(f))
+                    foreach (var l in File.ReadAllLines(f))
+                    {
+                        var c = l.Split(';'); if (c.Length < 5) continue;
+                        if (!d.TryGetValue(c[0], out var liste)) d[c[0]] = liste = new List<Zone>();
+                        liste.Add(new Zone { X = double.Parse(c[1], inv), Y = double.Parse(c[2], inv), L = double.Parse(c[3], inv), H = double.Parse(c[4], inv), Rond = c.Length > 5 && c[5] == "1" });
+                    }
+            }
+            catch (Exception ex) { Log.Write("catalogue", "Zones : " + ex.Message); }
+            _zones[dossier] = d;
+            return d;
+        }
+        /// <summary>Les jouets repérés sur cette page (aucun si la page n'a pas de zones).</summary>
+        public static List<Zone> Zones(string page)
+        {
+            try { return ZonesDuDossier(Path.GetDirectoryName(page)).TryGetValue(Path.GetFileName(page), out var l) ? l : new List<Zone>(); }
+            catch { return new List<Zone>(); }
+        }
+        /// <summary>Ces pages viennent-elles avec leurs zones (un vrai catalogue à feuilleter, où l'on choisit sur la page) ?</summary>
+        public static bool AvecZones(IEnumerable<string> pages)
+        {
+            try { return pages.Select(Path.GetDirectoryName).Distinct(StringComparer.OrdinalIgnoreCase).Any(d => ZonesDuDossier(d).Count > 0); }
+            catch { return false; }
+        }
+        /// <summary>Découpe un jouet le long de son cadre (un peu à l'intérieur des pointillés), en rond ou à coins arrondis.</summary>
+        public static BitmapSource Decoupe(BitmapSource page, Zone z)
+        {
+            try
+            {
+                int l = page.PixelWidth, h = page.PixelHeight;
+                const double marge = .035;
+                int x = Math.Max(0, (int)((z.X + z.L * marge) * l)), y = Math.Max(0, (int)((z.Y + z.H * marge) * h));
+                int w = Math.Min(l - x, (int)(z.L * (1 - 2 * marge) * l)), hh = Math.Min(h - y, (int)(z.H * (1 - 2 * marge) * h));
+                if (w < 8 || hh < 8) return null;
+                var morceau = new CroppedBitmap(page, new System.Windows.Int32Rect(x, y, w, hh));
+                var dessin = new System.Windows.Media.DrawingVisual();
+                using (var dc = dessin.RenderOpen())
+                {
+                    var tout = new System.Windows.Rect(0, 0, w, hh);
+                    double r = Math.Min(w, hh) * .09;
+                    dc.PushClip(z.Rond ? (System.Windows.Media.Geometry)new System.Windows.Media.EllipseGeometry(tout) : new System.Windows.Media.RectangleGeometry(tout, r, r));
+                    dc.DrawImage(morceau, tout);
+                    dc.Pop();
+                }
+                var image = new RenderTargetBitmap(w, hh, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                image.Render(dessin); image.Freeze();
+                return image;
+            }
+            catch (Exception ex) { Log.Write("catalogue", "Découpage : " + ex.Message); return null; }
         }
 
         /// <summary>Les PDF du dossier qui n'ont pas encore été découpés en pages.</summary>

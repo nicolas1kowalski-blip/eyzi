@@ -431,6 +431,27 @@ namespace MesPremiersJeux.Games
             return c;
         }
 
+        /// <summary>Un dessin seul, pour orner une page hors de toute scène (la lettre au Père Noël…) : ses formes dans un
+        /// Canvas sans taille, dont l'origine est celle du dessin. On peut le grandir, le pencher, le retourner.</summary>
+        internal static Canvas Vignette(VecForme[] formes, double echelle = 1, double angle = 0, bool miroirX = false, bool miroirY = false, params string[] couleurs)
+        {
+            var c = new Canvas { Width = 0, Height = 0, IsHitTestVisible = false };
+            foreach (var f in formes)
+            {
+                var p = new Path { Data = Trace(f.D), StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+                if (f.G != null) p.Fill = Degrade(f.G, couleurs);
+                else if (f.F != null) p.Fill = Brosse(Choisie(f.F, couleurs));
+                if (f.S != null && f.W > 0) { p.Stroke = Brosse(Choisie(f.S, couleurs)); p.StrokeThickness = f.W; }
+                if (f.O < 1) p.Opacity = f.O;
+                c.Children.Add(p);
+            }
+            var t = new TransformGroup();
+            t.Children.Add(new ScaleTransform(miroirX ? -echelle : echelle, miroirY ? -echelle : echelle));
+            if (angle != 0) t.Children.Add(new RotateTransform(angle));
+            c.RenderTransform = t;
+            return c;
+        }
+
         /// <summary>Un mot de bande dessinée : les lettres cernées de sombre, centrées sur l'origine.</summary>
         private static Canvas DessineMot(VecObjet o)
         {

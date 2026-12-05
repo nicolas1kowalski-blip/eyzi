@@ -48,3 +48,5 @@ l'application.
 `EYZI_AFFICHAGE=ancien` rejoue l'ordre d'avant la correction de novembre 2026 (un objet qui recule d'un calque
 figeait le jeu).
 Ce que le banc ne vérifie pas : l'affichage WPF lui-même, le son, et le vrai regard.
+
+La lettre au Père Noël (`../avent-lettre.js`, `LettreMoteur.cs`, pour `LetterGame.cs`) : `lettre` montre son décor de nuit ; le banc fait partir la lettre à 2 s (l'enveloppe s'envole, le traîneau l'emporte) et repasser le traîneau à 9 s.

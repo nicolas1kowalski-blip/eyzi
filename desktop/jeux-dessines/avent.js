@@ -339,4 +339,6 @@ const LISTES = {
 for (const a of LISTES.cases) for (const b of LISTES.cases)
   if (a[0] < b[0] && Math.hypot(a[1] - b[1], a[2] - b[2]) < 135) throw new Error(`les cases ${a[0]} et ${b[0]} sont trop proches (${Math.round(Math.hypot(a[1] - b[1], a[2] - b[2]))})`);
 
+require('./avent-lettre.js')(S, outils, SCENES, CIELS);
+
 module.exports = { S, SCENES, CIELS, LISTES };
