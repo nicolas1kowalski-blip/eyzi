@@ -18,7 +18,7 @@ namespace MesPremiersJeux.Games
     /// <summary>
     /// ✉️ « La lettre au Père Noël » — comme à la maison : l'enfant feuillette le catalogue de jouets de la famille
     /// (les pages déposées par le parent : un PDF ou des photos), regarde ce qui lui plaît — des ciseaux le
-    /// découpent — et le colle sur sa lettre (cinq souhaits au plus). Puis la lettre se compose phrase par
+    /// découpent — et le colle sur sa lettre (quinze souhaits au plus). Puis la lettre se compose phrase par
     /// phrase, au regard : « cette année j'ai été… », « ce que je préfère à Noël… », « pour toi et tes rennes je
     /// prépare… ». La voix la relit, elle s'envole vers le pôle Nord, et une image en est gardée dans les Images
     /// de la tablette (dossier Eyzi) pour l'imprimer ou la poster pour de bon. Le lendemain, une réponse attend
@@ -29,7 +29,7 @@ namespace MesPremiersJeux.Games
     /// </summary>
     public sealed class LetterGame : UserControl
     {
-        private const int Max = 5;
+        private const int Max = 15;
         private sealed class Voeu { public BitmapSource Image; public string Emoji; }
 
         private readonly Action _fete;
@@ -122,12 +122,12 @@ namespace MesPremiersJeux.Games
             b.Click += (s, e) => { SoundFx.PopSound(); clic(); };
             return b;
         }
-        private FrameworkElement VueDuVoeu(Voeu v, double taille)
+        private FrameworkElement VueDuVoeu(Voeu v, double taille, bool serre = false)
         {
             FrameworkElement dedans = v.Image != null
                 ? (FrameworkElement)new Image { Source = v.Image, Width = taille, Height = taille, Stretch = Stretch.Uniform }
                 : new Viewbox { Width = taille, Height = taille, Child = Art.ForEmoji(v.Emoji, 120) };
-            return new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(6), CornerRadius = new CornerRadius(8), Margin = new Thickness(8), Child = dedans,
+            return new Border { Background = Brushes.White, BorderBrush = Brushes.White, BorderThickness = new Thickness(serre ? 3 : 6), CornerRadius = new CornerRadius(serre ? 5 : 8), Margin = new Thickness(serre ? 3 : 8), Child = dedans,
                 Effect = null, RenderTransformOrigin = new Point(.5, .5) };
         }
 
@@ -176,7 +176,8 @@ namespace MesPremiersJeux.Games
             droite.Children.Add(Texte("Ma lettre au Père Noël", 34));
             droite.Children.Add(Texte(_voeux.Count + " sur " + Max, 26, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x8A))));
             var liste = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 6), MaxWidth = 450 };
-            foreach (var v in _voeux) liste.Children.Add(VueDuVoeu(v, 84));
+            // jusqu'à quatre : en grand ; au-delà, des vignettes (huit par rangée) pour que les quinze tiennent
+            foreach (var v in _voeux) { if (_voeux.Count <= 4) liste.Children.Add(VueDuVoeu(v, 84)); else liste.Children.Add(VueDuVoeu(v, 44, true)); }
             droite.Children.Add(liste);
 
             if (NbPages > 0)
@@ -434,14 +435,16 @@ namespace MesPremiersJeux.Games
             {
                 // les jouets, collés comme des images découpées : un peu de travers, un bout de ruban adhésif doré
                 var colles = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 6) };
-                int k = 0;
+                int k = 0, combien = voeux.Count();
+                // jusqu'à quatre images : en grand ; au-delà, cinq par rangée (quinze tiennent sur trois rangées)
+                double cote = combien <= 4 ? 128 : 104;
                 foreach (var v in voeux)
                 {
-                    var vue = VueDuVoeu(v, 128); ((Border)vue).BorderBrush = Brushes.White;
+                    var vue = VueDuVoeu(v, cote); ((Border)vue).BorderBrush = Brushes.White;
                     vue.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 3, Opacity = .3, Color = Color.FromRgb(0x4A, 0x30, 0x10) };
                     var colle = new Grid { RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(k % 2 == 0 ? -4 : 3) };
                     colle.Children.Add(vue);
-                    colle.Children.Add(new Border { Width = 56, Height = 20, Background = new SolidColorBrush(Color.FromArgb(0xD8, 0xFF, 0xDD, 0x80)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(k % 2 == 0 ? 5 : -4) });
+                    colle.Children.Add(new Border { Width = cote * .44, Height = cote * .16, Background = new SolidColorBrush(Color.FromArgb(0xD8, 0xFF, 0xDD, 0x80)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(k % 2 == 0 ? 5 : -4) });
                     colles.Children.Add(colle); k++;
                 }
                 feuille.Children.Add(colles);
