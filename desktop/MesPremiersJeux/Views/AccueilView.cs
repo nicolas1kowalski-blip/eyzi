@@ -188,6 +188,12 @@ namespace MesPremiersJeux.Views
             _aventCard = Card(sapin, "Calendrier de l'Avent", jour >= 1 ? "Case numéro " + jour : "Bientôt décembre", Color.FromRgb(0xDF, 0xF3, 0xE6));
             _aventCard.Click += (s, e) => { Bounce(sapin); SoundFx.PopSound(); Navigate?.Invoke("avent"); };
             cards.Children.Add(_aventCard);
+            // ✉️ … et la lettre au Père Noël s'ajoute à côté (même saison)
+            var enveloppe = Art.ForEmoji("✉️", 175);
+            _lettreCard = Card(enveloppe, "Lettre au Père Noël", "J'écris !", Color.FromRgb(0xFF, 0xE8, 0xE4));
+            _lettreCard.Click += (s, e) => { Bounce(enveloppe); SoundFx.PopSound(); Navigate?.Invoke("lettre"); };
+            cards.Children.Add(_lettreCard);
+            _cards = cards;
             MontreAvent(true);
 
             // Les grands boutons vers les activités.
@@ -453,14 +459,22 @@ namespace MesPremiersJeux.Views
         }
 
         private UniformGrid _doors;
-        private Button _giftCard, _aventCard;
-        /// <summary>Le calendrier de l'Avent prend la place de la carte « Surprise ! » pendant sa saison, si le monde Jouer est compris.</summary>
+        private Button _giftCard, _aventCard, _lettreCard;
+        private UniformGrid _cards;
+        /// <summary>Pendant sa saison, si le monde Jouer est compris, le calendrier de l'Avent prend la place de la carte « Surprise ! »
+        /// et la lettre au Père Noël s'ajoute : cinq cartes, un peu plus étroites pour tenir sur la même largeur.</summary>
         private void MontreAvent(bool jouer)
         {
             if (_giftCard == null || _aventCard == null) return;
             bool avent = jouer && Games.AventGame.EnSaison(DateTime.Now);
             _aventCard.Visibility = avent ? Visibility.Visible : Visibility.Collapsed;
             _giftCard.Visibility = avent ? Visibility.Collapsed : Visibility.Visible;
+            if (_lettreCard == null || _cards == null) return;
+            _lettreCard.Visibility = avent ? Visibility.Visible : Visibility.Collapsed;
+            int n = 0;
+            foreach (UIElement c in _cards.Children) if (c.Visibility == Visibility.Visible) n++;
+            _cards.Columns = Math.Max(1, n);
+            foreach (UIElement c in _cards.Children) if (c is Button carte) carte.Width = n >= 5 ? 226 : 270;
         }
 
         /// <summary>Les portes selon la licence : un monde non compris n'est simplement pas là.</summary>

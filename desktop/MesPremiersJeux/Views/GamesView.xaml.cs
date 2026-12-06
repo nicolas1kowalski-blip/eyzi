@@ -130,6 +130,8 @@ namespace MesPremiersJeux.Views
 
         /// <summary>Ouvre directement le calendrier de l'Avent (depuis la page d'accueil).</summary>
         public void OuvreAvent() { ShowRoot(); Play(c => new AventGame(c)); }
+        /// <summary>Ouvre directement la lettre au Père Noël (depuis la page d'accueil).</summary>
+        public void OuvreLettre() { ShowRoot(); Play(c => new LetterGame(c)); }
 
         /// <summary>Vers un autre écran du monde Jouer (coloriage, musique).</summary>
         public event Action<string> Navigate;
