@@ -45,6 +45,34 @@ namespace MesPremiersJeux.Lib
             catch (Exception ex) { Log.Write("ecoute", "Fil : " + ex.Message); }
         }
 
+        // ── « Nouveau sujet » : l'adulte repart de zéro. Les échanges d'avant restent dans le fichier (pour le bilan),
+        //    mais ils ne sont plus rendus à l'IA ni montrés sous la question. ──
+        private static DateTime? _coupure;
+        private static string FichierCoupure => Path.Combine(Path.GetDirectoryName(FilePath), "conversation-sujet.txt");
+        private static DateTime Coupure
+        {
+            get
+            {
+                if (_coupure == null)
+                {
+                    _coupure = DateTime.MinValue;
+                    try { if (File.Exists(FichierCoupure) && DateTime.TryParseExact(File.ReadAllText(FichierCoupure).Trim(), "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) _coupure = d; } catch { }
+                }
+                return _coupure.Value;
+            }
+        }
+        /// <summary>Un nouveau sujet commence : ce qui s'est dit avant ne compte plus pour les prochaines questions.</summary>
+        public static void NouveauSujet()
+        {
+            lock (_lock)
+            {
+                _coupure = DateTime.Now;
+                try { Directory.CreateDirectory(Path.GetDirectoryName(FichierCoupure)); File.WriteAllText(FichierCoupure, _coupure.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)); }
+                catch (Exception ex) { Log.Write("ecoute", "Nouveau sujet : " + ex.Message); }
+            }
+            Log.Write("ecoute", "Nouveau sujet : le fil repart de zéro");
+        }
+
         private const char Sep = '\u001F'; // entre les propositions
         private static string E(string s) => (s ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ').Replace(Sep, ' ');
         private static string D(string s) => s ?? "";
@@ -94,7 +122,8 @@ namespace MesPremiersJeux.Lib
             lock (_lock)
             {
                 Charger();
-                var l = _fil.Where(x => x != sauf && x.At.Date == DateTime.Today).ToList();
+                var depuis = Coupure;
+                var l = _fil.Where(x => x != sauf && x.At.Date == DateTime.Today && x.At >= depuis).ToList();
                 return l.Skip(Math.Max(0, l.Count - n)).ToList();
             }
         }
@@ -111,7 +140,7 @@ namespace MesPremiersJeux.Lib
 
         public static void Oublier()
         {
-            lock (_lock) { _fil = new List<Suggest.Echange>(); try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { } }
+            lock (_lock) { _fil = new List<Suggest.Echange>(); _coupure = DateTime.MinValue; try { if (File.Exists(FilePath)) File.Delete(FilePath); if (File.Exists(FichierCoupure)) File.Delete(FichierCoupure); } catch { } }
         }
     }
 }

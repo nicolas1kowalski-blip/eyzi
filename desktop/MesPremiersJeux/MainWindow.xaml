@@ -481,6 +481,18 @@
                                     <CheckBox x:Name="ConversationCheck" FontSize="14" Margin="0,6,0,0" Click="Parler_Changed">
                                         <TextBlock TextWrapping="Wrap" Text="💬 Conversation : après la réponse de l'enfant, la tablette lui propose des rebonds (préciser, demander, poser une question à l'adulte) et le micro réécoute la réponse de l'adulte pendant quelques secondes, sans redire « Dis Eyzi ». Les échanges de la journée (dix au moins) sont gardés sur la tablette et donnés à l'IA pour qu'elle suive le fil." />
                                     </CheckBox>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="⏳ Temps de découverte des cases :" FontSize="14" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="PauseCombo" Style="{StaticResource Pick}" Width="250" Margin="8,0,0,0" SelectionChanged="Pause_Changed">
+                                            <ComboBoxItem Tag="0" Content="aucun (comme avant)" />
+                                            <ComboBoxItem Tag="1" Content="1 seconde" />
+                                            <ComboBoxItem Tag="2" Content="2 secondes (conseillé)" />
+                                            <ComboBoxItem Tag="3" Content="3 secondes" />
+                                            <ComboBoxItem Tag="5" Content="5 secondes" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="Quand une question s'affiche, les cases restent pâles et le regard ne peut pas encore les choisir : la tablette finit de lire la question, toutes les cases arrivent, puis ce temps laisse l'enfant les découvrir. Ensuite elles s'allument ensemble. Au doigt, l'adulte peut toujours choisir tout de suite. Le temps de fixation, lui, ne change pas." />
                                     <CheckBox x:Name="FatigueCheck" FontSize="14" Margin="0,6,0,0" Click="Parler_Changed">
                                         <TextBlock TextWrapping="Wrap" Text="😴 Veille fatigue : quand le regard se dégrade pendant un jeu (agitation, erreurs en série), la tablette demande « Tu es fatiguée ? On arrête ? ». Sans caméra ni IA, au plus une fois toutes les dix minutes." />
                                     </CheckBox>

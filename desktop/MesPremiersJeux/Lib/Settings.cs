@@ -58,6 +58,7 @@ namespace MesPremiersJeux.Lib
         public bool LieuAuto = true;          // le lieu se règle d'après le Wi-Fi (réseaux appris dans lieux.ini)
         public bool CameraParler = false;     // 📷 « Dis Eyzi, regarde » : une photo (caméra arrière : la scène ; avant : l'enfant) part avec la question
         public bool VeilleFatigue = true;     // 😴 le regard qui se dégrade pendant un jeu → « Tu es fatiguée ? »
+        public double EcoutePause = 2;         // ⏳ le temps de découverte : après l'affichage des cases (et la fin de la lecture de la question), le regard ne peut pas encore choisir pendant ce temps-là (secondes ; 0 : aucun)
         public bool EcouteConversation = true; // 💬 après la réponse de l'enfant : des rebonds, et le micro réécoute l'adulte sans « Dis Eyzi »
         public string TvIp = "";              // 📺 la télé LG (webOS) : adresse sur le réseau de la maison
         public string TvKey = "";             // la clé d'association donnée par la télé
@@ -156,6 +157,7 @@ namespace MesPremiersJeux.Lib
                         case "CameraParler": s.CameraParler = val == "1"; break;
                         case "VeilleFatigue": s.VeilleFatigue = val != "0"; break;
                         case "EcouteConversation": s.EcouteConversation = val != "0"; break;
+                        case "EcoutePause": if (double.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pause)) s.EcoutePause = Math.Max(0, Math.Min(10, pause)); break;
                         case "ParlerLieu": if (val.Length > 0) s.ParlerLieu = val.Trim(); break;
                         case "LieuAuto": s.LieuAuto = val != "0"; break;
                         case "TvIp": s.TvIp = val.Trim(); break;
@@ -247,6 +249,7 @@ namespace MesPremiersJeux.Lib
                     "CameraParler=" + (CameraParler ? "1" : "0"),
                     "VeilleFatigue=" + (VeilleFatigue ? "1" : "0"),
                     "EcouteConversation=" + (EcouteConversation ? "1" : "0"),
+                    "EcoutePause=" + EcoutePause.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     "ParlerLieu=" + (ParlerLieu ?? "maison"),
                     "LieuAuto=" + (LieuAuto ? "1" : "0"),
                     "TvIp=" + (TvIp ?? ""),

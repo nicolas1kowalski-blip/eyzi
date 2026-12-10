@@ -550,6 +550,8 @@ namespace MesPremiersJeux
             CameraCheck.IsChecked = _settings.CameraParler;
             FatigueCheck.IsChecked = _settings.VeilleFatigue;
             ConversationCheck.IsChecked = _settings.EcouteConversation;
+            foreach (ComboBoxItem it in PauseCombo.Items)
+                if (double.Parse((string)it.Tag, System.Globalization.CultureInfo.InvariantCulture) <= _settings.EcoutePause) PauseCombo.SelectedItem = it;
             foreach (ComboBoxItem it in ListenModeCombo.Items)
                 if ((string)it.Tag == (_settings.ListenMode ?? "off")) { ListenModeCombo.SelectedItem = it; break; }
             if (ListenModeCombo.SelectedItem == null) ListenModeCombo.SelectedIndex = 0;
@@ -2411,6 +2413,14 @@ namespace MesPremiersJeux
                 : "Habitudes : " + n + " choix retenus avec leur question (fichiers habitudes-*.ini du dossier de la famille, partagés entre les tablettes). Les questions proches reprennent ces réponses en premier ; un choix ancien pèse moins qu'un récent.";
             int fil = 0; try { fil = Conversation.Aujourdhui(); } catch { }
             HabitudesText.Text += " Fil du jour : " + (fil == 0 ? "aucun échange" : fil + " échange" + (fil > 1 ? "s" : "")) + " (gardé sur cette tablette, effacé chaque jour).";
+        }
+
+        private void Pause_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_settings == null || _remplissage || !(PauseCombo?.SelectedItem is ComboBoxItem it)) return;
+            _settings.EcoutePause = double.Parse((string)it.Tag, System.Globalization.CultureInfo.InvariantCulture);
+            _settings.Save();
+            Lib.Log.Write("ecoute", "Temps de découverte des cases : " + _settings.EcoutePause + " s");
         }
 
         private void HabitudesForget_Click(object sender, RoutedEventArgs e)

@@ -52,6 +52,13 @@ namespace MesPremiersJeux.Views
         private string _grilleType = "autre", _statusEcoute = "", _statusIa = "";
         private readonly List<Suggest.Reponse> _derniereGrille = new List<Suggest.Reponse>(); // les cases de la dernière grille IA, pour « Revoir les cases »
         private string _derniereType = "autre";
+        // ⏳ Le temps de découverte : tant qu'il dure, les cases sont pâles et le regard ne peut pas les choisir.
+        private readonly DispatcherTimer _reveil = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        private readonly Border _jauge, _jaugePleine;
+        private bool _pause, _fluxFini;
+        private double _pauseDuree;
+        private DateTime _pauseDepuis, _derniereCase;
+        private DateTime? _toutEstLa;
 
         public string Etat => _etat;
         /// <summary>La grille est à l'écran (cases, rebonds ou thèmes) : une phrase partielle ne doit pas la chasser.</summary>
@@ -118,7 +125,10 @@ namespace MesPremiersJeux.Views
             tete.Children.Add(_ditBox);
             // Le fil : les deux derniers échanges, en petit sous la question (et la phrase que le micro entend, en direct).
             _fil = new TextBlock { FontSize = 20, Foreground = Gris, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(60, 0, 60, 6), MaxWidth = 1500, Visibility = Visibility.Collapsed };
-            var qf = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _question, _fil } };
+            // ⏳ La jauge du temps de découverte : elle se remplit, puis les cases s'allument.
+            _jaugePleine = new Border { Background = new SolidColorBrush(Color.FromRgb(0x8E, 0x6B, 0xD6)), CornerRadius = new CornerRadius(4), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
+            _jauge = new Border { Width = 360, Height = 8, CornerRadius = new CornerRadius(4), Background = new SolidColorBrush(Color.FromRgb(0xDD, 0xD2, 0xF2)), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 6), Child = _jaugePleine, Visibility = Visibility.Hidden };
+            var qf = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _question, _fil, _jauge } };
             tete.Children.Add(qf);
             _grilleP.Children.Add(tete);
             _answers = new UniformGrid { Margin = new Thickness(40, 0, 40, 10) };
@@ -144,6 +154,17 @@ namespace MesPremiersJeux.Views
             _btnEnfant.Click += (s, e) => { _ = Photographier(true, null); };
             DockPanel.SetDock(_btnEnfant, Dock.Left);
             basGrid.Children.Add(_btnEnfant);
+            // 🔄 Pour l'adulte : on change de sujet, le fil repart de zéro.
+            var sujet = new Button
+            {
+                Height = 36, Padding = new Thickness(12, 0, 14, 0), Margin = new Thickness(10, 0, 0, 0), BorderThickness = new Thickness(0), Background = Brushes.White, Cursor = System.Windows.Input.Cursors.Hand,
+                ToolTip = "Changer de sujet : ce qui s'est dit avant ne compte plus pour les prochaines questions (on peut aussi dire « Dis Eyzi, on change de sujet »)",
+                Content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { Art.Visual("", "🔄", 20), new TextBlock { Text = "Nouveau sujet", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Dark, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } } },
+            };
+            Gaze.GazeTargets.SetParentOnly(sujet, true);
+            sujet.Click += (s, e) => NouveauSujet();
+            DockPanel.SetDock(sujet, Dock.Left);
+            basGrid.Children.Add(sujet);
             var micro = PetitBouton("👂", "Écouter une phrase");
             micro.Click += async (s, e) => { if (Listening.Enabled) await Listening.ListenOnce(); else _statusEcoute = "l'écoute n'est pas réglée (⚙ → Parler & IA → Écoute)"; MontrerStatus(); };
             DockPanel.SetDock(micro, Dock.Right);
@@ -184,6 +205,7 @@ namespace MesPremiersJeux.Views
                 ShowHeard(t, speculatif: true);
             };
             _autoClose.Tick += (s, e) => { _autoClose.Stop(); if (_etat == "rebond") Fermer(); };
+            _reveil.Tick += (s, e) => SurveillerLaPause();
         }
 
         // ------------------------------------------------------------------
@@ -199,6 +221,7 @@ namespace MesPremiersJeux.Views
             _partielText.Text = "";
             _photoB64 = null; _photoBox.Visibility = Visibility.Collapsed; _ditBox.Visibility = Visibility.Collapsed;
             _chaine = 0;
+            _parleMoi.Text = "Parle-moi";
             _btnScene.Visibility = _btnEnfant.Visibility = _settings.CameraParler ? Visibility.Visible : Visibility.Collapsed;
             Montrer(ecoute ? "ecoute" : "attente");
             SurEtatEcoute(Listening.Status);
@@ -210,7 +233,97 @@ namespace MesPremiersJeux.Views
 
         public void Fermer() { Arreter(); CloseRequested?.Invoke(); }
 
-        private void Arreter() { _autoClose.Stop(); _partielTimer.Stop(); _ecouteAuto.Stop(); _speculatif = null; _speculatifEchange = null; }
+        private void Arreter() { _autoClose.Stop(); _partielTimer.Stop(); _ecouteAuto.Stop(); _reveil.Stop(); _pause = false; _jauge.Visibility = Visibility.Hidden; _speculatif = null; _speculatifEchange = null; }
+
+        // ------------------------------------------------------------------
+        //  ⏳ Le temps de découverte
+        //  Les cases qui viennent d'apparaître ne se choisissent pas tout de suite au regard : la tablette finit de
+        //  lire la question, toutes les cases arrivent, puis l'enfant a le temps réglé (⚙ → Parler & IA → Écoute)
+        //  pour les regarder. Alors seulement elles s'allument, ensemble. Au doigt, l'adulte peut toujours choisir.
+        // ------------------------------------------------------------------
+        private void CommencerPause(double part = 1)
+        {
+            double duree = (_settings?.EcoutePause ?? 2) * part;
+            _reveil.Stop(); _jauge.Visibility = Visibility.Hidden; _jaugePleine.Width = 0;
+            _pause = duree > 0.05;
+            if (!_pause) return;
+            _pauseDuree = duree; _fluxFini = false; _toutEstLa = null;
+            _pauseDepuis = _derniereCase = DateTime.Now;
+            _jauge.Visibility = Visibility.Visible;
+            _reveil.Start();
+        }
+        /// <summary>Toutes les cases de cette grille sont à l'écran (la réponse de l'IA est finie, ou la grille était connue d'avance).</summary>
+        private void FinDeFlux() { _fluxFini = true; }
+
+        private void SurveillerLaPause()
+        {
+            if (!_pause || !EnGrille) { _reveil.Stop(); _jauge.Visibility = Visibility.Hidden; return; }
+            var maintenant = DateTime.Now;
+            if (_answers.Children.Count == 0) { _toutEstLa = null; _jaugePleine.Width = 0; return; }
+            double depuisDebut = (maintenant - _pauseDepuis).TotalSeconds, depuisCase = (maintenant - _derniereCase).TotalSeconds;
+            bool complet = _fluxFini || depuisCase > 2.5;                 // plus de case depuis un moment : la grille est complète
+            bool voix = depuisDebut < 1.2 || (Speech.IsBusy && depuisDebut < 14);     // la tablette lit encore la question (ou dit la réponse de l'enfant)
+            if (!complet || voix) { _toutEstLa = null; _jaugePleine.Width = 0; return; }
+            if (_toutEstLa == null || _toutEstLa.Value < _derniereCase) _toutEstLa = maintenant;
+            double p = (maintenant - _toutEstLa.Value).TotalSeconds / _pauseDuree;
+            _jaugePleine.Width = Math.Max(0, Math.Min(1, p)) * _jauge.Width;
+            if (p >= 1) Allumer();
+        }
+
+        /// <summary>Le temps de découverte est passé : les cases s'allument et le regard peut choisir.</summary>
+        private void Allumer()
+        {
+            _pause = false; _reveil.Stop(); _jauge.Visibility = Visibility.Hidden;
+            foreach (var c in _answers.Children.OfType<Button>())
+            {
+                Gaze.GazeTargets.SetParentOnly(c, false);
+                c.BeginAnimation(OpacityProperty, new DoubleAnimation(c.Opacity, 1, TimeSpan.FromMilliseconds(260)));
+            }
+        }
+
+        // ------------------------------------------------------------------
+        //  🔄 Nouveau sujet (pour l'adulte : le bouton du bas, ou « Dis Eyzi, on change de sujet »)
+        // ------------------------------------------------------------------
+        private static readonly string[] ChangerDeSujet = { "on change de sujet", "changeons de sujet", "change de sujet", "nouveau sujet", "nouvelle conversation", "on parle d'autre chose", "parlons d'autre chose", "on passe a autre chose", "passons a autre chose" };
+        private static bool EstNouveauSujet(string text)
+        {
+            var n = Pictos.Norm(text ?? "").Replace('’', '\'');
+            return n.Length <= 60 && ChangerDeSujet.Any(c => n.Contains(c));
+        }
+
+        /// <summary>On repart de zéro : le fil d'avant ne compte plus, l'écran revient à « Parle-moi » et le micro réécoute l'adulte.</summary>
+        public void NouveauSujet()
+        {
+            if (_settings == null) _settings = Settings.Load();
+            Arreter();
+            Conversation.NouveauSujet();
+            _enCours = null; _chaine = 0; _derniereGrille.Clear();
+            _photoB64 = null; _photoBox.Visibility = Visibility.Collapsed; _ditBox.Visibility = Visibility.Collapsed;
+            _answers.Children.Clear(); _partielText.Text = "";
+            Ia(null);
+            Montrer("attente");
+            _parleMoi.Text = "Nouveau sujet !";
+            _sousTitre.Text = "On repart de zéro. Pose ta question à " + (string.IsNullOrWhiteSpace(_settings.ChildName) ? "l'enfant" : _settings.ChildName) + ".";
+            try { Usage.Count("ecoute:nouveau-sujet"); } catch { }
+            Speech.SayAlways("D'accord, on parle d'autre chose.");
+            // dès que la tablette a fini de le dire, le micro écoute la nouvelle question (si la conversation est activée)
+            if (!_settings.EcouteConversation || !Listening.Enabled) return;
+            if (_tickAuto != null) { _ecouteAuto.Tick -= _tickAuto; _tickAuto = null; }
+            var t0 = DateTime.Now; DateTime? fin = null;
+            _tickAuto = (s, e) =>
+            {
+                if (_etat != "attente" || !IsVisible) { _ecouteAuto.Stop(); return; }
+                var depuis = (DateTime.Now - t0).TotalSeconds;
+                if (depuis < 1.0) return;
+                if (Speech.IsBusy && depuis < 8) { fin = null; return; }
+                if (fin == null) { fin = DateTime.Now; return; }
+                if ((DateTime.Now - fin.Value).TotalMilliseconds < 700) return;
+                _ecouteAuto.Stop();
+                _ = Listening.ListenOnce();
+            };
+            _ecouteAuto.Tick += _tickAuto;
+            _ecouteAuto.Start();
+        }
 
         private void Montrer(string etat)
         {
@@ -218,7 +331,8 @@ namespace MesPremiersJeux.Views
             _attente.Visibility = etat == "attente" ? Visibility.Visible : Visibility.Collapsed;
             _ecoute.Visibility = etat == "ecoute" ? Visibility.Visible : Visibility.Collapsed;
             _grilleP.Visibility = EnGrille ? Visibility.Visible : Visibility.Collapsed;
-            if (etat != "rebond") { _autoClose.Stop(); _ecouteAuto.Stop(); }
+            if (etat != "rebond") _autoClose.Stop();
+            if (etat != "rebond" && etat != "attente") _ecouteAuto.Stop();
             if (etat == "ecoute") Pulser(); else { _anneau1.BeginAnimation(OpacityProperty, null); _anneau2.BeginAnimation(OpacityProperty, null); }
         }
 
@@ -268,6 +382,8 @@ namespace MesPremiersJeux.Views
         public void ShowHeard(string text, bool speculatif = false)
         {
             if (!speculatif || _settings == null) _settings = Settings.Load();
+            // « Dis Eyzi, on change de sujet » : pas une question, le fil repart de zéro.
+            if (EstNouveauSujet(text)) { if (!speculatif) NouveauSujet(); return; }
             // « Dis Eyzi, regarde » / « regarde Laura » : une photo part avec la question.
             if (Suggest.EstRegard(text, _settings.ChildName, out bool avant))
             {
@@ -343,6 +459,7 @@ namespace MesPremiersJeux.Views
             PreparerGrille(type, reponses.Count + 1);
             foreach (var r in reponses) AjouterCase(r, type);
             AjouterPasCa();
+            FinDeFlux();
             Conversation.Sauver();
             Speech.SayAlways(question);
         }
@@ -375,6 +492,7 @@ namespace MesPremiersJeux.Views
             if (res.EnLigne) Ia("IA · " + res.Info, ok: true); else Ia("⚠️ " + res.Info);
             if (_answers.Children.Count == 0) foreach (var r in Spontane.Defaults(_settings)) AjouterCase(r, "spontane");
             AjouterPasCa();
+            FinDeFlux();
             Conversation.Sauver();
         }
 
@@ -390,6 +508,7 @@ namespace MesPremiersJeux.Views
                     _enCours.Question = text;
                     Conversation.Sauver();
                     if (_etat == "grille" && !_question.Text.StartsWith("+")) _question.Text = Titre(text, _enCours);
+                    if (_pause) _toutEstLa = null;      // le temps de découverte compte à partir de la phrase entière
                     return;
                 }
                 _speculatif = null;
@@ -420,6 +539,7 @@ namespace MesPremiersJeux.Views
                 PreparerGrille(secours.Type, secours.Reponses.Count + 1);
                 foreach (var r in secours.Reponses) AjouterCase(r, secours.Type);
                 AjouterPasCa();
+                FinDeFlux();
                 Conversation.Sauver();
                 Ia("⚠️ Réponses devinées, sans IA : " + (!_settings.ListenAnswers ? "la case « Proposer des réponses » est décochée (⚙ → Parler & IA → Écoute)." : "pas de licence en ligne."));
                 if (!speculatif) Speech.SayAlways(text);
@@ -469,6 +589,7 @@ namespace MesPremiersJeux.Views
                 Ia("⚠️ Réponses devinées : l'IA n'a pas répondu" + (string.IsNullOrEmpty(res.Erreur) ? "." : " (" + res.Erreur + ")."));
             }
             if (_etat == "grille") AjouterPasCa();
+            FinDeFlux();
             Conversation.Sauver();
         }
 
@@ -506,6 +627,7 @@ namespace MesPremiersJeux.Views
             _grilleCols = (int)Math.Ceiling(attendu / (double)_grilleRows);
             _answers.Rows = _grilleRows;
             _answers.Columns = _grilleCols;
+            CommencerPause();
         }
 
         /// <summary>La grille grandit d'une case : une ligne jusqu'à trois, deux ensuite.</summary>
@@ -535,7 +657,9 @@ namespace MesPremiersJeux.Views
             b.Click += (s, e) => action();
             Emoji.FixTree(st);
             _answers.Children.Add(b);
-            b.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+            // pendant le temps de découverte : pâle, et hors d'atteinte du regard (le doigt, lui, peut toujours)
+            if (_pause) { Gaze.GazeTargets.SetParentOnly(b, true); _derniereCase = DateTime.Now; }
+            b.BeginAnimation(OpacityProperty, new DoubleAnimation(0, _pause ? 0.5 : 1, TimeSpan.FromMilliseconds(220)));
             return b;
         }
 
@@ -673,6 +797,7 @@ namespace MesPremiersJeux.Views
             try { var src = Art.Find("comm-fini"); if (src != null) fini = new Image { Source = src, Stretch = Stretch.Uniform }; } catch { }
             Agrandir();
             Tuile(fini ?? Art.Visual("", "🏁", 200), "Fini", () => { GazeStats.RecordComm("ecoute-fini"); Fermer(); });
+            FinDeFlux();
             Conversation.Sauver();
             _autoClose.Stop(); _autoClose.Start();
         }
@@ -723,6 +848,7 @@ namespace MesPremiersJeux.Views
             _answers.Children.Clear();
             _grilleType = "theme"; _maxCases = 10;
             _grilleRows = 2; _grilleCols = 5; _answers.Rows = 2; _answers.Columns = 5;
+            CommencerPause(.6);      // des pages à feuilleter : un temps plus court
         }
 
         /// <summary>Les thèmes, huit par page, puis « D'autres thèmes » / « Mes mots » et « Revoir les cases » / « Retour ».</summary>
@@ -738,6 +864,7 @@ namespace MesPremiersJeux.Views
             else AjouterFixe("🧩", "Mes mots", () => { Arreter(); MotsRequested?.Invoke(); });
             if (page == 0) AjouterFixe("↩️", "Revoir les cases", RevoirCases);
             else AjouterFixe("⬅️", "Retour", () => MontrerThemes(page - 1));
+            FinDeFlux();
             if (page == 0) Speech.SayAlways("De quoi tu veux parler ?");
         }
 
@@ -754,6 +881,7 @@ namespace MesPremiersJeux.Views
             else if (page > 0) AjouterFixe("⬅️", "Début", () => MontrerTheme(t, 0));
             else AjouterFixe("🧩", "Mes mots", () => { Arreter(); MotsRequested?.Invoke(); });
             AjouterFixe("↩️", "Les thèmes", () => MontrerThemes(0));
+            FinDeFlux();
             if (page == 0) Speech.SayAlways(t.Nom);
         }
 
@@ -770,7 +898,7 @@ namespace MesPremiersJeux.Views
             PreparerGrille(_derniereType, cases.Count + 1);
             foreach (var r in cases) AjouterCase(r, _derniereType, noter: false);
             _derniereGrille.AddRange(cases); // pour pouvoir revenir encore
-            if (cases.Count == 0) MontrerThemes(0); else AjouterPasCa();
+            if (cases.Count == 0) MontrerThemes(0); else { AjouterPasCa(); FinDeFlux(); }
         }
 
         // ------------------------------------------------------------------
