@@ -307,22 +307,7 @@ namespace MesPremiersJeux.Views
             try { Usage.Count("ecoute:nouveau-sujet"); } catch { }
             Speech.SayAlways("D'accord, on parle d'autre chose.");
             // dès que la tablette a fini de le dire, le micro écoute la nouvelle question (si la conversation est activée)
-            if (!_settings.EcouteConversation || !Listening.Enabled) return;
-            if (_tickAuto != null) { _ecouteAuto.Tick -= _tickAuto; _tickAuto = null; }
-            var t0 = DateTime.Now; DateTime? fin = null;
-            _tickAuto = (s, e) =>
-            {
-                if (_etat != "attente" || !IsVisible) { _ecouteAuto.Stop(); return; }
-                var depuis = (DateTime.Now - t0).TotalSeconds;
-                if (depuis < 1.0) return;
-                if (Speech.IsBusy && depuis < 8) { fin = null; return; }
-                if (fin == null) { fin = DateTime.Now; return; }
-                if ((DateTime.Now - fin.Value).TotalMilliseconds < 700) return;
-                _ecouteAuto.Stop();
-                _ = Listening.ListenOnce();
-            };
-            _ecouteAuto.Tick += _tickAuto;
-            _ecouteAuto.Start();
+            if (_settings.EcouteConversation && Listening.Enabled) EcouterEnAttente();
         }
 
         private void Montrer(string etat)
@@ -620,7 +605,7 @@ namespace MesPremiersJeux.Views
         {
             _answers.Children.Clear();
             _grilleType = type ?? "autre";
-            _maxCases = _grilleType == "rebond" ? 6 : 8;
+            _maxCases = _grilleType == "rebond" ? 5 : 8;      // cinq rebonds, puis « À toi », « Autre chose », « Fini »
             if (_etat == "grille") { _derniereGrille.Clear(); _derniereType = _grilleType; }
             int attendu = nConnu > 0 ? nConnu : _grilleType == "ouverte" ? 8 : _grilleType == "choix" ? 4 : 3;
             _grilleRows = attendu <= 3 ? 1 : 2;
@@ -740,6 +725,7 @@ namespace MesPremiersJeux.Views
         // ------------------------------------------------------------------
         //  Les rebonds : ce que l'enfant pourrait dire ensuite, et l'adulte réécouté
         // ------------------------------------------------------------------
+        private const int RebondsDeSuite = 2;
         private async void MontrerRebonds(Suggest.Reponse r, CommBoard.Mot mot)
         {
             if (_settings == null) _settings = Settings.Load();
@@ -757,7 +743,9 @@ namespace MesPremiersJeux.Views
             _autoClose.Stop(); _autoClose.Start();
 
             var question = _enCours?.Question ?? "";
-            bool enLigne = _settings.ListenAnswers && !string.IsNullOrWhiteSpace(_settings.LicenceKey) && _chaine < 4;
+            // Après deux rebonds à la suite, on ne relance plus : l'enfant rend la parole (« À toi »), change de sujet ou finit.
+            if (_chaine >= RebondsDeSuite) { PreparerGrille("rebond", 3); FinRebonds(); return; }
+            bool enLigne = _settings.ListenAnswers && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
             if (!enLigne)
             {
                 foreach (var x in Suggest.DefaultsRebond(question, r.Texte).Reponses) AjouterCase(x, "rebond");
@@ -787,6 +775,7 @@ namespace MesPremiersJeux.Views
         /// <summary>Après les rebonds : « Autre chose » (les thèmes) et « Fini ». Le délai de fermeture repart.</summary>
         private void FinRebonds()
         {
+            AjouterFixe("👉", "À toi", ATonTour, "toi");
             AjouterFixe("💭", "Autre chose", () =>
             {
                 try { Usage.Count("ecoute:autre"); } catch { }
@@ -800,6 +789,44 @@ namespace MesPremiersJeux.Views
             FinDeFlux();
             Conversation.Sauver();
             _autoClose.Stop(); _autoClose.Start();
+        }
+
+        /// <summary>👉 « À toi » : l'enfant rend la parole à l'adulte. La tablette le dit, puis le micro écoute.</summary>
+        private void ATonTour()
+        {
+            if (_settings == null) _settings = Settings.Load();
+            Arreter();
+            try { Usage.Count("ecoute:a-toi"); } catch { }
+            GazeStats.RecordComm("ecoute-a-toi");
+            _answers.Children.Clear(); _partielText.Text = "";
+            _photoBox.Visibility = Visibility.Collapsed; _ditBox.Visibility = Visibility.Collapsed;
+            Ia(null);
+            Montrer("attente");
+            _parleMoi.Text = "À toi !";
+            _sousTitre.Text = (string.IsNullOrWhiteSpace(_settings.ChildName) ? "L'enfant" : _settings.ChildName) + " te donne la parole.";
+            Speech.SayAlways("À toi !");
+            if (Listening.Enabled) EcouterEnAttente();
+        }
+
+        /// <summary>Sur l'écran « Parle-moi » : dès que la tablette a fini de parler, le micro écoute une phrase de l'adulte.</summary>
+        private void EcouterEnAttente()
+        {
+            _ecouteAuto.Stop();
+            if (_tickAuto != null) { _ecouteAuto.Tick -= _tickAuto; _tickAuto = null; }
+            var t0 = DateTime.Now; DateTime? fin = null;
+            _tickAuto = (s, e) =>
+            {
+                if (_etat != "attente" || !IsVisible) { _ecouteAuto.Stop(); return; }
+                var depuis = (DateTime.Now - t0).TotalSeconds;
+                if (depuis < 1.0) return;
+                if (Speech.IsBusy && depuis < 8) { fin = null; return; }
+                if (fin == null) { fin = DateTime.Now; return; }
+                if ((DateTime.Now - fin.Value).TotalMilliseconds < 700) return;
+                _ecouteAuto.Stop();
+                _ = Listening.ListenOnce();
+            };
+            _ecouteAuto.Tick += _tickAuto;
+            _ecouteAuto.Start();
         }
 
         /// <summary>

@@ -11,7 +11,8 @@ namespace MesPremiersJeux.Lib
     /// par l'écoute (la question entendue, les cases proposées, ce que l'enfant
     /// a regardé, et ce que l'enfant a dit de lui-même), gardé sur la tablette
     /// (conversation.ini dans le dossier de l'application) et rendu à l'IA avec
-    /// chaque nouvelle phrase : au moins les dix derniers échanges. Le fil
+    /// chaque nouvelle phrase : les dix derniers échanges du sujet en cours
+    /// (un silence de dix minutes, ou « Nouveau sujet », clôt le sujet). Le fil
     /// repart à zéro chaque jour. Rien ne part ailleurs que vers eyzi.fr, en
     /// texte, avec la question du moment.
     /// </summary>
@@ -116,7 +117,14 @@ namespace MesPremiersJeux.Lib
             }
         }
 
-        /// <summary>Les derniers échanges du jour (au moins dix), sans celui en cours.</summary>
+        /// <summary>Après ce silence, le sujet est clos de lui-même : la conversation suivante repart de zéro.</summary>
+        public const int SilenceMinutes = 10;
+
+        /// <summary>
+        /// Les derniers échanges du SUJET EN COURS (dix au plus), sans celui en cours : ceux d'après le dernier
+        /// « Nouveau sujet », et d'après le dernier silence de plus de dix minutes. Le yaourt du matin ne revient
+        /// plus dans les cases de l'après-midi.
+        /// </summary>
         public static List<Suggest.Echange> Recents(Suggest.Echange sauf = null, int n = Garder)
         {
             lock (_lock)
@@ -124,6 +132,11 @@ namespace MesPremiersJeux.Lib
                 Charger();
                 var depuis = Coupure;
                 var l = _fil.Where(x => x != sauf && x.At.Date == DateTime.Today && x.At >= depuis).ToList();
+                // on remonte le fil : dès qu'il y a un trou de plus de dix minutes, ce qui est avant est un autre sujet
+                var suivant = DateTime.Now;
+                int debut = l.Count;
+                while (debut > 0 && (suivant - l[debut - 1].At).TotalMinutes <= SilenceMinutes) { suivant = l[debut - 1].At; debut--; }
+                l = l.Skip(debut).ToList();
                 return l.Skip(Math.Max(0, l.Count - n)).ToList();
             }
         }
