@@ -64,6 +64,7 @@ namespace MesPremiersJeux.Lib
         public string TvKey = "";             // la clé d'association donnée par la télé
         public string TvMac = "";             // son adresse matérielle, pour l'allumer par le réseau
         public string Level = "auto";    // niveau : auto | 1 | 2 | 3
+        public int ReposMinutes = 3;     // 💤 après N minutes sans regard, ni doigt, ni voix, l'écran se met au repos (0 = jamais)
         public int SessionMinutes = 10;  // au bout de N minutes de jeu, on propose une pause (0 = jamais)
         public bool NameAsked = false;   // le prénom a été demandé au premier démarrage sur cette tablette
         // 🔑 Licence (voir Lib/Licence.cs)
@@ -165,6 +166,7 @@ namespace MesPremiersJeux.Lib
                         case "TvMac": s.TvMac = val.Trim(); break;
                         case "Level": s.Level = val; break;
                         case "SessionMinutes": int.TryParse(val, out s.SessionMinutes); break;
+                        case "ReposMinutes": if (int.TryParse(val, out var repos)) s.ReposMinutes = Math.Max(0, Math.Min(60, repos)); break;
                         case "NameAsked": s.NameAsked = val != "0"; break;
                         case "LicenceKey": s.LicenceKey = val; break;
                         case "LicenceFamily": s.LicenceFamily = val; break;
@@ -257,6 +259,7 @@ namespace MesPremiersJeux.Lib
                     "TvMac=" + (TvMac ?? ""),
                     "Level=" + (Level ?? "auto"),
                     "SessionMinutes=" + SessionMinutes,
+                    "ReposMinutes=" + ReposMinutes,
                     "NameAsked=" + (NameAsked ? "1" : "0"),
                     "LicenceKey=" + (LicenceKey ?? ""),
                     "LicenceFamily=" + (LicenceFamily ?? ""),

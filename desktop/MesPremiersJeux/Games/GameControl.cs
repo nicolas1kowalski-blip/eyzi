@@ -658,7 +658,8 @@ namespace MesPremiersJeux.Games
 
         /// <summary>Une surcouche est ouverte (la grille Parler, l'écoute) : les suites
         /// programmées des jeux attendent, et reprennent quand elle se referme.</summary>
-        public static bool Paused { get; set; }
+        public static bool Paused { get => _paused || Lib.Repos.EnRepos; set => _paused = value; }
+        private static bool _paused;      // (au repos, quand personne n'est là, les jeux attendent aussi : Lib.Repos)
         private readonly List<DispatcherTimer> _scheduled = new List<DispatcherTimer>();
 
         protected void Speak(string text) { if (!Closed) Speech.Say(text); }

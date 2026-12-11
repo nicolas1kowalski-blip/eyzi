@@ -101,6 +101,9 @@
         <!-- ⏱ La pause proposée (surcouche, remplie en code) -->
         <Grid x:Name="PauseHost" Visibility="Collapsed" />
 
+        <!-- 💤 Le repos : quand rien ne se passe, un écran calme et immobile (rempli en code) -->
+        <Grid x:Name="ReposHost" Visibility="Collapsed" />
+
         <!-- Cercle de progression du dwell (au-dessus de tout, non cliquable) -->
         <!-- Bulle d'aide sous le bouton ⚙ : il faut RESTER APPUYÉ pour ouvrir. -->
         <StackPanel x:Name="AdminHint" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -429,6 +432,15 @@
                                         <ComboBoxItem Tag="15" Content="15 minutes" />
                                         <ComboBoxItem Tag="20" Content="20 minutes" />
                                     </ComboBox>
+                                    <TextBlock Text="💤 Mettre l'écran au repos quand rien ne se passe" Style="{StaticResource Label}" />
+                                    <ComboBox x:Name="ReposCombo" Style="{StaticResource Pick}" SelectionChanged="Repos_Changed">
+                                        <ComboBoxItem Tag="0" Content="Jamais" />
+                                        <ComboBoxItem Tag="2" Content="Après 2 minutes" />
+                                        <ComboBoxItem Tag="3" Content="Après 3 minutes" />
+                                        <ComboBoxItem Tag="5" Content="Après 5 minutes" />
+                                        <ComboBoxItem Tag="10" Content="Après 10 minutes" />
+                                    </ComboBox>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Sans regard, sans doigt et sans voix pendant ce temps, Eyzi arrête de dessiner et les jeux attendent : la tablette chauffe moins et la batterie dure plus longtemps. Tout revient au premier regard ou au premier toucher, là où on en était. Jamais pendant la télé ni la musique." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

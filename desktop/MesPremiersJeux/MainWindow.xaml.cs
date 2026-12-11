@@ -205,6 +205,7 @@ namespace MesPremiersJeux
 
         private void OpenComm()
         {
+            SortirDuRepos();
             Speech.Stop();
             Speech.Hold = true;              // les jeux se taisent, la grille parle
             SoundFx.Hold = true;             // … leurs bruitages aussi
@@ -273,6 +274,7 @@ namespace MesPremiersJeux
         {
             if (_settings == null || !Licence.HasModule(_settings, "parler")) return;
             if (AdminHost.Visibility == Visibility.Visible) return;
+            SortirDuRepos();      // « Dis Eyzi » réveille l'écran
             if (EcouteHost.Visibility == Visibility.Visible) { if (ecoute) _ecoute.Ecouter(); return; }
             Speech.Stop();
             Speech.Hold = true;              // le jeu du dessous se tait (la surcouche parle avec SayAlways)
@@ -455,6 +457,7 @@ namespace MesPremiersJeux
 
             _dwell = new DwellController(RootGrid, GazeIndicator, GazeProgress, GazeDot);
             GazeFeed.Sample += SurveillerRegardHors;
+            InstallerRepos();
             ApplyPointerStyle();
 
             // Sources du regard : démarrées selon le PILOTE choisi (réglages).
@@ -565,7 +568,7 @@ namespace MesPremiersJeux
                 OuvrirEcoute();
                 if (EcouteHost.Visibility == Visibility.Visible) _ecoute.ShowFatigue();
             }));
-            Fatigue.Demarrer(() => _settings != null && _settings.VeilleFatigue && Licence.HasModule(_settings, "parler") && IsActive
+            Fatigue.Demarrer(() => _settings != null && _settings.VeilleFatigue && Licence.HasModule(_settings, "parler") && IsActive && !_repos
                 && EcouteHost.Visibility != Visibility.Visible && AdminHost.Visibility != Visibility.Visible && PauseHost.Visibility != Visibility.Visible && !CommBoard.IsOpen
                 && _views.Any(kv => kv.Value.IsVisible && (kv.Key == "games" || kv.Key == "edu" || kv.Key == "parcours" || kv.Key == "stories" || kv.Key == "coloring" || kv.Key == "creer")));
             ListenHint.Text += Listening.KeywordAvailable ? " Mot-clé installé : « Dis Eyzi »." : " Le fichier du mot-clé (Voix\\eyzi.table) n'est pas installé : seul le bouton marche pour l'instant.";
@@ -648,6 +651,8 @@ namespace MesPremiersJeux
             foreach (ComboBoxItem it in SessionCombo.Items)
                 if ((string)it.Tag == _settings.SessionMinutes.ToString()) { SessionCombo.SelectedItem = it; break; }
             if (SessionCombo.SelectedItem == null) SessionCombo.SelectedIndex = 2;
+            foreach (ComboBoxItem it in ReposCombo.Items)
+                if (int.Parse((string)it.Tag) <= _settings.ReposMinutes) ReposCombo.SelectedItem = it;
             StartSessionWatch();
             Level.Changed += (lvl, up) => Dispatcher.Invoke(() =>
             {
@@ -1526,6 +1531,128 @@ namespace MesPremiersJeux
             Lib.Log.Write("niveau", "Réglé par le parent : " + tag + " → " + Level.Name(Level.Current));
         }
 
+        private void Repos_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_settings == null) return;
+            var tag = (ReposCombo.SelectedItem as ComboBoxItem)?.Tag as string;
+            if (tag == null || !int.TryParse(tag, out var m) || m == _settings.ReposMinutes) return;
+            _settings.ReposMinutes = m;
+            _settings.Save();
+            Lib.Log.Write("repos", m <= 0 ? "Repos : jamais" : "Repos après " + m + " min sans activité");
+        }
+
+        // ------------------------------------------------------------------
+        //  💤 LE REPOS : quand rien ne se passe, la tablette souffle
+        //  Sans regard qui bouge, sans doigt, sans touche et sans voix pendant le temps réglé (3 minutes), un écran
+        //  calme et IMMOBILE se pose par-dessus tout : ce qui est dessous n'est plus dessiné (les animations de fond
+        //  ne coûtent plus rien à l'affichage) et les jeux attendent. Au premier regard ou au premier toucher, tout
+        //  revient exactement où on en était. Jamais pendant la télé, la musique ou les humeurs (on regarde sans
+        //  toucher), ni pendant que la tablette parle, ni dans les réglages.
+        // ------------------------------------------------------------------
+        private bool _repos;
+        private DateTime _reposDepuis;
+        private FrameworkElement _modalAvantRepos;
+        private readonly List<KeyValuePair<UIElement, Geometry>> _reposCaches = new List<KeyValuePair<UIElement, Geometry>>();
+        private readonly object _reposVerrou = new object();
+        private Point _reposRegard, _reposSouris;
+
+        private void InstallerRepos()
+        {
+            // le doigt, la souris, le clavier
+            PreviewMouseDown += (s, e) => Lib.Repos.Activite();
+            PreviewTouchDown += (s, e) => Lib.Repos.Activite();
+            PreviewStylusDown += (s, e) => Lib.Repos.Activite();
+            PreviewKeyDown += (s, e) => Lib.Repos.Activite();
+            PreviewMouseWheel += (s, e) => Lib.Repos.Activite();
+            PreviewMouseMove += (s, e) =>
+            {
+                // WPF rejoue des « déplacements » quand l'écran change sous un pointeur immobile : seul un vrai mouvement compte
+                var p = e.GetPosition(this);
+                if (Math.Abs(p.X - _reposSouris.X) + Math.Abs(p.Y - _reposSouris.Y) < 6) return;
+                _reposSouris = p;
+                Lib.Repos.Activite();
+            };
+            Activated += (s, e) => Lib.Repos.Activite();
+            // le regard : des yeux vus, et un point qui bouge (un pointeur figé n'est personne)
+            GazeFeed.Sample += (p, valide) =>
+            {
+                if (!valide) return;
+                lock (_reposVerrou)
+                {
+                    if (Math.Abs(p.X - _reposRegard.X) + Math.Abs(p.Y - _reposRegard.Y) < 40) return;
+                    _reposRegard = p;
+                }
+                Lib.Repos.Activite();
+            };
+            // la voix de l'adulte (« Dis Eyzi », une phrase entendue)
+            Listening.StatusChanged += st => { if (st == "ecoute") Lib.Repos.Activite(); };
+            Listening.Heard += t => Lib.Repos.Activite();
+            Lib.Repos.Reveil += () => Dispatcher.BeginInvoke(new Action(SortirDuRepos));
+
+            var veille = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            veille.Tick += (s, e) =>
+            {
+                if (_repos) { if (Speech.IsBusy) SortirDuRepos(); return; }      // la tablette parle : on ne reste pas derrière l'écran de repos
+                int minutes = _settings?.ReposMinutes ?? 3;
+                if (minutes <= 0) return;
+                bool occupe = Speech.IsBusy || GazeGate.IsPaused || Listening.Status == "ecoute"
+                    || AdminHost.Visibility == Visibility.Visible
+                    || _views.Any(kv => kv.Value.IsVisible && (kv.Key == "tv" || kv.Key == "music" || kv.Key == "humeurs"));
+                if (occupe) { Lib.Repos.Activite(); return; }
+                if (Lib.Repos.SecondesCalmes >= minutes * 60) EntrerEnRepos();
+            };
+            veille.Start();
+        }
+
+        private void EntrerEnRepos()
+        {
+            if (_repos) return;
+            _repos = true;
+            _reposDepuis = DateTime.Now;
+            Lib.Log.Write("repos", "Rien ne se passe depuis " + (int)Lib.Repos.SecondesCalmes + " s : l'écran se met au repos");
+            try { Usage.Count("repos"); } catch { }
+
+            // L'écran de repos : rien ne bouge dessus.
+            ReposHost.Children.Clear();
+            var voile = new Grid { Background = new SolidColorBrush(Color.FromRgb(0x1B, 0x17, 0x40)) };
+            var pile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            pile.Children.Add(new Viewbox { Width = 180, Height = 180, Child = Art.Visual("", "🌙", 180), HorizontalAlignment = HorizontalAlignment.Center });
+            pile.Children.Add(new TextBlock { Text = "Eyzi se repose", FontSize = 54, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 26, 0, 10) });
+            pile.Children.Add(new TextBlock { Text = "Regarde l'écran ou touche-le pour continuer", FontSize = 28, Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xC2, 0xEE)), HorizontalAlignment = HorizontalAlignment.Center });
+            voile.Children.Add(pile);
+            ReposHost.Children.Add(voile);
+            ReposHost.Visibility = Visibility.Visible;
+
+            // Ce qui est dessous n'est plus dessiné du tout (une découpe vide), sans rien fermer ni rien cacher pour de bon :
+            // les écrans gardent leur état, et reviennent tels quels.
+            _reposCaches.Clear();
+            foreach (UIElement enfant in RootGrid.Children)
+            {
+                if (ReferenceEquals(enfant, ReposHost)) continue;
+                _reposCaches.Add(new KeyValuePair<UIElement, Geometry>(enfant, enfant.Clip));
+                enfant.Clip = Geometry.Empty;
+            }
+            // le regard ne vise plus rien de ce qui est dessous
+            _modalAvantRepos = GazeTargets.ModalRoot;
+            GazeTargets.ModalRoot = ReposHost;
+            Lib.Repos.EnRepos = true;      // les jeux attendent (GameControl.Paused)
+        }
+
+        private void SortirDuRepos()
+        {
+            if (!_repos) return;
+            _repos = false;
+            Lib.Repos.EnRepos = false;
+            foreach (var kv in _reposCaches) kv.Key.Clip = kv.Value;
+            _reposCaches.Clear();
+            if (ReferenceEquals(GazeTargets.ModalRoot, ReposHost)) GazeTargets.ModalRoot = _modalAvantRepos;
+            _modalAvantRepos = null;
+            ReposHost.Visibility = Visibility.Collapsed;
+            ReposHost.Children.Clear();
+            Lib.Repos.Activite();
+            Lib.Log.Write("repos", "Réveil après " + (int)(DateTime.Now - _reposDepuis).TotalSeconds + " s de repos");
+        }
+
         private void Session_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (_settings == null) return;
@@ -1552,7 +1679,7 @@ namespace MesPremiersJeux
                 int limit = _settings?.SessionMinutes ?? 0;
                 if (limit <= 0 || _pauseShown || CommBoard.IsOpen) return;
                 bool playing = _views.Any(kv => kv.Value.IsVisible && (kv.Key == "games" || kv.Key == "edu" || kv.Key == "parcours" || kv.Key == "stories" || kv.Key == "coloring" || kv.Key == "creer"));
-                if (!playing || !IsActive) return;
+                if (!playing || !IsActive || _repos) return;      // au repos, personne ne joue : le temps de jeu ne compte pas
                 _playedSeconds += 5;
                 if (_playedSeconds >= limit * 60) ProposePause();
             };
@@ -1561,6 +1688,7 @@ namespace MesPremiersJeux
 
         private void ProposePause()
         {
+            SortirDuRepos();
             _pauseShown = true;
             _playedSeconds = 0;
             Lib.Log.Write("seance", "Pause proposée après " + (_settings?.SessionMinutes ?? 0) + " min de jeu");

@@ -95,6 +95,7 @@ namespace MesPremiersJeux.Lib
 
         public static bool PlayFile(string path)
         {
+            Repos.Activite();      // une voix enregistrée joue : ce n'est pas le moment de se mettre au repos
             try
             {
                 if (_player == null) _player = new MediaPlayer { Volume = 1.0 };
