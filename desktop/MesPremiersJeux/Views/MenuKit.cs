@@ -27,6 +27,7 @@ namespace MesPremiersJeux.Views
                 FontWeight = FontWeights.Bold,
                 Foreground = Dark,
                 HorizontalAlignment = HorizontalAlignment.Center,
+                TextAlignment = TextAlignment.Center,      // un nom sur deux lignes reste centré
                 Margin = new Thickness(0, 8, 0, 0),
             });
             content.Children.Add(new TextBlock
@@ -37,6 +38,20 @@ namespace MesPremiersJeux.Views
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 10, 0, 0),
             });
+            var tile = Wrap(content);
+            tile.Background = new SolidColorBrush(tint);
+            return tile;
+        }
+
+        /// <summary>Tuile LARGE et basse, pour un bandeau : l'icône à gauche, le nom et une ligne d'explication à droite.</summary>
+        public static Button GuideTile(string icon, string name, string sub, Color tint)
+        {
+            var textes = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) };
+            textes.Children.Add(new TextBlock { Text = name, FontSize = 38, FontWeight = FontWeights.Bold, Foreground = Dark });
+            textes.Children.Add(new TextBlock { Text = sub, FontSize = 24, Foreground = Dark, Opacity = 0.75, Margin = new Thickness(0, 2, 0, 0) });
+            var content = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            content.Children.Add(Art.ForEmoji(icon, 96));
+            content.Children.Add(textes);
             var tile = Wrap(content);
             tile.Background = new SolidColorBrush(tint);
             return tile;

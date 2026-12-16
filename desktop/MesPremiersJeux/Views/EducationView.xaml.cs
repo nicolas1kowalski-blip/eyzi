@@ -9,9 +9,9 @@ using MesPremiersJeux.Games;
 namespace MesPremiersJeux.Views
 {
     /// <summary>
-    /// Onglet Éducatif (maternelle PS/MS) : menu plein écran d'activités —
-    /// lettres, nombres, grand/petit, suites logiques, imagier — chacune jouable
-    /// au regard, avec confettis de félicitation.
+    /// Le monde Apprendre (maternelle, PS à GS · CP) : en haut les trois parcours guidés (Mon parcours,
+    /// Mes leçons, Histoires), en dessous quatorze thèmes qui ne disent chacun qu'une chose — les lettres,
+    /// les sons, les mots, compter, calculer… — puis les activités du thème, jouables au regard.
     /// </summary>
     public partial class EducationView : UserControl
     {
@@ -22,59 +22,132 @@ namespace MesPremiersJeux.Views
             public (string Icon, string Label, string Level, Func<Action, UserControl> Make)[] Activities;
         }
 
-        // Les activités sont rangées par THÈMES (comme le menu Jeux) : jamais
-        // plus d'une poignée de tuiles par écran, donc jamais de défilement.
+        // Les activités sont rangées par THÈMES, et chaque thème ne dit QU'UNE chose : son nom suffit à savoir ce
+        // qu'on y apprend (pas de « Découvrir » où tout se mélange). Dans un thème, de la plus simple à la plus
+        // difficile (PS, puis MS, puis GS · CP). Une poignée de tuiles par écran, jamais de défilement.
         private readonly Theme[] _themes =
         {
+            // ── Lire et écrire ──
             new Theme
             {
-                Icon = "✍️", Name = "Lettres et écriture", Tint = Color.FromRgb(0xFF, 0xE9, 0xF2),
+                Icon = "🔤", Name = "Les lettres", Tint = Color.FromRgb(0xFF, 0xE9, 0xF2),
                 Activities = new (string, string, string, Func<Action, UserControl>)[]
                 {
                     ("💖", "Mon prénom", "PS · MS", c => new NameGame(c)),
                     ("🔤", "Les lettres", "PS · MS", c => new LettersGame(c)),
                     ("📖", "L'abécédaire", "PS · MS", c => new AlphabetBookGame(c)),
+                    ("✍️", "J'écris !", "MS", c => new EyeWriteGame(c)),
+                },
+            },
+            new Theme
+            {
+                Icon = "👂", Name = "Les sons", Tint = Color.FromRgb(0xFF, 0xEE, 0xDD),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
                     ("🥁", "Les syllabes", "MS", c => new SyllableGame(c)),
                     ("🏠", "La maison des sons", "MS", c => new SoundHouseGame(c)),
-                    ("✍️", "J'écris !", "MS", c => new EyeWriteGame(c)),
-                    ("💖", "Mon prénom écrit", "GS", c => new ReadingGame(c, 1)),
-                    ("🖼️", "Le mot et l'image", "GS · CP", c => new ReadingGame(c, 2)),
-                    ("🔡", "Les lettres mobiles", "GS · CP", c => new ReadingGame(c, 3)),
                     ("👂", "Le son de la fin", "GS", c => new ReadingGame(c, 4)),
                 },
             },
             new Theme
             {
-                Icon = "🔢", Name = "Les nombres", Tint = Color.FromRgb(0xE8, 0xF0, 0xFF),
+                Icon = "📝", Name = "Les mots", Tint = Color.FromRgb(0xFF, 0xF6, 0xD6),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
+                    ("🖼️", "L'imagier", "PS · MS", c => new VocabGame(c)),
+                    ("💖", "Mon prénom écrit", "GS", c => new ReadingGame(c, 1)),
+                    ("🖼️", "Le mot et l'image", "GS · CP", c => new ReadingGame(c, 2)),
+                    ("🔡", "Les lettres mobiles", "GS · CP", c => new ReadingGame(c, 3)),
+                },
+            },
+            // ── Les maths ──
+            new Theme
+            {
+                Icon = "🔢", Name = "Compter", Tint = Color.FromRgb(0xE8, 0xF0, 0xFF),
                 Activities = new (string, string, string, Func<Action, UserControl>)[]
                 {
                     ("🎈", "Fête des nombres", "PS · MS", c => new NumberPartyGame(c)),
                     ("🔢", "Les nombres", "PS · MS", c => new NumbersGame(c)),
-                    ("🧺", "Le panier", "MS", c => new CompleteGame(c)),
                     ("🎲", "Le nombre dans tous ses états", "MS", c => new NumberFormsGame(c)),
-                    ("🧩", "Reproduis le modèle", "MS", c => new ModelCopyGame(c)),
-                    ("➕", "Un de plus, un de moins", "GS · CP", c => new MathGame(c, 1)),
-                    ("🍰", "Partager en deux", "GS · CP", c => new MathGame(c, 2)),
-                    ("🔢", "La bande numérique", "GS · CP", c => new MathGame(c, 3)),
+                    ("🚂", "La bande numérique", "GS · CP", c => new MathGame(c, 3)),
                 },
             },
             new Theme
             {
-                Icon = "🌱", Name = "Découvrir", Tint = Color.FromRgb(0xEA, 0xF8, 0xEE),
+                Icon = "➕", Name = "Calculer", Tint = Color.FromRgb(0xDD, 0xEE, 0xFF),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
+                    ("🧺", "Le panier", "MS", c => new CompleteGame(c)),
+                    ("➕", "Un de plus, un de moins", "GS · CP", c => new MathGame(c, 1)),
+                    ("🍰", "Partager en deux", "GS · CP", c => new MathGame(c, 2)),
+                },
+            },
+            new Theme
+            {
+                Icon = "🎨", Name = "Couleurs\net tailles", Tint = Color.FromRgb(0xF3, 0xE8, 0xFF),
                 Activities = new (string, string, string, Func<Action, UserControl>)[]
                 {
                     ("🎨", "Couleurs magiques", "PS · MS", c => new ColorMagicGame(c)),
                     ("📏", "Grand ou petit", "PS", c => new SizeGame(c)),
+                },
+            },
+            new Theme
+            {
+                Icon = "📿", Name = "Suites\net modèles", Tint = Color.FromRgb(0xFF, 0xE6, 0xEE),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
                     ("🟡", "Les suites", "MS", c => new PatternGame(c)),
                     ("📿", "Le collier de perles", "MS", c => new NecklaceGame(c)),
-                    ("🖼️", "L'imagier", "PS · MS", c => new VocabGame(c)),
+                    ("🧩", "Reproduis le modèle", "MS", c => new ModelCopyGame(c)),
+                },
+            },
+            // ── Moi, et ce qui m'entoure ──
+            new Theme
+            {
+                Icon = "🧒", Name = "Le corps\net les émotions", Tint = Color.FromRgb(0xFF, 0xE8, 0xE0),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
                     ("🧒", "Le corps", "PS · MS", c => new BodyGame(c)),
-                    ("🧠", "Le corps humain", "MS · GS", c => new InsideBodyGame(c)),
                     ("😊", "Les émotions", "PS · MS", c => new EmotionsGame(c)),
+                    ("🧠", "Le corps humain", "MS · GS", c => new InsideBodyGame(c)),
+                },
+            },
+            new Theme
+            {
+                Icon = "🏠", Name = "La maison", Tint = Color.FromRgb(0xFF, 0xF3, 0xD6),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
                     ("🏠", "Range la maison", "PS · MS", c => new TidyHouseGame(c)),
                     ("🛏️", "Sur, sous, devant, derrière", "PS · MS", c => new SpatialGame(c)),
+                },
+            },
+            new Theme
+            {
+                Icon = "🌱", Name = "Les animaux\net les plantes", Tint = Color.FromRgb(0xEA, 0xF8, 0xEE),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
                     ("🐮", "Où habite-t-il ?", "PS · MS", c => new HabitatGame(c)),
                     ("🌱", "Dans l'ordre", "MS", c => new SequenceGame(c)),
+                },
+            },
+            // ── Le monde, la musique, l'anglais ──
+            new Theme
+            {
+                Icon = "🌍", Name = "Les pays", Tint = Color.FromRgb(0xDD, 0xF3, 0xF5),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
+                    ("🍽️", "Les bons plats", "PS · MS", c => new FoodGame(c)),
+                    ("🧳", "La valise du voyageur", "PS · MS", c => new SuitcaseGame(c)),
+                    ("🌍", "Le tour du monde", "MS", c => new CapitalsGame(c)),
+                },
+            },
+            new Theme
+            {
+                Icon = "🪐", Name = "Le ciel\net l'espace", Tint = Color.FromRgb(0xE6, 0xE6, 0xFA),
+                Activities = new (string, string, string, Func<Action, UserControl>)[]
+                {
+                    ("🌙", "Jour et nuit", "PS · MS", c => new DayNightGame(c)),
+                    ("🪐", "Les planètes", "PS · MS", c => new PlanetsGame(c)),
                 },
             },
             new Theme
@@ -82,12 +155,12 @@ namespace MesPremiersJeux.Views
                 Icon = "🎵", Name = "La musique", Tint = Color.FromRgb(0xFF, 0xF3, 0xD6),
                 Activities = new (string, string, string, Func<Action, UserControl>)[]
                 {
+                    ("🐦", "Les oiseaux chanteurs", "PS", c => new BirdSongGame(c)),
                     ("🥁", "Le petit orchestre", "PS · MS", c => new MusicSchoolGame(c, 1)),
                     ("🎹", "Le xylophone et la chanson", "PS · MS", c => new MusicSchoolGame(c, 3)),
                     ("🎸", "Je joue d'un instrument", "PS · MS", c => new MusicSchoolGame(c, 5)),
                     ("🎸", "La guitare et ses chansons", "PS · MS", c => new MusicSchoolGame(c, 7)),
                     ("🎹", "Le piano et ses chansons", "PS · MS", c => new MusicSchoolGame(c, 10)),
-                    ("🐦", "Les oiseaux chanteurs", "PS", c => new BirdSongGame(c)),
                 },
             },
             new Theme
@@ -98,18 +171,6 @@ namespace MesPremiersJeux.Views
                     ("👋", "Hello ! Les petits mots", "PS · MS", c => new EnglishGame(c, 1)),
                     ("🐾", "The animals", "PS · MS", c => new EnglishGame(c, 2)),
                     ("🎨", "Colours and numbers", "MS", c => new EnglishGame(c, 4)),
-                },
-            },
-            new Theme
-            {
-                Icon = "🚀", Name = "Le monde et l'espace", Tint = Color.FromRgb(0xF1, 0xE6, 0xFF),
-                Activities = new (string, string, string, Func<Action, UserControl>)[]
-                {
-                    ("🌍", "Le tour du monde", "MS", c => new CapitalsGame(c)),
-                    ("🧳", "La valise du voyageur", "PS · MS", c => new SuitcaseGame(c)),
-                    ("🍽️", "Les bons plats", "PS · MS", c => new FoodGame(c)),
-                    ("🪐", "Les planètes", "PS · MS", c => new PlanetsGame(c)),
-                    ("🌙", "Jour et nuit", "PS · MS", c => new DayNightGame(c)),
                 },
             },
         };
@@ -131,17 +192,17 @@ namespace MesPremiersJeux.Views
                 tile.Click += (s, e) => OpenTheme(theme);
                 Cats.Children.Add(tile);
             }
-            // Mes leçons : le chemin des compétences (acquis / en cours), à côté des activités existantes.
-            var le = MenuKit.ThemeTile("🧭", "Mes leçons", Color.FromRgb(0xE2, 0xF6, 0xEA), "🔢  🔷  ⭐");
-            le.Click += (s, e) => { _fromRoot = true; Play(c => new LearningView(c)); };
-            Cats.Children.Add(le);
-            // Le monde Apprendre, c'est aussi les histoires et le parcours du jour.
-            var st = MenuKit.ThemeTile("📖", "Histoires", Color.FromRgb(0xFF, 0xEF, 0xDC), "📚  🌙  📍");
-            st.Click += (s, e) => Navigate?.Invoke("stories");
-            Cats.Children.Add(st);
-            var pa = MenuKit.ThemeTile("📅", "Mon parcours", Color.FromRgb(0xE8, 0xF0, 0xFF), "☀️  🧩  ⭐");
+            // En haut, à part : ce qui GUIDE l'enfant (le programme du jour, le chemin des compétences, les livres).
+            // Ce ne sont pas des thèmes : ils ne se mélangent plus avec eux.
+            var pa = MenuKit.GuideTile("📅", "Mon parcours", "le programme du jour", Color.FromRgb(0xE8, 0xF0, 0xFF));
             pa.Click += (s, e) => Navigate?.Invoke("parcours");
-            Cats.Children.Add(pa);
+            Guides.Children.Add(pa);
+            var le = MenuKit.GuideTile("🧭", "Mes leçons", "le chemin de l'école", Color.FromRgb(0xE2, 0xF6, 0xEA));
+            le.Click += (s, e) => { _fromRoot = true; Play(c => new LearningView(c)); };
+            Guides.Children.Add(le);
+            var st = MenuKit.GuideTile("📖", "Histoires", "les livres à regarder", Color.FromRgb(0xFF, 0xEF, 0xDC));
+            st.Click += (s, e) => Navigate?.Invoke("stories");
+            Guides.Children.Add(st);
         }
 
         /// <summary>Vers un autre écran du monde Apprendre (histoires, parcours).</summary>
@@ -160,7 +221,8 @@ namespace MesPremiersJeux.Views
 
         private void OpenTheme(Theme t)
         {
-            CatTitle.Text = t.Icon + "  " + t.Name;
+            var nom = t.Name.Replace("\n", " ");
+            CatTitle.Text = t.Icon + "  " + nom;
             Menu.Columns = t.Activities.Length <= 4 ? 2 : 3;
             Menu.Children.Clear();
             foreach (var a in t.Activities)
@@ -173,7 +235,7 @@ namespace MesPremiersJeux.Views
             MenuRoot.Visibility = Visibility.Collapsed;
             ListRoot.Visibility = Visibility.Visible;
             MesPremiersJeux.Lib.Speech.ScreenChanged();
-            MesPremiersJeux.Lib.Speech.Say(t.Name + " !");
+            MesPremiersJeux.Lib.Speech.Say(nom + " !");
         }
 
         private void Themes_Click(object sender, RoutedEventArgs e)
