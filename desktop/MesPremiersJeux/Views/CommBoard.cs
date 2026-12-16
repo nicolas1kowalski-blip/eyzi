@@ -810,7 +810,7 @@ namespace MesPremiersJeux.Views
             if (it.Photo != null) return it.Photo();
             var maison = Art.Visual(it.Img, it.Emoji, size);
             if (it.Key == "autre" || it.Key == "phrase" || (it.Key ?? "").StartsWith("jour-") || it.Key == "raconte") return maison;
-            try { return Arasaac.Picture(string.IsNullOrEmpty(it.Mot) ? it.Label : it.Mot, size, maison) ?? (it.Mot != null ? Arasaac.Picture(it.Label, size, maison) : null) ?? maison; } catch { return maison; }
+            try { return Arasaac.Picture(string.IsNullOrEmpty(it.Mot) ? it.Label : it.Mot, size, maison, null, string.IsNullOrEmpty(it.Mot) ? null : it.Label) ?? (it.Mot != null ? Arasaac.Picture(it.Label, size, maison) : null) ?? maison; } catch { return maison; }
         }
 
         private Category _courante; // la page affichée

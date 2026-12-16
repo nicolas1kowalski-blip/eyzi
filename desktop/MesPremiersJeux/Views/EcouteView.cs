@@ -957,7 +957,7 @@ namespace MesPremiersJeux.Views
                 if (secours == null) secours = Pictos.Picture(r.Picto, 200) ?? Pictos.Picture(r.Texte, 200);
                 if (secours == null && !string.IsNullOrWhiteSpace(r.Emoji)) secours = Art.Visual("", r.Emoji.Trim(), 200);
                 // Le mot français complet donné par l'IA (« yaourt nature ») d'abord, sinon la réponse lue dans le contexte de la question.
-                var a = string.IsNullOrWhiteSpace(r.Mot) ? null : Arasaac.Picture(r.Mot, 200, secours);
+                var a = string.IsNullOrWhiteSpace(r.Mot) ? null : Arasaac.Picture(r.Mot, 200, secours, null, r.Texte);      // « Je n'ai pas faim » dessiné par « faim » : barré
                 if (a == null) a = Arasaac.Picture(r.Texte, 200, secours, question);
                 if (a != null) return a;
                 if (secours != null) return secours;

@@ -27,8 +27,7 @@ namespace MesPremiersJeux.Lib
         public static string CacheDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MesPremiersJeux", "arasaac");
         public static bool Available => File.Exists(Path.Combine(Dir, "index.csv"));
 
-        private static Dictionary<string, List<int>> _parMot;      // mot normalisé → ids (du plus téléchargé au moins)
-        private static Dictionary<string, int> _parTete;           // premier mot d'un libellé composé → meilleur id (« tartine » → « tartine de beurre »)
+        private static IndexPictos _index;      // la banque : mots → pictos (la recherche elle-même est dans RecherchePicto)
         private static readonly object _lock = new object();
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         private static readonly Dictionary<int, BitmapSource> _images = new Dictionary<int, BitmapSource>();
@@ -37,105 +36,27 @@ namespace MesPremiersJeux.Lib
         {
             lock (_lock)
             {
-                if (_parMot != null) return;
-                var d = new Dictionary<string, List<int>>(StringComparer.Ordinal);
-                var tetes = new Dictionary<string, int>(StringComparer.Ordinal);
-                try
-                {
-                    var p = Path.Combine(Dir, "index.csv");
-                    if (File.Exists(p))
-                    {
-                        bool first = true;
-                        foreach (var line in File.ReadLines(p, Encoding.UTF8))
-                        {
-                            if (first) { first = false; continue; }
-                            var parts = line.Split(';');
-                            if (parts.Length < 3 || !int.TryParse(parts[0], out var id)) continue;
-                            foreach (var w in parts[2].Split('|'))
-                            {
-                                var k = Norm(w); if (k.Length == 0) continue;
-                                if (!d.TryGetValue(k, out var l)) d[k] = l = new List<int>();
-                                if (!l.Contains(id)) l.Add(id); // l'index est trié par téléchargements : le premier est le meilleur
-                                int sp = k.IndexOf(' ');
-                                if (sp > 0) { var tete = k.Substring(0, sp); if (tete.Length >= 3 && !tetes.ContainsKey(tete)) tetes[tete] = id; }
-                            }
-                        }
-                    }
-                }
+                if (_index != null) return;
+                var ix = new IndexPictos();
+                try { ix = IndexPictos.Charger(Path.Combine(Dir, "index.csv")); }
                 catch (Exception ex) { Log.Write("pictos", "Index ARASAAC : " + ex.Message); }
-                _parTete = tetes;
-                _parMot = d;
-                Log.Write("pictos", "ARASAAC : " + d.Count + " mots");
+                _index = ix;
+                Log.Write("pictos", "ARASAAC : " + ix.ParMot.Count + " mots");
             }
         }
 
         /// <summary>Minuscules, sans accents, sans ponctuation.</summary>
-        public static string Norm(string s)
-        {
-            if (string.IsNullOrWhiteSpace(s)) return "";
-            var t = s.Normalize(NormalizationForm.FormD).ToLowerInvariant().Replace('’', '\'');
-            var sb = new StringBuilder();
-            foreach (var c in t) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
-            return Regex.Replace(Regex.Replace(sb.ToString(), @"[!?.,;:«»""]+", " "), @"\s+", " ").Trim();
-        }
-
-        private static readonly Regex Article = new Regex(@"^(le|la|les|l'|un|une|des|du|de la|de l'|de|d'|au|aux|a la|a l'|a|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|nos|vos|en|avec|chez|dans|sur|je veux|je voudrais|j'ai|c'est|il y a)\s+", RegexOptions.IgnoreCase);
+        public static string Norm(string s) => RecherchePicto.Norm(s);
 
         /// <summary>L'id du picto pour un texte français (« du jus de pomme » → jus de pomme → jus), ou 0.</summary>
-        public static int Find(string texte)
-        {
-            Load();
-            var t = Norm(texte);
-            if (t.Length == 0 || _parMot.Count == 0) return 0;
-            for (int i = 0; i < 3; i++) { var t2 = Article.Replace(t, ""); if (t2 == t) break; t = t2.Trim(); }
-            if (t.Length == 0) return 0;
-            int id;
-            if ((id = Exact(t)) != 0) return id;
-            // les groupes de mots, du plus long au plus court, puis chaque mot
-            var mots = t.Split(' ').Where(m => m.Length > 0).ToArray();
-            for (int n = Math.Min(3, mots.Length); n >= 1; n--)
-                for (int s = 0; s + n <= mots.Length; s++)
-                {
-                    var g = string.Join(" ", mots, s, n);
-                    if (n == 1 && (g.Length < 3 || Article.IsMatch(g + " "))) continue;
-                    if ((id = Exact(g)) != 0) return id;
-                }
-            return 0;
-        }
+        public static int Find(string texte) => Find(texte, out _);
 
-        /// <summary>
-        /// Le picto d'une réponse courte dans le contexte de la question : « Nature » après « quel yaourt tu veux ? »
-        /// → « yaourt nature » avant « nature ». On essaie les noms de la question (ceux qui sont dans l'index) composés
-        /// avec la réponse, dans les deux ordres et avec « au / à la / aux / de ».
-        /// </summary>
-        public static int FindEnContexte(string texte, string question)
-        {
-            Load();
-            var rep = Norm(texte);
-            for (int i = 0; i < 3; i++) { var t2 = Article.Replace(rep, ""); if (t2 == rep) break; rep = t2.Trim(); }
-            if (rep.Length == 0 || string.IsNullOrWhiteSpace(question)) return Find(texte);
-            var noms = Norm(question).Split(' ').Where(w => w.Length >= 4 && _parMot.ContainsKey(w) && !Article.IsMatch(w + " ")).Distinct().ToList();
-            foreach (var n in noms)
-            {
-                if (n == rep) continue;
-                foreach (var cand in new[] { n + " " + rep, n + " au " + rep, n + " a la " + rep, n + " a l'" + rep, n + " aux " + rep, n + " de " + rep, n + " d'" + rep, rep + " " + n, rep + " de " + n })
-                {
-                    int id = Exact(cand);
-                    if (id != 0) return id;
-                }
-            }
-            return Find(texte);
-        }
+        /// <summary>Idem ; <paramref name="barre"/> : la phrase nie la chose dessinée (« je n'ai pas faim ») : le picto est à barrer.</summary>
+        public static int Find(string texte, out bool barre) { Load(); return RecherchePicto.Find(_index, texte, out barre); }
 
-        private static int Exact(string k)
-        {
-            if (_parMot.TryGetValue(k, out var l) && l.Count > 0) return l[0];
-            if (k.EndsWith("s") && _parMot.TryGetValue(k.Substring(0, k.Length - 1), out l) && l.Count > 0) return l[0];
-            if (k.EndsWith("x") && _parMot.TryGetValue(k.Substring(0, k.Length - 1), out l) && l.Count > 0) return l[0];
-            if (k.EndsWith("e") && _parMot.TryGetValue(k.Substring(0, k.Length - 1), out l) && l.Count > 0) return l[0]; // fatiguée → fatigue
-            if (k.IndexOf(' ') < 0 && _parTete != null && _parTete.TryGetValue(k, out var t)) return t;                  // tartine → tartine de beurre
-            return 0;
-        }
+        /// <summary>Le picto d'une réponse courte dans le contexte de la question (« Nature » après « quel yaourt ? » → yaourt nature).</summary>
+        public static int FindEnContexte(string texte, string question) => FindEnContexte(texte, question, out _);
+        public static int FindEnContexte(string texte, string question, out bool barre) { Load(); return RecherchePicto.FindEnContexte(_index, texte, question, out barre); }
 
         private static BitmapSource Charger(string path)
         {
@@ -182,20 +103,43 @@ namespace MesPremiersJeux.Lib
         /// <summary>
         /// Le picto d'un texte français, dans une case de « size » : tout de suite s'il est sur la tablette,
         /// sinon « secours » s'affiche et le picto le remplace quand il est téléchargé. Null si le mot est inconnu.
+        /// <paramref name="phrase"/> : la phrase que la case dit, quand « texte » n'en est que le mot à dessiner ; si
+        /// elle nie ce mot (« Je n'ai pas faim » pour « faim »), le picto est barré de rouge.
         /// </summary>
-        public static FrameworkElement Picture(string texte, double size, FrameworkElement secours = null, string question = null)
+        public static FrameworkElement Picture(string texte, double size, FrameworkElement secours = null, string question = null, string phrase = null)
         {
             if (!Available) return null;
-            int id;
-            try { id = string.IsNullOrWhiteSpace(question) ? Find(texte) : FindEnContexte(texte, question); } catch { return null; }
+            int id; bool barre;
+            try { id = string.IsNullOrWhiteSpace(question) ? Find(texte, out barre) : FindEnContexte(texte, question, out barre); } catch { return null; }
             if (id == 0) return null;
+            try
+            {
+                if (!barre && !string.IsNullOrWhiteSpace(phrase) && !_index.Negatifs.Contains(id) && RecherchePicto.EstNegatif(phrase) && RecherchePicto.MotDansPhrase(texte, phrase)) barre = true;
+            }
+            catch { }
             var img = new Image { Width = size, Height = size, Stretch = Stretch.Uniform };
             var host = new Grid { Width = size, Height = size };
             if (secours != null) host.Children.Add(secours);
             host.Children.Add(img);
             var src = Source(id, s => img.Dispatcher.BeginInvoke(new Action(() => { img.Source = s; if (secours != null) secours.Visibility = Visibility.Collapsed; })));
             if (src != null) { img.Source = src; if (secours != null) secours.Visibility = Visibility.Collapsed; }
+            if (barre) host.Children.Add(Croix(size));
             return host;
+        }
+
+        /// <summary>La croix rouge de la négation, comme sur les pictogrammes barrés des classeurs de communication.</summary>
+        private static FrameworkElement Croix(double size)
+        {
+            var rouge = new SolidColorBrush(Color.FromRgb(0xE0, 0x1B, 0x24)); rouge.Freeze();
+            var c = new Canvas { Width = size, Height = size, IsHitTestVisible = false, Opacity = 0.88 };
+            double m = size * 0.1, e = size * 0.075;
+            foreach (var sens in new[] { false, true })
+                c.Children.Add(new System.Windows.Shapes.Line
+                {
+                    X1 = m, Y1 = sens ? size - m : m, X2 = size - m, Y2 = sens ? m : size - m,
+                    Stroke = rouge, StrokeThickness = e, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                });
+            return c;
         }
     }
 }
