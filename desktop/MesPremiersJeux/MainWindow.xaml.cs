@@ -78,7 +78,6 @@ namespace MesPremiersJeux
                 else if (id == "lettre") { Select("games"); (_views["games"] as GamesView)?.OuvreLettre(); }    // la lettre au Père Noël, tout droit
                 else Select(id);
             };
-            accueil.ShopRequested += () => Shop_Click(this, null);
             _views["accueil"] = accueil;
             _views["stories"] = new StoriesView();
             var games = new GamesView();
@@ -123,7 +122,7 @@ namespace MesPremiersJeux
             };
             ShopHost.Children.Add(_shop);
 
-            // 📒 Le carnet de progrès (ouvert depuis l'accueil, carte « Mes étoiles »).
+            // 📒 Le carnet de progrès (ouvert par le parent depuis les réglages : la porte « Mes étoiles » n'est plus sur l'accueil pour le moment).
             _book = new ProgressBookView();
             _book.CloseRequested += () => BookHost.Visibility = Visibility.Collapsed;
             _book.ShopRequested += () => { BookHost.Visibility = Visibility.Collapsed; Shop_Click(this, null); };
@@ -133,7 +132,6 @@ namespace MesPremiersJeux
             _choice = new ChoiceView();
             _choice.CloseRequested += () => { ChoiceHost.Visibility = Visibility.Collapsed; _choice.MarkClosed(); };
             ChoiceHost.Children.Add(_choice);
-            accueil.BookRequested += () => { BookHost.Visibility = Visibility.Visible; _book.Open(); };
 
             // Le parcours du jour (séance rituelle en pictogrammes).
             _parcours = new ParcoursView { Visibility = Visibility.Collapsed };
@@ -360,6 +358,12 @@ namespace MesPremiersJeux
             CloseAdmin();
             ChoiceHost.Visibility = Visibility.Visible;
             _choice.Open();
+        }
+        private void Book_Click(object sender, RoutedEventArgs e)
+        {
+            CloseAdmin();
+            BookHost.Visibility = Visibility.Visible;
+            _book.Open();
         }
         private ParcoursView _parcours;
 

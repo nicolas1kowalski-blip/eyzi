@@ -14,7 +14,7 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Le porte-monnaie d'étoiles OUVRE LA BOUTIQUE (cliquable au regard). -->
                         <!-- Étoiles et état du regard : retirés de la barre (place aux onglets) ;
-                             les étoiles restent accessibles depuis l'accueil, l'état du regard dans l'administration. -->
+                             le carnet des étoiles s'ouvre depuis les réglages, l'état du regard est dans l'administration. -->
                         <Button x:Name="StarsBtn" Style="{StaticResource TabButton}" MinWidth="110" Visibility="Collapsed"
                                 Margin="6,0" Click="Shop_Click">
                             <TextBlock x:Name="StarsText" Foreground="White" FontSize="18" FontWeight="Bold" />
@@ -456,6 +456,7 @@
                                                Text="« Parler » est le canal d'urgence de l'enfant (j'ai mal, stop, fini) : nous conseillons de le garder. Les tuiles se déplacent à la souris ou au doigt : attrapez-les et glissez-les où vous voulez." />
                                     <Button Content="↺  Remettre les tuiles à leur place" Style="{StaticResource AdminBtn}" Click="ResetTiles_Click" />
                                     <Button Content="🙋  Je choisis (2 à 4 images, elle regarde celle qu'elle veut)" Style="{StaticResource AdminBtn}" Click="Choice_Click" />
+                                    <Button Content="📒  Mon carnet (les étoiles et les progrès)" Style="{StaticResource AdminBtn}" Click="Book_Click" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

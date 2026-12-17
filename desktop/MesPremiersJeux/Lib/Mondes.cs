@@ -6,9 +6,9 @@ using System.Windows.Media.Imaging;
 namespace MesPremiersJeux.Lib
 {
     /// <summary>
-    /// LES QUATRE MONDES (Jouer, Apprendre, Créer, Parler) : leur couleur, et les images du personnage d'Eyzi qui les
-    /// présente sur l'accueil (il joue, il lit, il peint, il parle) et dans la barre du haut (l'objet seul).
-    /// Les images sont fabriquées par desktop/humeurs/fabrique-portes.js et livrées dans Images\portes.
+    /// LES QUATRE MONDES (Jouer, Apprendre, Créer, Parler) : leur couleur, l'objet de chacun pour la barre du haut,
+    /// et les images du personnage d'Eyzi pour les rendez-vous de l'accueil (il dit bonjour, il présente son ami du jour…).
+    /// Les images sont fabriquées par desktop/humeurs/fabrique-portes.js et livrées dans Images\portes et Images\accueil.
     /// </summary>
     public static class Mondes
     {
@@ -36,18 +36,16 @@ namespace MesPremiersJeux.Lib
         /// <summary>La couleur assombrie (le rebord d'une porte).</summary>
         public static Color Fonce(Color c, double k = 0.78) => Color.FromRgb((byte)Math.Round(c.R * k), (byte)Math.Round(c.G * k), (byte)Math.Round(c.B * k));
 
-        /// <summary>L'animation d'une porte : 32 images, 12,5 par seconde (une toutes les 80 ms), en boucle. L'image 0 est la pose au repos.</summary>
+        /// <summary>L'animation d'Eyzi dans une porte de l'accueil : 32 images, 12,5 par seconde (une toutes les 80 ms), en boucle. L'image 0 est la pose au repos.</summary>
         public const int Images = 32;
         public const int MillisecondesParImage = 80;
 
-        private static string Dossier => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "portes");
-
-        /// <summary>Une image du dossier Images\portes, prête à passer d'un fil à l'autre ; null si elle manque.</summary>
-        private static BitmapSource Image(string nom)
+        /// <summary>Une image du dossier Images\&lt;dossier&gt;, prête à passer d'un fil à l'autre ; null si elle manque.</summary>
+        private static BitmapSource Image(string dossier, string nom)
         {
             try
             {
-                var chemin = Path.Combine(Dossier, nom + ".png");
+                var chemin = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", dossier, nom + ".png");
                 if (!File.Exists(chemin)) return null;
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
@@ -60,10 +58,10 @@ namespace MesPremiersJeux.Lib
             catch (Exception ex) { Log.Write("portes", nom + " : " + ex.Message); return null; }
         }
 
-        /// <summary>Le personnage d'Eyzi dans un monde : l'image i de son animation (0 : au repos).</summary>
-        public static BitmapSource Porte(string monde, int i) => Image(monde + "-" + i.ToString("00"));
+        /// <summary>Eyzi à un rendez-vous de l'accueil (« bonjour », « presente », « avent », « lettre », « surprise ») : l'image i de son animation (0 : au repos).</summary>
+        public static BitmapSource Film(string cle, int i) => Image("accueil", cle + "-" + i.ToString("00"));
 
         /// <summary>L'objet d'un monde, seul (la manette, le livre, la palette, la bulle ; « accueil » : la maison), pour un onglet.</summary>
-        public static BitmapSource Objet(string monde) => Image("objet-" + monde);
+        public static BitmapSource Objet(string monde) => Image("portes", "objet-" + monde);
     }
 }

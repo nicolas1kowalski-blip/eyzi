@@ -138,3 +138,57 @@ for(const cle of Object.keys(SEULS)) scene('seul-'+cle,{titre:'',dit:'',cat:'obj
   const h=cl(t,.25,.8)+cl(t,1.3,1.85);
   return ()=>{ SEULS[cle][0].forEach(a=>{ S.objet(a[0],a[1],true); S.poser(a[0],o.x+a[2],SOL+a[3]-20*h,{rot:a[4]+7*Math.sin(t*2*Math.PI/DUREE*2),sx:a[5]*(1+.07*h)}); }); autour(S,t,o.x,SEULS[cle][1]()); };
 });
+
+// ═════════════════ L'ACCUEIL : LES RENDEZ-VOUS DU JOUR ═════════════════
+// L'accueil ne montre plus les portes des mondes (ils sont dans la barre du haut) mais les rendez-vous du jour :
+// dire bonjour, l'ami du jour, et selon la saison le calendrier de l'Avent et la lettre au Père Noël, ou la surprise.
+// Eyzi est en pied dans une porte haute et arrondie ; même principe : t = 0 au repos, puis l'animation quand on le regarde.
+const POUCES=`<ellipse cx="-76" cy="34" rx="15" ry="19" fill="#FFD24A" stroke="${N}" stroke-width="7" transform="rotate(24 -76 34)"/><ellipse cx="76" cy="34" rx="15" ry="19" fill="#FFD24A" stroke="${N}" stroke-width="7" transform="rotate(-24 76 34)"/>`;
+const CADEAU=`${T('M-72,-36 L72,-36 L66,62 Q66,68 60,68 L-60,68 Q-66,68 -66,62 Z','#F0483E',8)}${T('M-15,-36 L15,-36 L14,68 L-14,68 Z','#FFE066',6)}
+  ${T('M-80,-62 L80,-62 Q86,-62 86,-56 L86,-40 Q86,-34 80,-34 L-80,-34 Q-86,-34 -86,-40 L-86,-56 Q-86,-62 -80,-62 Z','#FF6B5E',8)}${T('M-16,-62 L16,-62 L16,-34 L-16,-34 Z','#FFE066',6)}
+  ${T('M0,-64 C-14,-104 -62,-104 -56,-76 C-52,-60 -22,-60 0,-64 Z','#FFE066',7)}${T('M0,-64 C14,-104 62,-104 56,-76 C52,-60 22,-60 0,-64 Z','#FFE066',7)}${O(0,-66,11,'#FFC83D',6)}${reflet('M-56,-16 L-56,30',6,.4)}`;
+const CADEAU_BLEU=CADEAU.replace(/#F0483E/g,'#4F8DF5').replace(/#FF6B5E/g,'#6FA8FF');
+const BONNET=`${T('M-70,-70 C-56,-140 30,-168 78,-126 C104,-104 116,-66 110,-30 C104,-52 92,-62 84,-58 C50,-92 -30,-92 -70,-70 Z','#F0483E',8)}${reflet('M-40,-104 q22,-30 60,-28',8,.5)}
+  ${T('M-88,-58 C-60,-92 44,-100 90,-62 C98,-54 94,-40 84,-40 C44,-68 -42,-62 -78,-38 C-90,-34 -96,-48 -88,-58 Z','#fff',8)}${O(112,-22,18,'#fff',8)}`;
+const ENVELOPPE=`${T('M-84,-54 L84,-54 Q94,-54 94,-44 L94,46 Q94,56 84,56 L-84,56 Q-94,56 -94,46 L-94,-44 Q-94,-54 -84,-54 Z','#FFF4E2',8)}<path d="M-90,-48 L0,10 L90,-48" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${coeurD(0,18,1.5)}" fill="#F0483E" stroke="${N}" stroke-width="6" stroke-linejoin="round"/>`;
+const tient=(o,hy,ecart,dy=0)=>{ o.g={x:-ecart,y:hy+dy,plie:.7,devant:true,main:20,pouce:null}; o.d={x:ecart,y:hy-dy,plie:-.7,devant:true,main:20,pouce:null}; };
+
+// Eyzi dit bonjour : il fait coucou.
+scene('bonjour',{titre:'',dit:'',cat:'accueil',duree:DUREE,vignette:0,x:600},(t,o,S)=>{
+  const a=fen(t,.15,2.4,.2), w=Math.sin(t*11), k=.3+.7*a;
+  o.angle=-2+2.5*Math.sin(t*5.5)*a; o.tAngle=5+4*Math.sin(t*5.5)*a; o.px=.05; o.py=.05; o.grand=1.1; o.brillant=.8;
+  o.bouche='rire'; o.ouvre=.6+.25*a*Math.abs(Math.sin(t*5.5)); o.k=1.2; o.joues=.65; o.sourcilY=7; o.saut=-14*Math.abs(Math.sin(t*5.5))*a;
+  o.g=BRAS.hancheG; o.d={x:132+16*w*k,y:-236-10*Math.cos(t*11)*k,plie:-.45,main:27,pouce:-105};
+  return ()=>{ S.particules('coeursB',t,.5,2.2,{n:4,forme:'coeur',x:o.x+10,y:SOL-380,dx:260,vx:0,vy:-60,ex:120,ey:30,vie:.9,taille:.8,cadence:.4,onde:6}); };
+});
+// Le calendrier de l'Avent : le bonnet du Père Noël, et un cadeau qu'il secoue.
+function cadeau(avecBonnet){ return (t,o,S)=>{
+  const secoue=fen(t,.2,1.3,.15), joie=fen(t,1.4,2.4,.16), w=Math.sin(t*24), h=cl(t,1.4,1.85);
+  o.px=.05; o.py=lerp(.15,.8,secoue)*(1-joie); o.grand=1.08+.08*joie; o.brillant=.8; o.lid=.08*secoue;
+  o.oeil=joie>.55?'heureux':'normal'; o.bouche=joie>.35?'rire':secoue>.4?'o':'rire'; o.ouvre=secoue>.4&&joie<.35?.5:.6; o.k=1.15; o.joues=.65+.2*joie; o.sourcilY=avecBonnet?-40:6+6*joie;
+  o.angle=2.5*Math.sin(t*10)*secoue; o.saut=-12*h; o.sy=1+.05*h; tient(o,-92-8*joie,78,4*w*secoue);
+  if(avecBonnet){ S.objet('bonnet',BONNET,P.surTete); S.poser('bonnet',0,0,{rot:-4+3*Math.sin(t*10)*secoue}); }
+  S.objet('cadeau',(avecBonnet?CADEAU:CADEAU_BLEU)+`<g transform="translate(0,12)">${POUCES}</g>`,true);
+  return ()=>{ const [x,y]=P.monde(0,-112-8*joie); S.poser('cadeau',x,y,{rot:-3+9*w*secoue,sx:.9*(1+.06*joie)});
+    S.particules('etoilesC',t,1.45,2.3,{n:8,forme:'etoile',x:x,y:y-160,dx:300,dy:120,vx:0,vy:-110,ex:380,ey:150,g:320,vie:.8,taille:1.1,rot:240,cadence:.09}); }; }; }
+scene('avent',{titre:'',dit:'',cat:'accueil',duree:DUREE,vignette:0,x:600},cadeau(true));
+// La surprise (hors saison) : le même cadeau, sans le bonnet.
+scene('surprise',{titre:'',dit:'',cat:'accueil',duree:DUREE,vignette:0,x:600},cadeau(false));
+// La lettre au Père Noël : il la serre contre lui, des cœurs s'envolent.
+scene('lettre',{titre:'',dit:'',cat:'accueil',duree:DUREE,vignette:0,x:600},(t,o,S)=>{
+  const a=fen(t,.2,2.4,.2), bal=Math.sin(t*4.8);
+  o.px=0; o.py=lerp(.5,.1,a); o.grand=1.06; o.lid=.1*(1-a); o.oeil=a>.6&&bal>0?'heureux':'normal'; o.bouche=a>.5?'rire':'sourire'; o.ouvre=.5; o.k=1.2; o.joues=.75; o.sourcilY=6+4*a;
+  o.tAngle=3+4*bal*a; o.angle=2*bal*a; o.saut=-8*Math.abs(bal)*a; tient(o,-112-10*a,90);
+  S.objet('enveloppe',ENVELOPPE+`<g transform="translate(0,6) scale(1.16,1)">${POUCES}</g>`,true);
+  return ()=>{ const [x,y]=P.monde(0,-136-10*a); S.poser('enveloppe',x,y,{rot:4+5*bal*a,sx:1.02*(1+.05*a)});
+    autour(S,t,o.x,[['c1',COEUR,134,-316,12,.36],['c2',COEUR,-132,-296,-14,.26]],[.3,.9]);
+    S.particules('coeursL',t,.4,2.2,{n:5,forme:'coeur',x:x,y:y-110,dx:220,vx:0,vy:-80,ex:140,ey:30,vie:.9,taille:.9,cadence:.3,onde:6}); };
+});
+// Eyzi présente son ami du jour (qui est à sa droite, posé par l'application).
+scene('presente',{titre:'',dit:'',cat:'accueil',duree:DUREE,vignette:0,x:600},(t,o,S)=>{
+  const a=fen(t,.15,2.4,.2), b=Math.sin(t*5.5), vers=.5+.5*Math.cos(t*2.42);      // il regarde son ami, puis l'enfant, puis son ami
+  o.px=lerp(.85,lerp(.05,.85,vers),a); o.py=.1; o.grand=1.08; o.brillant=.7; o.bouche='rire'; o.ouvre=.6+.2*a*Math.abs(b); o.k=1.2; o.joues=.65; o.sourcilY=7+3*a;
+  o.tAngle=6+3*b*a; o.angle=2+2*b*a; o.saut=-12*Math.abs(b)*a;
+  o.g=BRAS.hancheG; o.d={x:150+8*b*a,y:-150-16*Math.abs(b)*a,plie:-.25,main:26,pouce:-60};
+});

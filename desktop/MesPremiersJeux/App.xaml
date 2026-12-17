@@ -228,7 +228,7 @@
             </Setter>
         </Style>
 
-        <!-- Porte d'un monde, sur l'accueil : tout le dessin est dans le contenu (Views/PorteMonde.cs). -->
+        <!-- Porte de l'accueil (un rendez-vous du jour) : tout le dessin est dans le contenu (Views/Arche.cs). -->
         <Style x:Key="WorldDoor" TargetType="Button">
             <Setter Property="Width" Value="330" />
             <Setter Property="Height" Value="240" />
