@@ -38,6 +38,7 @@ namespace MesPremiersJeux
             Views.Splash.Status("Préparation des activités…");
             InitializeComponent();
             Emoji.FixTree(TopBar); // les emojis des onglets en couleur
+            MettreLesOnglets();
             WireAdminButton();
             // Mode immersif : masque/affiche la barre du haut pendant une activité.
             Chrome.Changed += () => Dispatcher.Invoke(() =>
@@ -2724,23 +2725,36 @@ namespace MesPremiersJeux
             // Un jeu resté ouvert dans un autre monde attend qu'on y revienne : il n'avance pas tout seul, caché.
             Games.GameControl.Paused = CommBoard.IsOpen || EcouteHost.Visibility == Visibility.Visible
                 || !(id == "games" || id == "edu" || id == "parcours" || id == "stories" || id == "coloring" || id == "music" || id == "creer");
-            HighlightWorld(WorldOf(id));
-            if (HumeursBtn != null) HumeursBtn.Background = new SolidColorBrush(id == "humeurs" ? Color.FromRgb(0xFF, 0xF3, 0xC4) : Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF));
+            HighlightWorld(WorldOf(id), id == "accueil");
+            if (HumeursBtn != null) HumeursBtn.Background = new SolidColorBrush(id == "humeurs" ? Color.FromRgb(0xFF, 0xF3, 0xC4) : Color.FromRgb(0xF4, 0xF0, 0xFA));
             ApplyTiles();
             if (_monde != WorldOf(id)) { _monde = WorldOf(id); if (_settings != null && _settings.PointerWorldColors) ApplyPointerStyle(); }
             Usage.Screen(id);
         }
 
-        private void HighlightWorld(string world)
+        /// <summary>L'onglet du monde où l'on est (ou celui de l'accueil) se remplit de sa couleur, texte en blanc ; les autres restent en pastille pâle.</summary>
+        private void HighlightWorld(string world, bool accueil = false)
         {
             if (TabJouer == null) return;
-            foreach (var (btn, key) in new[] { (TabJouer, "jouer"), (TabApprendre, "apprendre"), (TabCreer, "creer"), (TabParler, "parler") })
+            var sombre = new SolidColorBrush(Lib.Mondes.Sombre);
+            foreach (var (btn, key) in new[] { (TabAccueil, "accueil"), (TabJouer, "jouer"), (TabApprendre, "apprendre"), (TabCreer, "creer"), (TabParler, "parler") })
             {
-                bool on = key == world;
-                btn.Opacity = on || world == "" ? 1.0 : 0.72;
-                btn.RenderTransformOrigin = new Point(0.5, 0.5);
-                btn.RenderTransform = new ScaleTransform(on ? 1.08 : 1.0, on ? 1.08 : 1.0);
+                bool on = key == "accueil" ? accueil : key == world;
+                var c = Lib.Mondes.Couleur(key);
+                btn.Background = new SolidColorBrush(on ? c : key == "accueil" ? Color.FromRgb(0xEC, 0xE6, 0xF7) : Lib.Mondes.Clair(c, 0.30));
+                btn.Foreground = on ? Brushes.White : sombre;
             }
+        }
+
+        /// <summary>Les images des onglets : l'objet de chaque monde, le même que tient le personnage sur la porte de l'accueil.</summary>
+        private void MettreLesOnglets()
+        {
+            foreach (var (img, key) in new[] { (IcAccueil, "accueil"), (IcJouer, "jouer"), (IcApprendre, "apprendre"), (IcCreer, "creer"), (IcParler, "parler") })
+            {
+                var src = Lib.Mondes.Objet(key);
+                if (src != null) img.Source = src; else img.Visibility = Visibility.Collapsed;      // image absente : le nom seul
+            }
+            HighlightWorld("", true);
         }
 
         private void Fullscreen_Click(object sender, RoutedEventArgs e)

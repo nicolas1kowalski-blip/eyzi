@@ -228,6 +228,43 @@
             </Setter>
         </Style>
 
+        <!-- Porte d'un monde, sur l'accueil : tout le dessin est dans le contenu (Views/PorteMonde.cs). -->
+        <Style x:Key="WorldDoor" TargetType="Button">
+            <Setter Property="Width" Value="330" />
+            <Setter Property="Height" Value="240" />
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Onglet d'un monde (et de l'accueil) dans la barre du haut : une pastille pâle,
+             qui se remplit de la couleur du monde quand on y est (MainWindow.HighlightWorld). -->
+        <Style x:Key="MondeTab" TargetType="Button">
+            <Setter Property="Height" Value="88" />
+            <Setter Property="MinWidth" Value="200" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#FF3B2A5A" />
+            <Setter Property="Background" Value="#FFECE6F7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="44" Background="{TemplateBinding Background}" Padding="18,6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Onglet de navigation -->
         <Style x:Key="TabButton" TargetType="Button">
             <Setter Property="Height" Value="76" />

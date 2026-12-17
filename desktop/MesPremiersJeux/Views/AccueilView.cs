@@ -197,14 +197,17 @@ namespace MesPremiersJeux.Views
             MontreAvent(true);
 
             // Les grands boutons vers les activités.
-            // Les trois PORTES : Jouer, Apprendre, Parler. Un regard, et on entre dans le monde.
-            var go = new UniformGrid { Columns = 4, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+            // Les quatre PORTES : Jouer, Apprendre, Créer, Parler. Un regard, et on entre dans le monde.
+            // (La marge du haut laisse la place au personnage, qui dépasse au-dessus de sa porte.)
+            var go = new UniformGrid { Columns = 4, Margin = new Thickness(0, 28, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
             column.Children.Add(go);
             _doors = go;
-            go.Children.Add(Door("🎮", "Jouer", "jeux · la télé", "monde:jouer", Color.FromRgb(0xFF, 0x9F, 0x43)));
-            go.Children.Add(Door("🎓", "Apprendre", "éducatif · histoires · parcours", "monde:apprendre", Color.FromRgb(0x2E, 0xB8, 0x8A)));
-            go.Children.Add(Door("🎨", "Créer", "peindre · sculpter · musique", "monde:creer", Color.FromRgb(0xF2, 0x6B, 0x8A)));
-            go.Children.Add(Door("💬", "Parler", "dire ce que je veux", "monde:parler", Color.FromRgb(0x7E, 0x3F, 0xF2)));
+            go.Children.Add(Door("jouer", "🎮", "Jouer", "monde:jouer", Mondes.Jouer));
+            go.Children.Add(Door("apprendre", "🎓", "Apprendre", "monde:apprendre", Mondes.Apprendre));
+            go.Children.Add(Door("creer", "🎨", "Créer", "monde:creer", Mondes.Creer));
+            go.Children.Add(Door("parler", "💬", "Parler", "monde:parler", Mondes.Parler));
+            Gaze.GazeFeed.Sample += SurRegard;
+            IsVisibleChanged += (s, e) => { if (!IsVisible) foreach (var p in _portes) p.Reposer(); };
 
             // Le soleil / la lune : un regard dessus, et la nuit tombe (ou le jour se lève).
             root.Children.Add(OrbButton());
@@ -488,23 +491,32 @@ namespace MesPremiersJeux.Views
             MontreAvent(jouer);
         }
 
-        // Une grande porte colorée vers un monde.
-        private Button Door(string icon, string label, string sub, string id, Color color)
+        // Une grande porte colorée vers un monde : le personnage d'Eyzi y joue, y lit, y peint ou y parle (Views/PorteMonde.cs).
+        private readonly List<PorteMonde> _portes = new List<PorteMonde>();
+        private Button Door(string monde, string icon, string label, string id, Color color)
         {
-            var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-            content.Children.Add(Art.ForEmoji(icon, 130));
-            content.Children.Add(new TextBlock { Text = label, FontSize = 44, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) });
-            content.Children.Add(new TextBlock { Text = sub, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromArgb(0xE0, 0xFF, 0xFF, 0xFF)), HorizontalAlignment = HorizontalAlignment.Center });
-            var b = new Button
+            var p = new PorteMonde(monde, icon, label, color, () => Navigate?.Invoke(id));
+            _portes.Add(p);
+            return p.Bouton;
+        }
+
+        // Le regard sur une porte : elle se soulève et Eyzi s'anime. (À la souris et au doigt, la porte le sait toute seule.)
+        private DateTime _regardVu = DateTime.MinValue;
+        private void SurRegard(Point ecran, bool valide)
+        {
+            if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(new Action(() => SurRegard(ecran, valide))); return; }
+            var maintenant = DateTime.Now;
+            if ((maintenant - _regardVu).TotalMilliseconds < 100) return;      // dix fois par seconde suffisent
+            _regardVu = maintenant;
+            // pas quand une surcouche est posée par-dessus (Parler, l'écoute, le repos, une fenêtre de réglage)
+            if (!valide || !IsVisible || Gaze.GazeTargets.ModalRoot != null || Gaze.GazeGate.IsPaused || Repos.EnRepos) return;
+            foreach (var p in _portes)
             {
-                Style = (Style)Application.Current.Resources["MenuTile"],
-                Width = 330, Height = 240,
-                Background = new LinearGradientBrush(color, Color.FromArgb(0xFF, (byte)(color.R * 0.8), (byte)(color.G * 0.8), (byte)(color.B * 0.8)), 90),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF)),
-                Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12), Child = content },
-            };
-            b.Click += (s, e) => Navigate?.Invoke(id);
-            return b;
+                if (!p.Contient(ecran)) continue;
+                if (!p.Regardee) foreach (var autre in _portes) if (autre != p) autre.Oublier();
+                p.Vue();
+                break;
+            }
         }
 
         private Button Go(string icon, string label, string id)

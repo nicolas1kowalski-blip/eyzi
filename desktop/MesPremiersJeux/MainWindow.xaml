@@ -8,13 +8,8 @@
     <Grid x:Name="RootGrid">
         <DockPanel>
             <!-- Barre d'onglets (masquée pendant une activité pour gagner de la place) -->
-            <Border x:Name="TopBar" DockPanel.Dock="Top" Padding="14,10">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#FFB388FF" Offset="0" />
-                        <GradientStop Color="#FF8AD6FF" Offset="1" />
-                    </LinearGradientBrush>
-                </Border.Background>
+            <!-- Une barre blanche et calme : la couleur, c'est celle de l'onglet du monde où l'on est. -->
+            <Border x:Name="TopBar" DockPanel.Dock="Top" Padding="14,10" Background="White" BorderBrush="#FFE7E0F3" BorderThickness="0,0,0,2">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Le porte-monnaie d'étoiles OUVRE LA BOUTIQUE (cliquable au regard). -->
@@ -25,13 +20,13 @@
                             <TextBlock x:Name="StarsText" Foreground="White" FontSize="18" FontWeight="Bold" />
                         </Button>
                         <TextBlock x:Name="GazeStatus" VerticalAlignment="Center" Visibility="Collapsed"
-                                   Foreground="White" FontSize="14" Margin="12,0" />
-                        <Button x:Name="EarBtn" Style="{StaticResource TabButton}" Content="👂" FontSize="26" MinWidth="60" Margin="6,0"
+                                   Foreground="#FF3B2A5A" FontSize="14" Margin="12,0" />
+                        <Button x:Name="EarBtn" Style="{StaticResource TabButton}" Content="👂" FontSize="26" MinWidth="60" Margin="6,0" Background="#FFF4F0FA"
                                 Visibility="Collapsed" gaze:GazeTargets.ParentOnly="True" Click="Ear_Click"
                                 ToolTip="Écouter une phrase (au doigt) : la grille de réponses se pose sur l'écran" />
-                        <Button x:Name="FullscreenBtn" Style="{StaticResource TabButton}"
+                        <Button x:Name="FullscreenBtn" Style="{StaticResource TabButton}" Background="#FFF4F0FA"
                                 Content="⛶" FontSize="26" MinWidth="60" Margin="6,0" Click="Fullscreen_Click" />
-                        <Button x:Name="SettingsBtn" Style="{StaticResource TabButton}"
+                        <Button x:Name="SettingsBtn" Style="{StaticResource TabButton}" Background="#FFF4F0FA"
                                 Content="⚙" FontSize="26" MinWidth="60" Margin="6,0"
                                 gaze:GazeTargets.ParentOnly="True" Stylus.IsPressAndHoldEnabled="False"
                                 ToolTip="Réglages et Quitter : maintenez appuyé 1 seconde (souris ou doigt)" />
@@ -43,7 +38,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <!-- Le « i » d'Eyzi (jaune, avec son œil), dessiné : net à toute taille.
                              C'est aussi un bouton : il ouvre la page des humeurs animées. -->
-                        <Button x:Name="HumeursBtn" Style="{StaticResource TabButton}" MinWidth="0" Width="92" Height="88" Margin="6,0,14,0" Click="Humeurs_Click" ToolTip="Mes humeurs">
+                        <Button x:Name="HumeursBtn" Style="{StaticResource TabButton}" MinWidth="0" Width="92" Height="88" Margin="6,0,14,0" Background="#FFF4F0FA" Click="Humeurs_Click" ToolTip="Mes humeurs">
                             <Canvas Width="38" Height="78">
                                 <Ellipse Canvas.Left="4" Canvas.Top="0" Width="30" Height="30" Fill="#FFFFD54A" />
                                 <Ellipse Canvas.Left="13" Canvas.Top="7" Width="16" Height="16" Fill="White" />
@@ -51,30 +46,32 @@
                                 <Rectangle Canvas.Left="7" Canvas.Top="36" Width="24" Height="42" RadiusX="12" RadiusY="12" Fill="#FFFFD54A" />
                             </Canvas>
                         </Button>
-                        <Button x:Name="TabAccueil" Style="{StaticResource TabButton}" FontSize="26" MinWidth="190" Height="88" Click="Tab_Click" Tag="accueil">
+                        <!-- L'accueil et les quatre MONDES : un regard pour passer de l'un à l'autre, depuis partout.
+                             Chaque onglet porte l'objet de son monde (le même que tient le personnage sur la porte de l'accueil) ;
+                             les images et les couleurs sont mises par le code (MettreLesOnglets, HighlightWorld). -->
+                        <Button x:Name="TabAccueil" Style="{StaticResource MondeTab}" MinWidth="190" Margin="6,0" Click="Tab_Click" Tag="accueil">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🏠  " FontSize="32" /><TextBlock Text="Accueil" VerticalAlignment="Center" />
+                                <Image x:Name="IcAccueil" Width="52" Height="52" Margin="-8,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" /><TextBlock Text="Accueil" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <!-- Les quatre MONDES : un regard pour passer de l'un à l'autre, depuis partout. -->
-                        <Button x:Name="TabJouer" Style="{StaticResource TabButton}" FontSize="26" MinWidth="200" Height="88" Margin="14,0,4,0" Click="Tab_Click" Tag="monde:jouer" Background="#FFFF9F43">
+                        <Button x:Name="TabJouer" Style="{StaticResource MondeTab}" MinWidth="200" Margin="14,0,4,0" Click="Tab_Click" Tag="monde:jouer" Background="#FFFFE2C7">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🎮  " FontSize="32" /><TextBlock Text="Jouer" VerticalAlignment="Center" FontWeight="ExtraBold" Foreground="White" />
+                                <Image x:Name="IcJouer" Width="52" Height="52" Margin="-8,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" /><TextBlock Text="Jouer" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="TabApprendre" Style="{StaticResource TabButton}" FontSize="26" MinWidth="220" Height="88" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:apprendre" Background="#FF2EB88A">
+                        <Button x:Name="TabApprendre" Style="{StaticResource MondeTab}" MinWidth="220" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:apprendre" Background="#FFC0EADC">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🎓  " FontSize="32" /><TextBlock Text="Apprendre" VerticalAlignment="Center" FontWeight="ExtraBold" Foreground="White" />
+                                <Image x:Name="IcApprendre" Width="52" Height="52" Margin="-8,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" /><TextBlock Text="Apprendre" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="TabCreer" Style="{StaticResource TabButton}" FontSize="26" MinWidth="200" Height="88" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:creer" Background="#FFF26B8A">
+                        <Button x:Name="TabCreer" Style="{StaticResource MondeTab}" MinWidth="200" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:creer" Background="#FFFBD3DC">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🎨  " FontSize="32" /><TextBlock Text="Créer" VerticalAlignment="Center" FontWeight="ExtraBold" Foreground="White" />
+                                <Image x:Name="IcCreer" Width="52" Height="52" Margin="-8,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" /><TextBlock Text="Créer" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="TabParler" Style="{StaticResource TabButton}" FontSize="26" MinWidth="200" Height="88" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:parler" Background="#FF7E3FF2">
+                        <Button x:Name="TabParler" Style="{StaticResource MondeTab}" MinWidth="200" Margin="4,0,4,0" Click="Tab_Click" Tag="monde:parler" Background="#FFD8C5FB">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💬  " FontSize="32" /><TextBlock Text="Parler" VerticalAlignment="Center" FontWeight="ExtraBold" Foreground="White" />
+                                <Image x:Name="IcParler" Width="52" Height="52" Margin="-8,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" /><TextBlock Text="Parler" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>

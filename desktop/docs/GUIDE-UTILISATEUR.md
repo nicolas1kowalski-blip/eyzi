@@ -90,6 +90,8 @@ Le pilote change à chaud, sans redémarrer.
 
 L'accueil propose quatre grandes portes, et la barre du haut les garde toujours à portée d'un regard pour passer de l'une à l'autre : **🎮 Jouer** (les jeux par thèmes, la télé), **🎓 Apprendre** (l'éducatif, les histoires, le parcours du jour), **🎨 Créer** (peindre, coller, sculpter, fabriquer une musique, colorier, les instruments, la galerie : l'endroit où rien n'est faux) et **💬 Parler** (le tableau de communication en pleine page). Le bouton **Accueil** ramène au hall. La tuile Parler reste de toute façon accessible partout, comme canal d'urgence.
 
+Sur chaque porte, c'est **le personnage d'Eyzi** (le « i » jaune des humeurs) qui montre ce qu'on fait dans le monde : il joue à la manette, il lit son livre, il peint avec son béret et sa palette, il parle avec une bulle. Le nom du monde est écrit en dessous, sur une plaque blanche. **Quand l'enfant regarde une porte**, elle se soulève, s'entoure de blanc, et Eyzi s'anime (il gagne sa partie, s'émerveille devant son livre, peint un arc-en-ciel, parle) ; la porte s'ouvre ensuite comme d'habitude, à la fin de la fixation. Rien ne bouge tant qu'on ne regarde pas. Dans la **barre du haut**, blanche, chaque onglet porte l'objet de son monde (la manette, le livre, la palette, la bulle, et une maison pour l'accueil) ; l'onglet de l'endroit où l'on est se remplit de sa couleur, les autres restent en pastille pâle. Les quatre couleurs, l'ordre et la place des portes sont ceux d'avant.
+
 ### Ce que contient chaque monde
 Tout en haut, toujours visibles :
 
