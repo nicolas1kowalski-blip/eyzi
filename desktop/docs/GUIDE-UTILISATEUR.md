@@ -87,7 +87,7 @@ Le pilote change à chaud, sans redémarrer.
 Une page calme : « Bonjour Laura ! » en grand, la date du jour, et **les rendez-vous du jour**, chacun derrière une grande porte arrondie où attend le personnage d'Eyzi (le « i » jaune des humeurs) :
 
 - **Bonjour !** : Eyzi fait coucou. La porte dit bonjour à voix haute pour l'enfant ; si vous avez mis des photos dans le dossier Famille, chaque regard salue quelqu'un d'autre (« Bonjour Papa ! »), dont la photo apparaît dans un médaillon, puis tout le monde.
-- **L'ami du jour** : la porte la plus large. Eyzi présente de la main l'ami du jour, un ami différent chaque jour, son nom écrit sur une étiquette ; un regard, et la voix dit qui il est, avec sa petite phrase.
+- **L'ami du jour** : la porte la plus large. Eyzi présente de la main l'ami du jour, son nom écrit sur une étiquette ; un regard, et la voix dit qui il est, avec sa petite phrase. Il y a un ami pour chaque jour de l'année, 366 en tout : des animaux, mais aussi des métiers (le pompier, la docteure, la factrice…), des héros d'histoires (le pirate, la sirène, le Chat botté…), des véhicules, des instruments, des fruits… Ils suivent le calendrier : la galette des rois le 6 janvier, la crêpe à la Chandeleur, le muguet le 1er mai, le feu d'artifice le 14 juillet, la citrouille à Halloween, le Père Noël le 25 décembre, et le lapin de Pâques le jour de Pâques.
 - **Le calendrier** et **La lettre**, pendant la saison de Noël (voir plus bas) : Eyzi, en bonnet rouge, secoue son cadeau, une pastille donne la case du jour ; à côté, il serre son enveloppe.
 - **Surprise !**, le reste de l'année : un regard, et le ciel se remplit (feu d'artifice, confettis, ballons…).
 

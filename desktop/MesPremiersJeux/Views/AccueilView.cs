@@ -133,7 +133,9 @@ namespace MesPremiersJeux.Views
             _dateTexte.Text = Cap(DateText(d));
 
             _ami = Amis.DuJour(d);
-            _amiNom.Text = Cap(_ami.Nom);
+            string nom = EnDeuxLignes(Cap(_ami.Nom));
+            _amiNom.Text = nom;
+            _amiNom.FontSize = nom.IndexOf('\n') < 0 ? 24 : 22;
             _amiImage = Art.Visual(_ami.Img, "🐾", 204);
             _amiHote.Children.Clear();
             _amiHote.Children.Add(_amiImage);
@@ -325,15 +327,19 @@ namespace MesPremiersJeux.Views
             _amiHote.Width = 204; _amiHote.Height = 204;
             Poser(a, _amiHote, 222, Arche.Sol - 198);
 
-            // Son nom, sur une étiquette un peu penchée (elle rétrécit si le nom est long).
-            _amiNom = new TextBlock { FontSize = 24, FontWeight = FontWeights.Normal, Foreground = new SolidColorBrush(Mondes.Sombre), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            // Son nom, sur une étiquette un peu penchée : sur une ligne, ou sur deux quand il est long (« Le bonhomme / de pain
+            // d'épices »). L'étiquette suit la hauteur du texte, et elle rétrécit encore s'il le faut.
+            _amiNom = new TextBlock { FontSize = 24, FontWeight = FontWeights.Normal, Foreground = new SolidColorBrush(Mondes.Sombre), TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var pastille = new Grid { MinHeight = 48 };
+            pastille.Children.Add(new Border { CornerRadius = new CornerRadius(22), Background = new SolidColorBrush(Color.FromArgb(0x26, 0x3B, 0x2A, 0x5A)), Margin = new Thickness(0, 4, 0, 0) });
+            pastille.Children.Add(new Border { CornerRadius = new CornerRadius(22), Background = Brushes.White, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(18, 4, 18, 4), Child = _amiNom });
             var etiquette = new Viewbox
             {
-                Width = 216, Height = 48, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-                Child = Pastille(_amiNom, 44, new Thickness(18, 0, 18, 0)),
+                Width = 216, Height = 66, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
+                Child = pastille,
                 RenderTransform = new RotateTransform(-3), RenderTransformOrigin = new Point(0.5, 0.5),
             };
-            Poser(a, etiquette, 216, 42);
+            Poser(a, etiquette, 216, 33);
 
             a.Regard += oui => { if (oui) Sautiller(_amiImage); };
             a.Bouton.Click += (s, e) =>
@@ -446,6 +452,25 @@ namespace MesPremiersJeux.Views
         private static string DateText(DateTime d) => d.ToString("dddd d MMMM", Fr).Replace(" 1 ", " 1er ");
 
         private static string Cap(string s) => s.Length == 0 ? s : char.ToUpper(s[0], Fr) + s.Substring(1);
+
+        /// <summary>
+        /// Un nom long (19 lettres et plus) passe sur deux lignes : il est coupé à l'espace qui équilibre le mieux les deux
+        /// lignes, jamais après l'article du début ni après un petit mot (de, à, au, du…), qui reste avec la suite.
+        /// « Le bonhomme de pain d'épices » → « Le bonhomme / de pain d'épices ».
+        /// </summary>
+        private static string EnDeuxLignes(string nom)
+        {
+            if (nom.Length < 19) return nom;
+            int mieux = -1, score = int.MaxValue;
+            for (int i = nom.IndexOf(' ') + 1; i > 0 && i < nom.Length; i++)
+            {
+                if (nom[i] != ' ') continue;
+                if (i - nom.LastIndexOf(' ', i - 1) - 1 <= 2) continue;
+                int s = Math.Max(i, nom.Length - i - 1);
+                if (s < score) { score = s; mieux = i; }
+            }
+            return mieux < 0 ? nom : nom.Substring(0, mieux) + "\n" + nom.Substring(mieux + 1);
+        }
 
         private static int Season(DateTime d)
         {
