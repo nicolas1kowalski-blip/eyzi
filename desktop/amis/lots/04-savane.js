@@ -360,33 +360,7 @@ ami('chimpanze', () => { const nr = '#463D4A', nf = '#6E6478', nC = '#564C5C', p
       + ell(262, 70, 24, 17, p, 5) + ligne('M250,62 q-6,4 -8,12 M262,60 q-8,2 -12,10', 3, pF)
       + ligne('M228,40 q-6,-10 -2,-20 M244,30 q0,-10 6,-18 M290,44 q8,-6 18,-6', 4) + eclat(82, 230, 7, '#fff', 3) + eclat(340, 270, 6, '#fff', 3) }); });
 
-// ───────────────────────── LE FENNEC ─────────────────────────
-// Le petit renard du désert, couleur sable crème, avec deux ÉNORMES oreilles (l'une qui pivote pour mieux écouter), de
-// grands yeux, un petit museau pointu ; il penche la tête, tout curieux, sa grosse queue touffue à bout noir enroulée
-// devant ses pattes.
-ami('fennec', () => { const c = '#F2DCAE', f = '#D2AA72', fC = '#E3C38E', cr = '#FFF8EC', crF = '#E9DCC4', rose = '#F7C2C0', roseF = '#E59A9A', noir = '#3A2E2A', ro = '#C98A5A';
-  const segQ = [[[152, 336], [102, 352], [62, 330], [64, 284]], [[64, 284], [66, 258], [78, 242], [94, 236]]];
-  const largQ = t => t < .6 ? 18 + 30 * Math.sin(t / .6 * Math.PI / 2) : 48 - 38 * Math.pow((t - .6) / .4, 1.6);
-  const QF = touffue(segQ, largQ, 6, .6);
-  const queue = path(QF, '#EDCC94') + decoupe(QF, tache(auBout(segQ, largQ, .8), noir) + meche(segQ, largQ, -.3, .2, .7, 3.5, f) + meche(segQ, largQ, .3, .4, .78, 3.5, fC)) + path(QF, 'none');
-  const OREILLE = 'M132,140 C98,112 66,66 58,14 C108,22 158,60 186,110 Z';
-  const oreille = () => forme(OREILLE, c, tache('M136,126 C110,102 86,68 78,38 C112,50 144,80 166,108 Z', rose) + ligne('M96,58 C110,78 126,100 144,120', 3, roseF))
-    + ligne('M140,128 l-14,-10 M148,118 l-14,-12 M158,110 l-12,-14', 3, cr);
-  const TETE_F = 'M200,96 C254,96 292,124 292,162 C292,192 270,214 240,228 Q218,244 200,248 Q182,244 160,228 C130,214 108,192 108,162 C108,124 146,96 200,96 Z';
-  return bete2({ c, c2: cr, ty: 170, trx: 92, try: 76, ecart: 40, r: 13, dy: -6, dj: 24, ej: 20, penche: 8,
-    corps: 'M136,304 C132,258 164,238 200,238 C236,238 268,258 264,304 C264,350 236,366 200,366 C164,366 136,350 136,304 Z',
-    ventre: ovale(200, 300, 38, 42, cr) + ligne('M188,280 q12,6 24,0 M186,304 q14,6 28,0', 3, crF),
-    pieds: deux(() => ell(158, 356, 26, 13, c) + ligne('M148,354 v6 M158,356 v6', 2.6, f)),
-    queue,
-    brasG: tuyau('M160,256 C150,280 152,306 164,322', 19, c) + ell(166, 328, 14, 11, c, 5) + ligne('M162,328 v6 M170,328 v6', 2.6, f),
-    brasD: tuyau('M240,256 C250,280 248,306 236,322', 19, c) + ell(234, 328, 14, 11, c, 5) + ligne('M230,328 v6 M238,328 v6', 2.6, f),
-    oreilles: oreille() + tourne(miroir(oreille()), 10, 262, 130),
-    tete: TETE_F,
-    masque: ovale(200, 218, 36, 26, cr) + ovale(146, 188, 24, 13, cr) + ovale(254, 188, 24, 13, cr) + ligne('M176,108 q24,-10 48,0', 4, fC)
-      + ligne('M182,170 q-4,10 -2,20 M218,170 q4,10 2,20', 3.5, fC),
-    museau: ell(200, 222, 10, 7.5, noir, 0) + rond(203, 220, 2.6, '#fff', { opacity: .7 }) + ligne('M200,229 v4', 3.5) + bouche(200, 233, 'chat', .8)
-      + moustaches(226, 228, 30, 2.4),
-    objet: eclat(54, 150, 8, '#fff', 3) + eclat(360, 210, 7, '#fff', 3) + eclat(318, 252, 6, '#fff', 3) }); });
+// Le fennec a été redessiné dans lots/24-retouches.js.
 
 // ───────────────────────── LA PANTHÈRE NOIRE ─────────────────────────
 // Toute noire aux reflets bleutés (on devine ses taches en rosaces plus claires), les yeux posés sur deux grands ronds

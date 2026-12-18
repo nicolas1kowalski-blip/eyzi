@@ -297,37 +297,7 @@ ami('mouton', () => { const w = '#FDFBF7', wF = '#ECE3D2', wB = '#CFC2AA', gr = 
     + tourne(tete, -8, 200, 214)
     + eclat(62, 120, 8, '#fff', 3) + eclat(340, 150, 6, '#fff', 3); });
 
-// ───────────────────────── LA CHÈVRE ─────────────────────────
-// Une chèvre blanche qui grimpe sur un gros caillou (les pattes de devant plus haut), la tête tournée vers nous :
-// ses deux cornes recourbées vers l'arrière, ses oreilles à l'horizontale, sa petite barbiche ; elle mâchonne une fleur.
-ami('chevre', () => { const b = '#FBF8F2', bF = '#DCD7E2', bO = '#C3BDCC', co = '#DCC8A6', coF = '#A88D64', sab = '#5A5260', rose = '#F6AEBB', roseF = '#E58FA0', mu = '#F6E8E8',
-    barbe = '#E6E1EC', ro = '#AEA8BA', roF = '#8A8398', roC = '#CFCAD8', vert = '#5DBB63', fl = '#F7619A';
-  // le gros caillou : plus haut à droite, là où ses pattes de devant ont grimpé
-  const ROC = 'M64,392 C56,368 70,350 100,344 C124,340 142,342 160,334 C174,316 198,306 232,304 C274,302 306,316 318,340 C330,364 328,384 318,392 Z';
-  const rocher = forme(ROC, ro, tache('M40,372 Q200,358 360,364 V400 H40 Z', roF) + ligne('M84,352 Q120,342 154,344 M186,322 Q230,310 286,318', 8, roC)
-      + ligne('M214,340 l12,16 l-4,14 M118,362 l14,12 M286,346 l-10,20', 4, roF))
-    + path('M72,392 q4,-16 14,-22 q0,12 4,22 Z', vert, 4.5) + path('M306,392 q6,-18 18,-22 q-4,12 -4,22 Z', vert, 4.5);
-  const sabot = (x, y, a = 0) => tourne(path(`M${x - 13},${y - 2} h26 l3,14 h-32 Z`, sab, 5), a, x, y);
-  const jambe = (d, x1, y1, c, a = 0) => baton(d, 20, c, 5) + sabot(x1, y1, a);
-  const corne = (x, y, a) => place(forme('M-10,4 C-16,-26 -34,-48 -58,-54 C-42,-40 -30,-20 -26,8 Z', co, ligne('M-18,-6 l-12,4 M-24,-22 l-12,2 M-34,-36 l-10,0', 3.5, coF)), x, y, .92, a);
-  const oreille = () => path('M216,118 C194,106 170,108 158,120 C172,134 196,136 218,132 Z', b) + tache('M206,120 C192,114 178,116 172,122 C182,128 196,130 208,128 Z', rose);
-  return rocher
-    // les pattes de l'autre côté (dans l'ombre), la queue dressée, le corps, les pattes de ce côté-ci (celle de devant se lève pour grimper)
-    + jambe('M110,282 L112,328', 112, 330, bF) + jambe('M218,262 L222,290', 222, 292, bF)
-    + path('M104,244 C88,230 82,210 90,196 C104,204 112,222 116,238 Z', b)
-    + tourne(forme(dEll(176, 254, 84, 46), b, tache('M70,272 Q176,262 270,272 V320 H70 Z', bF) + ligne('M106,234 Q140,216 196,212', 8, '#fff')
-      + ligne('M118,258 q10,6 20,2 M156,268 q10,6 20,2', 3, bO)), -12, 176, 254)
-    + jambe('M144,288 L140,328', 140, 330, b) + jambe('M244,262 L272,276 L276,284', 278, 286, b, -10)
-    // le cou, les cornes recourbées, les oreilles à l'horizontale, la grosse tête et sa barbiche
-    + path('M212,266 C204,234 216,206 240,190 L290,196 C292,228 276,252 252,270 C238,278 218,278 212,266 Z', b) + ligne('M232,246 q6,-18 18,-32', 3, bO)
-    + corne(248, 90, -10) + corne(284, 84, -4)
-    + oreille() + miroir(oreille(), 270)
-    + forme(dEll(270, 134, 64, 58), b, ovale(274, 166, 40, 26, mu) + ligne('M220,112 Q230,92 254,86', 7, '#fff'))
-    + path('M260,186 C254,206 262,226 280,240 C286,222 290,206 288,186 Z', barbe, 6) + ligne('M270,198 q0,12 6,22 M280,198 v18', 3, bO)
-    + yeux(270, 124, 27, 11.5) + joues(270, 150, 50, 12.5, 7.5)
-    + ovale(274, 157, 10, 6.5, roseF) + rond(277, 155, 2.5, '#fff', { opacity: .7 }) + ligne('M274,164 v5', 3.5) + ligne('M260,172 q14,10 28,0', 4.5)
-    + baton('M286,174 Q314,184 336,170', 3, vert, 3) + path('M306,182 q10,-16 26,-12 q-8,16 -26,12 Z', vert, 3.5) + fleurette(344, 162, 11, fl)
-    + eclat(58, 160, 8, '#fff', 3) + eclat(360, 64, 6, '#fff', 3); });
+// La chèvre a été redessinée dans lots/24-retouches.js.
 
 // ───────────────────────── LE CANETON ─────────────────────────
 // Le bébé du canard, tout jaune, de trois quarts vers la gauche : son large bec plat orange, sa petite queue relevée,

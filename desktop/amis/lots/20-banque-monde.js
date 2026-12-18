@@ -462,38 +462,7 @@ ami('chameau', () => { const c = '#D9A76A', f = '#B07D44', fC = '#E9C08A', cl = 
   return queue + cou + corps + couverture + plie(98, 92) + plie(262, 64) + tete
     + eclat(330, 150, 8, '#fff', 3) + eclat(200, 140, 6, '#fff', 3); });
 
-// ───────────────────────── LE PERROQUET ─────────────────────────
-// Un grand ara rouge vif, perché sur sa petite branche : les ailes bleues et jaunes (il en lève une pour parler avec les mains),
-// le tour des yeux blanc, le gros bec crochu clair, grand ouvert comme s'il répétait ce qu'on dit ; sa longue queue pend derrière.
-ami('perroquet', () => { const r = '#E8352E', rF = '#B8262A', rC = '#FF7A62', j = '#FFD23F', jF = '#E0A21C', bl = '#2F7FD9', blF = '#1F5BA8', bec = '#F4EDE0', becF = '#C9BFAE', gris = '#8A93A8', bois = '#8A5A2E', vert = '#5DBB63', vF = '#3E9148';
-  // la queue : de longues plumes rouges et bleues qui pendent derrière la branche
-  const plumeQ = (b2, p2, l, k, kc) => { const a = amande(b2, p2, l); return forme(a.d, k, ligne(`M${P(a.Q(.05, 0))} L${P(a.Q(.92, 0))}`, 3.5, kc)); };
-  const queue = plumeQ([184, 300], [162, 404], 30, bl, blF) + plumeQ([216, 300], [240, 404], 30, bl, blF) + plumeQ([200, 300], [202, 414], 34, r, rF);
-  const branche = baton('M84,350 C150,340 250,340 322,348', 16, bois) + ligne('M120,346 q16,-4 30,-2 M250,344 q16,0 30,3', 3, '#5E3C1E')
-    + feuille([96, 350], [58, 334], 20, vert, vF, 4.5) + feuille([316, 348], [352, 330], 20, vert, vF, 4.5);
-  const pattes = deux(() => path('M170,330 l-10,14 l-12,6 h16 l6,-6 l4,8 h12 l-4,-8 l10,4 l-4,-18 Z', gris, 5));
-  // le corps (l'œuf d'oiseau()), son plastron en écailles
-  const corps = forme(OEUF, r, ligne('M150,262 q10,10 20,0 q10,10 20,0 q10,10 20,0 q10,10 20,0 q10,10 20,0 M160,290 q10,10 20,0 q10,10 20,0 q10,10 20,0 q10,10 20,0', 3.5, rF)
-    + ligne('M126,150 Q140,118 170,104', 8, rC));
-  // l'aile pliée (à gauche) : rouge en haut, une bande jaune, les grandes plumes bleues au bout
-  const AILE = 'M116,200 C84,220 74,282 92,330 C108,326 122,306 128,284 C136,256 134,224 116,200 Z';
-  const aileG = forme(AILE, r, tache('M60,250 C100,244 130,252 150,264 V340 H60 Z', j) + tache('M60,278 C100,272 130,280 150,292 V340 H60 Z', bl)
-    + ligne('M92,306 l8,-14 M104,312 l6,-16 M116,304 l4,-14', 3, blF) + ligne('M98,240 q6,-10 14,-14', 3, rF));
-  // l'aile levée (à droite) : il « parle avec les mains » ; ses plumes en éventail
-  const AILE_D = 'M272,206 C296,190 322,166 338,136 L352,104 Q362,92 370,104 L368,118 Q380,110 384,124 L376,138 Q388,136 388,150 L374,162 Q384,166 380,178 L360,184 C340,200 310,226 284,240 Z';
-  const aileD = forme(AILE_D, bl, tache('M250,150 C290,200 330,190 360,150 L300,130 Z', j) + tache('M250,170 C276,200 300,196 330,178 L260,150 Z', r)
-      + tache('M240,140 C280,230 300,236 320,226 L290,200 Z', r) + ligne('M330,150 l28,-34 M340,162 l30,-20 M346,174 l28,-8', 3, blF));
-  // le visage : les grandes taches blanches autour des yeux (et leurs petites lignes de plumes)
-  const face = deux(() => ovale(162, 182, 26, 30, '#FDFBF7') + ligne('M146,196 q6,3 12,0 M146,206 q6,3 12,0 M150,170 q4,-3 8,-2', 2.4, '#E0B8B0'));
-  // le bec crochu, grand ouvert : le dessous sombre, la langue, puis le haut clair qui se recourbe en crochet
-  const BEC_H = 'M172,194 C170,172 230,172 228,194 C228,214 218,232 208,242 C204,248 202,254 198,256 C194,250 194,244 190,240 C180,230 172,214 172,194 Z';
-  const becOuvert = path('M180,214 C180,240 190,262 200,264 C210,262 220,240 220,214 Z', '#3A3540', 5) + ovale(209, 246, 7, 6, '#F08AA0') + ovale(191, 246, 7, 6, '#F08AA0')
-    + forme(BEC_H, bec, tache('M170,232 Q200,226 232,232 V270 H170 Z', '#4A4450') + ligne('M182,186 q6,-8 16,-8', 4, '#fff')) + ligne('M188,216 q12,8 24,0', 3, becF)
-    + rond(190, 184, 2.4, becF) + rond(210, 184, 2.4, becF);
-  const parle = ligne('M236,246 q10,6 14,16 M244,230 q16,8 20,26', 4.5);
-  return queue + branche + pattes + corps + aileG + aileD
-    + face + yeux(200, 180, 38, 11) + joues(200, 210, 64, 13, 8)
-    + becOuvert + parle + eclat(70, 150, 8, '#fff', 3) + eclat(300, 70, 6, '#fff', 3); });
+// Le perroquet a été redessiné dans lots/24-retouches.js.
 
 // ───────────────────────── LE PANDA ─────────────────────────
 // Assis de face, tout blanc avec ses oreilles, ses taches autour des yeux (les yeux noirs posés sur des ronds blancs),

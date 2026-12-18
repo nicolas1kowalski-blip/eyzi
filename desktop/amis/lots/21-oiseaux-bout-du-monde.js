@@ -384,31 +384,7 @@ ami('panda-roux', () => { const c = '#D9582A', f = '#A63E1C', cl = '#F2894A', b 
       + ligne('M200,194 v6', 4) + bouche(200, 200, 'chat', 1) + [[176, 204], [186, 212], [224, 204], [214, 212]].map(([x, y]) => rond(x, y, 2.2, bF)).join(''),
     objet: ligne('M66,160 q-10,-8 -8,-22 M78,146 q-6,-12 0,-24', 4) + eclat(300, 52, 7, '#fff', 3) + eclat(64, 270, 6, '#fff', 3) }); });
 
-// ───────────────────────── LE QUOKKA ─────────────────────────
-// Un petit marsupial tout rond, brun-beige, aux petites oreilles rondes, aux grosses joues rebondies, le museau crème et le petit
-// nez sombre, et surtout un IMMENSE sourire ; assis sur ses grands pieds de petit kangourou, il serre contre lui une feuille
-// qu'il a déjà croquée.
-ami('quokka', () => { const c = '#B88E62', f = '#8C6642', cl = '#D8B78C', cr = '#F4E5CA', crF = '#DCC4A0', nz = '#3A2A24', ro = '#EDB0A2', vt = '#5DBB63', vtF = '#3E9148';
-  const TETE = 'M200,60 C262,60 302,96 302,140 C302,156 310,170 306,188 C300,212 260,226 200,226 C140,226 100,212 94,188 C90,170 98,156 98,140 C98,96 138,60 200,60 Z';
-  const FEUILLE = amande([196, 306], [214, 198], 40), CROC = dEll(229, 226, 12, 12);
-  const feuilleCroquee = hors(CROC, forme(FEUILLE.d, vt, ligne(`M${P(FEUILLE.Q(.05, 0))} Q${P(FEUILLE.Q(.5, .1))} ${P(FEUILLE.Q(.92, 0))}`, 3.5, vtF) + ligne(`M${P(FEUILLE.Q(.4, .05))} L${P(FEUILLE.Q(.55, .5))} M${P(FEUILLE.Q(.6, .05))} L${P(FEUILLE.Q(.72, -.45))}`, 3, vtF)))
-    + decoupe(FEUILLE.d, path(CROC, 'none', 10));
-  const bras = () => tuyau('M148,246 C146,266 158,276 178,274', 20, c) + circ(180, 270, 12, c, 5) + ligne('M174,262 l2,6 M182,260 l2,6', 3, f);
-  return bete2({ c, c2: cr, ty: 142, ecart: 40, dy: -6, r: 10.5,
-    fond: forme(effile([[[236, 334], [290, 356], [334, 348], [352, 312]]], t => 30 - 22 * t), c, ligne('M262,352 q30,4 60,-14', 3.5, f)),
-    ventre: ovale(200, 310, 44, 50, cr) + ligne('M170,320 Q200,334 230,320', 4, crF) + ligne('M184,296 q8,6 16,0', 3.5, crF),
-    pieds: deux(() => tourne(ell(150, 360, 42, 15, c), -10, 150, 360) + ligne('M112,358 l-2,8 M120,361 l-1,8', 3, f)),
-    devant: feuilleCroquee,
-    brasG: bras(), brasD: miroir(bras()),
-    oreilles: deux(() => tourne(forme(dEll(128, 70, 24, 30), c, ovale(130, 74, 12, 17, ro)), -18, 128, 70)),
-    tete: TETE,
-    masque: ovale(200, 184, 58, 36, cr) + ligne('M176,74 q10,-12 24,-10 M200,72 q8,-10 20,-6', 4.5, f) + ligne('M110,180 q-6,10 -2,22 M290,180 q6,10 2,22', 4, f)
-      + ligne('M136,96 Q156,80 180,78', 6, cl),
-    museau: path('M186,156 h28 q6,0 2,7 l-11,10 q-5,4 -10,0 l-11,-10 q-4,-7 2,-7 Z', nz, 4) + rond(194, 160, 3, '#fff', { opacity: .7 }) + ligne('M200,173 v6', 4)
-      + path('M150,180 Q200,200 250,180 Q246,222 200,224 Q154,222 150,180 Z', '#8F2437', 5.5) + path('M170,206 Q200,198 230,206 Q222,220 200,221 Q178,220 170,206 Z', '#F77E93')
-      + ligne('M144,176 q4,6 2,13 M256,176 q-4,6 -2,13', 4) + ovale(130, 164, 16, 10, '#F48FA0', { opacity: .85 }) + ovale(270, 164, 16, 10, '#F48FA0', { opacity: .85 }),
-    sansVisage: false, joue: 'none',
-    objet: eclat(84, 108, 7, '#fff', 3) + eclat(318, 236, 6, '#fff', 3) + eclat(312, 70, 5, '#fff', 3) }); });
+// Le quokka a été redessiné dans lots/24-retouches.js.
 
 // ───────────────────────── L'ORNITHORYNQUE ─────────────────────────
 // Brun et doux, de trois quarts : une grosse tête ronde, un large bec plat de canard gris-bleu en spatule (les narines au bout,

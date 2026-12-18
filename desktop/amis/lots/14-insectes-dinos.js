@@ -183,41 +183,7 @@ ami('luciole', () => { const br = '#8A5A38', brF = '#64402A', brC = '#B07A50', v
   return halo + lueurs + ailes + ventre + pattes + tete + salut
     + etoile(50, 140, 16, '#FFF6B8', 4.5) + etoile(84, 104, 10, '#FFF6B8', 4); });
 
-// ───────────────────────── LA CIGALE ─────────────────────────
-// Brun doré, de face, posée sur une branche de pin : une grosse tête très large, ses deux yeux tout au bout sur deux bosses
-// claires, trois petits rubis sur le front ; ses deux grandes ailes transparentes aux nervures dorées ouvertes comme une cape ;
-// elle lève une patte et chante à tue-tête au soleil (deux notes s'envolent).
-ami('cigale', () => { const c = '#C9973F', cF = '#94672A', cC = '#E9C47A', dome = '#F7E6B4', ai = '#EEF8FF', aiF = '#B88A44', bois = '#8A5A30', boisF = '#62401F', boisC = '#B07A48',
-    pin = '#3FA65A', pinF = '#2B7A44', so = '#FFD23F', soF = '#F29A2E', rubis = '#F2546A';
-  // la branche de pin et ses touffes d'aiguilles
-  const BR = 'M44,344 C100,338 200,334 290,336 C320,337 344,332 362,326 L366,346 C346,354 320,358 290,357 C200,356 110,360 48,366 Z';
-  const aiguilles = (x, y, a0, nb, l) => Array.from({ length: nb }, (_, i) => { const a = (a0 + (i - (nb - 1) / 2) * 18) * Math.PI / 180; return baton(`M${x},${y} L${n(x + l * Math.cos(a))},${n(y + l * Math.sin(a))}`, 3, pin, 3); }).join('');
-  const branche = aiguilles(56, 354, 190, 6, 36) + aiguilles(352, 338, -12, 6, 36) + aiguilles(250, 340, 80, 5, 30)
-    + forme(BR, bois, ligne('M66,354 q16,-4 32,0 M120,350 q24,-4 48,0 M222,348 q24,-4 48,0 M300,350 q20,-4 40,-2', 3.5, boisF) + ligne('M60,348 Q160,338 300,341', 5, boisC, { opacity: .8 }));
-  // une grande aile transparente : sa nervure dorée tout le long du bord, ses cellules
-  const aile = () => { const a = amande([178, 204], [38, 318], 80), q = (s, t) => P(a.Q(s, t));
-    return path(a.d, ai, 6, { 'fill-opacity': .82 }) + decoupe(a.d, ligne(`M${q(0, -.2)} Q${q(.5, -.62)} ${q(1, 0)}`, 9, aiF)
-        + ligne(`M${q(.02, 0)} Q${q(.5, -.12)} ${q(.96, -.02)} M${q(.05, .1)} Q${q(.4, .3)} ${q(.62, .38)} M${q(.3, .06)} Q${q(.55, .1)} ${q(.8, .3)}`, 3.5, aiF)
-        + ligne(`M${q(.62, -.5)} Q${q(.66, 0)} ${q(.6, .5)} M${q(.8, -.4)} Q${q(.84, 0)} ${q(.8, .36)} M${q(.44, -.4)} L${q(.46, -.06)}`, 3, aiF)
-        + ligne(`M${q(.15, .3)} Q${q(.35, .48)} ${q(.55, .44)}`, 6, '#fff', { opacity: .9 }))
-      + path(a.d, 'none', 6); };
-  // le corps : le ventre annelé, le thorax et sa marque, la tête très large
-  const ventre = forme(dEll(200, 292, 54, 48), c, ovale(200, 312, 36, 34, cC) + ligne('M150,282 Q200,298 250,282 M152,304 Q200,320 248,304 M160,324 Q200,338 240,324', 4.5, cF));
-  const thorax = forme(dEll(200, 232, 70, 42), c, deux(() => tache('M170,214 C160,226 164,244 178,250 C182,238 180,224 170,214 Z', cF)) + ligne('M200,200 V262', 4, cF) + ligne('M148,226 Q160,208 186,202', 7, cC));
-  const TETE = 'M104,152 C104,108 150,90 200,90 C250,90 296,108 296,152 C296,192 256,214 200,214 C144,214 104,192 104,152 Z';
-  const tete = forme(TETE, c, ovale(200, 178, 66, 34, cC) + ligne('M132,122 Q150,102 184,98', 8, cC, { opacity: .9 }) + ligne('M188,190 v12 M200,192 v12 M212,190 v12', 3, '#C79C52'))
-    + baton('M178,98 Q170,82 158,76', 2, cF, 3) + baton('M222,98 Q230,82 242,76', 2, cF, 3)
-    + [[186, 112], [200, 106], [214, 112]].map(([x, y]) => circ(x, y, 4.5, rubis, 2.5)).join('')
-    + deux(() => forme(dEll(108, 150, 34, 34), dome, tache('M70,160 Q108,196 146,160 V190 H70 Z', '#E8CF8E') + ligne('M86,136 Q94,122 108,118', 5, '#fff', { opacity: .9 })))
-    + yeux(200, 152, 92, 12.5) + joues(200, 186, 62, 13, 8) + bouche(200, 180, 'o', 1.35);
-  // les pattes : deux qui tiennent la branche, une sur le cœur, une levée bien haut
-  const pattes = baton('M166,318 L156,340', 5, cF, 4) + baton('M234,318 L244,340', 5, cF, 4) + ell(152, 344, 10, 6, cF, 4) + ell(248, 344, 10, 6, cF, 4)
-    + baton('M146,252 Q156,276 184,270', 6, cF, 4) + circ(188, 268, 8, c, 4)
-    + baton('M262,236 Q300,232 318,194', 6, cF, 4) + circ(320, 188, 9, c, 4) + ligne('M334,166 l8,-8 M340,184 l12,-2 M318,164 l2,-12', 4);
-  // le soleil et les deux notes
-  const note = (x, y, a) => tourne(ligne(`M${x},${y} v-30 q10,6 16,16`, 5) + ell(x - 7, y + 1, 9, 7, T, 0), a, x, y);
-  const soleil = circ(52, 60, 24, so, 6) + rond(46, 54, 7, '#FFF3B0') + Array.from({ length: 8 }, (_, i) => { const a = i * 45 * Math.PI / 180; return ligne(`M${n(52 + 34 * Math.cos(a))},${n(60 + 34 * Math.sin(a))} L${n(52 + 46 * Math.cos(a))},${n(60 + 46 * Math.sin(a))}`, 6, soF); }).join('');
-  return branche + deux(aile) + ventre + thorax + pattes + tete + soleil + note(312, 80, 10) + note(356, 112, -8) + eclat(358, 214, 7, '#fff', 3); });
+// La cigale a été redessinée dans lots/24-retouches.js.
 
 // ───────────────────────── LA SAUTERELLE ─────────────────────────
 // Vert vif, de profil, posée sur un grand brin d'herbe qui plie sous elle : ses grandes pattes arrière pliées en V, la cuisse
