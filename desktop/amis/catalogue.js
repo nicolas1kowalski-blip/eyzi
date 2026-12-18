@@ -254,11 +254,36 @@ const AMIS = {
   // ── encore des animaux ──
   "lapin-2": ["le lapin gris", "Il remue son petit nez, et il fait des bonds dans l'herbe !"],
   "poisson-2": ["le poisson orange", "Il nage dans l'eau claire, en remuant la queue !"],
+  // ── les amis de la montagne et du froid ──
+  "husky": ["le husky", "Il tire le traîneau dans la neige, avec ses amis ! En avant !"],
+  "saint-bernard": ["le saint-bernard", "Ce gros chien très gentil aide les gens perdus dans la montagne !"],
+  "elan": ["l'élan", "Il a de grands bois tout plats, et il vit dans les forêts du Nord !"],
+  "bison": ["le bison", "Il est énorme et tout laineux, et il vit dans la grande prairie !"],
+  "yack": ["le yack", "Ses longs poils lui tiennent chaud, tout en haut des montagnes !"],
+  "marmotte": ["la marmotte", "Elle siffle pour prévenir ses amies, et elle dort tout l'hiver !"],
+  "macareux": ["le macareux", "On l'appelle le clown de la mer, avec son gros bec rayé de couleurs !"],
+  "bouquetin": ["le bouquetin", "Il a d'immenses cornes, et il grimpe sur les rochers sans tomber !"],
+  "aigle": ["l'aigle", "Il plane très haut dans le ciel, et il voit très loin !"],
+  "puma": ["le puma", "C'est un grand chat sauvage, qui saute très loin !"],
+  // ── les amis de la fin d'année et du grand froid ──
+  "elfe": ["l'elfe", "Avec ses oreilles pointues, il joue de la flûte dans la forêt enchantée !"],
+  "capybara": ["le capybara", "Il est toujours très calme, et tous les animaux sont ses amis !"],
+  "axolotl": ["l'axolotl", "Il vit dans l'eau, il est tout rose, et il sourit tout le temps !"],
+  "pangolin": ["le pangolin", "Il est couvert d'écailles, et il se roule en boule quand il a peur !"],
+  "tatou": ["le tatou", "Il porte une carapace, comme une petite armure !"],
+  "lemurien": ["le lémurien", "Il a une longue queue rayée noir et blanc, et il saute d'arbre en arbre !"],
+  "dj": ["la DJ", "Elle met la musique ! Ce soir, c'est la fête : demain, une nouvelle année commence !"],
+  "horloger": ["l'horloger", "Tic, tac ! Il répare les montres et les horloges, avec sa petite loupe !"],
+  "bebe-manchot": ["le bébé manchot", "Il est tout rond et tout gris, et il se blottit contre son papa !"],
+  "harfang": ["la chouette des neiges", "Elle est blanche comme la neige, avec de grands yeux jaunes !"],
+  "renard-polaire": ["le renard polaire", "Il est tout blanc, pour se cacher dans la neige !"],
+  "beluga": ["le béluga", "C'est une petite baleine toute blanche, qui sourit et qui chante !"],
+  "orque": ["l'orque", "Elle est noire et blanche, et elle saute très haut hors de l'eau !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crapaud crocodile dauphin dinosaure ecureuil elephant escargot etoile-de-mer faon girafe grenouille herisson hibou hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu otarie ours panda papillon perroquet phoque pieuvre pingouin poisson poisson-2 poule poussin renard renne requin singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet princesse chevalier magicien sorciere lutin";
 
-const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere";
+const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj";
 
 const CALENDRIER = {
   1: "coq horloger pingouin bebe-manchot reine roi ours-polaire renard-polaire harfang phoque morse beluga orque narval skieur patineuse hockeyeur husky saint-bernard yeti hermine lynx loup louveteau elan bison yack mammouth hibou marchand-de-sable loir",
