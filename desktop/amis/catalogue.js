@@ -319,6 +319,22 @@ const AMIS = {
   "mulot": ["le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"],
   "ourson": ["l'ourson", "C'est le bébé de l'ours ! Il est très gourmand, et il grimpe aux arbres !"],
   "furet": ["le furet", "Il est long et tout fin, et il se faufile partout !"],
+  // ── Les métiers du grand air, et les sportifs ──
+  "hockeyeur": ["le hockeyeur", "Il glisse sur la glace, et il pousse le palet avec sa crosse !"],
+  "garde-forestiere": ["la garde forestière", "Elle protège la forêt et tous les animaux qui y vivent !"],
+  "joueuse-de-tennis": ["la joueuse de tennis", "Avec sa raquette, elle renvoie la balle très fort ! Jeu, set et match !"],
+  "cycliste": ["le cycliste", "Il pédale très vite, et il a gagné la course ! Bravo, champion !"],
+  "sauveteuse": ["la sauveteuse en mer", "Elle surveille la plage, et elle aide les baigneurs !"],
+  "kayakiste": ["le kayakiste", "Il pagaie sur la rivière : à gauche, à droite, à gauche, à droite !"],
+  "campeuse": ["la campeuse", "Elle dort sous la tente, et elle fait griller des guimauves !"],
+  "alpiniste": ["l'alpiniste", "Il grimpe jusqu'en haut des montagnes, avec sa corde et son piolet !"],
+  "rugbyman": ["le rugbyman", "Il court très vite, le ballon ovale sous le bras ! Essai !"],
+  "soigneuse": ["la soigneuse du zoo", "Au zoo, elle nourrit les animaux, et elle prend soin d'eux !"],
+  "escrimeuse": ["l'escrimeuse", "En garde ! Elle fait de l'escrime avec son fleuret, dans sa belle tenue blanche !"],
+  "cavaliere": ["la cavalière", "Elle monte à cheval, et elle saute par-dessus les obstacles !"],
+  "basketteuse-en-fauteuil": ["la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"],
+  "bucheron": ["le bûcheron", "Il coupe le bois dans la forêt, pour faire du feu dans la cheminée !"],
+  "gardien-de-phare": ["le gardien de phare", "Il allume la lumière du phare, pour guider les bateaux dans la nuit !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crocodile dinosaure ecureuil elephant escargot etoile-de-mer faon girafe herisson hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu ours panda papillon perroquet poisson poisson-2 poule poussin renard singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
