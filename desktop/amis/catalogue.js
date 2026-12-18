@@ -279,11 +279,37 @@ const AMIS = {
   "renard-polaire": ["le renard polaire", "Il est tout blanc, pour se cacher dans la neige !"],
   "beluga": ["le béluga", "C'est une petite baleine toute blanche, qui sourit et qui chante !"],
   "orque": ["l'orque", "Elle est noire et blanche, et elle saute très haut hors de l'eau !"],
+  // ── encore des héros des contes ──
+  "prince": ["le prince", "Il porte une couronne, et il fait une belle révérence !"],
+  "belle-au-bois-dormant": ["la Belle au bois dormant", "Chut... Elle dort depuis cent ans, dans son château !"],
+  "raiponce": ["Raiponce", "Ses cheveux sont si longs qu'ils descendent jusqu'en bas de la tour !"],
+  "pharaon": ["le pharaon", "C'était le roi de l'Égypte, il y a très, très longtemps !"],
+  "petite-poule-rousse": ["la petite poule rousse", "Elle sème le blé, et elle fait son pain toute seule !"],
+  "vilain-petit-canard": ["le vilain petit canard", "Il est tout gris et tout ébouriffé... Un jour, il deviendra un beau cygne !"],
+  "trois-petits-cochons": ["les trois petits cochons", "Ils construisent chacun leur maison : en paille, en bois et en briques !"],
+  "jack": ["Jack et le haricot magique", "Il grimpe sur un haricot géant, qui monte jusqu'aux nuages !"],
+  "geant": ["le géant", "Il est grand comme une montagne, et doux comme un agneau !"],
+  "ange": ["l'ange", "Avec ses ailes blanches et son étoile, il brille tout en haut du sapin !"],
+  // ── les amis de la musique et du spectacle ──
+  "monsieur-loyal": ["Monsieur Loyal", "Mesdames et messieurs, bienvenue au cirque ! Le spectacle va commencer !"],
+  "funambule": ["la funambule", "Elle marche sur un fil, tout là-haut, sans tomber !"],
+  "trapeziste": ["le trapéziste", "Il se balance tout là-haut, et il s'envole ! Bravo !"],
+  "marionnettiste": ["le marionnettiste", "Il fait parler ses marionnettes, et il raconte des histoires !"],
+  "danseur": ["le danseur", "Il saute très haut, et il tourne comme une toupie !"],
+  "pianiste": ["la pianiste", "Ses doigts courent sur les touches noires et blanches !"],
+  "violoniste": ["le violoniste", "Il frotte les cordes avec son archet, et le violon chante !"],
+  "trompettiste": ["la trompettiste", "Elle gonfle ses joues, et sa trompette sonne très fort ! Ta, ta, ta !"],
+  "saxophoniste": ["le saxophoniste", "Il joue du saxophone, et la musique donne envie de danser !"],
+  "flutiste": ["la flûtiste", "Elle souffle dans sa flûte, et la musique s'envole, toute légère !"],
+  "batteur": ["le batteur", "Boum, boum, tchac ! Il tape sur ses tambours, et il donne le rythme !"],
+  "danseuse-de-hip-hop": ["la danseuse de hip-hop", "Elle danse sur la musique, elle saute, elle tourne ! Quelle énergie !"],
+  "danseuse-de-flamenco": ["la danseuse de flamenco", "Elle tape des pieds, et elle fait tourner sa belle robe rouge ! Olé !"],
+  "accordeoniste": ["l'accordéoniste", "Avec son accordéon, il fait danser tout le monde au bal ! Ce soir, c'est la fête !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crapaud crocodile dauphin dinosaure ecureuil elephant escargot etoile-de-mer faon girafe grenouille herisson hibou hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu otarie ours panda papillon perroquet phoque pieuvre pingouin poisson poisson-2 poule poussin renard renne requin singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet princesse chevalier magicien sorciere lutin";
 
-const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj";
+const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste";
 
 const CALENDRIER = {
   1: "coq horloger pingouin bebe-manchot reine roi ours-polaire renard-polaire harfang phoque morse beluga orque narval skieur patineuse hockeyeur husky saint-bernard yeti hermine lynx loup louveteau elan bison yack mammouth hibou marchand-de-sable loir",
