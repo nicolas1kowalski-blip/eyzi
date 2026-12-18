@@ -362,6 +362,19 @@ const AMIS = {
   "fennec": ["le fennec", "C'est le petit renard du désert, avec d'immenses oreilles !"],
   "panthere": ["la panthère noire", "Elle est toute noire, et elle se déplace sans un bruit dans la jungle !"],
   "orang-outan": ["l'orang-outan", "Il a de longs poils roux, et de très longs bras pour se balancer dans les arbres !"],
+  // ── Les oiseaux et les animaux du bout du monde ──
+  "inseparables": ["les inséparables", "Ces deux petits perroquets ne se quittent jamais ! Ils s'aiment très fort !"],
+  "heron": ["le héron", "Il se tient sur une patte, dans l'eau, sans bouger !"],
+  "martin-pecheur": ["le martin-pêcheur", "Il plonge comme une flèche pour attraper un poisson ! Plouf !"],
+  "rainette": ["la rainette", "C'est une petite grenouille verte, qui grimpe aux arbres avec ses doigts collants !"],
+  "autruche": ["l'autruche", "C'est le plus grand oiseau du monde ! Elle ne vole pas, mais elle court très vite !"],
+  "pelican": ["le pélican", "Il range les poissons dans la grande poche de son bec !"],
+  "dromadaire": ["le dromadaire", "Il n'a qu'une seule bosse, et il marche longtemps dans le désert !"],
+  "colibri": ["le colibri", "C'est le plus petit oiseau du monde ! Il boit dans les fleurs !"],
+  "panda-roux": ["le panda roux", "Il est roux, avec une grosse queue rayée, et il dort dans les arbres !"],
+  "quokka": ["le quokka", "On dirait qu'il sourit tout le temps ! C'est l'animal le plus joyeux !"],
+  "ornithorynque": ["l'ornithorynque", "Quel drôle d'animal ! Il a un bec de canard et une queue de castor !"],
+  "oiseau-kiwi": ["le kiwi", "C'est un oiseau tout rond, qui ne vole pas ! Il a un très long bec !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chouette cochon crabe dinosaure ecureuil etoile-de-mer faon lapin-2 meduse mouette oiseau-bleu ours poisson poisson-2 renard vache fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
