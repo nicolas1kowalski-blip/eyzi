@@ -402,11 +402,27 @@ const AMIS = {
   "pterodactyle": ["le ptérodactyle", "Il volait dans le ciel, au temps des dinosaures !"],
   "velociraptor": ["le vélociraptor", "C'est un petit dinosaure à plumes, qui court très vite !"],
   "bebe-dinosaure": ["le bébé dinosaure", "Crac ! Il sort de son œuf ! Bonjour, petit dinosaure !"],
+  // ── Les animaux de la mer ──
+  "poisson-clown": ["le poisson-clown", "Il est orange et blanc, et il se cache dans une anémone ! Poisson d'avril !"],
+  "bernard-l-ermite": ["le bernard-l'ermite", "Il habite dans un coquillage, et il déménage quand il grandit !"],
+  "oursin": ["l'oursin", "C'est une petite boule pleine de piquants, au fond de la mer !"],
+  "crevette": ["la crevette", "Elle est toute rose, avec de longues antennes, et elle nage à reculons !"],
+  "homard": ["le homard", "Il est tout bleu, avec deux très grosses pinces !"],
+  "tortue-de-mer": ["la tortue de mer", "Elle nage dans l'océan avec ses grandes nageoires !"],
+  "calmar": ["le calmar", "Il file dans l'eau comme une fusée, avec ses longs tentacules !"],
+  "raie": ["la raie", "Elle plane au fond de l'eau, comme un cerf-volant !"],
+  "poisson-volant": ["le poisson volant", "Il saute hors de l'eau, et il plane au-dessus des vagues !"],
+  "espadon": ["l'espadon", "Il a un long nez pointu, comme une épée, et il nage très vite !"],
+  "requin-marteau": ["le requin-marteau", "Sa tête a la forme d'un marteau ! Il voit des deux côtés à la fois !"],
+  "cachalot": ["le cachalot", "Il a une tête énorme, et il plonge tout au fond de l'océan !"],
+  "poisson-globe": ["le poisson-globe", "Quand il a peur, il se gonfle comme un ballon !"],
+  "poisson-lanterne": ["le poisson-lanterne", "Il vit tout au fond de la mer, dans le noir, avec sa petite lumière !"],
+  "lamantin": ["le lamantin", "Il est gros et très doux, et il broute les plantes sous l'eau !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chouette cochon crabe dinosaure ecureuil etoile-de-mer faon lapin-2 meduse mouette oiseau-bleu ours poisson poisson-2 renard vache fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
-const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne ecoliere";
+const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne ecoliere poisson-clown";
 
 const CALENDRIER = {
   1: "coq horloger pingouin bebe-manchot reine roi ours-polaire renard-polaire harfang phoque morse beluga orque narval skieur patineuse hockeyeur husky saint-bernard yeti hermine lynx loup louveteau elan bison yack mammouth hibou marchand-de-sable loir",

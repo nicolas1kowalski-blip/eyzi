@@ -118,7 +118,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 29 mars
             new Ami("amis\\papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 30 mars
             new Ami("amis\\bourdon", "le bourdon", "Il est tout rond et tout poilu, et il butine les fleurs !"), // 31 mars
-            new Ami("cerf", "le cerf", "Il porte de grands bois sur la tête !"), // 1er avril (en visite, en attendant « poisson-clown »)
+            new Ami("amis\\poisson-clown", "le poisson-clown", "Il est orange et blanc, et il se cache dans une anémone ! Poisson d'avril !"), // 1er avril
             new Ami("amis\\libraire", "le libraire", "Dans sa boutique, il y a des livres pour tout le monde !"), // 2 avril
             new Ami("amis\\poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 3 avril
             new Ami("amis\\poussin", "le poussin", "Il est tout jaune et tout doux ! Piou, piou !"), // 4 avril
@@ -215,11 +215,11 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\pelican", "le pélican", "Il range les poissons dans la grande poche de son bec !"), // 4 juillet
             new Ami("amis\\macareux", "le macareux", "On l'appelle le clown de la mer, avec son gros bec rayé de couleurs !"), // 5 juillet
             new Ami("crabe", "le crabe", "Il marche de côté, avec ses deux pinces ! Clac, clac !"), // 6 juillet
-            new Ami("amis\\reine", "la reine", "Elle porte une belle couronne, et elle vit dans un château !"), // 7 juillet (en visite, en attendant « bernard-l-ermite »)
+            new Ami("amis\\bernard-l-ermite", "le bernard-l'ermite", "Il habite dans un coquillage, et il déménage quand il grandit !"), // 7 juillet
             new Ami("etoile-de-mer", "l'étoile de mer", "Elle a cinq bras, et elle vit au fond de la mer !"), // 8 juillet
-            new Ami("amis\\renard-polaire", "le renard polaire", "Il est tout blanc, pour se cacher dans la neige !"), // 9 juillet (en visite, en attendant « oursin »)
-            new Ami("amis\\harfang", "la chouette des neiges", "Elle est blanche comme la neige, avec de grands yeux jaunes !"), // 10 juillet (en visite, en attendant « crevette »)
-            new Ami("amis\\phoque", "le phoque", "Il nage très vite, et il se repose sur les rochers !"), // 11 juillet (en visite, en attendant « homard »)
+            new Ami("amis\\oursin", "l'oursin", "C'est une petite boule pleine de piquants, au fond de la mer !"), // 9 juillet
+            new Ami("amis\\crevette", "la crevette", "Elle est toute rose, avec de longues antennes, et elle nage à reculons !"), // 10 juillet
+            new Ami("amis\\homard", "le homard", "Il est tout bleu, avec deux très grosses pinces !"), // 11 juillet
             new Ami("amis\\cycliste", "le cycliste", "Il pédale très vite, et il a gagné la course ! Bravo, champion !"), // 12 juillet
             new Ami("amis\\accordeoniste", "l'accordéoniste", "Avec son accordéon, il fait danser tout le monde au bal ! Ce soir, c'est la fête !"), // 13 juillet
             new Ami("amis\\artificiere", "l'artificière", "C'est elle qui tire le feu d'artifice ! Boum ! Oh, la belle bleue !"), // 14 juillet
@@ -232,23 +232,23 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\extraterrestre", "l'extraterrestre", "Il vient d'une autre planète, très, très loin ! Bip, bip !"), // 21 juillet
             new Ami("amis\\dauphin", "le dauphin", "Il saute hors de l'eau, et il sourit tout le temps !"), // 22 juillet
             new Ami("amis\\otarie", "l'otarie", "Elle adore glisser dans l'eau et jouer au ballon !"), // 23 juillet
-            new Ami("amis\\loup", "le loup", "La nuit, il chante à la lune ! Aouh !"), // 24 juillet (en visite, en attendant « tortue-de-mer »)
+            new Ami("amis\\tortue-de-mer", "la tortue de mer", "Elle nage dans l'océan avec ses grandes nageoires !"), // 24 juillet
             new Ami("amis\\pieuvre", "la pieuvre", "Elle a huit bras, pour faire plein de câlins !"), // 25 juillet
-            new Ami("amis\\elan", "l'élan", "Il a de grands bois tout plats, et il vit dans les forêts du Nord !"), // 26 juillet (en visite, en attendant « calmar »)
+            new Ami("amis\\calmar", "le calmar", "Il file dans l'eau comme une fusée, avec ses longs tentacules !"), // 26 juillet
             new Ami("meduse", "la méduse", "Elle flotte dans la mer, comme un petit parapluie !"), // 27 juillet
-            new Ami("amis\\yack", "le yack", "Ses longs poils lui tiennent chaud, tout en haut des montagnes !"), // 28 juillet (en visite, en attendant « raie »)
+            new Ami("amis\\raie", "la raie", "Elle plane au fond de l'eau, comme un cerf-volant !"), // 28 juillet
             new Ami("amis\\tigre", "le tigre", "Il est rayé, et il court très vite !"), // 29 juillet
-            new Ami("amis\\hibou", "le hibou", "Il ouvre ses grands yeux la nuit ! Hou, hou !"), // 30 juillet (en visite, en attendant « poisson-volant »)
-            new Ami("amis\\marchand-de-sable", "le marchand de sable", "Chut... Il passe le soir, pour aider les enfants à s'endormir !"), // 31 juillet (en visite, en attendant « espadon »)
+            new Ami("amis\\poisson-volant", "le poisson volant", "Il saute hors de l'eau, et il plane au-dessus des vagues !"), // 30 juillet
+            new Ami("amis\\espadon", "l'espadon", "Il a un long nez pointu, comme une épée, et il nage très vite !"), // 31 juillet
             new Ami("amis\\plongeuse", "la plongeuse", "Elle nage sous l'eau pour voir les poissons ! Blup, blup !"), // 1er août
             new Ami("amis\\requin", "le requin", "Il a plein de dents, mais celui-ci est très gentil !"), // 2 août
-            new Ami("amis\\marmotte", "la marmotte", "Elle siffle pour prévenir ses amies, et elle dort tout l'hiver !"), // 3 août (en visite, en attendant « requin-marteau »)
-            new Ami("amis\\monsieur-loyal", "Monsieur Loyal", "Mesdames et messieurs, bienvenue au cirque ! Le spectacle va commencer !"), // 4 août (en visite, en attendant « cachalot »)
-            new Ami("amis\\clown", "le clown", "Il a un gros nez rouge, et il fait rire tout le monde !"), // 5 août (en visite, en attendant « poisson-globe »)
-            new Ami("amis\\jongleuse", "la jongleuse", "Elle lance ses balles en l'air, sans les faire tomber !"), // 6 août (en visite, en attendant « poisson-lanterne »)
+            new Ami("amis\\requin-marteau", "le requin-marteau", "Sa tête a la forme d'un marteau ! Il voit des deux côtés à la fois !"), // 3 août
+            new Ami("amis\\cachalot", "le cachalot", "Il a une tête énorme, et il plonge tout au fond de l'océan !"), // 4 août
+            new Ami("amis\\poisson-globe", "le poisson-globe", "Quand il a peur, il se gonfle comme un ballon !"), // 5 août
+            new Ami("amis\\poisson-lanterne", "le poisson-lanterne", "Il vit tout au fond de la mer, dans le noir, avec sa petite lumière !"), // 6 août
             new Ami("amis\\hippocampe", "l'hippocampe", "C'est le petit cheval de la mer !"), // 7 août
             new Ami("amis\\sirene", "la sirène", "Elle a une queue de poisson, et elle nage au fond de la mer !"), // 8 août
-            new Ami("amis\\trapeziste", "le trapéziste", "Il se balance tout là-haut, et il s'envole ! Bravo !"), // 9 août (en visite, en attendant « lamantin »)
+            new Ami("amis\\lamantin", "le lamantin", "Il est gros et très doux, et il broute les plantes sous l'eau !"), // 9 août
             new Ami("amis\\pecheur", "le pêcheur", "Il attend que le poisson morde... Ça y est, ça mord !"), // 10 août
             new Ami("amis\\kayakiste", "le kayakiste", "Il pagaie sur la rivière : à gauche, à droite, à gauche, à droite !"), // 11 août
             new Ami("amis\\campeuse", "la campeuse", "Elle dort sous la tente, et elle fait griller des guimauves !"), // 12 août
