@@ -335,11 +335,26 @@ const AMIS = {
   "basketteuse-en-fauteuil": ["la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"],
   "bucheron": ["le bûcheron", "Il coupe le bois dans la forêt, pour faire du feu dans la cheminée !"],
   "gardien-de-phare": ["le gardien de phare", "Il allume la lumière du phare, pour guider les bateaux dans la nuit !"],
+  // ── Les métiers : la bonne cuisine et les artisans ──
+  "crepiere": ["la crêpière", "Hop ! Elle fait sauter les crêpes ! Aujourd'hui, c'est la Chandeleur !"],
+  "fleuriste": ["la fleuriste", "Elle fait de beaux bouquets ! Aujourd'hui, elle offre du muguet : il porte bonheur !"],
+  "chocolatier": ["le chocolatier", "Il fabrique des chocolats de toutes les formes ! Miam !"],
+  "cuisiniere": ["la cuisinière", "Elle prépare de bons petits plats dans sa grande casserole !"],
+  "menuisiere": ["la menuisière", "Elle scie le bois, et elle fabrique des meubles et des jouets !"],
+  "plombier": ["le plombier", "Il répare les tuyaux et les robinets qui fuient ! Plic, ploc !"],
+  "electricienne": ["l'électricienne", "Elle répare les fils, et hop, la lumière s'allume !"],
+  "couturiere": ["la couturière", "Avec son fil et son aiguille, elle coud de beaux habits !"],
+  "cordonnier": ["le cordonnier", "Il répare les chaussures avec son petit marteau ! Toc, toc !"],
+  "vigneronne": ["la vigneronne", "Elle cueille le raisin dans les vignes ! C'est le temps des vendanges !"],
+  "maraicher": ["le maraîcher", "Il fait pousser de bons légumes, et il les vend au marché !"],
+  "fromagere": ["la fromagère", "Elle vend plein de bons fromages, des petits et des gros !"],
+  "pizzaiolo": ["le pizzaïolo", "Il fait tourner la pâte en l'air, et il prépare de bonnes pizzas !"],
+  "serveur": ["le serveur", "Il apporte les plats et les boissons sur son plateau, sans rien renverser !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crocodile dinosaure ecureuil elephant escargot etoile-de-mer faon girafe herisson hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu ours panda papillon perroquet poisson poisson-2 poule poussin renard singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
-const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste";
+const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne";
 
 const CALENDRIER = {
   1: "coq horloger pingouin bebe-manchot reine roi ours-polaire renard-polaire harfang phoque morse beluga orque narval skieur patineuse hockeyeur husky saint-bernard yeti hermine lynx loup louveteau elan bison yack mammouth hibou marchand-de-sable loir",

@@ -59,7 +59,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\marchand-de-sable", "le marchand de sable", "Chut... Il passe le soir, pour aider les enfants à s'endormir !"), // 30 janvier
             new Ami("amis\\loir", "le loir", "Chut... Il dort tout l'hiver, roulé en boule !"), // 31 janvier
             new Ami("amis\\marmotte", "la marmotte", "Elle siffle pour prévenir ses amies, et elle dort tout l'hiver !"), // 1er février
-            new Ami("amis\\requin", "le requin", "Il a plein de dents, mais celui-ci est très gentil !"), // 2 février (en visite, en attendant « crepiere »)
+            new Ami("amis\\crepiere", "la crêpière", "Hop ! Elle fait sauter les crêpes ! Aujourd'hui, c'est la Chandeleur !"), // 2 février
             new Ami("amis\\monsieur-loyal", "Monsieur Loyal", "Mesdames et messieurs, bienvenue au cirque ! Le spectacle va commencer !"), // 3 février
             new Ami("amis\\clown", "le clown", "Il a un gros nez rouge, et il fait rire tout le monde !"), // 4 février
             new Ami("amis\\jongleuse", "la jongleuse", "Elle lance ses balles en l'air, sans les faire tomber !"), // 5 février
@@ -98,7 +98,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\scientifique", "la scientifique", "Elle fait des expériences avec ses potions ! Pschitt !"), // 9 mars
             new Ami("amis\\macon", "le maçon", "Il construit des maisons, brique après brique !"), // 10 mars (en visite, en attendant « informaticienne »)
             new Ami("amis\\inventeur", "l'inventeur", "Il a plein d'idées, et il fabrique de drôles de machines !"), // 11 mars
-            new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 12 mars (en visite, en attendant « archeologue »)
+            new Ami("amis\\plombier", "le plombier", "Il répare les tuyaux et les robinets qui fuient ! Plic, ploc !"), // 12 mars (en visite, en attendant « archeologue »)
             new Ami("amis\\pharaon", "le pharaon", "C'était le roi de l'Égypte, il y a très, très longtemps !"), // 13 mars
             new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 14 mars
             new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 15 mars (en visite, en attendant « ver-de-terre »)
@@ -148,7 +148,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\mamie", "la mamie", "Elle fait de gros câlins, et elle raconte de belles histoires !"), // 28 avril (en visite, en attendant « rainette »)
             new Ami("amis\\danseuse", "la danseuse", "Elle tourne, elle tourne, sur la pointe des pieds !"), // 29 avril
             new Ami("amis\\danseur", "le danseur", "Il saute très haut, et il tourne comme une toupie !"), // 30 avril
-            new Ami("amis\\papi", "le papi", "Il connaît plein d'histoires, et il fait de gros câlins !"), // 1er mai (en visite, en attendant « fleuriste »)
+            new Ami("amis\\fleuriste", "la fleuriste", "Elle fait de beaux bouquets ! Aujourd'hui, elle offre du muguet : il porte bonheur !"), // 1er mai
             new Ami("fee-verte", "la fée de la forêt", "Elle prend soin des fleurs et des arbres !"), // 2 mai
             new Ami("amis\\gnome", "le gnome", "Il est tout petit, sous son grand bonnet rouge ! Il vit près des champignons !"), // 3 mai
             new Ami("amis\\pompier", "le pompier", "Il éteint le feu avec sa grande lance à eau ! Pin-pon, pin-pon !"), // 4 mai
@@ -177,14 +177,14 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\boulanger", "le boulanger", "Il se lève très tôt pour faire du bon pain tout chaud !"), // 27 mai
             new Ami("amis\\patissiere", "la pâtissière", "Elle prépare de bons gâteaux ! Miam !"), // 28 mai
             new Ami("amis\\joueuse-de-tennis", "la joueuse de tennis", "Avec sa raquette, elle renvoie la balle très fort ! Jeu, set et match !"), // 29 mai
-            new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 30 mai (en visite, en attendant « chocolatier »)
-            new Ami("amis\\mulot", "le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"), // 31 mai (en visite, en attendant « cuisiniere »)
+            new Ami("amis\\chocolatier", "le chocolatier", "Il fabrique des chocolats de toutes les formes ! Miam !"), // 30 mai
+            new Ami("amis\\cuisiniere", "la cuisinière", "Elle prépare de bons petits plats dans sa grande casserole !"), // 31 mai
             new Ami("lion", "le lion", "C'est le roi des animaux ! Il rugit très fort !"), // 1er juin
-            new Ami("amis\\basketteuse-en-fauteuil", "la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"), // 2 juin (en visite, en attendant « lionne »)
-            new Ami("amis\\chien-guide", "le chien guide", "Il guide les personnes qui ne voient pas, et il les aide à traverser !"), // 3 juin (en visite, en attendant « lionceau »)
+            new Ami("amis\\mulot", "le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"), // 2 juin (en visite, en attendant « lionne »)
+            new Ami("amis\\basketteuse-en-fauteuil", "la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"), // 3 juin (en visite, en attendant « lionceau »)
             new Ami("girafe", "la girafe", "Elle a un cou très, très long, pour manger les feuilles tout en haut !"), // 4 juin
             new Ami("elephant", "l'éléphant", "Il arrose tout le monde avec sa trompe ! Pschitt !"), // 5 juin
-            new Ami("ours", "l'ours", "Il adore le miel, et il dort tout l'hiver !"), // 6 juin (en visite, en attendant « elephanteau »)
+            new Ami("amis\\chien-guide", "le chien guide", "Il guide les personnes qui ne voient pas, et il les aide à traverser !"), // 6 juin (en visite, en attendant « elephanteau »)
             new Ami("zebre", "le zèbre", "Il a des rayures noires et blanches, comme un pyjama !"), // 7 juin
             new Ami("baleine", "la baleine", "C'est le plus gros animal du monde ! Elle chante sous l'eau !"), // 8 juin
             new Ami("hippopotame", "l'hippopotame", "Il adore se baigner toute la journée !"), // 9 juin
@@ -280,23 +280,23 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\pilote", "la pilote", "Elle conduit un avion, tout là-haut dans le ciel !"), // 7 septembre (en visite, en attendant « livreur »)
             new Ami("amis\\eboueur", "l'éboueur", "Il ramasse les poubelles, pour que la ville soit toute propre !"), // 8 septembre
             new Ami("amis\\macon", "le maçon", "Il construit des maisons, brique après brique !"), // 9 septembre
-            new Ami("amis\\inventeur", "l'inventeur", "Il a plein d'idées, et il fabrique de drôles de machines !"), // 10 septembre (en visite, en attendant « menuisiere »)
-            new Ami("amis\\pharaon", "le pharaon", "C'était le roi de l'Égypte, il y a très, très longtemps !"), // 11 septembre (en visite, en attendant « plombier »)
-            new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 12 septembre (en visite, en attendant « electricienne »)
+            new Ami("amis\\menuisiere", "la menuisière", "Elle scie le bois, et elle fabrique des meubles et des jouets !"), // 10 septembre
+            new Ami("amis\\plombier", "le plombier", "Il répare les tuyaux et les robinets qui fuient ! Plic, ploc !"), // 11 septembre
+            new Ami("amis\\electricienne", "l'électricienne", "Elle répare les fils, et hop, la lumière s'allume !"), // 12 septembre
             new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 13 septembre
             new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 14 septembre
             new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 15 septembre (en visite, en attendant « journaliste »)
             new Ami("amis\\coiffeuse", "la coiffeuse", "Elle coupe les cheveux avec ses ciseaux ! Clic, clic !"), // 16 septembre
-            new Ami("amis\\jardinier", "le jardinier", "Il plante des graines, et il arrose les fleurs !"), // 17 septembre (en visite, en attendant « couturiere »)
-            new Ami("amis\\coucou", "le coucou", "Il chante son nom dans la forêt ! Coucou, coucou !"), // 18 septembre (en visite, en attendant « cordonnier »)
+            new Ami("amis\\couturiere", "la couturière", "Avec son fil et son aiguille, elle coud de beaux habits !"), // 17 septembre
+            new Ami("amis\\cordonnier", "le cordonnier", "Il répare les chaussures avec son petit marteau ! Toc, toc !"), // 18 septembre
             new Ami("amis\\pirate", "le pirate", "Il cherche un trésor sur son grand bateau ! À l'abordage !"), // 19 septembre
-            new Ami("amis\\mesange", "la mésange", "Elle est bleue et jaune, et elle adore les graines !"), // 20 septembre (en visite, en attendant « vigneronne »)
+            new Ami("amis\\vigneronne", "la vigneronne", "Elle cueille le raisin dans les vignes ! C'est le temps des vendanges !"), // 20 septembre
             new Ami("amis\\colombe", "la colombe", "Toute blanche, avec son rameau d'olivier, elle apporte la paix !"), // 21 septembre
-            new Ami("amis\\merle", "le merle", "Il est tout noir, avec un bec orange, et il siffle très bien !"), // 22 septembre (en visite, en attendant « maraicher »)
+            new Ami("amis\\maraicher", "le maraîcher", "Il fait pousser de bons légumes, et il les vend au marché !"), // 22 septembre
             new Ami("ecureuil", "l'écureuil", "Il cache des noisettes pour l'hiver !"), // 23 septembre
-            new Ami("amis\\pic-vert", "le pic vert", "Toc, toc, toc ! Il tape sur le tronc de l'arbre avec son bec !"), // 24 septembre (en visite, en attendant « fromagere »)
-            new Ami("amis\\cigogne", "la cigogne", "Elle fait son nid tout en haut des toits !"), // 25 septembre (en visite, en attendant « pizzaiolo »)
-            new Ami("herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 26 septembre (en visite, en attendant « serveur »)
+            new Ami("amis\\fromagere", "la fromagère", "Elle vend plein de bons fromages, des petits et des gros !"), // 24 septembre
+            new Ami("amis\\pizzaiolo", "le pizzaïolo", "Il fait tourner la pâte en l'air, et il prépare de bonnes pizzas !"), // 25 septembre
+            new Ami("amis\\serveur", "le serveur", "Il apporte les plats et les boissons sur son plateau, sans rien renverser !"), // 26 septembre
             new Ami("amis\\pigeon", "le pigeon", "Il se promène dans la ville, et il roucoule ! Rou, rou !"), // 27 septembre
             new Ami("amis\\peintre", "la peintre", "Elle peint de beaux tableaux avec plein de couleurs !"), // 28 septembre
             new Ami("amis\\footballeuse", "la footballeuse", "Elle tire dans le ballon... et but !"), // 29 septembre
@@ -360,8 +360,8 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\toucan", "le toucan", "Il a un très gros bec de toutes les couleurs !"), // 26 novembre
             new Ami("amis\\cameleon", "le caméléon", "Il change de couleur, et il attrape les mouches avec sa langue !"), // 27 novembre
             new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 28 novembre
-            new Ami("amis\\joueuse-de-tennis", "la joueuse de tennis", "Avec sa raquette, elle renvoie la balle très fort ! Jeu, set et match !"), // 29 novembre (en visite, en attendant « panthere »)
-            new Ami("lion", "le lion", "C'est le roi des animaux ! Il rugit très fort !"), // 30 novembre (en visite, en attendant « orang-outan »)
+            new Ami("amis\\chocolatier", "le chocolatier", "Il fabrique des chocolats de toutes les formes ! Miam !"), // 29 novembre (en visite, en attendant « panthere »)
+            new Ami("amis\\cuisiniere", "la cuisinière", "Elle prépare de bons petits plats dans sa grande casserole !"), // 30 novembre (en visite, en attendant « orang-outan »)
             new Ami("amis\\rouge-gorge", "le rouge-gorge", "Avec son ventre tout rouge, il chante même en hiver ! Tsip, tsip !"), // 1er décembre
             new Ami("amis\\mulot", "le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"), // 2 décembre
             new Ami("amis\\basketteuse-en-fauteuil", "la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"), // 3 décembre
