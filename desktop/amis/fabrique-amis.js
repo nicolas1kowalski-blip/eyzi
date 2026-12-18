@@ -3,9 +3,11 @@
 //   node fabrique-amis.js                 tout fabriquer (puis alléger avec pngquant s'il est installé)
 //   node fabrique-amis.js pompier pirate  seulement ceux-là
 //   node fabrique-amis.js --planche fichier.png [clés…]   une planche de contrôle (sans toucher aux images livrées)
+//   … --lot lots/foret.js    ne prendre que les amis de ce lot (à mettre avant --planche ou avant les clés)
+//   … --reserve              les objets mis en réserve (ils ne sont plus des amis du jour)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ICI = __dirname, SORTIE = path.join(ICI, '..', 'MesPremiersJeux', 'Images', 'amis');
-const AMIS = require('./dessins.js');
+let AMIS = null;      // choisi plus bas : tous les amis (dessins.js et les lots), ou un seul lot, ou la réserve
 const TAILLE = 440;
 // L'autocollant : un fin contour blanc tout autour, comme les autres images de l'application.
 const svg = (dedans, t = TAILLE, vue = '-20 -20 440 440') => `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="${vue}"><defs>
@@ -13,14 +15,17 @@ const svg = (dedans, t = TAILLE, vue = '-20 -20 440 440') => `<svg xmlns="http:/
 <feFlood flood-color="#fff"/><feComposite in2="g" operator="in" result="blanc"/><feMerge><feMergeNode in="blanc"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#a)">${dedans}</g></svg>`;
 (async () => {
   let args = process.argv.slice(2), planche = null;
+  if (args[0] === '--lot') { AMIS = require(path.resolve(args[1])); args = args.slice(2); }
+  else if (args[0] === '--reserve') { AMIS = require('./dessins.js').reserve; args = args.slice(1); }
+  else AMIS = require('./tous.js');
   if (args[0] === '--planche') { planche = args[1]; args = args.slice(2); }
   const cles = Object.keys(AMIS).filter(c => !args.length || args.includes(c) || args.some(a => a.endsWith('*') && c.startsWith(a.slice(0, -1))));
   const b = await chromium.launch(); let err = 0;
   if (planche) {
     const cell = +(process.env.CELL || 230), cols = Math.min(+(process.env.COLS || 8), cles.length), fond = process.env.FOND || '#FFC53D';
     const html = `<html><body style="margin:0;background:${fond};font:13px sans-serif"><div style="display:grid;grid-template-columns:repeat(${cols},${cell}px)">${cles.map(c => { let d; try { d = AMIS[c].dessin(); } catch (e) { d = ''; err++; console.log('ERREUR', c, e.message); } return `<div style="height:${cell + 16}px;text-align:center;color:#2A1C4E">${svg(d, cell - 6)}<div style="margin-top:-6px">${c}</div></div>`; }).join('')}</div></body></html>`;
-    const tmp = path.join(process.env.AMIS_TMP || require('os').tmpdir(), 'amis-planche.html'); fs.writeFileSync(tmp, html);
-    const p = await b.newPage({ viewport: { width: cols * cell, height: Math.ceil(cles.length / cols) * (cell + 16) } }); await p.goto('file://' + tmp); await p.screenshot({ path: planche }); console.log('planche', planche, cles.length, 'amis');
+    const tmp = path.resolve(planche).replace(/\.png$/i, '') + '.html'; fs.writeFileSync(tmp, html);      // (à côté de la planche : plusieurs planches peuvent se fabriquer en même temps)
+    const p = await b.newPage({ viewport: { width: cols * cell, height: Math.ceil(cles.length / cols) * (cell + 16) } }); await p.goto('file://' + tmp); await p.screenshot({ path: planche }); fs.unlinkSync(tmp); console.log('planche', planche, cles.length, 'amis');
   } else {
     fs.mkdirSync(SORTIE, { recursive: true });
     const p = await b.newPage({ viewport: { width: TAILLE, height: TAILLE } }); const faits = [];

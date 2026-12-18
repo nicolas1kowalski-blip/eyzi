@@ -6,9 +6,10 @@ namespace MesPremiersJeux.Lib
 {
     /// <summary>
     /// L'AMI DU JOUR : chaque jour de l'année, l'accueil présente un ami différent (son image, son nom avec l'article, et sa
-    /// petite phrase, dite à voix haute quand on le regarde). 366 amis, un par jour, plus ceux de Pâques : des animaux,
-    /// des métiers, des héros d'histoires, des amis de fête et de saison. Ils suivent l'année : la galette le 6 janvier,
-    /// le muguet le 1er mai, le feu d'artifice le 14 juillet, la citrouille à Halloween, le Père Noël le 25 décembre…
+    /// petite phrase, dite à voix haute quand on le regarde). 366 jours, plus ceux de Pâques. Rien que du vivant : des
+    /// animaux, des gens (métiers, artistes, sportifs, famille) et des personnages d'histoires et de fêtes, jamais un objet.
+    /// Ils suivent l'année : le roi le jour de la galette, Cupidon le 14 février, l'hirondelle au printemps, l'artificière
+    /// le 14 juillet, la sorcière à Halloween, le Père Noël le 25 décembre…
     /// </summary>
     public static class Amis
     {
@@ -26,377 +27,377 @@ namespace MesPremiersJeux.Lib
         /// <summary>Un ami par jour, du 1er janvier au 31 décembre d'une année de 366 jours (le 29 février compris).</summary>
         private static readonly Ami[] Tous =
         {
-            new Ami("amis\\chapeau-de-fete", "le chapeau de fête", "C'est la fête ! Bonne année !"), // 1er janvier
-            new Ami("amis\\bonhomme-de-neige", "le bonhomme de neige", "Il a une carotte à la place du nez, et il adore le froid !"), // 2 janvier
-            new Ami("pingouin", "le pingouin", "Il glisse sur la glace, sur le ventre ! Wouuuh !"), // 3 janvier
-            new Ami("cristal", "le cristal", "Il brille comme de la glace !"), // 4 janvier
-            new Ami("couronne", "la couronne", "Elle brille sur la tête des rois et des reines ! Demain, on mange la galette !"), // 5 janvier
-            new Ami("amis\\galette-des-rois", "la galette des rois", "Qui aura la fève ? Celui qui la trouve porte la couronne !"), // 6 janvier
-            new Ami("amis\\roi", "le roi", "Il porte une couronne en or ! Vive le roi !"), // 7 janvier
-            new Ami("amis\\reine", "la reine", "Elle porte une belle couronne, et elle vit dans un château !"), // 8 janvier
-            new Ami("amis\\ours-polaire", "l'ours polaire", "Il vit sur la banquise, et il n'a jamais froid !"), // 9 janvier
-            new Ami("amis\\igloo", "l'igloo", "C'est une maison toute ronde, faite avec de la neige !"), // 10 janvier
-            new Ami("amis\\skieur", "le skieur", "Il glisse sur la neige ! Tout schuss !"), // 11 janvier
-            new Ami("bonnet", "le bonnet", "Il garde la tête bien au chaud !"), // 12 janvier
-            new Ami("phoque", "le phoque", "Il nage très vite, et il se repose sur les rochers !"), // 13 janvier
-            new Ami("moufles", "le gant", "Il garde la main bien au chaud !"), // 14 janvier
-            new Ami("amis\\patineuse", "la patineuse", "Elle glisse et elle tourne sur la glace !"), // 15 janvier
-            new Ami("amis\\yeti", "le yéti", "Il vit tout en haut de la montagne, dans la neige ! Il est tout poilu !"), // 16 janvier
-            new Ami("echarpe", "l'écharpe", "Elle tient chaud au cou quand il fait froid !"), // 17 janvier
-            new Ami("amis\\morse", "le morse", "Il a deux longues dents et de grosses moustaches !"), // 18 janvier
-            new Ami("amis\\chocolat-chaud", "le chocolat chaud", "Il réchauffe quand il fait froid ! Miam !"), // 19 janvier
-            new Ami("renard", "le renard", "Il est roux et très malin !"), // 20 janvier
-            new Ami("montagne", "la montagne", "Elle est très haute, avec de la neige tout en haut !"), // 21 janvier
-            new Ami("amis\\mammouth", "le mammouth", "Il vivait il y a très, très longtemps, avec ses longs poils !"), // 22 janvier
-            new Ami("theiere", "la théière", "Elle garde le thé bien chaud !"), // 23 janvier
-            new Ami("hibou", "le hibou", "Il ouvre ses grands yeux la nuit ! Hou, hou !"), // 24 janvier
-            new Ami("otarie", "l'otarie", "Elle adore glisser dans l'eau et jouer au ballon !"), // 25 janvier
-            new Ami("lanterne", "la lanterne", "Sa petite flamme éclaire la nuit !"), // 26 janvier
-            new Ami("amis\\loup", "le loup", "La nuit, il chante à la lune ! Aouh !"), // 27 janvier
-            new Ami("amis\\narval", "le narval", "C'est la licorne de la mer, avec sa longue corne !"), // 28 janvier
-            new Ami("citron", "le citron", "Il est jaune et très acide ! Ça pique !"), // 29 janvier
-            new Ami("planete-neptune", "Neptune", "C'est une planète toute bleue, très loin du soleil !"), // 30 janvier
-            new Ami("amis\\marchand-de-sable", "le marchand de sable", "Chut... Il passe le soir, pour aider les enfants à s'endormir !"), // 31 janvier
-            new Ami("amis\\bougie", "la bougie", "Sa petite flamme danse, et elle éclaire la nuit !"), // 1er février
-            new Ami("amis\\crepe", "la crêpe", "Hop ! Elle saute dans la poêle ! C'est la Chandeleur !"), // 2 février
-            new Ami("amis\\pot-de-miel", "le pot de miel", "Le miel est tout doux et tout sucré ! Merci, les abeilles !"), // 3 février
-            new Ami("ours", "l'ours", "Il adore le miel, et il dort tout l'hiver !"), // 4 février
-            new Ami("amis\\clown", "le clown", "Il a un gros nez rouge, et il fait rire tout le monde !"), // 5 février
-            new Ami("amis\\arlequin", "Arlequin", "Son costume a toutes les couleurs ! C'est carnaval !"), // 6 février
-            new Ami("amis\\pierrot", "Pierrot", "Il est tout blanc, et il rêve en regardant la lune !"), // 7 février
-            new Ami("amis\\jongleuse", "la jongleuse", "Elle lance ses balles en l'air, sans les faire tomber !"), // 8 février
-            new Ami("amis\\acrobate", "l'acrobate", "La tête en bas, les pieds en l'air ! Bravo !"), // 9 février
-            new Ami("amis\\magicienne", "la magicienne", "Abracadabra ! Elle fait de la magie avec sa baguette !"), // 10 février
-            new Ami("maracas", "les maracas", "On les secoue : tchik, tchik, tchik !"), // 11 février
-            new Ami("tambour-2", "le tambour", "Ran, plan, plan ! On tape dessus avec des baguettes !"), // 12 février
-            new Ami("trompette", "la trompette", "Elle joue très fort ! Tut, tut, tut !"), // 13 février
-            new Ami("coeur", "le cœur", "Aujourd'hui, on fait plein de bisous à ceux qu'on aime !"), // 14 février
-            new Ami("amis\\cygne", "le cygne", "Il glisse sur l'eau, tout blanc et tout gracieux !"), // 15 février
-            new Ami("princesse", "la princesse", "Elle vit dans un grand château, et elle adore danser !"), // 16 février
-            new Ami("chevalier", "le chevalier", "Avec son épée et son bouclier, il protège le château !"), // 17 février
-            new Ami("dragon", "le dragon", "Il crache du feu, mais il est très gentil !"), // 18 février
-            new Ami("chateau-conte", "le château", "C'est la maison des rois, des reines et des chevaliers !"), // 19 février
-            new Ami("fee", "la fée", "Avec sa baguette magique, elle réalise des vœux !"), // 20 février
-            new Ami("licorne", "la licorne", "Elle a une corne magique et une crinière arc-en-ciel !"), // 21 février
-            new Ami("magicien", "le magicien", "Abracadabra ! Il fait de la magie avec sa baguette !"), // 22 février
-            new Ami("baguette-etoile", "la baguette magique", "Un coup de baguette, et abracadabra !"), // 23 février
-            new Ami("potion", "la potion magique", "Glou, glou ! Elle fait des bulles de toutes les couleurs !"), // 24 février
-            new Ami("grimoire", "le grimoire", "C'est le grand livre des formules magiques !"), // 25 février
-            new Ami("amis\\chat-botte", "le Chat botté", "Il porte de grandes bottes et un chapeau à plume ! Miaou !"), // 26 février
-            new Ami("amis\\chaperon-rouge", "le Petit Chaperon rouge", "Elle porte une galette à sa grand-mère, dans son petit panier !"), // 27 février
-            new Ami("amis\\pantin", "le pantin", "C'est un petit bonhomme en bois, qui bouge les bras et les jambes !"), // 28 février
+            new Ami("amis\\coq", "le coq", "Cocorico ! Il réveille tout le monde pour fêter la nouvelle année ! Bonne année !"), // 1er janvier
+            new Ami("mouette", "la mouette", "Elle vole au-dessus de la mer !"), // 2 janvier (en visite, en attendant « horloger »)
+            new Ami("pingouin", "le pingouin", "Il glisse sur la glace, sur le ventre ! Youpi !"), // 3 janvier
+            new Ami("crabe", "le crabe", "Il marche de côté, avec ses deux pinces ! Clac, clac !"), // 4 janvier (en visite, en attendant « bebe-manchot »)
+            new Ami("amis\\reine", "la reine", "Elle porte une belle couronne, et elle vit dans un château !"), // 5 janvier
+            new Ami("amis\\roi", "le roi", "Il porte une couronne en or ! Aujourd'hui, c'est le jour de la galette des rois !"), // 6 janvier
+            new Ami("amis\\ours-polaire", "l'ours polaire", "Il vit sur la banquise, et il n'a jamais froid !"), // 7 janvier
+            new Ami("etoile-de-mer", "l'étoile de mer", "Elle a cinq bras, et elle vit au fond de la mer !"), // 8 janvier (en visite, en attendant « renard-polaire »)
+            new Ami("amis\\marin", "le marin", "Il navigue sur la mer avec son bateau ! Ohé, ohé !"), // 9 janvier (en visite, en attendant « harfang »)
+            new Ami("phoque", "le phoque", "Il nage très vite, et il se repose sur les rochers !"), // 10 janvier
+            new Ami("amis\\morse", "le morse", "Il a deux longues dents et de grosses moustaches !"), // 11 janvier
+            new Ami("amis\\astronaute", "l'astronaute", "Dans sa fusée, direction les étoiles ! Trois, deux, un, décollage !"), // 12 janvier (en visite, en attendant « beluga »)
+            new Ami("amis\\extraterrestre", "l'extraterrestre", "Il vient d'une autre planète, très, très loin ! Bip, bip !"), // 13 janvier (en visite, en attendant « orque »)
+            new Ami("amis\\narval", "le narval", "C'est la licorne de la mer, avec sa longue corne !"), // 14 janvier
+            new Ami("amis\\skieur", "le skieur", "Il glisse sur la neige ! Tout schuss !"), // 15 janvier
+            new Ami("amis\\patineuse", "la patineuse", "Elle glisse et elle tourne sur la glace !"), // 16 janvier
+            new Ami("dauphin", "le dauphin", "Il saute hors de l'eau, et il sourit tout le temps !"), // 17 janvier (en visite, en attendant « hockeyeur »)
+            new Ami("otarie", "l'otarie", "Elle adore glisser dans l'eau et jouer au ballon !"), // 18 janvier (en visite, en attendant « husky »)
+            new Ami("pieuvre", "la pieuvre", "Elle a huit bras, pour faire plein de câlins !"), // 19 janvier (en visite, en attendant « saint-bernard »)
+            new Ami("amis\\yeti", "le yéti", "Il vit tout en haut de la montagne, dans la neige ! Il est tout poilu !"), // 20 janvier
+            new Ami("amis\\corbeau", "le corbeau", "Il est tout noir, et il tient un fromage dans son bec ! Croa, croa !"), // 21 janvier (en visite, en attendant « hermine »)
+            new Ami("meduse", "la méduse", "Elle flotte dans la mer, comme un petit parapluie !"), // 22 janvier (en visite, en attendant « lynx »)
+            new Ami("amis\\loup", "le loup", "La nuit, il chante à la lune ! Aouh !"), // 23 janvier
+            new Ami("tigre", "le tigre", "Il est rayé, et il court très vite !"), // 24 janvier (en visite, en attendant « louveteau »)
+            new Ami("requin", "le requin", "Il a plein de dents, mais celui-ci est très gentil !"), // 25 janvier (en visite, en attendant « elan »)
+            new Ami("amis\\hippocampe", "l'hippocampe", "C'est le petit cheval de la mer !"), // 26 janvier (en visite, en attendant « bison »)
+            new Ami("amis\\sirene", "la sirène", "Elle a une queue de poisson, et elle nage au fond de la mer !"), // 27 janvier (en visite, en attendant « yack »)
+            new Ami("amis\\mammouth", "le mammouth", "Il vivait il y a très, très longtemps, avec ses longs poils !"), // 28 janvier
+            new Ami("hibou", "le hibou", "Il ouvre ses grands yeux la nuit ! Hou, hou !"), // 29 janvier
+            new Ami("amis\\marchand-de-sable", "le marchand de sable", "Chut... Il passe le soir, pour aider les enfants à s'endormir !"), // 30 janvier
+            new Ami("amis\\pecheur", "le pêcheur", "Il attend que le poisson morde... Ça y est, ça mord !"), // 31 janvier (en visite, en attendant « loir »)
+            new Ami("amis\\randonneuse", "la randonneuse", "Elle marche dans la montagne avec son sac à dos !"), // 1er février (en visite, en attendant « marmotte »)
+            new Ami("amis\\photographe", "le photographe", "Clic, clac ! Il prend de belles photos ! Souriez !"), // 2 février (en visite, en attendant « crepiere »)
+            new Ami("amis\\exploratrice", "l'exploratrice", "Elle part à l'aventure, tout au bout du monde !"), // 3 février (en visite, en attendant « monsieur-loyal »)
+            new Ami("amis\\clown", "le clown", "Il a un gros nez rouge, et il fait rire tout le monde !"), // 4 février
+            new Ami("amis\\jongleuse", "la jongleuse", "Elle lance ses balles en l'air, sans les faire tomber !"), // 5 février
+            new Ami("amis\\acrobate", "l'acrobate", "La tête en bas, les pieds en l'air ! Bravo !"), // 6 février
+            new Ami("chameau", "le chameau", "Il traverse le désert sans avoir soif !"), // 7 février (en visite, en attendant « funambule »)
+            new Ami("amis\\cow-boy", "le cow-boy", "Il galope avec son grand chapeau ! Au galop !"), // 8 février (en visite, en attendant « trapeziste »)
+            new Ami("amis\\magicienne", "la magicienne", "Abracadabra ! Elle fait de la magie avec sa baguette !"), // 9 février
+            new Ami("amis\\arlequin", "Arlequin", "Son costume a toutes les couleurs ! C'est carnaval !"), // 10 février
+            new Ami("amis\\pierrot", "Pierrot", "Il est tout blanc, et il rêve en regardant la lune !"), // 11 février
+            new Ami("amis\\guignol", "Guignol", "C'est une marionnette très rigolote ! Les enfants l'appellent : Guignol, Guignol !"), // 12 février
+            new Ami("amis\\lama", "le lama", "Il a un long cou et une laine toute douce !"), // 13 février (en visite, en attendant « marionnettiste »)
+            new Ami("amis\\cupidon", "Cupidon", "Avec son arc, il envoie des cœurs ! Aujourd'hui, on fait des bisous à ceux qu'on aime !"), // 14 février
+            new Ami("amis\\flamant-rose", "le flamant rose", "Il dort debout, sur une seule patte !"), // 15 février (en visite, en attendant « inseparables »)
+            new Ami("amis\\cygne", "le cygne", "Il glisse sur l'eau, tout blanc et tout gracieux !"), // 16 février
+            new Ami("princesse", "la princesse", "Elle vit dans un grand château, et elle adore danser !"), // 17 février
+            new Ami("amis\\paon", "le paon", "Il ouvre sa queue comme un grand éventail !"), // 18 février (en visite, en attendant « prince »)
+            new Ami("chevalier", "le chevalier", "Avec son épée et son bouclier, il protège le château !"), // 19 février
+            new Ami("dragon-foret", "le dragon", "Il crache du feu, mais il est très gentil !"), // 20 février
+            new Ami("fee-foret", "la petite fée", "D'un coup de baguette, elle fait apparaître plein d'étincelles !"), // 21 février
+            new Ami("licorne-foret", "la licorne", "Elle a une corne magique et une crinière arc-en-ciel !"), // 22 février
+            new Ami("magicien", "le magicien", "Abracadabra ! Il fait de la magie avec sa baguette !"), // 23 février
+            new Ami("amis\\cendrillon", "Cendrillon", "Elle va au bal avec sa belle robe et sa pantoufle de verre !"), // 24 février
+            new Ami("perroquet", "le perroquet", "Il répète tout ce qu'on dit ! Coco !"), // 25 février (en visite, en attendant « belle-au-bois-dormant »)
+            new Ami("amis\\maitresse", "la maîtresse", "Elle apprend plein de choses aux enfants, à l'école !"), // 26 février (en visite, en attendant « raiponce »)
+            new Ami("amis\\chat-botte", "le Chat botté", "Il porte de grandes bottes et un chapeau à plume ! Miaou !"), // 27 février
+            new Ami("amis\\chaperon-rouge", "le Petit Chaperon rouge", "Elle porte une galette à sa grand-mère, dans son petit panier !"), // 28 février
             new Ami("grenouille", "la grenouille", "Aujourd'hui, c'est un jour très rare : il ne revient que tous les quatre ans ! Hop, elle saute par-dessus ! Coâ, coâ !"), // 29 février
-            new Ami("amis\\genie", "le génie", "Il sort de sa lampe magique pour réaliser des vœux !"), // 1er mars
-            new Ami("fee-bleue", "la fée bleue", "Elle vole avec ses petites ailes, et elle sème des étoiles !"), // 2 mars
-            new Ami("amis\\super-heroine", "la super-héroïne", "Avec sa cape, elle vole au secours de tout le monde !"), // 3 mars
-            new Ami("amis\\super-heros", "le super-héros", "Il est très fort, et il vole avec sa cape ! Zoum !"), // 4 mars
-            new Ami("amis\\ninja", "le ninja", "Il se déplace sans faire de bruit... Chut !"), // 5 mars
-            new Ami("robot", "le robot", "Bip, bip ! Il marche comme ça : clic, clac !"), // 6 mars
-            new Ami("amis\\inventeur", "l'inventeur", "Il a plein d'idées, et il fabrique de drôles de machines !"), // 7 mars
-            new Ami("amis\\scientifique", "la scientifique", "Elle fait des expériences avec ses potions ! Pschitt !"), // 8 mars
-            new Ami("amis\\pilote", "la pilote", "Elle conduit un avion, tout là-haut dans le ciel !"), // 9 mars
-            new Ami("avion", "l'avion", "Il vole très haut dans le ciel ! Vrooom !"), // 10 mars
-            new Ami("nuage", "le nuage", "Il se promène dans le ciel, tout blanc et tout doux !"), // 11 mars
-            new Ami("parapluie", "le parapluie", "Il nous protège de la pluie ! Plic, ploc !"), // 12 mars
-            new Ami("amis\\goutte-d-eau", "la goutte d'eau", "Elle tombe du nuage quand il pleut ! Plic, ploc !"), // 13 mars
-            new Ami("bottes", "les bottes", "Avec elles, on saute dans les flaques ! Splash !"), // 14 mars
-            new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 15 mars
-            new Ami("arc-en-ciel", "l'arc-en-ciel", "Il a toutes les couleurs ! Il arrive après la pluie !"), // 16 mars
-            new Ami("amis\\trefle", "le trèfle à quatre feuilles", "Il est très rare, et il porte bonheur !"), // 17 mars
-            new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 18 mars
-            new Ami("amis\\jardinier", "le jardinier", "Il plante des graines, et il arrose les fleurs !"), // 19 mars
-            new Ami("fleur", "la fleur", "Elle sent bon, et elle a de jolies couleurs ! C'est le printemps !"), // 20 mars
-            new Ami("amis\\arrosoir", "l'arrosoir", "Il donne à boire aux fleurs ! Plic, ploc !"), // 21 mars
-            new Ami("amis\\tulipe", "la tulipe", "C'est une jolie fleur du printemps !"), // 22 mars
-            new Ami("papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 23 mars
-            new Ami("chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 24 mars
-            new Ami("coccinelle", "la coccinelle", "Elle a des petits points noirs sur le dos !"), // 25 mars
-            new Ami("amis\\nid", "le nid", "Les oisillons y sont bien au chaud ! Piou, piou !"), // 26 mars
-            new Ami("oiseau-bleu", "l'oiseau bleu", "Il chante dès le matin ! Cui, cui !"), // 27 mars
-            new Ami("amis\\cigogne", "la cigogne", "Elle fait son nid tout en haut des toits !"), // 28 mars
-            new Ami("herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 29 mars
-            new Ami("amis\\marguerite", "la marguerite", "Elle a un cœur jaune et des pétales tout blancs !"), // 30 mars
-            new Ami("cerf-volant", "le cerf-volant", "Il danse dans le vent, tout en haut du ciel !"), // 31 mars
-            new Ami("amis\\poisson-d-avril", "le poisson d'avril", "Chut ! On le colle dans le dos pour faire une blague ! Poisson d'avril !"), // 1er avril
-            new Ami("livre", "le livre", "Il est plein d'histoires et de belles images !"), // 2 avril
-            new Ami("poisson", "le poisson rouge", "Il fait des bulles ! Blup, blup !"), // 3 avril
+            new Ami("amis\\super-heroine", "la super-héroïne", "Avec sa cape, elle vole au secours de tout le monde !"), // 1er mars
+            new Ami("amis\\super-heros", "le super-héros", "Il est très fort, et il vole avec sa cape ! Zoum !"), // 2 mars
+            new Ami("amis\\ninja", "le ninja", "Il se déplace sans faire de bruit... Chut !"), // 3 mars
+            new Ami("amis\\robin-des-bois", "Robin des Bois", "Il vit dans la forêt, et il tire à l'arc mieux que personne !"), // 4 mars
+            new Ami("amis\\mousquetaire", "le mousquetaire", "Avec son épée et son grand chapeau à plume ! Un pour tous, tous pour un !"), // 5 mars
+            new Ami("amis\\viking", "le Viking", "Il traverse la mer sur son grand bateau, avec son casque à cornes !"), // 6 mars
+            new Ami("amis\\genie", "le génie", "Il sort de sa lampe magique pour réaliser des vœux !"), // 7 mars
+            new Ami("amis\\pilote", "la pilote", "Elle conduit un avion, tout là-haut dans le ciel !"), // 8 mars
+            new Ami("amis\\scientifique", "la scientifique", "Elle fait des expériences avec ses potions ! Pschitt !"), // 9 mars
+            new Ami("amis\\macon", "le maçon", "Il construit des maisons, brique après brique !"), // 10 mars (en visite, en attendant « informaticienne »)
+            new Ami("amis\\inventeur", "l'inventeur", "Il a plein d'idées, et il fabrique de drôles de machines !"), // 11 mars
+            new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 12 mars (en visite, en attendant « archeologue »)
+            new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 13 mars (en visite, en attendant « pharaon »)
+            new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 14 mars
+            new Ami("amis\\coiffeuse", "la coiffeuse", "Elle coupe les cheveux avec ses ciseaux ! Clic, clic !"), // 15 mars (en visite, en attendant « ver-de-terre »)
+            new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 16 mars
+            new Ami("amis\\farfadet", "le farfadet", "Ce petit lutin d'Irlande porte bonheur, avec son trèfle à quatre feuilles !"), // 17 mars
+            new Ami("amis\\jardinier", "le jardinier", "Il plante des graines, et il arrose les fleurs !"), // 18 mars
+            new Ami("amis\\coucou", "le coucou", "Il chante son nom dans la forêt ! Coucou, coucou !"), // 19 mars
+            new Ami("amis\\hirondelle", "l'hirondelle", "Elle revient avec les beaux jours ! C'est le printemps !"), // 20 mars
+            new Ami("amis\\mesange", "la mésange", "Elle est bleue et jaune, et elle adore les graines !"), // 21 mars
+            new Ami("amis\\moineau", "le moineau", "Il sautille dans le jardin, et il picore des miettes de pain !"), // 22 mars
+            new Ami("amis\\merle", "le merle", "Il est tout noir, avec un bec orange, et il siffle très bien !"), // 23 mars
+            new Ami("amis\\pie", "la pie", "Elle est noire et blanche, et elle adore tout ce qui brille !"), // 24 mars
+            new Ami("amis\\pic-vert", "le pic vert", "Toc, toc, toc ! Il tape sur le tronc de l'arbre avec son bec !"), // 25 mars
+            new Ami("amis\\cigogne", "la cigogne", "Elle fait son nid tout en haut des toits !"), // 26 mars
+            new Ami("herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 27 mars
+            new Ami("coccinelle", "la coccinelle", "Elle a des petits points noirs sur le dos !"), // 28 mars
+            new Ami("chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 29 mars
+            new Ami("papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 30 mars
+            new Ami("amis\\footballeuse", "la footballeuse", "Elle tire dans le ballon... et but !"), // 31 mars (en visite, en attendant « bourdon »)
+            new Ami("cerf", "le cerf", "Il porte de grands bois sur la tête !"), // 1er avril (en visite, en attendant « poisson-clown »)
+            new Ami("faon", "le faon", "C'est le bébé de la biche !"), // 2 avril (en visite, en attendant « libraire »)
+            new Ami("poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 3 avril
             new Ami("poussin", "le poussin", "Il est tout jaune et tout doux ! Piou, piou !"), // 4 avril
-            new Ami("poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 5 avril
-            new Ami("amis\\coq", "le coq", "Il réveille toute la ferme ! Cocorico !"), // 6 avril
-            new Ami("amis\\fermiere", "la fermière", "Elle s'occupe de tous les animaux de la ferme !"), // 7 avril
-            new Ami("vache", "la vache", "Elle donne du lait ! Meuuuh !"), // 8 avril
-            new Ami("cochon", "le cochon", "Il adore se rouler dans la boue ! Groin, groin !"), // 9 avril
-            new Ami("mouton", "le mouton", "Il a une laine toute douce ! Bêêê !"), // 10 avril
-            new Ami("amis\\berger", "le berger", "Il garde les moutons dans la montagne !"), // 11 avril
-            new Ami("chevre", "la chèvre", "Elle grimpe partout ! Bêêê !"), // 12 avril
-            new Ami("ane", "l'âne", "Il a de grandes oreilles, et il fait hi-han !"), // 13 avril
-            new Ami("amis\\cheval", "le cheval", "Il galope dans le pré ! Tagada, tagada !"), // 14 avril
-            new Ami("tracteur", "le tracteur", "Il travaille dans les champs de la ferme !"), // 15 avril
-            new Ami("canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 16 avril
-            new Ami("canard-2", "le canard", "Il nage sur la mare ! Coin, coin !"), // 17 avril
-            new Ami("faon", "le faon", "C'est le bébé de la biche !"), // 18 avril
-            new Ami("crapaud", "le prince grenouille", "Il porte une petite couronne ! Coâ, coâ !"), // 19 avril
-            new Ami("amis\\libellule", "la libellule", "Elle vole au-dessus de l'eau, avec ses ailes toutes fines !"), // 20 avril
-            new Ami("amis\\fourmi", "la fourmi", "Elle est toute petite, mais elle porte des choses très lourdes !"), // 21 avril
-            new Ami("planete-terre", "la Terre", "C'est notre planète ! Elle est toute ronde et toute bleue !"), // 22 avril
-            new Ami("arbre", "l'arbre", "Il est très grand, et les oiseaux font leur nid dans ses branches !"), // 23 avril
-            new Ami("amis\\nichoir", "le nichoir", "C'est la petite maison des oiseaux ! Cui, cui !"), // 24 avril
-            new Ami("feuille-2", "la feuille", "Elle pousse sur les arbres, toute verte !"), // 25 avril
-            new Ami("amis\\moulin", "le moulin", "Ses grandes ailes tournent avec le vent !"), // 26 avril
-            new Ami("velo", "le vélo", "On pédale, et on file ! Dring, dring !"), // 27 avril
-            new Ami("trottinette", "la trottinette", "On pousse avec le pied, et ça roule !"), // 28 avril
+            new Ami("renard", "le renard", "Il est roux et très malin !"), // 5 avril (en visite, en attendant « petite-poule-rousse »)
+            new Ami("amis\\fermiere", "la fermière", "Elle s'occupe de tous les animaux de la ferme !"), // 6 avril
+            new Ami("vache", "la vache", "Elle donne du lait ! Meuh !"), // 7 avril
+            new Ami("amis\\veau", "le veau", "C'est le bébé de la vache ! Il boit du lait !"), // 8 avril
+            new Ami("amis\\taureau", "le taureau", "Il est très fort, avec ses deux grandes cornes !"), // 9 avril
+            new Ami("cochon", "le cochon", "Il adore se rouler dans la boue ! Groin, groin !"), // 10 avril
+            new Ami("mouton", "le mouton", "Il a une laine toute douce ! Bê, bê !"), // 11 avril
+            new Ami("amis\\agneau", "l'agneau", "C'est le bébé du mouton ! Il gambade dans le pré !"), // 12 avril
+            new Ami("amis\\berger", "le berger", "Il garde les moutons dans la montagne !"), // 13 avril
+            new Ami("chevre", "la chèvre", "Elle grimpe partout, même sur les rochers !"), // 14 avril
+            new Ami("ane", "l'âne", "Il a de grandes oreilles, et il fait hi-han !"), // 15 avril
+            new Ami("amis\\cheval", "le cheval", "Il galope dans le pré ! Tagada, tagada !"), // 16 avril
+            new Ami("amis\\poney", "le poney", "C'est un petit cheval, avec une grosse frange ! Il adore les pommes !"), // 17 avril
+            new Ami("amis\\oie", "l'oie", "Elle est toute blanche, avec un long cou, et elle garde la ferme !"), // 18 avril
+            new Ami("amis\\dindon", "le dindon", "Il ouvre sa queue en éventail, et il fait glouglou !"), // 19 avril
+            new Ami("canard-2", "le canard", "Il nage sur la mare ! Coin, coin !"), // 20 avril
+            new Ami("canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 avril
+            new Ami("amis\\araignee", "l'araignée", "Elle tisse une belle toile avec son fil !"), // 22 avril (en visite, en attendant « garde-forestiere »)
+            new Ami("amis\\bibliothecaire", "le bibliothécaire", "Il range les livres, et il connaît plein d'histoires !"), // 23 avril
+            new Ami("amis\\chauve-souris", "la chauve-souris", "Elle dort la tête en bas, et elle vole la nuit !"), // 24 avril (en visite, en attendant « vilain-petit-canard »)
+            new Ami("amis\\libellule", "la libellule", "Elle vole au-dessus de l'eau, avec ses ailes toutes fines !"), // 25 avril
+            new Ami("lapin-2", "le lapin gris", "Il remue son petit nez, et il fait des bonds dans l'herbe !"), // 26 avril (en visite, en attendant « heron »)
+            new Ami("amis\\mamie", "la mamie", "Elle fait de gros câlins, et elle raconte de belles histoires !"), // 27 avril (en visite, en attendant « martin-pecheur »)
+            new Ami("amis\\papi", "le papi", "Il connaît plein d'histoires, et il fait de gros câlins !"), // 28 avril (en visite, en attendant « rainette »)
             new Ami("amis\\danseuse", "la danseuse", "Elle tourne, elle tourne, sur la pointe des pieds !"), // 29 avril
-            new Ami("cloche", "la cloche", "Elle sonne : ding, dong, ding, dong !"), // 30 avril
-            new Ami("amis\\muguet", "le muguet", "Ses petites clochettes blanches portent bonheur !"), // 1er mai
+            new Ami("amis\\bebe", "le bébé", "Il fait areuh, areuh, et il dort beaucoup !"), // 30 avril (en visite, en attendant « danseur »)
+            new Ami("amis\\petit-poucet", "le Petit Poucet", "Il sème des petits cailloux blancs pour retrouver son chemin !"), // 1er mai (en visite, en attendant « fleuriste »)
             new Ami("fee-verte", "la fée de la forêt", "Elle prend soin des fleurs et des arbres !"), // 2 mai
-            new Ami("planete-soleil", "le soleil", "Il brille dans le ciel, et il nous réchauffe !"), // 3 mai
+            new Ami("amis\\gnome", "le gnome", "Il est tout petit, sous son grand bonnet rouge ! Il vit près des champignons !"), // 3 mai
             new Ami("amis\\pompier", "le pompier", "Il éteint le feu avec sa grande lance à eau ! Pin-pon, pin-pon !"), // 4 mai
-            new Ami("camion-pompier", "le camion de pompiers", "Il fonce éteindre le feu ! Pin-pon, pin-pon !"), // 5 mai
-            new Ami("ambulance", "l'ambulance", "Elle emmène vite les malades à l'hôpital ! Pin-pon !"), // 6 mai
-            new Ami("amis\\docteure", "la docteure", "Elle écoute ton cœur, et elle te soigne quand tu es malade !"), // 7 mai
+            new Ami("amis\\boucle-d-or", "Boucle d'or", "Elle a goûté la soupe des trois ours ! Miam, celle-ci est parfaite !"), // 5 mai (en visite, en attendant « ambulancier »)
+            new Ami("amis\\docteure", "la docteure", "Elle écoute ton cœur, et elle te soigne quand tu es malade !"), // 6 mai
+            new Ami("amis\\troll", "le troll", "Il vit dans la montagne ! Il a un gros nez, et il adore les fleurs !"), // 7 mai (en visite, en attendant « pharmacienne »)
             new Ami("amis\\dentiste", "le dentiste", "Il regarde si tes dents sont bien propres ! Ouvre grand la bouche !"), // 8 mai
-            new Ami("amis\\veterinaire", "la vétérinaire", "Elle soigne les animaux, avec beaucoup de douceur !"), // 9 mai
-            new Ami("chien", "le chien", "Il remue la queue quand il est content ! Ouaf !"), // 10 mai
-            new Ami("chat", "le chat", "Il ronronne quand on le caresse ! Miaou !"), // 11 mai
+            new Ami("amis\\petite-souris", "la petite souris", "Quand une dent tombe, elle passe pendant la nuit, et elle laisse une petite pièce !"), // 9 mai (en visite, en attendant « opticien »)
+            new Ami("amis\\pantin", "le pantin", "C'est un petit bonhomme en bois, qui bouge les bras et les jambes !"), // 10 mai (en visite, en attendant « kine »)
+            new Ami("amis\\judoka", "le judoka", "Il salue, puis il fait une belle roulade sur le tapis !"), // 11 mai (en visite, en attendant « orthophoniste »)
             new Ami("amis\\infirmier", "l'infirmier", "Il met un pansement sur les bobos, tout doucement !"), // 12 mai
-            new Ami("amis\\hamster", "le hamster", "Il cache des graines dans ses grosses joues !"), // 13 mai
-            new Ami("souris", "la souris", "Elle est toute petite, et elle adore le fromage !"), // 14 mai
-            new Ami("perroquet", "le perroquet", "Il répète tout ce qu'on dit ! Coco !"), // 15 mai
-            new Ami("amis\\boulanger", "le boulanger", "Il se lève très tôt pour faire du bon pain tout chaud !"), // 16 mai
-            new Ami("amis\\croissant", "le croissant", "Il est tout doré, et il croustille ! Miam !"), // 17 mai
-            new Ami("amis\\patissiere", "la pâtissière", "Elle prépare de bons gâteaux ! Miam !"), // 18 mai
-            new Ami("cupcake", "le cupcake", "C'est un petit gâteau, avec plein de crème dessus !"), // 19 mai
-            new Ami("abeille-2", "l'abeille", "Elle fabrique du miel ! Bzzz !"), // 20 mai
+            new Ami("amis\\veterinaire", "la vétérinaire", "Elle soigne les animaux, avec beaucoup de douceur !"), // 13 mai
+            new Ami("chien", "le chien", "Il remue la queue quand il est content ! Ouaf !"), // 14 mai
+            new Ami("amis\\chiot", "le chiot", "C'est le bébé du chien ! Il adore jouer, et ronger son os !"), // 15 mai
+            new Ami("chat", "le chat", "Il ronronne quand on le caresse ! Miaou !"), // 16 mai
+            new Ami("amis\\chaton", "le chaton", "C'est le bébé du chat ! Il joue avec sa pelote de laine !"), // 17 mai
+            new Ami("amis\\hamster", "le hamster", "Il cache des graines dans ses grosses joues !"), // 18 mai
+            new Ami("amis\\cochon-d-inde", "le cochon d'Inde", "Il grignote de la salade, et il pousse de petits cris tout doux !"), // 19 mai
+            new Ami("abeille-2", "l'abeille", "Elle butine les fleurs, et elle fabrique du bon miel !"), // 20 mai
             new Ami("amis\\apicultrice", "l'apicultrice", "Elle s'occupe des abeilles et elle récolte le miel !"), // 21 mai
-            new Ami("amis\\ruche", "la ruche", "C'est la maison des abeilles ! Bzzz, bzzz !"), // 22 mai
+            new Ami("lapin", "le lapin", "Il a de grandes oreilles, et il adore les carottes !"), // 22 mai
             new Ami("tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 23 mai
-            new Ami("lapin", "le lapin", "Il a de grandes oreilles, et il adore les carottes !"), // 24 mai
-            new Ami("carotte", "la carotte", "Elle pousse sous la terre ! Les lapins l'adorent !"), // 25 mai
-            new Ami("radis", "le radis", "Il est rose, et il croque sous la dent !"), // 26 mai
-            new Ami("fraise", "la fraise", "Elle est rouge et sucrée ! Miam !"), // 27 mai
-            new Ami("cerises", "les cerises", "Elles vont toujours par deux, toutes rouges !"), // 28 mai
-            new Ami("amis\\lama", "le lama", "Il a un long cou et une laine toute douce !"), // 29 mai
-            new Ami("amis\\sucette", "la sucette", "Elle est toute ronde et toute sucrée !"), // 30 mai
-            new Ami("amis\\bonbon", "le bonbon", "Il est tout sucré, dans son joli papier !"), // 31 mai
-            new Ami("lion", "le lion", "C'est le roi ! Il fait rooaar !"), // 1er juin
-            new Ami("girafe", "la girafe", "Elle a un cou très, très long, pour manger les feuilles tout en haut !"), // 2 juin
-            new Ami("elephant", "l'éléphant", "Il arrose tout le monde avec sa trompe ! Pschhh !"), // 3 juin
-            new Ami("zebre", "le zèbre", "Il a des rayures noires et blanches, comme un pyjama !"), // 4 juin
-            new Ami("hippopotame", "l'hippopotame", "Il adore se baigner toute la journée !"), // 5 juin
-            new Ami("amis\\rhinoceros", "le rhinocéros", "Il a une grande corne sur le nez !"), // 6 juin
-            new Ami("singe", "le singe", "Il fait des galipettes dans les arbres !"), // 7 juin
+            new Ami("amis\\perruche", "la perruche", "Elle est verte et jaune, et elle bavarde toute la journée !"), // 24 mai
+            new Ami("amis\\canari", "le canari", "Il est tout jaune, et il chante très bien !"), // 25 mai
+            new Ami("souris", "la souris", "Elle est toute petite, et elle adore le fromage !"), // 26 mai
+            new Ami("amis\\boulanger", "le boulanger", "Il se lève très tôt pour faire du bon pain tout chaud !"), // 27 mai
+            new Ami("amis\\patissiere", "la pâtissière", "Elle prépare de bons gâteaux ! Miam !"), // 28 mai
+            new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 29 mai (en visite, en attendant « joueuse-de-tennis »)
+            new Ami("amis\\cameleon", "le caméléon", "Il change de couleur, et il attrape les mouches avec sa langue !"), // 30 mai (en visite, en attendant « chocolatier »)
+            new Ami("amis\\toucan", "le toucan", "Il a un très gros bec de toutes les couleurs !"), // 31 mai (en visite, en attendant « cuisiniere »)
+            new Ami("lion", "le lion", "C'est le roi des animaux ! Il rugit très fort !"), // 1er juin
+            new Ami("amis\\chien-guide", "le chien guide", "Il guide les personnes qui ne voient pas, et il les aide à traverser !"), // 2 juin (en visite, en attendant « lionne »)
+            new Ami("ours", "l'ours", "Il adore le miel, et il dort tout l'hiver !"), // 3 juin (en visite, en attendant « lionceau »)
+            new Ami("girafe", "la girafe", "Elle a un cou très, très long, pour manger les feuilles tout en haut !"), // 4 juin
+            new Ami("elephant", "l'éléphant", "Il arrose tout le monde avec sa trompe ! Pschitt !"), // 5 juin
+            new Ami("poisson-2", "le poisson orange", "Il nage dans l'eau claire, en remuant la queue !"), // 6 juin (en visite, en attendant « elephanteau »)
+            new Ami("zebre", "le zèbre", "Il a des rayures noires et blanches, comme un pyjama !"), // 7 juin
             new Ami("baleine", "la baleine", "C'est le plus gros animal du monde ! Elle chante sous l'eau !"), // 8 juin
-            new Ami("dauphin", "le dauphin", "Il saute hors de l'eau, et il sourit tout le temps !"), // 9 juin
-            new Ami("amis\\gorille", "le gorille", "Il est très fort, et il adore les bananes !"), // 10 juin
-            new Ami("tigre", "le tigre", "Il est rayé, et il court très vite !"), // 11 juin
-            new Ami("panda", "le panda", "Il mange du bambou toute la journée !"), // 12 juin
-            new Ami("koala", "le koala", "Il dort dans les arbres, bien accroché !"), // 13 juin
-            new Ami("kangourou", "le kangourou", "Il saute très haut, avec son bébé dans sa poche !"), // 14 juin
+            new Ami("hippopotame", "l'hippopotame", "Il adore se baigner toute la journée !"), // 9 juin
+            new Ami("amis\\rhinoceros", "le rhinocéros", "Il a une grande corne sur le nez !"), // 10 juin
+            new Ami("fee-bleue", "la fée bleue", "Elle vole avec ses petites ailes, et elle sème des étoiles !"), // 11 juin (en visite, en attendant « guepard »)
+            new Ami("amis\\pegase", "Pégase", "C'est un cheval qui a des ailes ! Il galope dans le ciel, parmi les étoiles !"), // 12 juin (en visite, en attendant « gazelle »)
+            new Ami("amis\\phenix", "le phénix", "C'est l'oiseau de feu ! Ses plumes brillent comme des flammes !"), // 13 juin (en visite, en attendant « suricate »)
+            new Ami("dragon-rouge", "le dragon rouge", "Il garde un trésor au fond de sa grotte !"), // 14 juin (en visite, en attendant « phacochere »)
             new Ami("crocodile", "le crocodile", "Il a plein de dents, et il sourit dans l'eau !"), // 15 juin
-            new Ami("amis\\toucan", "le toucan", "Il a un très gros bec de toutes les couleurs !"), // 16 juin
-            new Ami("amis\\paresseux", "le paresseux", "Il fait tout très, très lentement... et il dort beaucoup !"), // 17 juin
-            new Ami("amis\\cameleon", "le caméléon", "Il change de couleur, et il attrape les mouches avec sa langue !"), // 18 juin
-            new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 19 juin
+            new Ami("crapaud", "le prince grenouille", "Il porte une petite couronne ! Coâ, coâ !"), // 16 juin (en visite, en attendant « autruche »)
+            new Ami("singe", "le singe", "Il fait des galipettes dans les arbres !"), // 17 juin
+            new Ami("amis\\teckel", "le teckel", "Il a un corps très long et des pattes toutes courtes ! Quel drôle de chien !"), // 18 juin (en visite, en attendant « chimpanze »)
+            new Ami("amis\\gorille", "le gorille", "Il est très fort, et il adore les bananes !"), // 19 juin
             new Ami("amis\\chef-d-orchestre", "le chef d'orchestre", "Avec sa baguette, il fait jouer tous les musiciens ensemble !"), // 20 juin
             new Ami("amis\\guitariste", "le guitariste", "Gling, gling ! Sa guitare joue une jolie chanson ! C'est la fête de la musique !"), // 21 juin
             new Ami("amis\\chanteuse", "la chanteuse", "Elle chante dans son micro ! La, la, la !"), // 22 juin
-            new Ami("piano", "le piano", "On appuie sur ses touches noires et blanches !"), // 23 juin
-            new Ami("violon", "le violon", "On frotte ses cordes avec un archet !"), // 24 juin
-            new Ami("batterie", "la batterie", "Boum, boum, tchak ! Elle donne le rythme !"), // 25 juin
-            new Ami("accordeon", "l'accordéon", "On l'ouvre, on le ferme, et il fait de la musique !"), // 26 juin
-            new Ami("note-musique", "la note de musique", "Do, ré, mi, fa, sol, la, si, do !"), // 27 juin
-            new Ami("xylophone", "le xylophone", "Chaque lame a sa couleur et sa note ! Ding, dong, ding !"), // 28 juin
-            new Ami("harpe", "la harpe", "Ses cordes font une musique toute douce !"), // 29 juin
-            new Ami("flute", "la flûte", "On souffle dedans, et elle chante ! Tu, tu, tu !"), // 30 juin
-            new Ami("soleil-lunettes", "le soleil de l'été", "Il fait si chaud qu'il a mis ses lunettes de soleil !"), // 1er juillet
-            new Ami("amis\\valise", "la valise", "Elle est prête pour partir en vacances !"), // 2 juillet
-            new Ami("autocar", "l'autocar", "Il emmène tout le monde en voyage !"), // 3 juillet
-            new Ami("train", "le train", "Il roule sur les rails ! Tchou, tchou !"), // 4 juillet
-            new Ami("chateau-sable", "le château de sable", "On le construit sur la plage, avec un seau et une pelle !"), // 5 juillet
-            new Ami("seau-2", "le seau", "Avec lui, on fait de beaux pâtés de sable !"), // 6 juillet
-            new Ami("ballon-de-plage", "le ballon de plage", "Il est léger, et il rebondit sur le sable !"), // 7 juillet
-            new Ami("parasol", "le parasol", "Il fait de l'ombre sur la plage !"), // 8 juillet
-            new Ami("bouee", "la bouée", "Avec elle, on flotte sur l'eau !"), // 9 juillet
-            new Ami("amis\\nageur", "le nageur", "Il met son bonnet, ses lunettes, et plouf, dans la piscine !"), // 10 juillet
-            new Ami("coquillage", "le coquillage", "On le ramasse sur la plage !"), // 11 juillet
-            new Ami("crabe", "le crabe", "Il marche de côté, avec ses deux pinces ! Clac, clac !"), // 12 juillet
-            new Ami("amis\\lampion", "le lampion", "Il brille dans la nuit, les soirs de fête !"), // 13 juillet
-            new Ami("amis\\feu-d-artifice", "le feu d'artifice", "Boum ! Il dessine des fleurs de toutes les couleurs dans le ciel !"), // 14 juillet
-            new Ami("etoile-de-mer", "l'étoile de mer", "Elle a cinq bras, et elle vit au fond de la mer !"), // 15 juillet
-            new Ami("mouette", "la mouette", "Elle vole au-dessus de la mer !"), // 16 juillet
-            new Ami("voilier", "le voilier", "Le vent souffle dans sa voile, et il avance !"), // 17 juillet
-            new Ami("amis\\marin", "le marin", "Il navigue sur la mer avec son bateau ! Ohé, ohé !"), // 18 juillet
-            new Ami("fusee", "la fusée", "Trois, deux, un... décollage ! Elle file vers les étoiles !"), // 19 juillet
+            new Ami("pingouin", "le pingouin", "Il glisse sur la glace, sur le ventre ! Youpi !"), // 23 juin (en visite, en attendant « pianiste »)
+            new Ami("amis\\reine", "la reine", "Elle porte une belle couronne, et elle vit dans un château !"), // 24 juin (en visite, en attendant « violoniste »)
+            new Ami("amis\\ours-polaire", "l'ours polaire", "Il vit sur la banquise, et il n'a jamais froid !"), // 25 juin (en visite, en attendant « trompettiste »)
+            new Ami("phoque", "le phoque", "Il nage très vite, et il se repose sur les rochers !"), // 26 juin (en visite, en attendant « saxophoniste »)
+            new Ami("amis\\morse", "le morse", "Il a deux longues dents et de grosses moustaches !"), // 27 juin (en visite, en attendant « flutiste »)
+            new Ami("amis\\narval", "le narval", "C'est la licorne de la mer, avec sa longue corne !"), // 28 juin (en visite, en attendant « batteur »)
+            new Ami("amis\\yeti", "le yéti", "Il vit tout en haut de la montagne, dans la neige ! Il est tout poilu !"), // 29 juin (en visite, en attendant « danseuse-de-hip-hop »)
+            new Ami("amis\\loup", "le loup", "La nuit, il chante à la lune ! Aouh !"), // 30 juin (en visite, en attendant « danseuse-de-flamenco »)
+            new Ami("amis\\capitaine", "la capitaine", "C'est elle qui commande le grand bateau ! Larguez les amarres !"), // 1er juillet
+            new Ami("amis\\marin", "le marin", "Il navigue sur la mer avec son bateau ! Ohé, ohé !"), // 2 juillet
+            new Ami("mouette", "la mouette", "Elle vole au-dessus de la mer !"), // 3 juillet
+            new Ami("amis\\fourmi", "la fourmi", "Elle est toute petite, mais elle porte des choses très lourdes !"), // 4 juillet (en visite, en attendant « pelican »)
+            new Ami("amis\\mammouth", "le mammouth", "Il vivait il y a très, très longtemps, avec ses longs poils !"), // 5 juillet (en visite, en attendant « macareux »)
+            new Ami("crabe", "le crabe", "Il marche de côté, avec ses deux pinces ! Clac, clac !"), // 6 juillet
+            new Ami("hibou", "le hibou", "Il ouvre ses grands yeux la nuit ! Hou, hou !"), // 7 juillet (en visite, en attendant « bernard-l-ermite »)
+            new Ami("etoile-de-mer", "l'étoile de mer", "Elle a cinq bras, et elle vit au fond de la mer !"), // 8 juillet
+            new Ami("amis\\marchand-de-sable", "le marchand de sable", "Chut... Il passe le soir, pour aider les enfants à s'endormir !"), // 9 juillet (en visite, en attendant « oursin »)
+            new Ami("amis\\clown", "le clown", "Il a un gros nez rouge, et il fait rire tout le monde !"), // 10 juillet (en visite, en attendant « crevette »)
+            new Ami("amis\\jongleuse", "la jongleuse", "Elle lance ses balles en l'air, sans les faire tomber !"), // 11 juillet (en visite, en attendant « homard »)
+            new Ami("amis\\acrobate", "l'acrobate", "La tête en bas, les pieds en l'air ! Bravo !"), // 12 juillet (en visite, en attendant « cycliste »)
+            new Ami("amis\\magicienne", "la magicienne", "Abracadabra ! Elle fait de la magie avec sa baguette !"), // 13 juillet (en visite, en attendant « accordeoniste »)
+            new Ami("amis\\artificiere", "l'artificière", "C'est elle qui tire le feu d'artifice ! Boum ! Oh, la belle bleue !"), // 14 juillet
+            new Ami("amis\\nageur", "le nageur", "Il met son bonnet, ses lunettes, et plouf, dans la piscine !"), // 15 juillet
+            new Ami("amis\\pierrot", "Pierrot", "Il est tout blanc, et il rêve en regardant la lune !"), // 16 juillet (en visite, en attendant « sauveteuse »)
+            new Ami("amis\\surfeuse", "la surfeuse", "Elle glisse sur les vagues avec sa planche !"), // 17 juillet
+            new Ami("amis\\marchande-de-glaces", "la marchande de glaces", "Vanille, fraise ou chocolat ? Elle fait de bonnes glaces !"), // 18 juillet
+            new Ami("amis\\guignol", "Guignol", "C'est une marionnette très rigolote ! Les enfants l'appellent : Guignol, Guignol !"), // 19 juillet (en visite, en attendant « astronome »)
             new Ami("amis\\astronaute", "l'astronaute", "Dans sa fusée, direction les étoiles ! Trois, deux, un, décollage !"), // 20 juillet
-            new Ami("lune", "la lune", "Chut, elle dort... Elle veille sur nous pendant la nuit !"), // 21 juillet
-            new Ami("glace", "la glace", "Elle est toute froide ! Vite, elle fond !"), // 22 juillet
-            new Ami("amis\\marchande-de-glaces", "la marchande de glaces", "Vanille, fraise ou chocolat ? Elle fait de bonnes glaces !"), // 23 juillet
-            new Ami("camion-glacier", "le camion du glacier", "Il apporte de bonnes glaces ! Ding, ding !"), // 24 juillet
-            new Ami("pasteque", "la pastèque", "Elle est verte dehors, rouge dedans, et pleine d'eau !"), // 25 juillet
-            new Ami("melon", "le melon", "Il est rond, sucré, et on le mange en été !"), // 26 juillet
-            new Ami("amis\\surfeuse", "la surfeuse", "Elle glisse sur les vagues avec sa planche !"), // 27 juillet
-            new Ami("mer", "la vague", "Elle roule sur la mer, et elle fait splash sur la plage !"), // 28 juillet
-            new Ami("requin", "le requin", "Il a plein de dents, mais celui-ci est très gentil !"), // 29 juillet
-            new Ami("amis\\plongeuse", "la plongeuse", "Elle nage sous l'eau pour voir les poissons ! Blup, blup !"), // 30 juillet
-            new Ami("pieuvre", "la pieuvre", "Elle a huit bras, pour faire plein de câlins !"), // 31 juillet
-            new Ami("sous-marin", "le sous-marin", "Il plonge tout au fond de la mer !"), // 1er août
-            new Ami("meduse", "la méduse", "Elle flotte dans la mer, comme un petit parapluie !"), // 2 août
-            new Ami("amis\\hippocampe", "l'hippocampe", "C'est le petit cheval de la mer !"), // 3 août
-            new Ami("amis\\sirene", "la sirène", "Elle a une queue de poisson, et elle nage au fond de la mer !"), // 4 août
-            new Ami("phare", "le phare", "Sa lumière guide les bateaux dans la nuit !"), // 5 août
-            new Ami("amis\\capitaine", "la capitaine", "C'est elle qui commande le grand bateau ! Larguez les amarres !"), // 6 août
-            new Ami("paquebot", "le paquebot", "C'est un énorme bateau, qui traverse la mer !"), // 7 août
-            new Ami("bateau", "le bateau", "Il flotte sur l'eau ! Tut, tut !"), // 8 août
-            new Ami("amis\\pecheur", "le pêcheur", "Il attend que le poisson morde... Ça y est, ça mord !"), // 9 août
-            new Ami("amis\\ile", "l'île", "Elle est toute petite, au milieu de la mer, avec son palmier !"), // 10 août
-            new Ami("noix-de-coco", "la noix de coco", "Elle pousse tout en haut des cocotiers !"), // 11 août
-            new Ami("etoile-filante", "l'étoile filante", "Elle traverse le ciel très vite ! Fais un vœu !"), // 12 août
-            new Ami("amis\\tente", "la tente", "On dort dedans quand on fait du camping, sous les étoiles !"), // 13 août
-            new Ami("amis\\randonneuse", "la randonneuse", "Elle marche dans la montagne avec son sac à dos !"), // 14 août
-            new Ami("amis\\cow-boy", "le cow-boy", "Il galope avec son grand chapeau ! Au galop !"), // 15 août
-            new Ami("cactus", "le cactus", "Attention, il pique ! Il vit dans le désert !"), // 16 août
-            new Ami("chameau", "le chameau", "Il traverse le désert sans avoir soif !"), // 17 août
-            new Ami("amis\\exploratrice", "l'exploratrice", "Elle part à l'aventure, tout au bout du monde !"), // 18 août
+            new Ami("amis\\extraterrestre", "l'extraterrestre", "Il vient d'une autre planète, très, très loin ! Bip, bip !"), // 21 juillet
+            new Ami("dauphin", "le dauphin", "Il saute hors de l'eau, et il sourit tout le temps !"), // 22 juillet
+            new Ami("otarie", "l'otarie", "Elle adore glisser dans l'eau et jouer au ballon !"), // 23 juillet
+            new Ami("amis\\cygne", "le cygne", "Il glisse sur l'eau, tout blanc et tout gracieux !"), // 24 juillet (en visite, en attendant « tortue-de-mer »)
+            new Ami("pieuvre", "la pieuvre", "Elle a huit bras, pour faire plein de câlins !"), // 25 juillet
+            new Ami("princesse", "la princesse", "Elle vit dans un grand château, et elle adore danser !"), // 26 juillet (en visite, en attendant « calmar »)
+            new Ami("meduse", "la méduse", "Elle flotte dans la mer, comme un petit parapluie !"), // 27 juillet
+            new Ami("chevalier", "le chevalier", "Avec son épée et son bouclier, il protège le château !"), // 28 juillet (en visite, en attendant « raie »)
+            new Ami("tigre", "le tigre", "Il est rayé, et il court très vite !"), // 29 juillet
+            new Ami("dragon-foret", "le dragon", "Il crache du feu, mais il est très gentil !"), // 30 juillet (en visite, en attendant « poisson-volant »)
+            new Ami("fee-foret", "la petite fée", "D'un coup de baguette, elle fait apparaître plein d'étincelles !"), // 31 juillet (en visite, en attendant « espadon »)
+            new Ami("amis\\plongeuse", "la plongeuse", "Elle nage sous l'eau pour voir les poissons ! Blup, blup !"), // 1er août
+            new Ami("requin", "le requin", "Il a plein de dents, mais celui-ci est très gentil !"), // 2 août
+            new Ami("licorne-foret", "la licorne", "Elle a une corne magique et une crinière arc-en-ciel !"), // 3 août (en visite, en attendant « requin-marteau »)
+            new Ami("magicien", "le magicien", "Abracadabra ! Il fait de la magie avec sa baguette !"), // 4 août (en visite, en attendant « cachalot »)
+            new Ami("amis\\cendrillon", "Cendrillon", "Elle va au bal avec sa belle robe et sa pantoufle de verre !"), // 5 août (en visite, en attendant « poisson-globe »)
+            new Ami("amis\\chat-botte", "le Chat botté", "Il porte de grandes bottes et un chapeau à plume ! Miaou !"), // 6 août (en visite, en attendant « poisson-lanterne »)
+            new Ami("amis\\hippocampe", "l'hippocampe", "C'est le petit cheval de la mer !"), // 7 août
+            new Ami("amis\\sirene", "la sirène", "Elle a une queue de poisson, et elle nage au fond de la mer !"), // 8 août
+            new Ami("amis\\chaperon-rouge", "le Petit Chaperon rouge", "Elle porte une galette à sa grand-mère, dans son petit panier !"), // 9 août (en visite, en attendant « lamantin »)
+            new Ami("amis\\pecheur", "le pêcheur", "Il attend que le poisson morde... Ça y est, ça mord !"), // 10 août
+            new Ami("amis\\super-heroine", "la super-héroïne", "Avec sa cape, elle vole au secours de tout le monde !"), // 11 août (en visite, en attendant « kayakiste »)
+            new Ami("amis\\super-heros", "le super-héros", "Il est très fort, et il vole avec sa cape ! Zoum !"), // 12 août (en visite, en attendant « campeuse »)
+            new Ami("amis\\ninja", "le ninja", "Il se déplace sans faire de bruit... Chut !"), // 13 août (en visite, en attendant « luciole »)
+            new Ami("amis\\robin-des-bois", "Robin des Bois", "Il vit dans la forêt, et il tire à l'arc mieux que personne !"), // 14 août (en visite, en attendant « cigale »)
+            new Ami("amis\\mousquetaire", "le mousquetaire", "Avec son épée et son grand chapeau à plume ! Un pour tous, tous pour un !"), // 15 août (en visite, en attendant « sauterelle »)
+            new Ami("amis\\randonneuse", "la randonneuse", "Elle marche dans la montagne avec son sac à dos !"), // 16 août
+            new Ami("amis\\viking", "le Viking", "Il traverse la mer sur son grand bateau, avec son casque à cornes !"), // 17 août (en visite, en attendant « alpiniste »)
+            new Ami("amis\\genie", "le génie", "Il sort de sa lampe magique pour réaliser des vœux !"), // 18 août (en visite, en attendant « bouquetin »)
             new Ami("amis\\photographe", "le photographe", "Clic, clac ! Il prend de belles photos ! Souriez !"), // 19 août
-            new Ami("montgolfiere", "la montgolfière", "Elle monte tout doucement dans le ciel !"), // 20 août
-            new Ami("avion-en-papier", "l'avion en papier", "On le plie, on le lance... et il plane !"), // 21 août
-            new Ami("peche", "la pêche", "Sa peau est toute douce, comme du velours !"), // 22 août
-            new Ami("abricot", "l'abricot", "Il est tout doux, tout orange, et il a un noyau !"), // 23 août
-            new Ami("tomate", "la tomate", "Elle est toute rouge, et elle pousse au soleil !"), // 24 août
-            new Ami("mais", "le maïs", "Ses petits grains jaunes font du pop-corn ! Pop, pop !"), // 25 août
-            new Ami("tournesol", "le tournesol", "Il tourne sa tête vers le soleil !"), // 26 août
-            new Ami("ananas", "l'ananas", "Il vient des pays chauds, et il a une drôle de coiffure !"), // 27 août
-            new Ami("mangue", "la mangue", "C'est un fruit du soleil, très sucré !"), // 28 août
-            new Ami("banane", "la banane", "On l'épluche avant de la manger ! Les singes l'adorent !"), // 29 août
-            new Ami("amis\\flamant-rose", "le flamant rose", "Il dort debout, sur une seule patte !"), // 30 août
-            new Ami("amis\\paon", "le paon", "Il ouvre sa queue comme un grand éventail !"), // 31 août
-            new Ami("sac-a-dos", "le sac à dos", "Il est prêt pour l'école ! C'est la rentrée !"), // 1er septembre
-            new Ami("amis\\maitresse", "la maîtresse", "Elle apprend plein de choses aux enfants, à l'école !"), // 2 septembre
-            new Ami("crayon", "le crayon", "Avec lui, on dessine tout ce qu'on veut !"), // 3 septembre
-            new Ami("bus", "le bus", "Il emmène les enfants à l'école !"), // 4 septembre
-            new Ami("amis\\bibliothecaire", "le bibliothécaire", "Il range les livres, et il connaît plein d'histoires !"), // 5 septembre
-            new Ami("loupe", "la loupe", "Avec elle, on voit les toutes petites choses en très gros !"), // 6 septembre
-            new Ami("amis\\footballeuse", "la footballeuse", "Elle tire dans le ballon... et but !"), // 7 septembre
-            new Ami("ballon-foot", "le ballon de foot", "On tire dedans... et but !"), // 8 septembre
-            new Ami("reveil", "le réveil", "Dring, dring ! Debout, c'est l'heure !"), // 9 septembre
-            new Ami("amis\\policiere", "la policière", "Elle protège les gens, et elle aide à traverser la rue !"), // 10 septembre
-            new Ami("voiture-police", "la voiture de police", "Elle a un gyrophare ! Pin-pon !"), // 11 septembre
-            new Ami("amis\\factrice", "la factrice", "Elle apporte les lettres et les colis !"), // 12 septembre
-            new Ami("amis\\boite-aux-lettres", "la boîte aux lettres", "On y glisse les lettres, et la factrice vient les chercher !"), // 13 septembre
-            new Ami("camion-livraison", "le camion de livraison", "Il apporte les colis jusqu'à la maison !"), // 14 septembre
-            new Ami("amis\\macon", "le maçon", "Il construit des maisons, brique après brique !"), // 15 septembre
-            new Ami("betonniere", "la bétonnière", "Elle tourne, elle tourne, pour préparer le béton !"), // 16 septembre
-            new Ami("pelleteuse", "la pelleteuse", "Elle creuse de grands trous avec son bras !"), // 17 septembre
-            new Ami("amis\\bateau-pirate", "le bateau pirate", "Il vogue sur les mers, à la recherche d'un trésor !"), // 18 septembre
+            new Ami("amis\\pilote", "la pilote", "Elle conduit un avion, tout là-haut dans le ciel !"), // 20 août (en visite, en attendant « aigle »)
+            new Ami("amis\\scientifique", "la scientifique", "Elle fait des expériences avec ses potions ! Pschitt !"), // 21 août (en visite, en attendant « puma »)
+            new Ami("amis\\exploratrice", "l'exploratrice", "Elle part à l'aventure, tout au bout du monde !"), // 22 août
+            new Ami("dinosaure", "le dinosaure", "Il est grand et tout vert, et il est très gentil !"), // 23 août (en visite, en attendant « dromadaire »)
+            new Ami("chameau", "le chameau", "Il traverse le désert sans avoir soif !"), // 24 août
+            new Ami("amis\\inventeur", "l'inventeur", "Il a plein d'idées, et il fabrique de drôles de machines !"), // 25 août (en visite, en attendant « fennec »)
+            new Ami("amis\\cow-boy", "le cow-boy", "Il galope avec son grand chapeau ! Au galop !"), // 26 août
+            new Ami("amis\\lama", "le lama", "Il a un long cou et une laine toute douce !"), // 27 août
+            new Ami("amis\\flamant-rose", "le flamant rose", "Il dort debout, sur une seule patte !"), // 28 août
+            new Ami("amis\\paon", "le paon", "Il ouvre sa queue comme un grand éventail !"), // 29 août
+            new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 30 août (en visite, en attendant « colibri »)
+            new Ami("perroquet", "le perroquet", "Il répète tout ce qu'on dit ! Coco !"), // 31 août
+            new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 1er septembre (en visite, en attendant « ecoliere »)
+            new Ami("amis\\jardinier", "le jardinier", "Il plante des graines, et il arrose les fleurs !"), // 2 septembre (en visite, en attendant « ecolier »)
+            new Ami("amis\\maitresse", "la maîtresse", "Elle apprend plein de choses aux enfants, à l'école !"), // 3 septembre
+            new Ami("amis\\coucou", "le coucou", "Il chante son nom dans la forêt ! Coucou, coucou !"), // 4 septembre (en visite, en attendant « conductrice-de-bus »)
+            new Ami("amis\\policiere", "la policière", "Elle protège les gens, et elle aide à traverser la rue !"), // 5 septembre
+            new Ami("amis\\factrice", "la factrice", "Elle apporte les lettres et les colis !"), // 6 septembre
+            new Ami("amis\\mesange", "la mésange", "Elle est bleue et jaune, et elle adore les graines !"), // 7 septembre (en visite, en attendant « livreur »)
+            new Ami("amis\\eboueur", "l'éboueur", "Il ramasse les poubelles, pour que la ville soit toute propre !"), // 8 septembre
+            new Ami("amis\\macon", "le maçon", "Il construit des maisons, brique après brique !"), // 9 septembre
+            new Ami("amis\\moineau", "le moineau", "Il sautille dans le jardin, et il picore des miettes de pain !"), // 10 septembre (en visite, en attendant « menuisiere »)
+            new Ami("amis\\merle", "le merle", "Il est tout noir, avec un bec orange, et il siffle très bien !"), // 11 septembre (en visite, en attendant « plombier »)
+            new Ami("amis\\pie", "la pie", "Elle est noire et blanche, et elle adore tout ce qui brille !"), // 12 septembre (en visite, en attendant « electricienne »)
+            new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 13 septembre
+            new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 14 septembre
+            new Ami("amis\\pic-vert", "le pic vert", "Toc, toc, toc ! Il tape sur le tronc de l'arbre avec son bec !"), // 15 septembre (en visite, en attendant « journaliste »)
+            new Ami("amis\\coiffeuse", "la coiffeuse", "Elle coupe les cheveux avec ses ciseaux ! Clic, clic !"), // 16 septembre
+            new Ami("amis\\cigogne", "la cigogne", "Elle fait son nid tout en haut des toits !"), // 17 septembre (en visite, en attendant « couturiere »)
+            new Ami("herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 18 septembre (en visite, en attendant « cordonnier »)
             new Ami("amis\\pirate", "le pirate", "Il cherche un trésor sur son grand bateau ! À l'abordage !"), // 19 septembre
-            new Ami("coffre-tresor", "le coffre au trésor", "Il est plein de pièces d'or et de bijoux !"), // 20 septembre
-            new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 21 septembre
-            new Ami("voiture", "la voiture", "Elle roule sur la route ! Tut, tut !"), // 22 septembre
-            new Ami("amis\\feuille-d-automne", "la feuille d'automne", "Elle devient orange, et elle tombe de l'arbre en tourbillonnant ! C'est l'automne !"), // 23 septembre
-            new Ami("pomme", "la pomme", "Croc ! Elle est rouge et croquante !"), // 24 septembre
-            new Ami("poire", "la poire", "Elle est sucrée et pleine de jus !"), // 25 septembre
-            new Ami("raisin", "le raisin", "Ses grains poussent en grappe !"), // 26 septembre
-            new Ami("prune", "la prune", "Elle est violette et très sucrée !"), // 27 septembre
-            new Ami("amis\\eboueur", "l'éboueur", "Il ramasse les poubelles, pour que la ville soit toute propre !"), // 28 septembre
-            new Ami("camion-poubelle", "le camion-poubelle", "Il ramasse les poubelles de toute la rue !"), // 29 septembre
-            new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 30 septembre
-            new Ami("locomotive", "la locomotive", "Elle tire tous les wagons ! Tchou, tchou !"), // 1er octobre
-            new Ami("ecureuil", "l'écureuil", "Il cache des noisettes pour l'hiver !"), // 2 octobre
-            new Ami("gland", "le gland", "C'est le fruit du chêne ! L'écureuil en raffole !"), // 3 octobre
-            new Ami("cerf", "le cerf", "Il porte de grands bois sur la tête !"), // 4 octobre
-            new Ami("blaireau", "le blaireau", "Il est noir et blanc, et il sort la nuit !"), // 5 octobre
-            new Ami("amis\\raton-laveur", "le raton laveur", "Il a un masque sur les yeux, et il lave tout ce qu'il mange !"), // 6 octobre
-            new Ami("castor", "le castor", "Il construit des barrages avec ses grandes dents !"), // 7 octobre
-            new Ami("champignon", "le champignon", "Il pousse dans la forêt, après la pluie !"), // 8 octobre
-            new Ami("champignon-maison", "la maison champignon", "C'est la toute petite maison des lutins de la forêt !"), // 9 octobre
-            new Ami("amis\\chataigne", "la châtaigne", "Elle se cache dans une bogue pleine de piquants !"), // 10 octobre
-            new Ami("amis\\pomme-de-pin", "la pomme de pin", "Elle tombe du sapin, et l'écureuil adore ses graines !"), // 11 octobre
-            new Ami("amis\\epouvantail", "l'épouvantail", "Il garde le jardin, les bras grands ouverts !"), // 12 octobre
-            new Ami("nuage-musique", "le nuage de pluie", "Plic, ploc ! Sa pluie fait de la musique !"), // 13 octobre
+            new Ami("coccinelle", "la coccinelle", "Elle a des petits points noirs sur le dos !"), // 20 septembre (en visite, en attendant « vigneronne »)
+            new Ami("amis\\colombe", "la colombe", "Toute blanche, avec son rameau d'olivier, elle apporte la paix !"), // 21 septembre
+            new Ami("chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 22 septembre (en visite, en attendant « maraicher »)
+            new Ami("ecureuil", "l'écureuil", "Il cache des noisettes pour l'hiver !"), // 23 septembre
+            new Ami("papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 24 septembre (en visite, en attendant « fromagere »)
+            new Ami("poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 25 septembre (en visite, en attendant « pizzaiolo »)
+            new Ami("poussin", "le poussin", "Il est tout jaune et tout doux ! Piou, piou !"), // 26 septembre (en visite, en attendant « serveur »)
+            new Ami("amis\\pigeon", "le pigeon", "Il se promène dans la ville, et il roucoule ! Rou, rou !"), // 27 septembre
+            new Ami("amis\\peintre", "la peintre", "Elle peint de beaux tableaux avec plein de couleurs !"), // 28 septembre
+            new Ami("amis\\footballeuse", "la footballeuse", "Elle tire dans le ballon... et but !"), // 29 septembre
+            new Ami("amis\\fermiere", "la fermière", "Elle s'occupe de tous les animaux de la ferme !"), // 30 septembre (en visite, en attendant « rugbyman »)
+            new Ami("cerf", "le cerf", "Il porte de grands bois sur la tête !"), // 1er octobre
+            new Ami("vache", "la vache", "Elle donne du lait ! Meuh !"), // 2 octobre (en visite, en attendant « biche »)
+            new Ami("faon", "le faon", "C'est le bébé de la biche !"), // 3 octobre
+            new Ami("amis\\veau", "le veau", "C'est le bébé de la vache ! Il boit du lait !"), // 4 octobre (en visite, en attendant « soigneuse »)
+            new Ami("amis\\taureau", "le taureau", "Il est très fort, avec ses deux grandes cornes !"), // 5 octobre (en visite, en attendant « sanglier »)
+            new Ami("cochon", "le cochon", "Il adore se rouler dans la boue ! Groin, groin !"), // 6 octobre (en visite, en attendant « marcassin »)
+            new Ami("renard", "le renard", "Il est roux et très malin !"), // 7 octobre
+            new Ami("mouton", "le mouton", "Il a une laine toute douce ! Bê, bê !"), // 8 octobre (en visite, en attendant « renardeau »)
+            new Ami("blaireau", "le blaireau", "Il est noir et blanc, et il sort la nuit !"), // 9 octobre
+            new Ami("amis\\raton-laveur", "le raton laveur", "Il a un masque sur les yeux, et il lave tout ce qu'il mange !"), // 10 octobre
+            new Ami("castor", "le castor", "Il construit des barrages avec ses grandes dents !"), // 11 octobre
+            new Ami("amis\\agneau", "l'agneau", "C'est le bébé du mouton ! Il gambade dans le pré !"), // 12 octobre (en visite, en attendant « loutre »)
+            new Ami("amis\\berger", "le berger", "Il garde les moutons dans la montagne !"), // 13 octobre (en visite, en attendant « lievre »)
             new Ami("chouette", "la chouette", "Elle voit dans le noir avec ses grands yeux ! Hou, hou !"), // 14 octobre
-            new Ami("dinosaure", "le dinosaure", "Il est très grand et il fait grrr... mais il est très gentil !"), // 15 octobre
-            new Ami("amis\\triceratops", "le tricératops", "C'est un dinosaure avec trois cornes !"), // 16 octobre
-            new Ami("amis\\diplodocus", "le diplodocus", "C'est un dinosaure géant, avec un très, très long cou !"), // 17 octobre
-            new Ami("amis\\volcan", "le volcan", "C'est une montagne qui crache du feu ! Boum !"), // 18 octobre
-            new Ami("amis\\peintre", "la peintre", "Elle peint de beaux tableaux avec plein de couleurs !"), // 19 octobre
-            new Ami("palette", "la palette", "Elle porte toutes les couleurs du peintre !"), // 20 octobre
-            new Ami("amis\\coucou", "le coucou", "Dans cette horloge, un petit oiseau sort pour chanter : coucou, coucou !"), // 21 octobre
-            new Ami("dragon-rouge", "le dragon rouge", "Il garde un trésor au fond de sa grotte !"), // 22 octobre
-            new Ami("chaudron", "le chaudron", "La sorcière y prépare sa soupe magique !"), // 23 octobre
+            new Ami("amis\\epouvantail", "l'épouvantail", "Il garde le jardin, les bras grands ouverts !"), // 15 octobre
+            new Ami("amis\\cheval", "le cheval", "Il galope dans le pré ! Tagada, tagada !"), // 16 octobre (en visite, en attendant « tyrannosaure »)
+            new Ami("amis\\triceratops", "le tricératops", "C'est un dinosaure avec trois cornes !"), // 17 octobre
+            new Ami("amis\\diplodocus", "le diplodocus", "C'est un dinosaure géant, avec un très, très long cou !"), // 18 octobre
+            new Ami("amis\\dindon", "le dindon", "Il ouvre sa queue en éventail, et il fait glouglou !"), // 19 octobre (en visite, en attendant « stegosaure »)
+            new Ami("canard-2", "le canard", "Il nage sur la mare ! Coin, coin !"), // 20 octobre (en visite, en attendant « pterodactyle »)
+            new Ami("canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 octobre (en visite, en attendant « velociraptor »)
+            new Ami("amis\\bibliothecaire", "le bibliothécaire", "Il range les livres, et il connaît plein d'histoires !"), // 22 octobre (en visite, en attendant « bebe-dinosaure »)
+            new Ami("amis\\araignee", "l'araignée", "Elle tisse une belle toile avec son fil !"), // 23 octobre
             new Ami("amis\\chauve-souris", "la chauve-souris", "Elle dort la tête en bas, et elle vole la nuit !"), // 24 octobre
-            new Ami("amis\\araignee", "l'araignée", "Elle tisse une belle toile avec son fil !"), // 25 octobre
-            new Ami("amis\\squelette", "le squelette", "Il danse, et ses os font clic, clac !"), // 26 octobre
-            new Ami("amis\\momie", "la momie", "Elle est tout enroulée dans ses bandelettes ! Hou, hou !"), // 27 octobre
-            new Ami("amis\\vampire", "le petit vampire", "Il a deux petites dents pointues, mais il est très gentil !"), // 28 octobre
-            new Ami("amis\\fantome", "le fantôme", "Hou, hou ! Il veut juste jouer à cache-cache !"), // 29 octobre
-            new Ami("sorciere", "la sorcière", "Elle vole sur son balai ! Hi, hi, hi !"), // 30 octobre
-            new Ami("citrouille", "la citrouille", "Elle est toute ronde et toute orange ! C'est Halloween !"), // 31 octobre
-            new Ami("planete-saturne", "Saturne", "C'est la planète qui porte de beaux anneaux !"), // 1er novembre
-            new Ami("planete-jupiter", "Jupiter", "C'est la plus grosse de toutes les planètes !"), // 2 novembre
-            new Ami("planete-mars", "Mars", "C'est la planète rouge !"), // 3 novembre
-            new Ami("amis\\extraterrestre", "l'extraterrestre", "Il vient d'une autre planète, très, très loin ! Bip, bip !"), // 4 novembre
-            new Ami("soucoupe", "la soucoupe volante", "Elle vole dans l'espace avec son petit pilote ! Bip, bip !"), // 5 novembre
-            new Ami("robot-2", "le petit robot", "Il lève les bras pour dire bonjour ! Bip, bip !"), // 6 novembre
-            new Ami("telescope", "le télescope", "Avec lui, on regarde les étoiles et les planètes !"), // 7 novembre
-            new Ami("amis\\judoka", "le judoka", "Il salue, puis il fait une belle roulade sur le tapis !"), // 8 novembre
-            new Ami("amis\\gymnaste", "la gymnaste", "Elle fait danser son ruban, et elle saute très haut !"), // 9 novembre
-            new Ami("amis\\basketteur", "le basketteur", "Il saute très haut pour mettre le ballon dans le panier !"), // 10 novembre
-            new Ami("figue", "la figue", "Elle est violette dehors, et toute rouge dedans !"), // 11 novembre
-            new Ami("amis\\coiffeuse", "la coiffeuse", "Elle coupe les cheveux avec ses ciseaux ! Clic, clic !"), // 12 novembre
-            new Ami("helicoptere", "l'hélicoptère", "Son hélice tourne très vite ! Flap, flap, flap !"), // 13 novembre
-            new Ami("taxi", "le taxi", "Il emmène les gens où ils veulent, dans la ville !"), // 14 novembre
-            new Ami("metro", "le tramway", "Il roule sur ses rails, au milieu de la ville ! Ding, ding !"), // 15 novembre
-            new Ami("moto", "la moto", "Elle roule très vite, sur ses deux roues ! Vroum !"), // 16 novembre
-            new Ami("voiture-de-course", "la voiture de course", "C'est la plus rapide ! Vrooom !"), // 17 novembre
-            new Ami("camion-benne", "le camion-benne", "Il transporte du sable, et il le verse : braoum !"), // 18 novembre
-            new Ami("bulldozer", "le bulldozer", "Il pousse la terre avec sa grande lame !"), // 19 novembre
-            new Ami("skateboard", "le skateboard", "On monte dessus, et ça roule tout seul !"), // 20 novembre
-            new Ami("amis\\mamie", "la mamie", "Elle fait de gros câlins, et elle raconte de belles histoires !"), // 21 novembre
-            new Ami("amis\\papi", "le papi", "Il connaît plein d'histoires, et il fait de gros câlins !"), // 22 novembre
-            new Ami("amis\\bebe", "le bébé", "Il fait areuh, areuh, et il dort beaucoup !"), // 23 novembre
-            new Ami("maison", "la maison", "On y est bien au chaud, tous ensemble !"), // 24 novembre
-            new Ami("brocoli", "le brocoli", "On dirait un petit arbre tout vert !"), // 25 novembre
-            new Ami("poivron", "le poivron", "Il est rouge, tout brillant, et il croque !"), // 26 novembre
-            new Ami("pomme-de-terre", "la pomme de terre", "Avec elle, on fait des frites et de la purée !"), // 27 novembre
-            new Ami("oignon", "l'oignon", "Attention, il fait pleurer quand on le coupe !"), // 28 novembre
-            new Ami("kiwi", "le kiwi", "Il est vert, avec des petits grains noirs !"), // 29 novembre
-            new Ami("orange", "l'orange", "Elle est pleine de jus et de vitamines !"), // 30 novembre
-            new Ami("lutin", "le lutin", "Il aide le Père Noël à fabriquer les jouets !"), // 1er décembre
-            new Ami("amis\\sapin", "le sapin de Noël", "Il brille, avec ses boules et sa belle étoile !"), // 2 décembre
-            new Ami("amis\\boule-de-noel", "la boule de Noël", "Elle brille dans le sapin !"), // 3 décembre
-            new Ami("amis\\sucre-d-orge", "le sucre d'orge", "C'est un bonbon de Noël, rouge et blanc !"), // 4 décembre
-            new Ami("cookie", "le cookie", "Il est plein de pépites de chocolat !"), // 5 décembre
-            new Ami("amis\\pain-d-epices", "le bonhomme de pain d'épices", "C'est un petit biscuit qui sent très bon ! Miam !"), // 6 décembre
+            new Ami("amis\\chat-noir", "le chat noir", "Il se promène la nuit, sans faire de bruit, avec ses yeux tout jaunes !"), // 25 octobre
+            new Ami("amis\\momie", "la momie", "Elle est tout enroulée dans ses bandelettes ! Hou, hou !"), // 26 octobre
+            new Ami("amis\\squelette", "le squelette", "Il danse, et ses os font clic, clac !"), // 27 octobre
+            new Ami("amis\\loup-garou", "le loup-garou", "Les soirs de pleine lune, il devient tout poilu ! Mais il est très gentil !"), // 28 octobre
+            new Ami("amis\\vampire", "le petit vampire", "Il a deux petites dents pointues, mais il est très gentil !"), // 29 octobre
+            new Ami("amis\\fantome", "le fantôme", "Hou, hou ! Il veut juste jouer à cache-cache !"), // 30 octobre
+            new Ami("sorciere", "la sorcière", "Elle vole sur son balai ! Hi, hi, hi ! C'est Halloween !"), // 31 octobre
+            new Ami("amis\\mamie", "la mamie", "Elle fait de gros câlins, et elle raconte de belles histoires !"), // 1er novembre
+            new Ami("amis\\papi", "le papi", "Il connaît plein d'histoires, et il fait de gros câlins !"), // 2 novembre
+            new Ami("amis\\bebe", "le bébé", "Il fait areuh, areuh, et il dort beaucoup !"), // 3 novembre
+            new Ami("amis\\pompier", "le pompier", "Il éteint le feu avec sa grande lance à eau ! Pin-pon, pin-pon !"), // 4 novembre (en visite, en attendant « nounou »)
+            new Ami("amis\\petit-poucet", "le Petit Poucet", "Il sème des petits cailloux blancs pour retrouver son chemin !"), // 5 novembre
+            new Ami("amis\\boucle-d-or", "Boucle d'or", "Elle a goûté la soupe des trois ours ! Miam, celle-ci est parfaite !"), // 6 novembre
+            new Ami("amis\\dentiste", "le dentiste", "Il regarde si tes dents sont bien propres ! Ouvre grand la bouche !"), // 7 novembre (en visite, en attendant « trois-petits-cochons »)
+            new Ami("amis\\docteure", "la docteure", "Elle écoute ton cœur, et elle te soigne quand tu es malade !"), // 8 novembre (en visite, en attendant « jack »)
+            new Ami("amis\\infirmier", "l'infirmier", "Il met un pansement sur les bobos, tout doucement !"), // 9 novembre (en visite, en attendant « geant »)
+            new Ami("amis\\troll", "le troll", "Il vit dans la montagne ! Il a un gros nez, et il adore les fleurs !"), // 10 novembre
+            new Ami("amis\\petite-souris", "la petite souris", "Quand une dent tombe, elle passe pendant la nuit, et elle laisse une petite pièce !"), // 11 novembre
+            new Ami("amis\\pantin", "le pantin", "C'est un petit bonhomme en bois, qui bouge les bras et les jambes !"), // 12 novembre
+            new Ami("amis\\judoka", "le judoka", "Il salue, puis il fait une belle roulade sur le tapis !"), // 13 novembre
+            new Ami("amis\\gymnaste", "la gymnaste", "Elle fait danser son ruban, et elle saute très haut !"), // 14 novembre
+            new Ami("amis\\basketteur", "le basketteur", "Il saute très haut pour mettre le ballon dans le panier !"), // 15 novembre
+            new Ami("amis\\chaton", "le chaton", "C'est le bébé du chat ! Il joue avec sa pelote de laine !"), // 16 novembre (en visite, en attendant « escrimeuse »)
+            new Ami("amis\\hamster", "le hamster", "Il cache des graines dans ses grosses joues !"), // 17 novembre (en visite, en attendant « cavaliere »)
+            new Ami("panda", "le panda", "Il mange du bambou toute la journée !"), // 18 novembre
+            new Ami("abeille-2", "l'abeille", "Elle butine les fleurs, et elle fabrique du bon miel !"), // 19 novembre (en visite, en attendant « panda-roux »)
+            new Ami("koala", "le koala", "Il dort dans les arbres, bien accroché !"), // 20 novembre
+            new Ami("kangourou", "le kangourou", "Il saute très haut, avec son bébé dans sa poche !"), // 21 novembre
+            new Ami("tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 22 novembre (en visite, en attendant « quokka »)
+            new Ami("amis\\perruche", "la perruche", "Elle est verte et jaune, et elle bavarde toute la journée !"), // 23 novembre (en visite, en attendant « ornithorynque »)
+            new Ami("amis\\canari", "le canari", "Il est tout jaune, et il chante très bien !"), // 24 novembre (en visite, en attendant « oiseau-kiwi »)
+            new Ami("amis\\paresseux", "le paresseux", "Il fait tout très, très lentement... et il dort beaucoup !"), // 25 novembre
+            new Ami("amis\\toucan", "le toucan", "Il a un très gros bec de toutes les couleurs !"), // 26 novembre
+            new Ami("amis\\cameleon", "le caméléon", "Il change de couleur, et il attrape les mouches avec sa langue !"), // 27 novembre
+            new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 28 novembre
+            new Ami("amis\\patissiere", "la pâtissière", "Elle prépare de bons gâteaux ! Miam !"), // 29 novembre (en visite, en attendant « panthere »)
+            new Ami("lion", "le lion", "C'est le roi des animaux ! Il rugit très fort !"), // 30 novembre (en visite, en attendant « orang-outan »)
+            new Ami("amis\\rouge-gorge", "le rouge-gorge", "Avec son ventre tout rouge, il chante même en hiver ! Tsip, tsip !"), // 1er décembre
+            new Ami("girafe", "la girafe", "Elle a un cou très, très long, pour manger les feuilles tout en haut !"), // 2 décembre (en visite, en attendant « mulot »)
+            new Ami("elephant", "l'éléphant", "Il arrose tout le monde avec sa trompe ! Pschitt !"), // 3 décembre (en visite, en attendant « basketteuse-en-fauteuil »)
+            new Ami("amis\\chien-guide", "le chien guide", "Il guide les personnes qui ne voient pas, et il les aide à traverser !"), // 4 décembre
+            new Ami("amis\\pain-d-epices", "le bonhomme de pain d'épices", "C'est un petit biscuit qui sent très bon ! Miam !"), // 5 décembre
+            new Ami("amis\\saint-nicolas", "saint Nicolas", "Aujourd'hui, il apporte des friandises aux enfants sages ! Vive saint Nicolas !"), // 6 décembre
             new Ami("amis\\casse-noisette", "le casse-noisette", "C'est un petit soldat en bois ! Il casse les noisettes : crac !"), // 7 décembre
-            new Ami("etoile", "l'étoile", "Elle brille dans la nuit !"), // 8 décembre
-            new Ami("renne", "le renne", "Il tire le traîneau du Père Noël !"), // 9 décembre
-            new Ami("amis\\chaussette-de-noel", "la chaussette de Noël", "Elle est pleine de petites surprises !"), // 10 décembre
-            new Ami("amis\\rouge-gorge", "le rouge-gorge", "Avec son ventre tout rouge, il chante même en hiver ! Tsip, tsip !"), // 11 décembre
-            new Ami("amis\\lettre-au-pere-noel", "la lettre au Père Noël", "Dedans, il y a la liste des cadeaux ! Vite, à la poste !"), // 12 décembre
-            new Ami("amis\\couronne-de-noel", "la couronne de Noël", "On l'accroche sur la porte, pour dire : bienvenue !"), // 13 décembre
-            new Ami("amis\\mere-noel", "la Mère Noël", "Elle prépare de bons biscuits pour le Père Noël et pour les lutins !"), // 14 décembre
-            new Ami("poupee", "la poupée", "Elle adore qu'on la coiffe et qu'on lui fasse des câlins !"), // 15 décembre
-            new Ami("ours-peluche", "l'ours en peluche", "C'est le doudou des gros câlins !"), // 16 décembre
-            new Ami("cheval-a-bascule", "le cheval à bascule", "Il se balance : hue, dada !"), // 17 décembre
-            new Ami("toupie", "la toupie", "Elle tourne, elle tourne, très vite !"), // 18 décembre
-            new Ami("yoyo", "le yoyo", "Il descend, il remonte, il descend, il remonte !"), // 19 décembre
-            new Ami("amis\\poupee-russe", "la poupée russe", "Elle cache une poupée plus petite dans son ventre... et encore une autre !"), // 20 décembre
-            new Ami("flocon", "le flocon de neige", "Il tombe du ciel tout doucement, quand il fait très froid ! C'est l'hiver !"), // 21 décembre
-            new Ami("amis\\tirelire", "la tirelire", "On glisse des pièces dans son dos ! Gling !"), // 22 décembre
-            new Ami("amis\\buche-de-noel", "la bûche de Noël", "C'est le bon gâteau du repas de Noël ! Miam !"), // 23 décembre
-            new Ami("amis\\traineau", "le traîneau", "Cette nuit, il emporte le Père Noël et tous les cadeaux !"), // 24 décembre
+            new Ami("baleine", "la baleine", "C'est le plus gros animal du monde ! Elle chante sous l'eau !"), // 8 décembre (en visite, en attendant « ange »)
+            new Ami("ours", "l'ours", "Il adore le miel, et il dort tout l'hiver !"), // 9 décembre
+            new Ami("amis\\rhinoceros", "le rhinocéros", "Il a une grande corne sur le nez !"), // 10 décembre (en visite, en attendant « ourson »)
+            new Ami("hippopotame", "l'hippopotame", "Il adore se baigner toute la journée !"), // 11 décembre (en visite, en attendant « bucheron »)
+            new Ami("crocodile", "le crocodile", "Il a plein de dents, et il sourit dans l'eau !"), // 12 décembre (en visite, en attendant « gardien-de-phare »)
+            new Ami("poisson", "le poisson rouge", "Il fait des bulles ! Blup, blup !"), // 13 décembre (en visite, en attendant « furet »)
+            new Ami("fee-bleue", "la fée bleue", "Elle vole avec ses petites ailes, et elle sème des étoiles !"), // 14 décembre
+            new Ami("amis\\pegase", "Pégase", "C'est un cheval qui a des ailes ! Il galope dans le ciel, parmi les étoiles !"), // 15 décembre
+            new Ami("amis\\phenix", "le phénix", "C'est l'oiseau de feu ! Ses plumes brillent comme des flammes !"), // 16 décembre
+            new Ami("dragon-rouge", "le dragon rouge", "Il garde un trésor au fond de sa grotte !"), // 17 décembre
+            new Ami("crapaud", "le prince grenouille", "Il porte une petite couronne ! Coâ, coâ !"), // 18 décembre
+            new Ami("amis\\gorille", "le gorille", "Il est très fort, et il adore les bananes !"), // 19 décembre (en visite, en attendant « elfe »)
+            new Ami("amis\\teckel", "le teckel", "Il a un corps très long et des pattes toutes courtes ! Quel drôle de chien !"), // 20 décembre
+            new Ami("amis\\bonhomme-de-neige", "le bonhomme de neige", "Il a une carotte à la place du nez, et il adore le froid ! C'est l'hiver !"), // 21 décembre
+            new Ami("amis\\mere-noel", "la Mère Noël", "Elle prépare de bons biscuits pour le Père Noël et pour les lutins !"), // 22 décembre
+            new Ami("lutin", "le lutin", "Il aide le Père Noël à fabriquer les jouets !"), // 23 décembre
+            new Ami("renne", "le renne", "Ce soir, il tire le traîneau du Père Noël dans le ciel !"), // 24 décembre
             new Ami("amis\\pere-noel", "le Père Noël", "Ho, ho, ho ! Il a apporté des cadeaux à tous les enfants ! Joyeux Noël !"), // 25 décembre
-            new Ami("cadeau", "le cadeau", "Qu'est-ce qui se cachait dedans ? Surprise !"), // 26 décembre
-            new Ami("amis\\manege", "le manège", "Il tourne, il tourne, avec son petit cheval !"), // 27 décembre
-            new Ami("puzzle", "le puzzle", "On assemble les pièces pour faire une image !"), // 28 décembre
-            new Ami("cubes", "les cubes", "On les empile pour faire une grande tour !"), // 29 décembre
-            new Ami("tambourin", "le tambourin", "On le secoue pour faire la fête : gling, gling !"), // 30 décembre
-            new Ami("ballon", "le ballon", "C'est la fête ! Demain, une nouvelle année commence !"), // 31 décembre
+            new Ami("amis\\chanteuse", "la chanteuse", "Elle chante dans son micro ! La, la, la !"), // 26 décembre (en visite, en attendant « capybara »)
+            new Ami("amis\\capitaine", "la capitaine", "C'est elle qui commande le grand bateau ! Larguez les amarres !"), // 27 décembre (en visite, en attendant « axolotl »)
+            new Ami("amis\\chef-d-orchestre", "le chef d'orchestre", "Avec sa baguette, il fait jouer tous les musiciens ensemble !"), // 28 décembre (en visite, en attendant « pangolin »)
+            new Ami("singe", "le singe", "Il fait des galipettes dans les arbres !"), // 29 décembre (en visite, en attendant « tatou »)
+            new Ami("zebre", "le zèbre", "Il a des rayures noires et blanches, comme un pyjama !"), // 30 décembre (en visite, en attendant « lemurien »)
+            new Ami("amis\\boulanger", "le boulanger", "Il se lève très tôt pour faire du bon pain tout chaud !"), // 31 décembre (en visite, en attendant « dj »)
         };
 
         /// <summary>Ceux de Pâques, dont la date change chaque année : le dimanche, puis le lundi.</summary>
         private static readonly Ami DePaques = new Ami("amis\\lapin-de-paques", "le lapin de Pâques", "Il cache des œufs en chocolat dans le jardin ! Joyeuses Pâques !");
-        private static readonly Ami DuLundiDePaques = new Ami("amis\\oeuf-de-paques", "l'œuf de Pâques", "Il est en chocolat, et il se cache dans le jardin ! Cherche bien !");
+        private static readonly Ami DuLundiDePaques = new Ami("amis\\poussin-de-paques", "le poussin de Pâques", "Toc, toc ! Il sort de son œuf tout décoré ! Joyeuses Pâques !");
 
         /// <summary>L'ami de ce jour-là (le même toute la journée, un autre le lendemain, le même l'année suivante).</summary>
         public static Ami DuJour(DateTime d)

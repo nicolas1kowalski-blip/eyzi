@@ -828,4 +828,16 @@ ami('traineau', () => path('M128,184 C104,120 150,74 200,80 C252,74 290,124 268,
   + tuyau('M52,340 H296 C340,340 358,308 346,280', 8, '#FFD23F') + tuyau('M118,290 V340 M262,290 V340', 6, '#FFD23F')
   + forme('M56,198 C56,150 102,146 122,178 L258,178 C294,178 308,146 338,130 C352,182 340,264 300,290 L102,290 C72,290 56,252 56,198 Z', '#E0483E', ligne('M50,272 H350', 14, '#FFD23F') + ligne('M70,190 q20,-18 40,0', 6, '#FFD23F'))
   + reflet('M76,214 v30', 8, .4) + visage(198, 226, { ecart: 32, r: 11 }));
+// ───────────────────────── LA RÉSERVE ─────────────────────────
+// L'ami du jour est toujours un ÊTRE VIVANT : un animal, une personne, un personnage. Les objets dessinés plus haut (la
+// galette, le sapin, la toupie…) ne sont donc plus des amis du jour ; leurs dessins restent ici, en réserve, pour un autre usage.
+const OBJETS = ['galette-des-rois', 'crepe', 'oeuf-de-paques', 'poisson-d-avril', 'muguet', 'feu-d-artifice', 'sapin', 'boule-de-noel', 'sucre-d-orge', 'bougie',
+  'chapeau-de-fete', 'chataigne', 'pomme-de-pin', 'nid', 'ruche', 'trefle', 'croissant', 'pot-de-miel', 'chocolat-chaud', 'sucette', 'manege', 'tente', 'igloo', 'moulin',
+  'bateau-pirate', 'volcan', 'ile', 'arrosoir', 'tulipe', 'marguerite', 'goutte-d-eau', 'bonbon', 'tirelire', 'poupee-russe', 'lampion', 'boite-aux-lettres',
+  'feuille-d-automne', 'chaussette-de-noel', 'valise', 'nichoir', 'coucou', 'buche-de-noel', 'couronne-de-noel', 'lettre-au-pere-noel', 'traineau'];
+const RESERVE = {};
+for (const c of OBJETS) { if (!D[c]) throw new Error('objet inconnu : ' + c); RESERVE[c] = D[c]; delete D[c]; }
+// (non énumérables : Object.keys(D) ne donne que les amis)
+Object.defineProperty(D, 'reserve', { value: RESERVE });
+Object.defineProperty(D, 'outils', { value: { CH, OB, lunettes, moustache, barbe, cape, masque, CORPS_BETE, bete, pm, nez, tuyau, oeil, joue, OEUF, oiseau, reflet } });
 module.exports = D;
