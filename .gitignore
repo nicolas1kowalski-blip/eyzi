@@ -15,3 +15,6 @@ desktop/humeurs/apercu/
 # Le jet d'eau : aperçus des décors
 desktop/jetdeau/apercu/
 __pycache__/
+
+# Amis du jour : les lots en cours de dessin (ils passent dans desktop/amis/lots/ une fois relus)
+desktop/amis/brouillons/
