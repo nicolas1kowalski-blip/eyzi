@@ -350,6 +350,18 @@ const AMIS = {
   "fromagere": ["la fromagère", "Elle vend plein de bons fromages, des petits et des gros !"],
   "pizzaiolo": ["le pizzaïolo", "Il fait tourner la pâte en l'air, et il prépare de bonnes pizzas !"],
   "serveur": ["le serveur", "Il apporte les plats et les boissons sur son plateau, sans rien renverser !"],
+  // ── La savane et la jungle ──
+  "lionne": ["la lionne", "C'est la maman des lionceaux ! Elle veille sur toute sa famille !"],
+  "lionceau": ["le lionceau", "C'est le bébé du lion ! Il adore jouer et faire des cabrioles !"],
+  "elephanteau": ["l'éléphanteau", "C'est le bébé de l'éléphant ! Il suit sa maman partout !"],
+  "guepard": ["le guépard", "C'est l'animal le plus rapide du monde ! Il court comme le vent !"],
+  "gazelle": ["la gazelle", "Elle est fine et légère, et elle fait de grands bonds dans la savane !"],
+  "suricate": ["le suricate", "Il se tient debout, tout droit, pour surveiller les alentours !"],
+  "phacochere": ["le phacochère", "Il a deux grandes défenses, et il court la queue en l'air !"],
+  "chimpanze": ["le chimpanzé", "Il est très malin, et il adore les bananes ! Hou, hou, ha, ha !"],
+  "fennec": ["le fennec", "C'est le petit renard du désert, avec d'immenses oreilles !"],
+  "panthere": ["la panthère noire", "Elle est toute noire, et elle se déplace sans un bruit dans la jungle !"],
+  "orang-outan": ["l'orang-outan", "Il a de longs poils roux, et de très longs bras pour se balancer dans les arbres !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chameau chouette cochon crabe crocodile dinosaure ecureuil elephant etoile-de-mer faon girafe hippopotame kangourou koala lapin-2 lion meduse mouette oiseau-bleu ours panda perroquet poisson poisson-2 renard singe tigre vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";

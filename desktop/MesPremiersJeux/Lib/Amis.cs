@@ -180,23 +180,23 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\chocolatier", "le chocolatier", "Il fabrique des chocolats de toutes les formes ! Miam !"), // 30 mai
             new Ami("amis\\cuisiniere", "la cuisinière", "Elle prépare de bons petits plats dans sa grande casserole !"), // 31 mai
             new Ami("lion", "le lion", "C'est le roi des animaux ! Il rugit très fort !"), // 1er juin
-            new Ami("amis\\mulot", "le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"), // 2 juin (en visite, en attendant « lionne »)
-            new Ami("amis\\basketteuse-en-fauteuil", "la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"), // 3 juin (en visite, en attendant « lionceau »)
+            new Ami("amis\\lionne", "la lionne", "C'est la maman des lionceaux ! Elle veille sur toute sa famille !"), // 2 juin
+            new Ami("amis\\lionceau", "le lionceau", "C'est le bébé du lion ! Il adore jouer et faire des cabrioles !"), // 3 juin
             new Ami("girafe", "la girafe", "Elle a un cou très, très long, pour manger les feuilles tout en haut !"), // 4 juin
             new Ami("elephant", "l'éléphant", "Il arrose tout le monde avec sa trompe ! Pschitt !"), // 5 juin
-            new Ami("amis\\chien-guide", "le chien guide", "Il guide les personnes qui ne voient pas, et il les aide à traverser !"), // 6 juin (en visite, en attendant « elephanteau »)
+            new Ami("amis\\elephanteau", "l'éléphanteau", "C'est le bébé de l'éléphant ! Il suit sa maman partout !"), // 6 juin
             new Ami("zebre", "le zèbre", "Il a des rayures noires et blanches, comme un pyjama !"), // 7 juin
             new Ami("baleine", "la baleine", "C'est le plus gros animal du monde ! Elle chante sous l'eau !"), // 8 juin
             new Ami("hippopotame", "l'hippopotame", "Il adore se baigner toute la journée !"), // 9 juin
             new Ami("amis\\rhinoceros", "le rhinocéros", "Il a une grande corne sur le nez !"), // 10 juin
-            new Ami("amis\\bucheron", "le bûcheron", "Il coupe le bois dans la forêt, pour faire du feu dans la cheminée !"), // 11 juin (en visite, en attendant « guepard »)
-            new Ami("amis\\gardien-de-phare", "le gardien de phare", "Il allume la lumière du phare, pour guider les bateaux dans la nuit !"), // 12 juin (en visite, en attendant « gazelle »)
-            new Ami("amis\\furet", "le furet", "Il est long et tout fin, et il se faufile partout !"), // 13 juin (en visite, en attendant « suricate »)
-            new Ami("fee-bleue", "la fée bleue", "Elle vole avec ses petites ailes, et elle sème des étoiles !"), // 14 juin (en visite, en attendant « phacochere »)
+            new Ami("amis\\guepard", "le guépard", "C'est l'animal le plus rapide du monde ! Il court comme le vent !"), // 11 juin
+            new Ami("amis\\gazelle", "la gazelle", "Elle est fine et légère, et elle fait de grands bonds dans la savane !"), // 12 juin
+            new Ami("amis\\suricate", "le suricate", "Il se tient debout, tout droit, pour surveiller les alentours !"), // 13 juin
+            new Ami("amis\\phacochere", "le phacochère", "Il a deux grandes défenses, et il court la queue en l'air !"), // 14 juin
             new Ami("crocodile", "le crocodile", "Il a plein de dents, et il sourit dans l'eau !"), // 15 juin
             new Ami("amis\\phenix", "le phénix", "C'est l'oiseau de feu ! Ses plumes brillent comme des flammes !"), // 16 juin (en visite, en attendant « autruche »)
             new Ami("singe", "le singe", "Il fait des galipettes dans les arbres !"), // 17 juin
-            new Ami("amis\\crapaud", "le prince grenouille", "Il porte une petite couronne ! Coâ, coâ !"), // 18 juin (en visite, en attendant « chimpanze »)
+            new Ami("amis\\chimpanze", "le chimpanzé", "Il est très malin, et il adore les bananes ! Hou, hou, ha, ha !"), // 18 juin
             new Ami("amis\\gorille", "le gorille", "Il est très fort, et il adore les bananes !"), // 19 juin
             new Ami("amis\\chef-d-orchestre", "le chef d'orchestre", "Avec sa baguette, il fait jouer tous les musiciens ensemble !"), // 20 juin
             new Ami("amis\\guitariste", "le guitariste", "Gling, gling ! Sa guitare joue une jolie chanson ! C'est la fête de la musique !"), // 21 juin
@@ -264,7 +264,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\exploratrice", "l'exploratrice", "Elle part à l'aventure, tout au bout du monde !"), // 22 août
             new Ami("licorne-foret", "la licorne", "Elle a une corne magique et une crinière arc-en-ciel !"), // 23 août (en visite, en attendant « dromadaire »)
             new Ami("chameau", "le chameau", "Il traverse le désert sans avoir soif !"), // 24 août
-            new Ami("amis\\cendrillon", "Cendrillon", "Elle va au bal avec sa belle robe et sa pantoufle de verre !"), // 25 août (en visite, en attendant « fennec »)
+            new Ami("amis\\fennec", "le fennec", "C'est le petit renard du désert, avec d'immenses oreilles !"), // 25 août
             new Ami("amis\\cow-boy", "le cow-boy", "Il galope avec son grand chapeau ! Au galop !"), // 26 août
             new Ami("amis\\lama", "le lama", "Il a un long cou et une laine toute douce !"), // 27 août
             new Ami("amis\\flamant-rose", "le flamant rose", "Il dort debout, sur une seule patte !"), // 28 août
@@ -360,8 +360,8 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\toucan", "le toucan", "Il a un très gros bec de toutes les couleurs !"), // 26 novembre
             new Ami("amis\\cameleon", "le caméléon", "Il change de couleur, et il attrape les mouches avec sa langue !"), // 27 novembre
             new Ami("amis\\serpent", "le serpent", "Il rampe sans faire de bruit, en zigzag !"), // 28 novembre
-            new Ami("amis\\chocolatier", "le chocolatier", "Il fabrique des chocolats de toutes les formes ! Miam !"), // 29 novembre (en visite, en attendant « panthere »)
-            new Ami("amis\\cuisiniere", "la cuisinière", "Elle prépare de bons petits plats dans sa grande casserole !"), // 30 novembre (en visite, en attendant « orang-outan »)
+            new Ami("amis\\panthere", "la panthère noire", "Elle est toute noire, et elle se déplace sans un bruit dans la jungle !"), // 29 novembre
+            new Ami("amis\\orang-outan", "l'orang-outan", "Il a de longs poils roux, et de très longs bras pour se balancer dans les arbres !"), // 30 novembre
             new Ami("amis\\rouge-gorge", "le rouge-gorge", "Avec son ventre tout rouge, il chante même en hiver ! Tsip, tsip !"), // 1er décembre
             new Ami("amis\\mulot", "le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"), // 2 décembre
             new Ami("amis\\basketteuse-en-fauteuil", "la basketteuse en fauteuil", "Elle roule très vite dans son fauteuil, et elle marque un panier ! Championne !"), // 3 décembre
