@@ -364,7 +364,7 @@ const AMIS = {
   "orang-outan": ["l'orang-outan", "Il a de longs poils roux, et de très longs bras pour se balancer dans les arbres !"],
 };
 
-const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chameau chouette cochon crabe crocodile dinosaure ecureuil elephant etoile-de-mer faon girafe hippopotame kangourou koala lapin-2 lion meduse mouette oiseau-bleu ours panda perroquet poisson poisson-2 renard singe tigre vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
+const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chouette cochon crabe dinosaure ecureuil etoile-de-mer faon lapin-2 meduse mouette oiseau-bleu ours poisson poisson-2 renard vache fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
 const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne";
 
