@@ -1,4 +1,4 @@
-// Fabrique les images des amis du jour dessinés ici : ../MesPremiersJeux/Images/amis/<clé>.png (440 × 440, fond transparent,
+// Fabrique les images des amis du jour dessinés ici : ../MesPremiersJeux/Images/amis/<clé>.png (640 × 640, fond transparent,
 // chaque ami cadré au plus près pour remplir son image).
 //   node fabrique-amis.js                 tout fabriquer (puis alléger avec pngquant s'il est installé)
 //   node fabrique-amis.js pompier pirate  seulement ceux-là
@@ -8,7 +8,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ICI = __dirname, SORTIE = path.join(ICI, '..', 'MesPremiersJeux', 'Images', 'amis');
 let AMIS = null;      // choisi plus bas : tous les amis (dessins.js et les lots), ou un seul lot, ou la réserve
-const TAILLE = 440;
+const TAILLE = 640;      // sur l'accueil, l'ami est grand (356 unités, soit 534 points à 150 % et plus de 700 à 200 %)
 // L'autocollant : un fin contour blanc tout autour, comme les autres images de l'application.
 const svg = (dedans, t = TAILLE, vue = '-20 -20 440 440') => `<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="${vue}"><defs>
 <filter id="a" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="f"/><feComponentTransfer in="f" result="g"><feFuncA type="linear" slope="16" intercept="-1.2"/></feComponentTransfer>
