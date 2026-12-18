@@ -375,11 +375,27 @@ const AMIS = {
   "quokka": ["le quokka", "On dirait qu'il sourit tout le temps ! C'est l'animal le plus joyeux !"],
   "ornithorynque": ["l'ornithorynque", "Quel drôle d'animal ! Il a un bec de canard et une queue de castor !"],
   "oiseau-kiwi": ["le kiwi", "C'est un oiseau tout rond, qui ne vole pas ! Il a un très long bec !"],
+  // ── Le soin, l'école et la ville ──
+  "informaticienne": ["l'informaticienne", "Elle écrit des programmes sur son ordinateur ! Clic, clic !"],
+  "archeologue": ["l'archéologue", "Il cherche des trésors très anciens, cachés sous la terre !"],
+  "libraire": ["le libraire", "Dans sa boutique, il y a des livres pour tout le monde !"],
+  "ambulancier": ["l'ambulancier", "Il conduit l'ambulance, et il emmène vite les malades à l'hôpital !"],
+  "pharmacienne": ["la pharmacienne", "Elle donne les médicaments qui aident à guérir !"],
+  "opticien": ["l'opticien", "Il fabrique des lunettes, pour bien voir de près et de loin !"],
+  "kine": ["le kiné", "Il aide le corps à bien bouger, avec des exercices et des massages !"],
+  "orthophoniste": ["l'orthophoniste", "Elle aide à bien parler, et à se faire comprendre !"],
+  "astronome": ["l'astronome", "Avec sa grande lunette, elle observe les étoiles et les planètes !"],
+  "ecoliere": ["l'écolière", "Avec son cartable sur le dos, elle est prête pour l'école ! C'est la rentrée !"],
+  "ecolier": ["l'écolier", "Il lève le doigt bien haut : il connaît la réponse !"],
+  "conductrice-de-bus": ["la conductrice de bus", "Elle conduit le bus, et elle emmène tout le monde ! En voiture !"],
+  "livreur": ["le livreur", "Ding, dong ! Il apporte les colis jusqu'à la porte !"],
+  "journaliste": ["le journaliste", "Avec son micro, il pose des questions, et il raconte les nouvelles !"],
+  "nounou": ["la nounou", "Elle s'occupe des tout-petits, avec beaucoup de tendresse !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chouette cochon crabe dinosaure ecureuil etoile-de-mer faon lapin-2 meduse mouette oiseau-bleu ours poisson poisson-2 renard vache fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
-const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne";
+const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne ecoliere";
 
 const CALENDRIER = {
   1: "coq horloger pingouin bebe-manchot reine roi ours-polaire renard-polaire harfang phoque morse beluga orque narval skieur patineuse hockeyeur husky saint-bernard yeti hermine lynx loup louveteau elan bison yack mammouth hibou marchand-de-sable loir",
