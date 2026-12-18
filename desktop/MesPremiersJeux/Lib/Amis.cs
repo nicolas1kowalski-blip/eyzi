@@ -102,7 +102,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\pharaon", "le pharaon", "C'était le roi de l'Égypte, il y a très, très longtemps !"), // 13 mars
             new Ami("amis\\taupe", "la taupe", "Elle creuse de longs tunnels sous la terre !"), // 14 mars
             new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 15 mars (en visite, en attendant « ver-de-terre »)
-            new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 16 mars
+            new Ami("amis\\escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 16 mars
             new Ami("amis\\farfadet", "le farfadet", "Ce petit lutin d'Irlande porte bonheur, avec son trèfle à quatre feuilles !"), // 17 mars
             new Ami("amis\\jardinier", "le jardinier", "Il plante des graines, et il arrose les fleurs !"), // 18 mars
             new Ami("amis\\coucou", "le coucou", "Il chante son nom dans la forêt ! Coucou, coucou !"), // 19 mars
@@ -113,32 +113,32 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\pie", "la pie", "Elle est noire et blanche, et elle adore tout ce qui brille !"), // 24 mars
             new Ami("amis\\pic-vert", "le pic vert", "Toc, toc, toc ! Il tape sur le tronc de l'arbre avec son bec !"), // 25 mars
             new Ami("amis\\cigogne", "la cigogne", "Elle fait son nid tout en haut des toits !"), // 26 mars
-            new Ami("herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 27 mars
-            new Ami("coccinelle", "la coccinelle", "Elle a des petits points noirs sur le dos !"), // 28 mars
-            new Ami("chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 29 mars
-            new Ami("papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 30 mars
+            new Ami("amis\\herisson", "le hérisson", "Il se roule en boule, tout piquant !"), // 27 mars
+            new Ami("amis\\coccinelle", "la coccinelle", "Elle a des petits points noirs sur le dos !"), // 28 mars
+            new Ami("amis\\chenille", "la chenille", "Un jour, elle deviendra un beau papillon !"), // 29 mars
+            new Ami("amis\\papillon", "le papillon", "Il vole de fleur en fleur, tout léger !"), // 30 mars
             new Ami("amis\\rugbyman", "le rugbyman", "Il court très vite, le ballon ovale sous le bras ! Essai !"), // 31 mars (en visite, en attendant « bourdon »)
             new Ami("cerf", "le cerf", "Il porte de grands bois sur la tête !"), // 1er avril (en visite, en attendant « poisson-clown »)
             new Ami("amis\\biche", "la biche", "C'est la maman du faon ! Elle est très douce !"), // 2 avril (en visite, en attendant « libraire »)
-            new Ami("poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 3 avril
-            new Ami("poussin", "le poussin", "Il est tout jaune et tout doux ! Piou, piou !"), // 4 avril
+            new Ami("amis\\poule", "la poule", "Elle pond des œufs ! Cot, cot, cot !"), // 3 avril
+            new Ami("amis\\poussin", "le poussin", "Il est tout jaune et tout doux ! Piou, piou !"), // 4 avril
             new Ami("amis\\petite-poule-rousse", "la petite poule rousse", "Elle sème le blé, et elle fait son pain toute seule !"), // 5 avril
             new Ami("amis\\fermiere", "la fermière", "Elle s'occupe de tous les animaux de la ferme !"), // 6 avril
             new Ami("vache", "la vache", "Elle donne du lait ! Meuh !"), // 7 avril
             new Ami("amis\\veau", "le veau", "C'est le bébé de la vache ! Il boit du lait !"), // 8 avril
             new Ami("amis\\taureau", "le taureau", "Il est très fort, avec ses deux grandes cornes !"), // 9 avril
             new Ami("cochon", "le cochon", "Il adore se rouler dans la boue ! Groin, groin !"), // 10 avril
-            new Ami("mouton", "le mouton", "Il a une laine toute douce ! Bê, bê !"), // 11 avril
+            new Ami("amis\\mouton", "le mouton", "Il a une laine toute douce ! Bê, bê !"), // 11 avril
             new Ami("amis\\agneau", "l'agneau", "C'est le bébé du mouton ! Il gambade dans le pré !"), // 12 avril
             new Ami("amis\\berger", "le berger", "Il garde les moutons dans la montagne !"), // 13 avril
-            new Ami("chevre", "la chèvre", "Elle grimpe partout, même sur les rochers !"), // 14 avril
+            new Ami("amis\\chevre", "la chèvre", "Elle grimpe partout, même sur les rochers !"), // 14 avril
             new Ami("ane", "l'âne", "Il a de grandes oreilles, et il fait hi-han !"), // 15 avril
             new Ami("amis\\cheval", "le cheval", "Il galope dans le pré ! Tagada, tagada !"), // 16 avril
             new Ami("amis\\poney", "le poney", "C'est un petit cheval, avec une grosse frange ! Il adore les pommes !"), // 17 avril
             new Ami("amis\\oie", "l'oie", "Elle est toute blanche, avec un long cou, et elle garde la ferme !"), // 18 avril
             new Ami("amis\\dindon", "le dindon", "Il ouvre sa queue en éventail, et il fait glouglou !"), // 19 avril
             new Ami("canard-2", "le canard", "Il nage sur la mare ! Coin, coin !"), // 20 avril
-            new Ami("canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 avril
+            new Ami("amis\\canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 avril
             new Ami("amis\\garde-forestiere", "la garde forestière", "Elle protège la forêt et tous les animaux qui y vivent !"), // 22 avril
             new Ami("amis\\bibliothecaire", "le bibliothécaire", "Il range les livres, et il connaît plein d'histoires !"), // 23 avril
             new Ami("amis\\vilain-petit-canard", "le vilain petit canard", "Il est tout gris et tout ébouriffé... Un jour, il deviendra un beau cygne !"), // 24 avril
@@ -161,19 +161,19 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\troll", "le troll", "Il vit dans la montagne ! Il a un gros nez, et il adore les fleurs !"), // 11 mai (en visite, en attendant « orthophoniste »)
             new Ami("amis\\infirmier", "l'infirmier", "Il met un pansement sur les bobos, tout doucement !"), // 12 mai
             new Ami("amis\\veterinaire", "la vétérinaire", "Elle soigne les animaux, avec beaucoup de douceur !"), // 13 mai
-            new Ami("chien", "le chien", "Il remue la queue quand il est content ! Ouaf !"), // 14 mai
+            new Ami("amis\\chien", "le chien", "Il remue la queue quand il est content ! Ouaf !"), // 14 mai
             new Ami("amis\\chiot", "le chiot", "C'est le bébé du chien ! Il adore jouer, et ronger son os !"), // 15 mai
-            new Ami("chat", "le chat", "Il ronronne quand on le caresse ! Miaou !"), // 16 mai
+            new Ami("amis\\chat", "le chat", "Il ronronne quand on le caresse ! Miaou !"), // 16 mai
             new Ami("amis\\chaton", "le chaton", "C'est le bébé du chat ! Il joue avec sa pelote de laine !"), // 17 mai
             new Ami("amis\\hamster", "le hamster", "Il cache des graines dans ses grosses joues !"), // 18 mai
             new Ami("amis\\cochon-d-inde", "le cochon d'Inde", "Il grignote de la salade, et il pousse de petits cris tout doux !"), // 19 mai
             new Ami("abeille-2", "l'abeille", "Elle butine les fleurs, et elle fabrique du bon miel !"), // 20 mai
             new Ami("amis\\apicultrice", "l'apicultrice", "Elle s'occupe des abeilles et elle récolte le miel !"), // 21 mai
-            new Ami("lapin", "le lapin", "Il a de grandes oreilles, et il adore les carottes !"), // 22 mai
-            new Ami("tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 23 mai
+            new Ami("amis\\lapin", "le lapin", "Il a de grandes oreilles, et il adore les carottes !"), // 22 mai
+            new Ami("amis\\tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 23 mai
             new Ami("amis\\perruche", "la perruche", "Elle est verte et jaune, et elle bavarde toute la journée !"), // 24 mai
             new Ami("amis\\canari", "le canari", "Il est tout jaune, et il chante très bien !"), // 25 mai
-            new Ami("souris", "la souris", "Elle est toute petite, et elle adore le fromage !"), // 26 mai
+            new Ami("amis\\souris", "la souris", "Elle est toute petite, et elle adore le fromage !"), // 26 mai
             new Ami("amis\\boulanger", "le boulanger", "Il se lève très tôt pour faire du bon pain tout chaud !"), // 27 mai
             new Ami("amis\\patissiere", "la pâtissière", "Elle prépare de bons gâteaux ! Miam !"), // 28 mai
             new Ami("amis\\joueuse-de-tennis", "la joueuse de tennis", "Avec sa raquette, elle renvoie la balle très fort ! Jeu, set et match !"), // 29 mai
@@ -285,7 +285,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\electricienne", "l'électricienne", "Elle répare les fils, et hop, la lumière s'allume !"), // 12 septembre
             new Ami("amis\\mecanicienne", "la mécanicienne", "Elle répare les voitures avec ses outils !"), // 13 septembre
             new Ami("amis\\conducteur-de-train", "le conducteur de train", "Il conduit la locomotive ! Tchou, tchou !"), // 14 septembre
-            new Ami("escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 15 septembre (en visite, en attendant « journaliste »)
+            new Ami("amis\\escargot", "l'escargot", "Il porte sa maison sur son dos, et il va tout doucement !"), // 15 septembre (en visite, en attendant « journaliste »)
             new Ami("amis\\coiffeuse", "la coiffeuse", "Elle coupe les cheveux avec ses ciseaux ! Clic, clic !"), // 16 septembre
             new Ami("amis\\couturiere", "la couturière", "Avec son fil et son aiguille, elle coud de beaux habits !"), // 17 septembre
             new Ami("amis\\cordonnier", "le cordonnier", "Il répare les chaussures avec son petit marteau ! Toc, toc !"), // 18 septembre
@@ -321,7 +321,7 @@ namespace MesPremiersJeux.Lib
             new Ami("amis\\diplodocus", "le diplodocus", "C'est un dinosaure géant, avec un très, très long cou !"), // 18 octobre
             new Ami("amis\\dindon", "le dindon", "Il ouvre sa queue en éventail, et il fait glouglou !"), // 19 octobre (en visite, en attendant « stegosaure »)
             new Ami("canard-2", "le canard", "Il nage sur la mare ! Coin, coin !"), // 20 octobre (en visite, en attendant « pterodactyle »)
-            new Ami("canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 octobre (en visite, en attendant « velociraptor »)
+            new Ami("amis\\canard", "le caneton", "C'est le bébé du canard ! Il est tout jaune ! Coin, coin !"), // 21 octobre (en visite, en attendant « velociraptor »)
             new Ami("amis\\garde-forestiere", "la garde forestière", "Elle protège la forêt et tous les animaux qui y vivent !"), // 22 octobre (en visite, en attendant « bebe-dinosaure »)
             new Ami("amis\\araignee", "l'araignée", "Elle tisse une belle toile avec son fil !"), // 23 octobre
             new Ami("amis\\chauve-souris", "la chauve-souris", "Elle dort la tête en bas, et elle vole la nuit !"), // 24 octobre
@@ -353,7 +353,7 @@ namespace MesPremiersJeux.Lib
             new Ami("abeille-2", "l'abeille", "Elle butine les fleurs, et elle fabrique du bon miel !"), // 19 novembre (en visite, en attendant « panda-roux »)
             new Ami("koala", "le koala", "Il dort dans les arbres, bien accroché !"), // 20 novembre
             new Ami("kangourou", "le kangourou", "Il saute très haut, avec son bébé dans sa poche !"), // 21 novembre
-            new Ami("tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 22 novembre (en visite, en attendant « quokka »)
+            new Ami("amis\\tortue", "la tortue", "Elle a une grosse carapace, et elle vit très, très longtemps !"), // 22 novembre (en visite, en attendant « quokka »)
             new Ami("amis\\perruche", "la perruche", "Elle est verte et jaune, et elle bavarde toute la journée !"), // 23 novembre (en visite, en attendant « ornithorynque »)
             new Ami("amis\\canari", "le canari", "Il est tout jaune, et il chante très bien !"), // 24 novembre (en visite, en attendant « oiseau-kiwi »)
             new Ami("amis\\paresseux", "le paresseux", "Il fait tout très, très lentement... et il dort beaucoup !"), // 25 novembre

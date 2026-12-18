@@ -352,7 +352,7 @@ const AMIS = {
   "serveur": ["le serveur", "Il apporte les plats et les boissons sur son plateau, sans rien renverser !"],
 };
 
-const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crocodile dinosaure ecureuil elephant escargot etoile-de-mer faon girafe herisson hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu ours panda papillon perroquet poisson poisson-2 poule poussin renard singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
+const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chameau chouette cochon crabe crocodile dinosaure ecureuil elephant etoile-de-mer faon girafe hippopotame kangourou koala lapin-2 lion meduse mouette oiseau-bleu ours panda perroquet poisson poisson-2 renard singe tigre vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
 const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste crepiere fleuriste vigneronne";
 
