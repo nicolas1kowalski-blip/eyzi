@@ -391,6 +391,17 @@ const AMIS = {
   "livreur": ["le livreur", "Ding, dong ! Il apporte les colis jusqu'à la porte !"],
   "journaliste": ["le journaliste", "Avec son micro, il pose des questions, et il raconte les nouvelles !"],
   "nounou": ["la nounou", "Elle s'occupe des tout-petits, avec beaucoup de tendresse !"],
+  // ── Les petites bêtes et les dinosaures ──
+  "ver-de-terre": ["le ver de terre", "Il creuse des petits tunnels, et il aide les plantes à pousser !"],
+  "bourdon": ["le bourdon", "Il est tout rond et tout poilu, et il butine les fleurs !"],
+  "luciole": ["la luciole", "La nuit, elle brille comme une petite lampe !"],
+  "cigale": ["la cigale", "Elle chante tout l'été, au soleil !"],
+  "sauterelle": ["la sauterelle", "Hop ! Avec ses grandes pattes, elle saute très loin dans l'herbe !"],
+  "tyrannosaure": ["le tyrannosaure", "C'est un très grand dinosaure, avec de tout petits bras !"],
+  "stegosaure": ["le stégosaure", "C'est un dinosaure avec de grandes plaques sur le dos !"],
+  "pterodactyle": ["le ptérodactyle", "Il volait dans le ciel, au temps des dinosaures !"],
+  "velociraptor": ["le vélociraptor", "C'est un petit dinosaure à plumes, qui court très vite !"],
+  "bebe-dinosaure": ["le bébé dinosaure", "Crac ! Il sort de son œuf ! Bonjour, petit dinosaure !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard-2 castor cerf chouette cochon crabe dinosaure ecureuil etoile-de-mer faon lapin-2 meduse mouette oiseau-bleu ours poisson poisson-2 renard vache fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
