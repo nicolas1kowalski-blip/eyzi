@@ -243,7 +243,8 @@ namespace MesPremiersJeux.Views
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(16),
             };
-            backBtn.Click += (s, e) => ShowMenu();
+            backBtn.Click += (s, e) => Retour();
+            _retourBtn = backBtn;
 
             Grid.SetRow(body, 0);
             _readerGate.Children.Add(body);
@@ -831,8 +832,37 @@ namespace MesPremiersJeux.Views
             return new TextBlock { Text = "📖", FontSize = 90, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         }
 
+        // Un livre ouvert DEPUIS L'ACCUEIL (l'histoire du jour) : son bouton de retour ramène à l'accueil.
+        private bool _depuisAccueil;
+        private Button _retourBtn;
+
+        /// <summary>Le livre a été ouvert par l'accueil et l'enfant veut en sortir : on range tout, puis on y retourne.</summary>
+        public event Action RetourAccueil;
+
+        /// <summary>Ouvre directement ce livre, à la première page (l'histoire du jour de l'accueil). Faux s'il n'est pas dans
+        /// la bibliothèque : elle reste alors affichée.</summary>
+        public bool OuvreLivre(string titre)
+        {
+            var livre = string.IsNullOrEmpty(titre) ? null : _books.FirstOrDefault(x => string.Equals(x.Title, titre, StringComparison.OrdinalIgnoreCase));
+            if (livre == null) { ShowMenu(); return false; }
+            OpenBook(livre);
+            _depuisAccueil = true;
+            if (_retourBtn != null) _retourBtn.Content = "🏠  Accueil";
+            return true;
+        }
+
+        /// <summary>Le bouton de retour du lecteur (et celui du quiz) : vers l'accueil si le livre en venait, sinon vers les livres.</summary>
+        private void Retour()
+        {
+            bool accueil = _depuisAccueil;
+            ShowMenu();
+            if (accueil) RetourAccueil?.Invoke();
+        }
+
         private void ShowMenu()
         {
+            _depuisAccueil = false;
+            if (_retourBtn != null) _retourBtn.Content = "📚  Livres";
             _narrToken++;
             _listenMode = false;
             _soir = false; Speech.Douce = false;
@@ -1577,7 +1607,7 @@ namespace MesPremiersJeux.Views
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(16),
             };
-            back.Click += (s, e) => { _quizRoot.Visibility = Visibility.Collapsed; ShowMenu(); };
+            back.Click += (s, e) => { _quizRoot.Visibility = Visibility.Collapsed; Retour(); };
             _quizRoot.Children.Add(back);
             return _quizRoot;
         }

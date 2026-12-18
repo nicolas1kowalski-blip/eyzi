@@ -76,10 +76,16 @@ namespace MesPremiersJeux
                 else if (id == "parcours") Parcours_Click(this, null);
                 else if (id == "avent") { Select("games"); (_views["games"] as GamesView)?.OuvreAvent(); }      // le calendrier de l'Avent, tout droit
                 else if (id == "lettre") { Select("games"); (_views["games"] as GamesView)?.OuvreLettre(); }    // la lettre au Père Noël, tout droit
+                else if (id.StartsWith("jeu:")) OuvreJeuDuJour(id.Substring(4));
+                else if (id.StartsWith("histoire:")) OuvreHistoireDuJour(id.Substring(9));
+                else if (id.StartsWith("chanson:")) OuvreChansonDuJour(id.Substring(8));
+                else if (id == "humeurs") Humeurs_Click(this, null);
                 else Select(id);
             };
             _views["accueil"] = accueil;
-            _views["stories"] = new StoriesView();
+            var stories = new StoriesView();
+            stories.RetourAccueil += () => Select("accueil");  // l'histoire du jour, ouverte depuis l'accueil, y ramène
+            _views["stories"] = stories;
             var games = new GamesView();
             games.Navigate += id => Select(id);               // Coloriage, Musique depuis le monde Jouer
             _views["games"] = games;
@@ -2662,6 +2668,34 @@ namespace MesPremiersJeux
                 };
             }
             _envoiReglages.Stop(); _envoiReglages.Start();
+        }
+
+        // Les rendez-vous de l'accueil qui mènent dans un monde. Select() fait taire la voix et remet la barre du haut :
+        // on l'appelle AVANT d'ouvrir l'activité, et on ne parle qu'après. Hors licence, SelectWorld le dit.
+
+        /// <summary>🎮 Le jeu du jour, tout droit (monde Jouer).</summary>
+        private void OuvreJeuDuJour(string cle)
+        {
+            var jeu = Games.DuJour.JeuPar(cle);
+            if (jeu == null || !Licence.HasModule(_settings, "jouer") || !(_views["games"] is GamesView g)) { SelectWorld("jouer"); return; }
+            Select("games");
+            if (g.OuvreJeu(jeu.Cle)) Speech.Say("Aujourd'hui, le jeu du jour : " + jeu.Dit + " !");
+        }
+
+        /// <summary>📖 L'histoire du jour, ouverte à la première page (monde Apprendre).</summary>
+        private void OuvreHistoireDuJour(string titre)
+        {
+            if (!Licence.HasModule(_settings, "apprendre") || !(_views["stories"] is StoriesView s)) { SelectWorld("apprendre"); return; }
+            Select("stories");
+            if (s.OuvreLivre(titre)) Speech.Say("L'histoire du jour : " + titre + " !");
+        }
+
+        /// <summary>🎵 La chanson du jour, au piano (l'école de musique annonce elle-même son titre).</summary>
+        private void OuvreChansonDuJour(string titre)
+        {
+            if (!Licence.HasModule(_settings, "jouer") || !(_views["games"] is GamesView g)) { SelectWorld("jouer"); return; }
+            Select("games");
+            g.OuvreChanson(titre);
         }
 
         /// <summary>Le logo, en haut à gauche : la page des humeurs animées.</summary>

@@ -231,6 +231,24 @@ namespace MesPremiersJeux.Games
         private readonly DispatcherTimer _repeat = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         private const int RepeatMs = 750;
 
+        // La chanson du jour (ouverte depuis l'accueil) : le piano s'ouvre directement sur elle, sans découverte ni choix.
+        private readonly Chanson _directe;
+
+        /// <summary>Le piano, directement sur cette chanson (la chanson du jour de l'accueil). Après elle, le choix des
+        /// chansons au piano, comme d'habitude. Titre inconnu : le piano, avec sa découverte puis le choix.</summary>
+        public MusicSchoolGame(Action celebrate, string chanson) : this(celebrate, 10)
+        {
+            _directe = Chansons.FirstOrDefault(c => string.Equals(c.Titre, chanson, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Cette chanson est-elle au répertoire ?</summary>
+        public static bool ConnaitChanson(string titre) =>
+            !string.IsNullOrEmpty(titre) && Chansons.Any(c => string.Equals(c.Titre, titre, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Le répertoire, en lecture seule : le titre, l'image (dans Images), l'émoji de repli, et si c'est une chanson de Noël.</summary>
+        public static IReadOnlyList<(string Titre, string Image, string Emoji, bool Noel)> Repertoire =>
+            Chansons.Select(c => (c.Titre, c.Art, c.Emoji, c.Noel)).ToList();
+
         public MusicSchoolGame(Action celebrate, int startAct = 1) : base(celebrate)
         {
             _startAct = startAct;
@@ -247,6 +265,15 @@ namespace MesPremiersJeux.Games
         protected override void NewRound()
         {
             _session = GameKit.Shuffle(Instruments).ToList();
+            if (_directe != null)
+            {
+                // Comme si on venait de la choisir au piano : la suite (une autre chanson) passe par le choix habituel.
+                _instrument = "piano";
+                _act = 8;
+                Locked = false;
+                PlaySong(_directe);
+                return;
+            }
             if (_startAct >= 10) StartPiano();
             else if (_startAct >= 7) StartGuitar();
             else if (_startAct >= 5) StartFreePlay();

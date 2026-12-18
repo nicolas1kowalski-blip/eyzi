@@ -128,7 +128,7 @@ namespace MesPremiersJeux.Views
                 Cats.Children.Add(tile);
             }
             // En haut, à part : ce qui n'est pas un thème de jeux (les surprises de la saison, la télé de la maison).
-            // 🎄 Le calendrier de l'Avent, le temps de la saison (du 24 novembre au 6 janvier) : il s'ouvre directement.
+            // 🎄 Le calendrier de l'Avent, le temps de la saison (du 24 novembre au 25 décembre) : il s'ouvre directement.
             if (AventGame.EnSaison(DateTime.Now))
             {
                 var avent = MenuKit.GuideTile("🎄", "Calendrier de l'Avent", "une surprise par jour", Color.FromRgb(0xE2, 0xF3, 0xE8));
@@ -157,10 +157,34 @@ namespace MesPremiersJeux.Views
             BandeauRow.Height = quelqueChose ? new GridLength(0.72, GridUnitType.Star) : new GridLength(0);
         }
 
+        // Un jeu ouvert DEPUIS L'ACCUEIL (le jeu du jour, la chanson du jour, le calendrier, la lettre) : son bouton « Menu »
+        // ramène à l'accueil, d'où l'enfant est venu, et non à une liste de jeux qu'il n'a jamais vue.
+        private bool _depuisAccueil;
+
         /// <summary>Ouvre directement le calendrier de l'Avent (depuis la page d'accueil).</summary>
-        public void OuvreAvent() { ShowRoot(); Play(c => new AventGame(c)); }
+        public void OuvreAvent() { ShowRoot(); Play(c => new AventGame(c)); _depuisAccueil = true; }
         /// <summary>Ouvre directement la lettre au Père Noël (depuis la page d'accueil).</summary>
-        public void OuvreLettre() { ShowRoot(); Play(c => new LetterGame(c)); }
+        public void OuvreLettre() { ShowRoot(); Play(c => new LetterGame(c)); _depuisAccueil = true; }
+
+        /// <summary>Ouvre directement le jeu du jour (sa clé : le nom de sa classe, voir Games.DuJour). Faux si la clé est inconnue.</summary>
+        public bool OuvreJeu(string cle)
+        {
+            var jeu = DuJour.JeuPar(cle);
+            if (jeu == null) return false;
+            ShowRoot();
+            Play(jeu.Fabrique);
+            _depuisAccueil = true;
+            return true;
+        }
+
+        /// <summary>Ouvre directement la chanson du jour, au piano (l'enfant la joue touche après touche). Un titre inconnu
+        /// ouvre le piano tout court.</summary>
+        public void OuvreChanson(string titre)
+        {
+            ShowRoot();
+            Play(c => new MusicSchoolGame(c, titre));
+            _depuisAccueil = true;
+        }
 
         /// <summary>Vers un autre écran du monde Jouer (coloriage, musique).</summary>
         public event Action<string> Navigate;
@@ -205,6 +229,7 @@ namespace MesPremiersJeux.Views
 
         private void Play(Func<Action, UserControl> make)
         {
+            _depuisAccueil = false; // (les Ouvre… le remettent juste après)
             try
             {
                 GameHost.Children.Clear();
@@ -226,6 +251,14 @@ namespace MesPremiersJeux.Views
             PlayRoot.Visibility = Visibility.Collapsed;
             ListRoot.Visibility = Visibility.Visible; // retour aux jeux du thème
             MesPremiersJeux.Lib.Chrome.Immersive = false;
+            // Le bouton « Menu » d'un jeu ouvert depuis l'accueil y ramène. (ShowRoot range aussi le jeu en passant par ici,
+            // avec this pour expéditeur : ce n'est pas l'enfant qui a demandé à partir, on ne quitte donc pas le monde Jouer.)
+            bool versAccueil = _depuisAccueil && !ReferenceEquals(sender, this);
+            _depuisAccueil = false;
+            if (!versAccueil) return;
+            ListRoot.Visibility = Visibility.Collapsed;
+            MenuRoot.Visibility = Visibility.Visible;
+            Navigate?.Invoke("accueil");
         }
 
         // --- Célébration : une animation différente à chaque fois (CelebrationKit) ---
