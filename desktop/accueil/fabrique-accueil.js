@@ -5,7 +5,8 @@
 //   tuile-enveloppe.png   640 × 640   l'enveloppe de « La lettre » : refaits à l'identique des images de la maquette (dessins et filtre recopiés plus bas).
 //   jeu-<Clé>.png         384 × 384   un autocollant par jeu du jour : l'image de la banque (Images/<image>.png), rognée au plus juste et agrandie
 //                                     (Lanczos) pour tenir dans 300 × 300, centrée un peu au-dessus du milieu (la place de l'ombre). Affiché en 160 × 160 unités.
-//   chanson-<image>.png   384 × 384   la même chose pour les images des chansons.
+//   chanson-<image>.png   384 × 384   la même chose pour les images des chansons, sauf la lune, dessinée ici (LUNE) ; la vache et le mouton,
+//                                     déjà des autocollants dans la banque, perdent d'abord leur propre liseré (sansLisere).
 //   humeur-<clé>.png      … × 372     Eyzi seul (sans le décor, ni la ligne de sol, ni son ombre au sol ; les accessoires qu'il porte ou tient restent),
 //                                     rendu depuis les scènes de ../humeurs à l'instant de leur vignette. Largeur selon la pose (520 au plus), les pieds
 //                                     toujours à la même hauteur. Affiché contenu dans 160 × 124 unités (3 pixels par unité).
@@ -254,10 +255,84 @@ async function objet(nav, cle) {
 }
 
 // ───────── 3. Les jeux et les chansons : les images de la banque en autocollants ─────────
-function autocollantBanque(nom) {
-  const src = versImage(lirePNG(fs.readFileSync(path.join(BANQUE, nom + '.png')))), [x0, y0, x1, y1] = boite(src);
+function enVignette(src) {
+  const [x0, y0, x1, y1] = boite(src);
   const k = VIGNETTE.place / Math.max(x1 - x0, y1 - y0), l = (x1 - x0) * k, h = (y1 - y0) * k, cx = VIGNETTE.cote / 2, cy = VIGNETTE.centreY;
   return autocollant(lanczos(src, [x0, y0, x1, y1], VIGNETTE.cote, VIGNETTE.cote, [cx - l / 2, cy - h / 2, cx + l / 2, cy + h / 2]), VIGNETTE);
+}
+const autocollantBanque = nom => {
+  const src = versImage(lirePNG(fs.readFileSync(path.join(BANQUE, nom + '.png'))));
+  return enVignette(DEJA_AUTOCOLLANTS.has(nom) ? sansLisere(src) : src);
+};
+// Ces images de la banque sont déjà des autocollants (un trait sombre fin, puis un liseré blanc d'environ 5 pixels, autour du dessin) :
+// notre liseré par-dessus ferait un double contour. On leur ôte donc le leur : depuis le bord de l'image, on avance dans le transparent, dans
+// le trait extérieur (à 4 pixels au plus du transparent) et dans le blanc ou le gris pâle sans couleur, jusqu'au trait sombre du dessin, qui
+// arrête tout ; puis on ôte les miettes restées détachées du dessin (moins de 2 % du plus grand morceau). Vérifié à l'œil sur ces deux-là :
+// rien n'entre dans le dessin (la laine du mouton, le blanc de la vache).
+const DEJA_AUTOCOLLANTS = new Set(['vache', 'mouton']);
+function sansLisere(im) {
+  const { l, h, d } = im, n = l * h, A = i => d[4 * i + 3], file = new Int32Array(n);
+  const voisins = (i, f) => { const x = i % l; if (x > 0) f(i - 1); if (x < l - 1) f(i + 1); if (i >= l) f(i - l); if (i < n - l) f(i + l); };
+  const dist = new Int32Array(n).fill(1 << 30); let t = 0, q = 0;
+  for (let i = 0; i < n; i++) if (A(i) < .04) { dist[i] = 0; file[t++] = i; }
+  while (q < t) { const i = file[q++]; voisins(i, j => { if (dist[j] > dist[i] + 1) { dist[j] = dist[i] + 1; file[t++] = j; } }); }
+  const passe = i => {
+    const a = A(i); if (a < .75 || dist[i] <= 4) return true;
+    const r = d[4 * i] / a * 255, g = d[4 * i + 1] / a * 255, b = d[4 * i + 2] / a * 255;
+    return Math.max(r, g, b) - Math.min(r, g, b) <= 30 && (r + g + b) / 3 > 120;
+  };
+  const vu = new Uint8Array(n), pousse = j => { if (!vu[j] && passe(j)) { vu[j] = 1; file[t++] = j; } };
+  t = q = 0;
+  for (let x = 0; x < l; x++) { pousse(x); pousse(n - l + x); }
+  for (let y = 0; y < h; y++) { pousse(y * l); pousse(y * l + l - 1); }
+  while (q < t) voisins(file[q++], pousse);
+  for (let i = 0; i < n; i++) if (vu[i]) d.fill(0, 4 * i, 4 * i + 4);
+  const morceau = new Int32Array(n).fill(-1), tailles = [];
+  for (let s = 0; s < n; s++) {
+    if (morceau[s] >= 0 || A(s) < .04) continue;
+    const c = tailles.length; t = q = 0; file[t++] = s; morceau[s] = c;
+    while (q < t) voisins(file[q++], j => { if (morceau[j] < 0 && A(j) >= .04) { morceau[j] = c; file[t++] = j; } });
+    tailles.push(t);
+  }
+  const seuil = Math.max(...tailles) * .02;
+  for (let i = 0; i < n; i++) if (morceau[i] >= 0 && tailles[morceau[i]] < seuil) d.fill(0, 4 * i, 4 * i + 4);
+  return im;
+}
+
+// Les chansons dont l'image de la banque ne tient pas à cette taille sont redessinées ici, en vecteurs (carré de 400 unités, rendu en 800 pixels,
+// puis la même vignette que les autres). La lune : celle de la banque n'a que 160 pixels (floue une fois agrandie) et son disque bleu est
+// coupé net à droite. Celle-ci dort, un bonnet de nuit sur la tête, avec ses étoiles (pas de « Zzz » : pas de lettres dans les images).
+const LUNE = (() => {
+  const C = 'M240.3,55.5 A150,150 0 1 0 324.6,283.6 A122,122 0 0 1 240.3,55.5 Z';           // le croissant : le disque (200, 200) r 150 moins (292, 166) r 122
+  const st = (cx, cy, R, rot = 0) => `<polygon points="${etoile(0, 0, R, R * .5)}" transform="translate(${cx},${cy}) rotate(${rot})" fill="#FFD54A" stroke="${N}" stroke-width="7" stroke-linejoin="round"/>`
+    + `<circle cx="${cx - R * .18}" cy="${cy - R * .2}" r="${R * .13}" fill="#fff" opacity=".85"/>`;
+  return `<defs><clipPath id="croissant"><path d="${C}"/></clipPath></defs>
+  ${st(252, 172, 34, 8)}${st(300, 104, 18, -12)}${st(300, 240, 14, 20)}
+  <path d="${C}" fill="#F2AE2E"/>
+  <g clip-path="url(#croissant)">
+    <circle cx="216" cy="192" r="146" fill="#FFD85A"/>
+    <circle cx="82" cy="246" r="13" fill="#F4C043"/><circle cx="80" cy="243" r="13" fill="none" stroke="#E8A632" stroke-width="4"/>
+    <circle cx="124" cy="284" r="8" fill="#F4C043"/><circle cx="123" cy="282" r="8" fill="none" stroke="#E8A632" stroke-width="3.5"/>
+    <circle cx="60" cy="196" r="7" fill="#F4C043"/>
+    <path d="M150,312 Q180,330 222,334" fill="none" stroke="#E8A632" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  ${reflet('M74,150 Q84,112 112,88', 7, .8)}
+  <path d="${C}" fill="none" stroke="${N}" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M98,150 Q115,166 132,150" fill="none" stroke="${N}" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M101,160 l-6,7 M115,164 l0,9 M129,160 l6,7" stroke="${N}" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="102" cy="192" rx="19" ry="12" fill="#FF8FA6" opacity=".75"/>
+  <path d="M126,196 Q139,210 152,196" fill="none" stroke="${N}" stroke-width="6" stroke-linecap="round"/>
+  <g transform="translate(118,52) rotate(-24)">
+    ${T('M-54,22 Q-50,-30 6,-46 Q52,-56 86,-18 Q66,-34 40,-22 Q20,-10 34,22 Z', '#5B7CFA', 7)}
+    <path d="M-30,-12 l5,-5 M2,-28 l5,-4 M18,0 l5,-4 M-12,10 l5,-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    ${T('M-62,16 Q-12,34 42,16 Q46,26 42,36 Q-12,52 -62,36 Q-66,26 -62,16 Z', '#FFF6E0', 7)}
+    ${O(90, -14, 15, '#FFF6E0', 7)}
+  </g>`;
+})();
+const DESSINS_CHANSONS = { lune: LUNE };
+async function autocollantDessin(nav, svg) {
+  const { buf } = await photo(nav, PAGE(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400">${svg}</svg>`), 800, 800);
+  return enVignette(versImage(lirePNG(buf)));
 }
 
 // ───────── 4. Les humeurs : la scène d'origine (rig.js + scene.js + scenes*.js, ou sa scène à part), Eyzi seul à l'instant de la vignette ─────────
@@ -361,7 +436,8 @@ async function planches(nav, dossier) {
   if (familles.includes('livre')) ecrire('tuile-livre.png', await livre(nav));
   for (const c of ['cadeau', 'enveloppe']) if (familles.includes(c)) ecrire(`tuile-${c}.png`, await objet(nav, c));
   if (familles.includes('jeux')) for (const [c, i] of Object.entries(JEUX)) ecrire(`jeu-${c}.png`, autocollantBanque(i), `(${i})`);
-  if (familles.includes('chansons')) for (const c of CHANSONS) ecrire(`chanson-${c}.png`, autocollantBanque(c));
+  if (familles.includes('chansons')) for (const c of CHANSONS)
+    ecrire(`chanson-${c}.png`, DESSINS_CHANSONS[c] ? await autocollantDessin(nav, DESSINS_CHANSONS[c]) : autocollantBanque(c), DESSINS_CHANSONS[c] ? '(dessinée ici)' : '');
   if (familles.includes('humeurs')) {
     const moteur = ['scene.js', 'scenes.js', 'scenes2.js', 'scenes3.js'].filter(f => fs.existsSync(path.join(SCENES, f))).map(lire).join('\n');
     for (const [c, o] of Object.entries(HUMEURS)) {
