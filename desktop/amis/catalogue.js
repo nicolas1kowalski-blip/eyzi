@@ -305,6 +305,20 @@ const AMIS = {
   "danseuse-de-hip-hop": ["la danseuse de hip-hop", "Elle danse sur la musique, elle saute, elle tourne ! Quelle énergie !"],
   "danseuse-de-flamenco": ["la danseuse de flamenco", "Elle tape des pieds, et elle fait tourner sa belle robe rouge ! Olé !"],
   "accordeoniste": ["l'accordéoniste", "Avec son accordéon, il fait danser tout le monde au bal ! Ce soir, c'est la fête !"],
+  // ── Les animaux de la forêt ──
+  "hermine": ["l'hermine", "En hiver, elle devient toute blanche, sauf le bout de sa queue !"],
+  "lynx": ["le lynx", "Il a de petits pinceaux au bout des oreilles, et il voit très bien !"],
+  "louveteau": ["le louveteau", "C'est le bébé du loup ! Il apprend à chanter comme les grands ! Aouh !"],
+  "loir": ["le loir", "Chut... Il dort tout l'hiver, roulé en boule !"],
+  "biche": ["la biche", "C'est la maman du faon ! Elle est très douce !"],
+  "sanglier": ["le sanglier", "Il fouille la terre avec son groin pour trouver des glands !"],
+  "marcassin": ["le marcassin", "C'est le bébé du sanglier ! Il a des rayures sur le dos !"],
+  "renardeau": ["le renardeau", "C'est le bébé du renard ! Il est très curieux, et il joue avec les papillons !"],
+  "loutre": ["la loutre", "Elle nage sur le dos, et elle adore faire des glissades !"],
+  "lievre": ["le lièvre", "Il a de très longues oreilles, et il court très, très vite !"],
+  "mulot": ["le mulot", "C'est une petite souris des champs ! Il fait des provisions pour l'hiver !"],
+  "ourson": ["l'ourson", "C'est le bébé de l'ours ! Il est très gourmand, et il grimpe aux arbres !"],
+  "furet": ["le furet", "Il est long et tout fin, et il se faufile partout !"],
 };
 
 const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crocodile dinosaure ecureuil elephant escargot etoile-de-mer faon girafe herisson hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu ours panda papillon perroquet poisson poisson-2 poule poussin renard singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
