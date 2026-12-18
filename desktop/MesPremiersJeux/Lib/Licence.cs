@@ -195,6 +195,7 @@ namespace MesPremiersJeux.Lib
         private static void Apply(Settings s, string key, string family, string channel, int max, string until, bool ok)
         {
             s.LicenceKey = key;
+            AzureAcces.Configurer(s.AzureKey, key); // sans clé de la famille, l'accès Azure prêté par Eyzi (si l'éditeur l'a ouvert)
             s.LicenceFamily = family;
             s.LicenceChannel = channel == "test" ? "test" : "prod";
             s.LicenceMax = max;

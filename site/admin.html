@@ -235,9 +235,12 @@
       return d < 7 ? '<span class="badge b-ok">active</span>' : d < 30 ? '<span class="badge b-wait">vue il y a '+Math.round(d)+' j</span>' : '<span class="badge b-off">silencieuse '+Math.round(d)+' j</span>';
     }
     function ecouteCell(f){
-      if (!f.ecoute) return '—';
+      // « Azure d'Eyzi » : la licence utilise l'accès Azure prêté par le serveur (jetons, ces 30 jours).
+      var preste = f.ia && ((f.ia.trente||{}).azure||0) > 0;
+      var badge = f.ecoute && f.ecoute.azure_30 ? '<span class="badge b-ok">clé Azure</span> ' : preste ? '<span class="badge b-ia">Azure d\'Eyzi</span> ' : '<span class="badge b-wait">sans clé</span> ';
+      if (!f.ecoute) return preste ? badge + '0 question' : '—';
       var t = f.ecoute.trente||{};
-      return (f.ecoute.azure_30 ? '<span class="badge b-ok">clé Azure</span> ' : '<span class="badge b-wait">sans clé</span> ') + (t.question||0) + ' question'+((t.question||0)>1?'s':'');
+      return badge + (t.question||0) + ' question'+((t.question||0)>1?'s':'');
     }
     function iaCell(f){
       if (!f.ia) return f.ia_ouverte ? '<span class="badge b-ia">ouverte</span> 0' : '—';

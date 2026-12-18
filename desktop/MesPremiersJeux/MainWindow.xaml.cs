@@ -550,6 +550,7 @@ namespace MesPremiersJeux
             AzureTts.Key = _settings.AzureKey;
             AzureTts.Region = _settings.AzureRegion;
             AzureTts.Voice = _settings.AzureVoice;
+            AzureAcces.Configurer(_settings.AzureKey, _settings.LicenceKey); // sans clé : l'accès prêté par Eyzi, s'il est ouvert
             AzureKeyBox.Text = _settings.AzureKey;
             AzureRegionBox.Text = _settings.AzureRegion;
             _remplissage = true;
@@ -2276,7 +2277,17 @@ namespace MesPremiersJeux
         {
             Azure_Changed(sender, e);
             var key = (_settings?.AzureKey ?? "").Trim(); var region = string.IsNullOrWhiteSpace(_settings?.AzureRegion) ? "francecentral" : _settings.AzureRegion.Trim();
-            if (key.Length == 0) { AzureTestText.Text = "Pas de clé saisie."; return; }
+            if (key.Length == 0)
+            {
+                // Sans clé de la famille : l'accès prêté par Eyzi, si l'éditeur l'a ouvert pour cette licence.
+                AzureTestText.Text = "Pas de clé saisie : on demande l'accès Azure prêté par Eyzi…";
+                var jeton = await AzureAcces.Jeton(forcer: true);
+                AzureTestText.Text = jeton != null
+                    ? "✅ Pas de clé saisie, mais Eyzi prête son accès Azure à cette licence (région « " + AzureAcces.Region + " ») : la voix naturelle et l'écoute peuvent marcher."
+                    : "Pas de clé saisie." + (AzureAcces.Message.Length > 0 ? " " + AzureAcces.Message : "");
+                if (jeton != null && Licence.HasModule(_settings, "parler")) Listening.Start(_settings);
+                return;
+            }
             AzureTestText.Text = "Test en cours avec la région « " + region + " »…";
             try
             {
@@ -2438,6 +2449,7 @@ namespace MesPremiersJeux
                 AzureKeyBox.Text = _settings.AzureKey; AzureRegionBox.Text = _settings.AzureRegion;
                 foreach (ComboBoxItem it in AzureVoiceCombo.Items) if ((string)it.Tag == _settings.AzureVoice) { AzureVoiceCombo.SelectedItem = it; break; }
                 AzureTts.Key = _settings.AzureKey; AzureTts.Region = _settings.AzureRegion; AzureTts.Voice = _settings.AzureVoice;
+                AzureAcces.Configurer(_settings.AzureKey, _settings.LicenceKey);
                 _remplissage = true;
                 ListenAnswersCheck.IsChecked = _settings.ListenAnswers;
                 foreach (ComboBoxItem it in ListenModeCombo.Items) if ((string)it.Tag == (_settings.ListenMode ?? "off")) { ListenModeCombo.SelectedItem = it; break; }
@@ -2642,6 +2654,7 @@ namespace MesPremiersJeux
             AzureTts.Key = _settings.AzureKey;
             AzureTts.Region = _settings.AzureRegion;
             AzureTts.Voice = _settings.AzureVoice;
+            AzureAcces.Configurer(_settings.AzureKey, _settings.LicenceKey); // clé effacée : l'accès prêté par Eyzi peut prendre le relais
             Listening.Start(_settings); // l'écoute utilise la même clé
             EnvoyerReglagesBientot();   // … et descend sur les autres tablettes de la famille
         }

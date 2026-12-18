@@ -18,7 +18,8 @@ namespace MesPremiersJeux.Lib
     /// française). L'audio est demandé en WAV via l'API REST, mis en cache sur le
     /// disque (les phrases répétées ne consomment plus de quota), puis joué.
     /// En cas d'erreur (pas d'internet, mauvaise clé), l'appelant bascule sur la
-    /// voix Windows locale.
+    /// voix Windows locale. Sans clé de la famille, un jeton prêté par Eyzi peut
+    /// servir (licences choisies par l'éditeur, voir AzureAcces).
     /// </summary>
     public static class AzureTts
     {
@@ -26,7 +27,8 @@ namespace MesPremiersJeux.Lib
         public static string Region = "francecentral";
         public static string Voice = "fr-FR-EloiseNeural";
 
-        public static bool Enabled => !string.IsNullOrWhiteSpace(Key);
+        /// <summary>La clé de la famille, ou à défaut l'accès prêté par Eyzi (jeton, voir <see cref="AzureAcces"/>).</summary>
+        public static bool Enabled => !string.IsNullOrWhiteSpace(Key) || AzureAcces.Serveur;
 
         /// <summary>Voix françaises proposées (affichage → nom technique).</summary>
         public static readonly (string Label, string Name)[] Voices =
@@ -225,10 +227,16 @@ namespace MesPremiersJeux.Lib
 
         private static async Task Fetch(string ssml, string path)
         {
+            // La clé de la famille d'abord ; sinon le jeton prêté par Eyzi (dix minutes, renouvelé tout seul).
+            bool cle = !string.IsNullOrWhiteSpace(Key);
+            string jeton = cle ? null : await AzureAcces.Jeton();
+            if (!cle && jeton == null) throw new InvalidOperationException("pas de clé Azure");
+            var region = cle ? Region : AzureAcces.Region;
             using (var req = new HttpRequestMessage(HttpMethod.Post,
-                       $"https://{Region}.tts.speech.microsoft.com/cognitiveservices/v1"))
+                       $"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"))
             {
-                req.Headers.Add("Ocp-Apim-Subscription-Key", Key);
+                if (cle) req.Headers.Add("Ocp-Apim-Subscription-Key", Key);
+                else req.Headers.Add("Authorization", "Bearer " + jeton);
                 req.Headers.Add("X-Microsoft-OutputFormat", "riff-24khz-16bit-mono-pcm");
                 req.Headers.Add("User-Agent", "MesPremiersJeux");
                 req.Content = new StringContent(ssml, Encoding.UTF8, "application/ssml+xml");

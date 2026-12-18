@@ -34,6 +34,9 @@ namespace MesPremiersJeux.Lib
         private static bool _keywordMode, _busy;
         private static string _key = "", _region = "";
         private static Settings _last;
+        // Sans clé de la famille : l'accès prêté par Eyzi (un jeton de dix minutes, posé sur le moteur et renouvelé).
+        private static bool _viaServeur;
+        private static DateTime _jetonExpire = DateTime.MinValue; // fin de validité du jeton posé sur le moteur
 
         public static string KeywordFile => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Voix", "eyzi.table");
         public static bool KeywordAvailable => File.Exists(KeywordFile);
@@ -51,12 +54,32 @@ namespace MesPremiersJeux.Lib
             if (s == null) return;
             _last = s;
             var mode = (s.ListenMode ?? "off").ToLowerInvariant();
-            if (mode == "off" || string.IsNullOrWhiteSpace(s.AzureKey)) { SetStatus("off"); return; }
-            _key = s.AzureKey.Trim(); _region = string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim();
-            try { Usage.Once("ecoute:azure"); } catch { } // l'éditeur voit, par famille, qui a réglé l'écoute (jamais la clé)
+            if (mode == "off") { SetStatus("off"); return; }
+            bool cle = !string.IsNullOrWhiteSpace(s.AzureKey);
+            string jeton = null;
+            if (!cle)
+            {
+                // Pas de clé de la famille : l'accès prêté par Eyzi, si l'éditeur l'a ouvert pour cette licence.
+                jeton = AzureAcces.JetonEnCache();
+                if (jeton == null)
+                {
+                    SetStatus("off");
+                    if (AzureAcces.PeutDemander)
+                        _ = AzureAcces.Jeton().ContinueWith(t =>
+                        {
+                            if (t.Status == TaskStatus.RanToCompletion && t.Result != null && ReferenceEquals(_last, s) && _rec == null) Start(s);
+                        });
+                    return;
+                }
+            }
+            _viaServeur = !cle;
+            _key = cle ? s.AzureKey.Trim() : "";
+            _region = cle ? (string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim()) : AzureAcces.Region;
+            if (cle) { try { Usage.Once("ecoute:azure"); } catch { } } // l'éditeur voit, par famille, qui a réglé l'écoute (jamais la clé)
             try
             {
-                var config = SpeechConfig.FromSubscription(_key, _region);
+                var config = cle ? SpeechConfig.FromSubscription(_key, _region) : SpeechConfig.FromAuthorizationToken(jeton, _region);
+                if (!cle) _jetonExpire = AzureAcces.ValideJusqua;
                 config.SpeechRecognitionLanguage = "fr-FR";
                 // La phrase est close après 450 ms de silence au lieu d'une seconde : la grille arrive plus tôt.
                 config.SetProperty(PropertyId.Speech_SegmentationSilenceTimeoutMs, "600");
@@ -84,7 +107,7 @@ namespace MesPremiersJeux.Lib
                     });
                 }
                 else SetStatus("pret");
-                Log.Write("ecoute", "Écoute démarrée : mode " + mode + (_keywordMode ? " (mot-clé)" : ""));
+                Log.Write("ecoute", "Écoute démarrée : mode " + mode + (_keywordMode ? " (mot-clé)" : "") + (_viaServeur ? ", accès Azure prêté par Eyzi" : ""));
             }
             catch (Exception ex)
             {
@@ -161,6 +184,7 @@ namespace MesPremiersJeux.Lib
             {
                 if (_keywordMode) { try { await _rec.StopKeywordRecognitionAsync(); } catch (Exception ex) { Log.Write("ecoute", "Arrêt du mot-clé : " + ex.Message); } }
                 SetStatus("ecoute");
+                await PoserJeton();
                 var result = await _rec.RecognizeOnceAsync();
                 if (result.Reason == ResultReason.Canceled)
                 {
@@ -171,6 +195,7 @@ namespace MesPremiersJeux.Lib
                         Start(_last); if (_rec == null) return;
                         if (_keywordMode) { try { await _rec.StopKeywordRecognitionAsync(); } catch { } }
                         SetStatus("ecoute");
+                        await PoserJeton();
                         result = await _rec.RecognizeOnceAsync();
                     }
                 }
@@ -193,6 +218,18 @@ namespace MesPremiersJeux.Lib
                 _busy = false;
                 await RetourVeille(erreur);
             }
+        }
+
+        /// <summary>Accès prêté par Eyzi : pose sur le moteur un jeton qui vaut encore au moins une minute (renouvelé si besoin).</summary>
+        private static async Task PoserJeton()
+        {
+            if (!_viaServeur || _rec == null) return;
+            try
+            {
+                var j = await AzureAcces.Jeton();
+                if (j != null && _rec != null) { _rec.AuthorizationToken = j; _jetonExpire = AzureAcces.ValideJusqua; }
+            }
+            catch (Exception ex) { Log.Write("ecoute", "Jeton Azure : " + ex.Message); }
         }
 
         /// <summary>Après une phrase : la veille sur le mot-clé reprend ; après une erreur, le moteur est recréé (ce qui relance la veille).</summary>
@@ -226,7 +263,10 @@ namespace MesPremiersJeux.Lib
             {
                 if (_last == null || _busy) return;
                 var mode = (_last.ListenMode ?? "off").ToLowerInvariant();
-                if (mode == "off" || string.IsNullOrWhiteSpace(_last.AzureKey)) return;
+                if (mode == "off" || (string.IsNullOrWhiteSpace(_last.AzureKey) && !AzureAcces.Serveur)) return;
+                // Accès prêté : le jeton posé sur le moteur ne vaut que quelques minutes, et la veille sur le mot-clé dure
+                // des heures ; on en pose un neuf dans la dernière minute et demie (le chien passe toutes les 20 s).
+                if (_viaServeur && _rec != null && DateTime.UtcNow > _jetonExpire.AddSeconds(-90)) _ = PoserJeton();
                 bool attendu = mode == "motcle" && KeywordAvailable ? (Status == "veille" || Status == "ecoute") : (Status == "pret" || Status == "ecoute");
                 if (attendu) { _echecsGarde = 0; return; }
                 if (DateTime.Now < _prochainEssai) return;
