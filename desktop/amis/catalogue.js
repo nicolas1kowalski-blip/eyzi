@@ -307,7 +307,7 @@ const AMIS = {
   "accordeoniste": ["l'accordéoniste", "Avec son accordéon, il fait danser tout le monde au bal ! Ce soir, c'est la fête !"],
 };
 
-const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crapaud crocodile dauphin dinosaure ecureuil elephant escargot etoile-de-mer faon girafe grenouille herisson hibou hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu otarie ours panda papillon perroquet phoque pieuvre pingouin poisson poisson-2 poule poussin renard renne requin singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet princesse chevalier magicien sorciere lutin";
+const BANQUE = "abeille-2 ane baleine blaireau canard canard-2 castor cerf chameau chat chenille chevre chien chouette coccinelle cochon crabe crocodile dinosaure ecureuil elephant escargot etoile-de-mer faon girafe herisson hippopotame kangourou koala lapin lapin-2 lion meduse mouette mouton oiseau-bleu ours panda papillon perroquet poisson poisson-2 poule poussin renard singe souris tigre tortue vache zebre fee-bleue fee-verte fee-foret licorne-foret dragon-foret dragon-rouge dragon-violet sorciere";
 
 const FETES = "coq roi arlequin cupidon grenouille farfadet hirondelle guitariste artificiere nageur surfeuse marchande-de-glaces plongeuse skieur patineuse bonhomme-de-neige rouge-gorge saint-nicolas casse-noisette pain-d-epices mere-noel lutin renne pere-noel lapin-de-paques poussin-de-paques chat-noir momie squelette loup-garou vampire fantome sorciere dj ange accordeoniste";
 
