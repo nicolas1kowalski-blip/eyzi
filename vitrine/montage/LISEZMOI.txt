@@ -16,3 +16,8 @@ Montage de la vidéo du site (site/video/eyzi-visite.mp4) à partir des films de
    Le 4e champ d'un morceau recadre l'image (ex. "1195:672:42:0" quand la barre des tâches est visible).
    Chaque morceau prend le son de sa piste.wav (s'il y en a une) ; les cartons sont muets ; --musique ajoute en
    fond la petite musique de musique.py (composée ici), qui se fait discrète quand l'application parle.
+5. plan.json est le montage actuel (décembre 2026), avec des chemins relatifs aux dossiers des passages :
+   passage15 (accueil, Gloup), passage15b (le même film, notes de piano parasites ôtées de son.txt : l'humeur),
+   passage6 (l'histoire lue mot à mot), passage16 (parcours complements.txt : apprendre, peindre, statue, potier),
+   passage18 (le quiz de l'histoire, jouer, parler, le tableau). Éviter les instants des « photo » du parcours :
+   pendant chaque photo l'image du film se fige une demi-seconde (le journal du passage les donne).
