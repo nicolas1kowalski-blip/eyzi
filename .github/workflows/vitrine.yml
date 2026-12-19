@@ -173,7 +173,9 @@ jobs:
           "Date : $(Get-Date)"
           $sortie = Join-Path $PWD "vitrine-sortie"
           $logs = Join-Path $env:LOCALAPPDATA "MesPremiersJeux"
-          Get-ChildItem $logs -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".log", ".txt" } | Copy-Item -Destination $sortie -ErrorAction SilentlyContinue
+          # Le journal de l'application à part (il s'appelle aussi journal.txt : il écraserait celui de la vitrine).
+          $app = Join-Path $sortie "app"; New-Item -ItemType Directory -Force -Path $app | Out-Null
+          Get-ChildItem $logs -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".log", ".txt" } | Copy-Item -Destination $app -ErrorAction SilentlyContinue
           Get-ChildItem $sortie -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200
 
       - name: Artefact

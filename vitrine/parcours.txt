@@ -1,5 +1,6 @@
 # Parcours de la vitrine (voir desktop/MesPremiersJeux/Lib/Vitrine.cs pour les commandes).
-# Premier passage : une visite d'exploration, avec la liste des cibles et une photo à chaque écran.
+# Une visite complète, avec la liste des cibles au journal et une photo à chaque écran :
+# l'accueil et ses rendez-vous du jour, les quatre mondes, puis le tableau de communication ouvert d'un regard.
 attends 10
 cibles
 photo 00-demarrage
@@ -89,6 +90,28 @@ joue 12
 photo 41-parler-en-cours
 cibles
 aller accueil
+attends 2
+marque Le tableau
+regarde "L'ami du jour" 0.6
+vise 0.964 0.936 1.7
+attends 1.5
+cibles
+photo 50-tableau
+regarde "Je veux" 1.6
+attends 1
+regarde "Dehors" 1.9
+attends 2.5
+photo 51-tableau-dehors regard
+regarde "Je ressens" 1.6
+attends 1
+regarde "C'est rigolo" 1.9
+attends 2.5
+regarde "Les gens" 1.6
+attends 1
+regarde "Maman" 1.9
+attends 2.5
+photo 52-tableau-maman
+ferme
 attends 2
 photo 99-fin
 coupe

@@ -22,8 +22,11 @@
 //   regarde-jeu <n> [s]             fixe la n-ième cible de la zone d'activité (sous la barre du haut, sans Oui/Non/Parler)
 //   vise <x> <y> [s]                regarde un point de la fenêtre (x, y entre 0 et 1)
 //   balade <s>                      des coups d'œil brefs sur des cibles au hasard (rien ne se déclenche)
-//   joue <s> [fixation]             fixe des cibles au hasard de la zone d'activité (ou, sans cible, des points au hasard)
-//   aller <vue> | monde <nom>       ouvre directement une page (secours, si une cible n'est pas trouvée)
+//   joue <s> [fixation]             fixe des cibles au hasard de la zone d'activité (ou, sans cible, des points au hasard),
+//                                   jamais les boutons de service (Parler, Oui/Non, Retour, réglages…)
+//   aller <vue> | monde <nom>       ouvre directement une page (secours, si une cible n'est pas trouvée) ; referme d'abord
+//                                   le tableau de communication s'il est ouvert par-dessus
+//   parler | ferme                  ouvre / referme le tableau de communication (comme le bouton 💬 et « Retour au jeu »)
 //   ailleurs                        le regard quitte l'écran (le point disparaît)
 //   fin                             arrête le film et ferme l'application
 // Une <cible> : un texte entre guillemets (« "L'ami du jour" » : texte exact, sinon contenu), « #Nom » (x:Name),
@@ -44,6 +47,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using MesPremiersJeux.Gaze;
+using MesPremiersJeux.Views;
 
 namespace MesPremiersJeux.Lib
 {
@@ -141,8 +145,10 @@ namespace MesPremiersJeux.Lib
                             }
                         case "balade": await Balader(Nombre(mots, 1, 3)); break;
                         case "joue": await JouerAuHasard(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5)); break;
-                        case "aller": Appeler("Select", mots[1]); await Task.Delay(800); break;
-                        case "monde": Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
+                        case "aller": FermerSurcouches(); Appeler("Select", mots[1]); await Task.Delay(800); break;
+                        case "monde": FermerSurcouches(); Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
+                        case "ferme": FermerSurcouches(); await Task.Delay(500); break;
+                        case "parler": if (!CommBoard.IsOpen) Appeler("OpenComm", null); await Task.Delay(800); break;
                         case "ailleurs": Sauter(-60, -60); break;
                         case "fin": await Finir(); return;
                         default: Ecrire("   commande inconnue : " + cmd); break;
@@ -191,7 +197,15 @@ namespace MesPremiersJeux.Lib
         {
             var m = typeof(MainWindow).GetMethod(methode, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             if (m == null) { Ecrire("   méthode introuvable : " + methode); return; }
-            m.Invoke(_w, new object[] { arg });
+            m.Invoke(_w, m.GetParameters().Length == 0 ? new object[0] : new object[] { arg });
+        }
+
+        /// <summary>Referme le tableau de communication s'il est ouvert par-dessus (comme le bouton « Retour au jeu »).</summary>
+        private static void FermerSurcouches()
+        {
+            if (!CommBoard.IsOpen) return;
+            Ecrire("   tableau de communication ouvert : on le referme");
+            Appeler("CloseComm", null);
         }
 
         // ───────────────────────────── Le regard ─────────────────────────────
@@ -360,8 +374,34 @@ namespace MesPremiersJeux.Lib
         private static bool CibleDeJeu(Cible c, Rect zone)
         {
             if (!zone.Contains(new Point(c.Ecran.X + c.Ecran.Width / 2, c.Ecran.Y + c.Ecran.Height / 2))) return false;
-            foreach (var i in Interdits) if (c.Texte.Equals(i, StringComparison.OrdinalIgnoreCase) || c.Texte.StartsWith(i + " ", StringComparison.OrdinalIgnoreCase)) return false;
+            if (Interdite(c)) return false;
             return c.Ecran.Width < zone.Width * 0.9 || c.Ecran.Height < zone.Height * 0.9;
+        }
+
+        /// <summary>Les boutons de service (Parler, Oui/Non, réglages, retour…) : un mot interdit n'importe où dans le texte
+        /// (« 💬 Parler », « ⬅ Retour au jeu »…).</summary>
+        private static bool Interdite(Cible c)
+        {
+            var mots = c.Texte.Split(new[] { ' ', '\'', '!', '?', ',', '.', '(', ')', ':' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var i in Interdits)
+            {
+                if (c.Texte.StartsWith(i, StringComparison.OrdinalIgnoreCase)) return true;
+                foreach (var m in mots) if (m.Equals(i, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Un point au hasard dans la zone, loin (60 px) de tous les boutons de service.</summary>
+        private static Point PointSur(Rect zone, double marge)
+        {
+            var aEviter = Cibles().Where(Interdite).Select(c => { var r = c.Ecran; r.Inflate(60, 60); return r; }).ToList();
+            var p = new Point(zone.X + zone.Width / 2, zone.Y + zone.Height / 2);
+            for (int essai = 0; essai < 40; essai++)
+            {
+                p = new Point(zone.X + zone.Width * (marge + (1 - 2 * marge) * _rng.NextDouble()), zone.Y + zone.Height * (marge + (1 - 2 * marge) * _rng.NextDouble()));
+                if (!aEviter.Any(r => r.Contains(p))) break;
+            }
+            return p;
         }
 
         private static async Task Balader(double secondes)
@@ -373,7 +413,7 @@ namespace MesPremiersJeux.Lib
                 var toutes = Cibles();
                 var zone = ZoneActivite();
                 var possibles = toutes.Where(c => CibleDeJeu(c, zone) && !ReferenceEquals(c.El, derniere?.El)).ToList();
-                if (possibles.Count == 0) { var p = new Point(zone.X + zone.Width * (0.2 + 0.6 * _rng.NextDouble()), zone.Y + zone.Height * (0.2 + 0.6 * _rng.NextDouble())); Sauter(p.X, p.Y); }
+                if (possibles.Count == 0) { var p = PointSur(zone, 0.2); Sauter(p.X, p.Y); }
                 else
                 {
                     derniere = possibles[_rng.Next(possibles.Count)];
@@ -395,7 +435,7 @@ namespace MesPremiersJeux.Lib
                 if (tours++ == 0) Ecrire("   " + possibles.Count + " cibles de jeu : " + string.Join(" ; ", possibles.Take(12).Select(c => c.Resume)));
                 if (possibles.Count == 0)
                 {
-                    var p = new Point(zone.X + zone.Width * (0.12 + 0.76 * _rng.NextDouble()), zone.Y + zone.Height * (0.15 + 0.7 * _rng.NextDouble()));
+                    var p = PointSur(zone, 0.14);
                     Sauter(p.X, p.Y);
                     await Task.Delay(Ms(fixation * 0.8));
                     continue;
