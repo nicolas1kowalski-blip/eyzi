@@ -95,6 +95,9 @@ namespace MesPremiersJeux.Lib
             _depuisDebut.Start();
             Ecrire("Vitrine : parcours " + parcours + " ; écran " + SystemParameters.PrimaryScreenWidth + "×" + SystemParameters.PrimaryScreenHeight
                 + " ; date " + DateTime.Now.ToString("dddd d MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("fr-FR")));
+            // Le curseur attend dans le coin (0 ; 0) : le regard y choisirait le logo (les humeurs). Il reste en pause
+            // jusqu'au premier mouvement du parcours.
+            GazeGate.Push(); _regardRetenu = true;
             var fil = new Thread(BougerLeCurseur) { IsBackground = true, Name = "vitrine-regard", Priority = ThreadPriority.AboveNormal };
             fil.Start();
             var lignes = File.ReadAllLines(parcours, Encoding.UTF8);
@@ -221,8 +224,17 @@ namespace MesPremiersJeux.Lib
         }
 
         // ───────────────────────────── Le regard ─────────────────────────────
+        private static bool _regardRetenu;
+        private static void Lacher()
+        {
+            if (!_regardRetenu) return;
+            _regardRetenu = false;
+            _w.Dispatcher.BeginInvoke(new Action(GazeGate.Pop));
+        }
+
         private static void Sauter(double x, double y)
         {
+            Lacher();
             lock (_verrou)
             {
                 var (cx, cy) = PositionActuelle(Stopwatch.GetTimestamp());
@@ -238,6 +250,7 @@ namespace MesPremiersJeux.Lib
         /// <summary>Le regard qui suit doucement (poursuite) : pas de saut, la position change un peu à chaque fois.</summary>
         private static void Glisser(double x, double y)
         {
+            Lacher();
             lock (_verrou) { _fixX = x; _fixY = y; _depX = x; _depY = y; _sautDuree = 0; }
         }
 
