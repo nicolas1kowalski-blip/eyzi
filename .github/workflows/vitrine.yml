@@ -1,6 +1,7 @@
 # LA VITRINE : filme la vraie application et prend des photos nettes pour le site eyzi.fr.
 # Lancée à la main (Actions → vitrine → Run workflow, ou par l'API). Rien n'est publié : le film,
-# les photos et le journal sont rangés dans l'artefact « vitrine » du passage.
+# les photos et le journal sont rangés dans l'artefact « vitrine » du passage, et dans une version
+# BROUILLON « vitrine-<n° du passage> » (invisible du public, à supprimer une fois récupérée).
 # L'application est compilée avec -p:Vitrine=1 (voir desktop/MesPremiersJeux/Lib/Vitrine.cs), en mode essai,
 # pilote « Curseur » ; le parcours (vitrine/parcours.txt) déplace le curseur comme un regard.
 name: vitrine
@@ -19,7 +20,7 @@ on:
         default: "1280x720"
 
 permissions:
-  contents: read
+  contents: write # seulement pour la version brouillon qui rapporte le film
 
 env:
   PICTOS_ID: arasaac-2026.10.31-complet
@@ -124,6 +125,7 @@ jobs:
           ) | Set-Content -Path (Join-Path $dir "settings.ini") -Encoding utf8
           Get-Content (Join-Path $dir "settings.ini")
           "VRAIE_DATE=$((Get-Date).ToUniversalTime().ToString('o'))" >> $env:GITHUB_ENV
+          "VRAIS_TICKS=$([Environment]::TickCount64)" >> $env:GITHUB_ENV
 
       - name: Film
         shell: pwsh
@@ -133,16 +135,43 @@ jobs:
           $env:EYZI_VITRINE_PARCOURS = Join-Path $PWD "${{ github.event.inputs.parcours }}"
           Stop-Service w32time -ErrorAction SilentlyContinue
           $chrono = [System.Diagnostics.Stopwatch]::StartNew()
-          $vraie = [DateTime]::Parse($env:VRAIE_DATE).ToLocalTime()
           Set-Date -Date ([DateTime]::Parse("${{ github.event.inputs.date }}").Date.AddHours(10).AddMinutes(30)) | Out-Null
           "Date simulée : $(Get-Date)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Bureau($nom) {
+            try {
+              $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+              $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+              $bmp.Save((Join-Path $sortie "bureau-$nom.png")); $g.Dispose(); $bmp.Dispose()
+            } catch { "capture du bureau : $_" }
+          }
           $exe = "desktop/MesPremiersJeux/bin/x64/Release/net472/Eyzi.exe"
           $p = Start-Process -FilePath $exe -PassThru -WorkingDirectory (Split-Path $exe)
-          $fini = $p.WaitForExit(30 * 60 * 1000)
-          if (-not $fini) { "Trop long : arrêt"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-          Set-Date -Date ($vraie + $chrono.Elapsed) | Out-Null
+          # Une capture du bureau toutes les 20 s (pour voir une fenêtre inattendue), 12 minutes au plus ;
+          # le parcours fini (FINI.txt), on laisse 30 s à l'application pour se fermer.
+          $limite = 12 * 60; $fini = $null; $n = 0
+          while (-not $p.HasExited -and $chrono.Elapsed.TotalSeconds -lt $limite) {
+            Start-Sleep -Seconds 5; $n++
+            if ($n % 4 -eq 0) { Bureau ("{0:000}" -f [int]$chrono.Elapsed.TotalSeconds) }
+            if (-not $fini -and (Test-Path (Join-Path $sortie "FINI.txt"))) { $fini = $chrono.Elapsed.TotalSeconds; "Parcours fini à $([int]$fini) s" }
+            if ($fini -and $chrono.Elapsed.TotalSeconds -gt $fini + 30) { "L'application ne se ferme pas : arrêt"; break }
+          }
+          if (-not $p.HasExited) { Bureau "arret"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; "Application arrêtée" }
+          Get-Process ffmpeg -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          "Durée : $([int]$chrono.Elapsed.TotalSeconds) s"
+
+      - name: Date rétablie
+        if: always()
+        shell: pwsh
+        run: |
+          # La vraie date notée avant le film, plus le temps passé depuis, mesuré par le compteur de la machine
+          # (qui, lui, ne suit pas Set-Date).
+          $vraie = [DateTime]::Parse($env:VRAIE_DATE).ToUniversalTime().AddMilliseconds([Environment]::TickCount64 - [long]$env:VRAIS_TICKS)
+          Set-Date -Date $vraie.ToLocalTime() | Out-Null
           Start-Service w32time -ErrorAction SilentlyContinue
-          "Date rétablie : $(Get-Date)"
+          "Date : $(Get-Date)"
+          $sortie = Join-Path $PWD "vitrine-sortie"
           $logs = Join-Path $env:LOCALAPPDATA "MesPremiersJeux"
           Get-ChildItem $logs -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".log", ".txt" } | Copy-Item -Destination $sortie -ErrorAction SilentlyContinue
           Get-ChildItem $sortie -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200
@@ -154,3 +183,14 @@ jobs:
           name: vitrine
           path: vitrine-sortie
           retention-days: 14
+
+      - name: Brouillon
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if (-not (Test-Path vitrine-sortie)) { "Rien à rapporter"; exit 0 }
+          Compress-Archive -Path vitrine-sortie/* -DestinationPath vitrine.zip -CompressionLevel Optimal
+          gh release create "vitrine-${{ github.run_id }}" vitrine.zip --draft --target "${{ github.sha }}" `
+            --title "vitrine ${{ github.run_id }} (brouillon)" --notes "Film et photos pour le site. Brouillon à supprimer une fois récupéré."
