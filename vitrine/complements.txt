@@ -62,13 +62,10 @@ trace huit 14 0.32 0.2 0.68 0.86
 trace boucle 14 0.32 0.2 0.68 0.86
 cibles
 photo 88-statue-fin
-aller accueil
-attends 2
 marque Potier
-regarde @monde:creer 2
+regarde "Ateliers" 2
 attends 2.5
-regarde "Sculpture" 2
-attends 3
+cibles
 regarde "Le tour de potier" 2.2
 attends 3
 cibles
