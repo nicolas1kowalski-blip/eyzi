@@ -102,16 +102,68 @@ namespace MesPremiersJeux.Lib
             // tombe alors sur une fenêtre d'un autre programme (pas de clic, à raison) et le film montre la console.
             // L'application reste donc au premier plan pendant tout le parcours.
             _w.Topmost = true; _w.Activate();
+            Guetter();
             var fil = new Thread(BougerLeCurseur) { IsBackground = true, Name = "vitrine-regard", Priority = ThreadPriority.AboveNormal };
             fil.Start();
             var lignes = File.ReadAllLines(parcours, Encoding.UTF8);
             _w.Dispatcher.BeginInvoke(new Action(async () => await Jouer(lignes)), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
 
+        private static readonly object _verrouJournal = new object();
         private static void Ecrire(string texte)
         {
-            try { _journal?.WriteLine((_depuisDebut.Elapsed.TotalSeconds).ToString("000.00", CultureInfo.InvariantCulture) + "  " + texte); } catch { }
+            lock (_verrouJournal)
+                try { _journal?.WriteLine((_depuisDebut.Elapsed.TotalSeconds).ToString("000.00", CultureInfo.InvariantCulture) + "  " + texte); } catch { }
         }
+
+        // ── Le guetteur : quand le fil de l'interface ne répond plus (plus de 200 ms), il note ce que ce fil est en train
+        // de faire (quelques relevés de sa pile), puis combien de temps il est resté pris. Sur la machine de GitHub, sans
+        // carte graphique, l'image se fige parfois une demi-seconde : ce relevé dit où.
+        private static long _pouls;
+        private static void Guetter()
+        {
+            var ui = _w.Dispatcher.Thread;
+            var tic = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(20) };
+            tic.Tick += (s, e) => Interlocked.Exchange(ref _pouls, Stopwatch.GetTimestamp());
+            Interlocked.Exchange(ref _pouls, Stopwatch.GetTimestamp());
+            tic.Start();
+            new Thread(() =>
+            {
+                long pris = 0, dernierReleve = 0; int releves = 0, blocages = 0;
+                while (blocages < 80)
+                {
+                    Thread.Sleep(25);
+                    long p = Interlocked.Read(ref _pouls), maintenant = Stopwatch.GetTimestamp();
+                    double ms = (maintenant - p) * 1000.0 / Stopwatch.Frequency;
+                    if (ms < 120)
+                    {
+                        if (pris != 0)
+                        {
+                            Ecrire("   [guetteur] l'interface répond de nouveau, après " + ((p - pris) * 1000.0 / Stopwatch.Frequency).ToString("0", CultureInfo.InvariantCulture) + " ms");
+                            pris = 0; releves = 0; blocages++;
+                        }
+                        continue;
+                    }
+                    if (ms < 200 || releves >= 4 || (maintenant - dernierReleve) * 1000.0 / Stopwatch.Frequency < 110) continue;
+                    if (pris == 0) pris = p;
+                    dernierReleve = maintenant; releves++;
+                    Ecrire("   [guetteur] l'interface ne répond plus depuis " + ms.ToString("0", CultureInfo.InvariantCulture) + " ms ; elle est dans :\n" + Pile(ui));
+                }
+            }) { IsBackground = true, Name = "vitrine-guetteur", Priority = ThreadPriority.Highest }.Start();
+        }
+
+#pragma warning disable 618 // Suspend et StackTrace(Thread) : obsolètes, mais c'est le seul moyen de lire la pile d'un autre fil (.NET Framework)
+        private static string Pile(Thread t)
+        {
+            string pile;
+            try { t.Suspend(); } catch (Exception ex) { return "      (pile illisible : " + ex.Message + ")"; }
+            try { pile = new StackTrace(t, false).ToString(); }
+            catch (Exception ex) { pile = "(pile illisible : " + ex.Message + ")"; }
+            finally { try { t.Resume(); } catch { } }
+            var l = pile.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            return string.Join("\n", l.Take(45).Select(x => "      " + x.Trim()));
+        }
+#pragma warning restore 618
 
         // ───────────────────────────── Le parcours ─────────────────────────────
         private static async Task Jouer(string[] lignes)
