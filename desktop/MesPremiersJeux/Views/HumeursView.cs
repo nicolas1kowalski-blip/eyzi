@@ -137,6 +137,10 @@ namespace MesPremiersJeux.Views
             _film = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual, Stretch = Stretch.Uniform, Volume = 0.85 };      // chaque vidéo porte ses bruitages (desktop/humeurs/sons.py)
             _film.MediaEnded += (s, e) => Fermer();
             _film.MediaFailed += (s, e) => { Log.Write("humeurs", "vidéo illisible : " + (e.ErrorException?.Message ?? "?")); Secours(); };
+#if VITRINE
+            // le film d'une humeur met un moment à s'ouvrir : son son part quand il s'ouvre, pas quand on le demande
+            _film.MediaOpened += (s, e) => { try { if (_film.Source != null) Lib.Vitrine.Son("humeur", _film.Source.LocalPath); } catch { } };
+#endif
             _secours = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed, Children = { _secoursImage, _secoursTitre } };
             var cadre = new Grid
             {
@@ -311,9 +315,6 @@ namespace MesPremiersJeux.Views
                 _film.Source = new Uri(f);
                 _film.Position = TimeSpan.Zero;
                 _film.Play();
-#if VITRINE
-                Lib.Vitrine.Son("humeur", f);
-#endif
             }
             catch (Exception ex) { Log.Write("humeurs", ex.Message); Secours(); }
         }
