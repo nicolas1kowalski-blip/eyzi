@@ -1,0 +1,11 @@
+Montage de la vidéo du site (site/video/eyzi-visite.mp4) à partir des films de la vitrine.
+
+1. Lancer la vitrine (workflow « vitrine ») et télécharger les sorties : passage3/, passage4/, passage5/
+   (chaque dossier contient film.mp4, marques.txt, photos/).
+2. Dans ce dossier, poser FredokaOne-Regular.ttf (desktop/MesPremiersJeux/Fonts/) et logo.png
+   (copie de site/img/eyzi-logo-light.png), puis générer les images dans cartons/ :
+   Commande exacte : node cartons.js cartons.json cartons
+   (fond et cadre, masque arrondi, cartons titre et fin, légendes ; textes dans cartons.json).
+3. python3 monter.py plan.json eyzi-visite.mp4
+   plan.json : {"carton": id, "d": s} ou {"morceaux": [[film, début, fin, (recadrage)]], "legende": id}.
+   Le 4e champ d'un morceau recadre l'image (ex. "1195:672:42:0" quand la barre des tâches est visible).

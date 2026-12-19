@@ -14,14 +14,14 @@
 <meta property="og:url" content="https://eyzi.fr/">
 <meta property="og:title" content="Eyzi — application gratuite à commande oculaire pour les enfants qui ne parlent pas">
 <meta property="og:description" content="Application gratuite à commande oculaire (Tobii, Windows) pour les enfants qui ne peuvent ni parler ni utiliser leurs mains : jeux, programme de maternelle adapté, et une tablette qui écoute la question et propose des réponses à choisir du regard.">
-<meta property="og:image" content="https://eyzi.fr/img/accueil-jour.jpg">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="683">
-<meta property="og:image:alt" content="L'accueil d'Eyzi : des portes à ouvrir d'un regard">
+<meta property="og:image" content="https://eyzi.fr/img/og-eyzi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="L'accueil d'Eyzi : Bonjour Laura, l'ami du jour (la girafe), le jeu du jour, l'histoire, la chanson, mon humeur">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Eyzi — application gratuite à commande oculaire pour les enfants qui ne parlent pas">
 <meta name="twitter:description" content="Application gratuite à commande oculaire (Tobii, Windows) pour les enfants qui ne peuvent ni parler ni utiliser leurs mains : jeux, programme de maternelle adapté, et une tablette qui écoute la question et propose des réponses à choisir du regard.">
-<meta name="twitter:image" content="https://eyzi.fr/img/accueil-jour.jpg">
+<meta name="twitter:image" content="https://eyzi.fr/img/og-eyzi.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,7 +30,7 @@
       "@type": "SoftwareApplication",
       "name": "Eyzi",
       "url": "https://eyzi.fr/",
-      "image": "https://eyzi.fr/img/accueil-jour.jpg",
+      "image": "https://eyzi.fr/img/og-eyzi.jpg",
       "description": "Application à commande oculaire pour les enfants qui ne peuvent ni parler ni utiliser leurs mains : jeux, programme de maternelle adapté, ateliers de création et communication assistée. La tablette écoute la question posée à l'enfant et propose des réponses qu'il choisit du regard.",
       "applicationCategory": "EducationalApplication",
       "applicationSubCategory": "Communication alternative et améliorée (CAA)",
@@ -54,23 +54,118 @@
 }
 </script>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="accueil.css">
+<meta name="theme-color" content="#FFF8EE">
 </head>
-<body>
-<div class="top"><div class="in"><a class="brand" href="./"><img src="img/eyzi-logo-dark.png" alt="Eyzi"></a><nav><a href="./#parler">L'écoute</a><a href="./#mondes">Quatre mondes</a><a href="./#apprendre">Apprendre</a><a href="./#pros">Professionnels</a><a href="conseils/">Conseils</a><a href="guide.html">Guide</a><a class="hl" href="licence.html">🔑 Licence</a></nav></div></div>
+<body class="accueil">
+<div class="top"><div class="in"><a class="brand" href="./"><img src="img/eyzi-logo-dark.png" alt="Eyzi"></a><nav><a href="#video">La vidéo</a><a href="#mondes">Quatre mondes</a><a href="#parler">Parler</a><a href="#apprendre">Apprendre</a><a href="#pros">Professionnels</a><a href="conseils/">Conseils</a><a href="guide.html">Guide</a><a class="hl" href="licence.html">🔑 Licence</a></nav></div></div>
 
-<!-- ============ HÉROS : la scène de l'écoute, jouée en boucle ============ -->
-<div class="hero"><div class="bg-blob a"></div><div class="bg-blob b"></div><div class="in">
-  <div class="copy">
-    <img class="logo" src="img/eyzi-logo-dark.png" alt="Eyzi">
-    <div class="pill"><i></i>Version bêta · gratuite</div>
-    <h1>Elle ne parle pas.<br>Elle <span>répond</span>.</h1>
-    <p>Eyzi est une application gratuite à commande oculaire (Tobii, Windows) pour les enfants qui ne parlent pas : des jeux, un programme de maternelle, et la communication. Elle écoute la question qu'on pose à l'enfant et lui propose des réponses. Un regard sur une case, et la tablette parle pour elle. <strong style="color:#fff">En deux secondes, avec ses mots à elle.</strong></p>
-    <div class="ctas"><a class="btn primary" id="telecharger" href="https://github.com/nicolas1kowalski-blip/eyzi/releases">⬇ Télécharger pour Windows</a><a class="btn ghost" id="store" href="https://apps.microsoft.com/detail/9N0PL01VFJLG" rel="noopener">🛍 Microsoft Store</a><a class="btn ghost" href="#parler">Voir comment ça marche ↓</a></div>
-    <small id="version">Recherche de la dernière version…</small>
-    <small>Par le <a href="https://apps.microsoft.com/detail/9N0PL01VFJLG" rel="noopener">Microsoft Store</a> : installation en un clic, sans message d'alerte de Windows, mises à jour par le Store.</small>
-    <small>Windows 10 / 11 · commande oculaire Tobii Dynavox · 10 jours d'essai · licence gratuite pendant la bêta</small>
+<!-- ============ HÉROS : le titre, et la vraie application ============ -->
+<header class="ah"><div class="in">
+  <div class="pill"><i></i>Gratuite pendant la bêta</div>
+  <h1>Elle ne parle pas.<br>Elle <span>répond</span>.</h1>
+  <figure class="app">
+    <div class="tab"><video id="boucle" autoplay muted loop playsinline preload="auto" poster="img/app/accueil-1280.jpg" aria-label="L'accueil d'Eyzi : l'enfant regarde l'ami du jour, puis le jeu du jour s'ouvre"><source src="video/accueil-boucle.mp4" type="video/mp4"></video></div>
+    <img class="ami a1" src="img/amis/panda.webp" alt="" width="220" height="220"><img class="ami a2" src="img/amis/astronaute.webp" alt="" width="220" height="220"><img class="ami a3" src="img/amis/herisson.webp" alt="" width="220" height="220">
+    <figcaption>La vraie application, filmée telle quelle (le regard est simulé avec le curseur).</figcaption>
+  </figure>
+  <div class="texte">
+    <p>Eyzi est une application pour les enfants qui ne peuvent ni parler ni se servir de leurs mains. Tout se fait avec les yeux, grâce à une commande oculaire : <strong>un regard qui s'attarde sur une case, et elle s'ouvre.</strong> Jouer, apprendre, créer, et parler.</p>
   </div>
+  <div class="actions">
+    <div class="ctas"><a class="btn primary" id="telecharger" href="https://github.com/nicolas1kowalski-blip/eyzi/releases">⬇ Télécharger pour Windows</a><a class="btn ghost" id="store" href="https://apps.microsoft.com/detail/9N0PL01VFJLG" rel="noopener">🛍 Microsoft Store</a></div>
+    <small id="version">Recherche de la dernière version…</small>
+    <small>Windows 10 / 11 · commande oculaire Tobii Dynavox · 10 jours d'essai · licence gratuite pendant la bêta (jusqu'au 30 juin 2027)</small>
+  </div>
+</div></header>
 
+<div class="wrap">
+
+  <!-- ============ LE REGARD EN TROIS TEMPS ============ -->
+  <section id="regard" class="center">
+    <div class="kicker"><i></i>Avec les yeux</div>
+    <h2>Un regard qui s'attarde, et c'est choisi</h2>
+    <p class="sub">Pas de clic, pas de bouton à presser. L'enfant regarde une case, un cercle se remplit autour de son regard, et la case s'ouvre. Le temps se règle pour chaque enfant.</p>
+    <div class="temps">
+      <figure class="rv"><img src="img/app/regard-1.jpg" alt="Le regard arrive sur la tuile du jeu du jour" width="600" height="450" loading="lazy"><figcaption><b>Elle regarde</b><span>Un point discret montre où se pose le regard.</span></figcaption></figure>
+      <figure class="rv"><img src="img/app/regard-2.jpg" alt="Un cercle se remplit autour du regard" width="600" height="450" loading="lazy"><figcaption><b>Le cercle se remplit</b><span>Si elle regarde ailleurs, rien ne se passe.</span></figcaption></figure>
+      <figure class="rv"><img src="img/app/regard-3.jpg" alt="Le jeu du jour ouvert : une grande forme, et deux formes à choisir" width="600" height="450" loading="lazy"><figcaption><b>C'est choisi</b><span>Le jeu du jour s'ouvre. Ici : retrouver la même forme, d'un regard.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ LA VIDÉO ============ -->
+  <section id="video" class="center">
+    <div class="kicker"><i></i>En images</div>
+    <h2>Une visite de l'application</h2>
+    <p class="sub">Deux minutes dans la vraie application : l'accueil, le jeu et l'histoire du jour, les quatre mondes, la peinture, le tour de potier, la statue et le tableau de communication.</p>
+    <div class="film"><video controls preload="none" playsinline poster="img/app/video-affiche.jpg" width="1280" height="720"><source src="video/eyzi-visite.mp4" type="video/mp4"></video>
+    <p>Sans le son. Le regard de l'enfant est simulé avec le curseur ; sur une tablette, c'est la commande oculaire qui le déplace.</p></div>
+  </section>
+
+  <!-- ============ L'ACCUEIL : LA MOSAÏQUE DU JOUR ============ -->
+  <section id="accueil">
+    <div class="mosaique">
+      <figure class="cap rv"><div class="tab"><img src="img/app/accueil-1280.jpg" srcset="img/app/accueil-800.jpg 800w, img/app/accueil-1280.jpg 1280w" sizes="(max-width:900px) 100vw, 640px" alt="L'accueil d'Eyzi : Bonjour Laura, vendredi 4 juin, l'ami du jour (la girafe), le jeu du jour, l'histoire, la chanson, la surprise, mon humeur, Oui, Non et Parler" width="1280" height="720" loading="lazy"></div></figure>
+      <div class="rv">
+        <div class="kicker"><i></i>L'accueil</div>
+        <h2>Chaque jour, une page à soi</h2>
+        <p class="sub" style="margin-bottom:0">L'application dit bonjour à l'enfant, avec la date. Au milieu, l'ami du jour ; autour, les rendez-vous du jour, chacun sur sa tuile.</p>
+        <ul class="rdv">
+          <li><span class="pt">🦒</span><span><b>L'ami du jour.</b> Un animal, un métier, un personnage d'histoire, différent chaque jour. Quand l'enfant le regarde, il dit sa petite phrase.</span></li>
+          <li><span class="pt">🎲</span><span><b>Le jeu, l'histoire, la chanson du jour,</b> et une surprise : un regard, et c'est parti.</span></li>
+          <li><span class="pt">😊</span><span><b>Mon humeur,</b> pour dire comment ça va aujourd'hui.</span></li>
+          <li><span class="pt">💬</span><span><b>Oui, Non et Parler</b> sont là dès l'accueil. Parler ouvre le tableau de communication, par-dessus n'importe quel écran.</span></li>
+          <li><span class="pt">🌙</span><span><b>Une page calme.</b> La couleur du fond suit l'heure de la journée, et rien ne bouge tant que l'enfant ne regarde pas.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LES AMIS DU JOUR ============ -->
+  <section id="amis">
+    <div class="amis-band rv">
+      <div class="tete">
+        <div class="kicker"><i></i>366 jours</div>
+        <h2>Un ami pour chaque jour de l'année</h2>
+        <p class="sub">Rien que du vivant : des animaux, des métiers, des sportifs, des personnages d'histoires et de fêtes. Ils suivent l'année : le roi le jour de la galette, Cupidon le 14 février, la sorcière à Halloween, le Père Noël le 25 décembre.</p>
+      </div>
+      <div class="amis"><figure><img src="img/amis/girafe.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La girafe</figcaption></figure><figure><img src="img/amis/panda.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le panda</figcaption></figure><figure><img src="img/amis/astronaute.webp" alt="" width="220" height="220" loading="lazy"><figcaption>L'astronaute</figcaption></figure><figure><img src="img/amis/pompier.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le pompier</figcaption></figure><figure><img src="img/amis/sirene.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La sirène</figcaption></figure><figure><img src="img/amis/herisson.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le hérisson</figcaption></figure><figure><img src="img/amis/koala.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le koala</figcaption></figure><figure><img src="img/amis/basketteuse-en-fauteuil.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La basketteuse en fauteuil</figcaption></figure><figure><img src="img/amis/chien-guide.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le chien guide</figcaption></figure><figure><img src="img/amis/orthophoniste.webp" alt="" width="220" height="220" loading="lazy"><figcaption>L'orthophoniste</figcaption></figure><figure><img src="img/amis/pianiste.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La pianiste</figcaption></figure><figure><img src="img/amis/lion.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le lion</figcaption></figure><figure><img src="img/amis/tortue-de-mer.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La tortue de mer</figcaption></figure><figure><img src="img/amis/papillon.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le papillon</figcaption></figure><figure><img src="img/amis/renard.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le renard</figcaption></figure><figure><img src="img/amis/poussin.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le poussin</figcaption></figure><figure><img src="img/amis/chevalier.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le chevalier</figcaption></figure><figure><img src="img/amis/fee-bleue.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La fée bleue</figcaption></figure><figure><img src="img/amis/dauphin.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le dauphin</figcaption></figure><figure><img src="img/amis/tyrannosaure.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le tyrannosaure</figcaption></figure><figure><img src="img/amis/boulanger.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le boulanger</figcaption></figure><figure><img src="img/amis/flamant-rose.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le flamant rose</figcaption></figure><figure><img src="img/amis/pingouin.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le pingouin</figcaption></figure><figure><img src="img/amis/chat-botte.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le Chat botté</figcaption></figure><figure><img src="img/amis/cameleon.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le caméléon</figcaption></figure><figure><img src="img/amis/maitresse.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La maîtresse</figcaption></figure><figure><img src="img/amis/mamie.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La mamie</figcaption></figure><figure><img src="img/amis/papi.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le papi</figcaption></figure><figure><img src="img/amis/judoka.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le judoka</figcaption></figure><figure><img src="img/amis/exploratrice.webp" alt="" width="220" height="220" loading="lazy"><figcaption>L'exploratrice</figcaption></figure><figure><img src="img/amis/paresseux.webp" alt="" width="220" height="220" loading="lazy"><figcaption>Le paresseux</figcaption></figure><figure><img src="img/amis/loutre.webp" alt="" width="220" height="220" loading="lazy"><figcaption>La loutre</figcaption></figure></div>
+      <span class="glisse">← faites glisser pour en voir plus →</span>
+    </div>
+  </section>
+
+  <!-- ============ LES QUATRE MONDES ============ -->
+  <section id="mondes" class="center">
+    <div class="kicker"><i></i>Quatre mondes</div>
+    <h2>Jouer, apprendre, créer, parler</h2>
+    <p class="sub">La barre du haut mène aux quatre mondes, d'un regard, depuis n'importe quel écran.</p>
+    <div class="mondes" id="mondes-liste">
+      <a class="monde jouer rv" href="#jouer"><img src="img/app/monde-jouer.jpg" alt="Un jeu du monde Jouer : des bulles sous la mer, à faire éclater du regard" width="1280" height="720" loading="lazy"><div class="t"><b><i>🎮</i>Jouer</b><span>Ballons, paires, fête foraine, pêche, miroir magique, feux d'artifice. La difficulté monte toute seule : la précision du regard se travaille sans que l'enfant s'en rende compte.</span></div></a>
+      <a class="monde apprendre rv" href="#apprendre"><img src="img/app/monde-apprendre.jpg" alt="Apprendre, « La fête des nombres » : des ballons numérotés de 1 à 5 sur un arc-en-ciel" width="1280" height="720" loading="lazy"><div class="t"><b><i>🎓</i>Apprendre</b><span>Un programme de maternelle adapté au regard, compétence par compétence. Des leçons de trois minutes, des histoires avec vos photos, un bilan pour l'école.</span></div></a>
+      <a class="monde creer rv" href="#creer"><img src="img/app/monde-creer.jpg" alt="Peindre dans Eyzi : des traits rouges, bleus, jaunes et arc-en-ciel tracés du regard, en miroir" width="1280" height="720" loading="lazy"><div class="t"><b><i>🎨</i>Créer</b><span>Peindre avec les yeux, coller, sculpter, tourner un vase, composer une musique. Rien n'est faux, et tout est gardé dans la galerie de l'enfant.</span></div></a>
+      <a class="monde parler rv" href="#parler"><img src="img/app/monde-parler.jpg" alt="Le monde Parler : le tableau de communication, « Je veux écouter de la musique ! »" width="1280" height="720" loading="lazy"><div class="t"><b><i>💬</i>Parler</b><span>Le tableau de communication, avec les pictogrammes, les photos et la voix de la famille, et l'écoute : la question amène les réponses.</span></div></a>
+    </div>
+    <div class="points" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- ============ PARLER : LE TABLEAU, PUIS L'ÉCOUTE ============ -->
+  <section id="parler" class="feature">
+    <div class="feature-head">
+      <div class="tag">Parler</div>
+      <h2>La question amène les réponses</h2>
+      <p class="sub">Avec une commande oculaire classique, l'enfant cherche ses mots dans des grilles de centaines de cases, page après page. Avec Eyzi, c'est l'inverse : on lui parle, et les bonnes réponses viennent à elle.</p>
+    </div>
+
+    <div class="split rv">
+      <div class="split-text">
+        <h3>Le tableau de communication, toujours là</h3>
+        <p>Les mots de tous les jours, rangés par thèmes : l'essentiel, je ressens, je veux, les gens, j'ai mal où, ma journée. Un regard sur une case, et la tablette dit la phrase entière : « Je veux aller dehors ! ». Il s'ouvre par-dessus le jeu en cours, et « Retour au jeu » ramène exactement où l'on était.</p>
+        <p>Les pictogrammes sont ceux d'ARASAAC, utilisés par les orthophonistes et les écoles. La famille ajoute ses photos et sa voix.</p>
+      </div>
+      <figure class="cap"><img src="img/app/tableau.jpg" alt="Le tableau de communication d'Eyzi : catégories à gauche, pictogrammes en grandes cases, la phrase dite en haut" width="1280" height="720" loading="lazy"><figcaption>Capture de l'application : le tableau ouvert d'un regard.</figcaption></figure>
+    </div>
+
+    <div class="ecoute-scene rv"><span class="etiquette">Illustration</span>
   <div class="scene" aria-hidden="true">
     <div class="sc-adult">
       <div class="sc-face">👩</div>
@@ -96,25 +191,6 @@
     </div>
     <div class="sc-time"><b>0 s</b> la question · <b>1,5 s</b> les cases · <b>3 s</b> la réponse</div>
   </div>
-</div></div>
-
-<div class="wrap">
-
-  <!-- ============ EN CHIFFRES ============ -->
-  <div class="stats rv">
-    <div><b>4</b><span>mondes : jouer, apprendre, créer, parler</span></div>
-    <div><b>~2 s</b><span>entre la question et les premières réponses</span></div>
-    <div><b>13 000</b><span>pictogrammes ARASAAC, ceux des orthophonistes et des écoles</span></div>
-    <div><b>13</b><span>compétences du programme de maternelle, 3 paliers</span></div>
-    <div><b>0</b><span>son envoyé hors de la tablette</span></div>
-  </div>
-
-  <!-- ============ L'ÉCOUTE : avant / après, puis la mécanique ============ -->
-  <section id="parler" class="feature">
-    <div class="feature-head">
-      <div class="tag">L'avancée de la bêta</div>
-      <h2>La question amène les réponses</h2>
-      <p class="sub">Avec une commande oculaire classique, l'enfant cherche ses mots dans des grilles de centaines de cases, page après page. Avec Eyzi, c'est l'inverse : on lui parle, et les bonnes réponses viennent à elle.</p>
     </div>
 
     <div class="compare rv">
@@ -164,22 +240,11 @@
         <p>Le tableau de communication reste là, avec les photos des proches et la voix de papa ou maman. L'écoute vient en plus. On l'allume avec un bouton 👂, ou avec le mot-clé « Dis Eyzi », reconnu sur la tablette : rien ne part de la maison avant qu'il soit dit, et jamais le son, seulement le texte de la question.</p>
       </div>
       <div class="split-mock">
-        <div class="mk"><div class="mk-q" style="display:flex;gap:10px;align-items:center"><span style="font-size:34px">👂</span><span>« Dis Eyzi, tu veux du jus ou de l'eau ? »</span></div><div class="mk-note">Le mot-clé réveille la tablette. Le reste de la journée, elle n'écoute pas. La reconnaissance passe par une clé Azure gratuite, propre à chaque famille : <a href="guide.html#crer-sa-cl-azure-en-dix-minutes">la procédure est dans le guide</a>.</div></div>
+        <div class="mk"><div class="mk-q" style="display:flex;gap:10px;align-items:center"><span style="font-size:34px">👂</span><span>« Dis Eyzi, tu veux du jus ou de l'eau ? »</span></div><div class="mk-note">Le mot-clé réveille la tablette. Le reste de la journée, elle n'écoute pas. La reconnaissance passe par Azure : pendant la bêta, Eyzi ouvre l'accès famille par famille, ou la famille crée sa propre clé gratuite (<a href="guide.html#crer-sa-cl-azure-en-dix-minutes">la procédure est dans le guide</a>).</div></div>
       </div>
     </div>
 
-    <div class="status rv"><b>Où ça en est, honnêtement.</b> L'écoute est utilisée tous les jours par la première famille d'Eyzi, à la maison et à l'école. Pendant la bêta, elle s'ouvre famille par famille, avec une clé de reconnaissance vocale pour chacune. <a href="retours.html">Dites-nous si vous voulez en être.</a></div>
-  </section>
-
-  <!-- ============ LES QUATRE MONDES ============ -->
-  <section id="mondes">
-    <h2>Quatre mondes, une seule application</h2><p class="sub">Dès l'accueil, l'enfant choisit sa porte. La barre du haut permet de passer de l'un à l'autre d'un regard.</p>
-    <div class="worlds">
-      <a class="w jouer rv" href="#jouer"><div class="ic">🎮</div><b>Jouer</b><span>Ballons, paires, fête foraine, pêche, miroir magique, feux d'artifice. La difficulté monte toute seule : la précision du regard se travaille sans que l'enfant s'en rende compte.</span></a>
-      <a class="w apprendre rv" href="#apprendre"><div class="ic">🎓</div><b>Apprendre</b><span>Un programme de maternelle adapté au regard, compétence par compétence. Des leçons de trois minutes, un défi, des révisions. Des histoires avec vos photos. Un bilan pour l'école.</span></a>
-      <a class="w creer rv" href="#creer"><div class="ic">🎨</div><b>Créer</b><span>Peindre avec les yeux, coller, sculpter la pierre et le bois, tourner un vase, composer une musique. Rien n'est faux, et tout ce que l'enfant fait est gardé dans sa galerie.</span></a>
-      <a class="w parler rv" href="#parler"><div class="ic">💬</div><b>Parler</b><span>Le tableau avec les photos et la voix de la famille, et l'écoute : la question amène les réponses, l'enfant choisit d'un regard.</span></a>
-    </div>
+    <div class="status rv"><b>Où ça en est, honnêtement.</b> L'écoute est utilisée tous les jours par la première famille d'Eyzi, à la maison et à l'école. Pendant la bêta, elle s'ouvre famille par famille. <a href="retours.html">Dites-nous si vous voulez en être.</a></div>
   </section>
 
   <!-- ============ APPRENDRE ============ -->
@@ -191,16 +256,7 @@
         <p>Aligné sur le programme officiel de l'école maternelle, dans sa version consolidée de 2024. Chaque compétence a ses paliers, petite, moyenne et grande section, aux seuils du programme. Elle n'est <strong>acquise</strong> que lorsqu'elle est réussie sous plusieurs formes, à des jours différents, puis dans un défi sans aide. Ensuite elle est révisée, à 3, 7, 21 jours.</p>
         <p>Pour commencer, les premiers outils mathématiques du programme 2024 : dénombrer, reconnaître les chiffres, comparer, composer, la suite des nombres, le rang et la bande numérique, les petits problèmes, les formes planes, les solides, les grandeurs, les motifs, les puzzles, classer. L'oral, l'écrit, le temps et l'espace suivent.</p>
       </div>
-      <div class="split-mock">
-        <div class="path">
-          <div class="node done"><span>🍎</span>Dénombrer<small>PS · acquis</small></div>
-          <div class="node done"><span>🔢</span>Chiffres<small>PS · acquis</small></div>
-          <div class="node cur"><span>⚖️</span>Comparer<small>PS · en cours</small><i style="width:60%"></i></div>
-          <div class="node"><span>🍎</span>Dénombrer<small>MS · 🔒</small></div>
-          <div class="node"><span>➕</span>Composer<small>MS</small></div>
-          <div class="node"><span>🧩</span>Puzzles<small>MS</small></div>
-        </div>
-      </div>
+      <figure class="cap"><img src="img/app/apprendre.jpg" alt="Le monde Apprendre d'Eyzi : Mon parcours, Mes leçons, Histoires, puis les thèmes (les lettres, les sons, les mots, compter, calculer, couleurs et tailles, suites et modèles, le corps et les émotions, la maison, les animaux et les plantes, les pays, le ciel et l'espace, la musique, l'anglais)" width="1280" height="720" loading="lazy"><figcaption>Capture de l'application : le monde Apprendre.</figcaption></figure>
     </div>
     <div class="bento three">
       <div class="b rv"><div class="ic">📘</div><b>Des leçons de trois minutes</b><span>Six à dix exercices mélangés : la compétence du moment sous plusieurs angles, une révision, une réussite pour finir. Pas de chrono, pas de vies.</span></div>
@@ -217,11 +273,7 @@
         <h2>Des jeux pour commande oculaire qui entraînent le regard sans le dire</h2>
         <p>Au chamboule-tout, on vise entre deux boîtes. À la pêche, le bouchon suit le poisson qu'on regarde. Au miroir magique, la caméra montre l'enfant et son regard choisit chapeaux, lunettes et étincelles. Chaque jeu s'adapte : cibles plus petites, poissons plus rapides, au fil des réussites. Et chaque réussite vaut une étoile qui vole dans la tirelire. Pour les familles qui ont une télé LG, une télécommande au regard : allumer, le son, YouTube, pause.</p>
       </div>
-      <div class="split-mock">
-        <div class="games">
-          <div><span>🎪</span>Chamboule-tout</div><div><span>🎣</span>La pêche</div><div><span>🪞</span>Miroir magique</div><div><span>🥧</span>Tartes à la crème</div><div><span>🎈</span>Ballons</div><div><span>🎆</span>Feux d'artifice</div><div><span>🔍</span>Cherche et trouve</div><div><span>🧩</span>Paires</div>
-        </div>
-      </div>
+      <figure class="cap"><img src="img/app/jeu-du-jour.jpg" alt="Le jeu du jour d'Eyzi : une grande forme en haut, deux formes à choisir en bas, dans une ville dessinée" width="1280" height="720" loading="lazy"><figcaption>Capture de l'application : le jeu des formes, un jeu du jour.</figcaption></figure>
     </div>
   </section>
 
@@ -235,12 +287,16 @@
         <p>Et on sculpte pour de vrai : l'enfant choisit sa matière (pierre, marbre, bois, glace, bronze), regarde le bloc, et le ciseau enlève des éclats jusqu'à ce que la statue en sorte. Un totem se taille dans un tronc, écorce comprise. Sur le tour de potier, la terre suit les yeux, puis passe au four et ressort émaillée. Tout ce que l'enfant garde va dans sa galerie, datée, à montrer et à imprimer.</p>
       </div>
       <div class="split-mock">
-        <figure class="creer-fig"><img src="img/creer-sculpture.jpg" alt="Sculptures faites dans Eyzi : une chouette qui sort d'un bloc de bois, un éléphant de marbre, un ours de bronze, un totem, un vase émaillé" loading="lazy" width="1200" height="603"><figcaption>Images calculées par l'application : le bloc, les éclats du ciseau, la statue polie puis peinte ; le marbre, le bronze, le totem, le tour de potier.</figcaption></figure>
+        <div class="paire">
+          <figure class="cap"><img src="img/app/monde-creer.jpg" alt="Une peinture faite du regard dans Eyzi, en miroir papillon" width="1280" height="720" loading="lazy"><figcaption>Peindre : la couleur suit le regard.</figcaption></figure>
+          <figure class="cap"><img src="img/app/statue.jpg" alt="La statue dans Eyzi : un poisson qui sort du bloc, éclat par éclat" width="1280" height="720" loading="lazy"><figcaption>La statue : le poisson sort du bloc.</figcaption></figure>
+        </div>
+        <figure class="creer-fig cap"><img src="img/creer-sculpture.jpg" alt="Sculptures faites dans Eyzi : une chouette qui sort d'un bloc de bois, un éléphant de marbre, un ours de bronze, un totem, un vase émaillé" loading="lazy" width="1200" height="603"><figcaption>Planche d'images calculées par l'application : le bloc, les éclats du ciseau, la statue polie puis peinte ; le marbre, le bronze, le totem, le tour de potier.</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- ============ COMMENT ÇA MARCHE + VIDÉO ============ -->
+  <!-- ============ COMMENT ÇA MARCHE ============ -->
   <section id="comment">
     <h2>Comment ça marche</h2><p class="sub">Trois étapes, et l'enfant joue.</p>
     <div class="steps">
@@ -248,8 +304,6 @@
       <div class="step rv"><b>Essayez 10 jours</b><span>Au premier lancement, choisissez « Essayer 10 jours ». Donnez le prénom de l'enfant, et c'est parti.</span></div>
       <div class="step rv"><b>Demandez votre licence, gratuite</b><span>Un formulaire, une réponse sous 48 heures. Et dites-nous ce que vous en pensez : c'est comme ça que l'application avance.</span></div>
     </div>
-    <p class="sub" style="margin-top:26px">Une minute d'images de la première version. Les quatre mondes et l'écoute arrivent dans une prochaine vidéo.</p>
-    <video controls preload="metadata" poster="img/poster.jpg" src="demo.mp4"></video>
   </section>
 
   <!-- ============ PROFESSIONNELS + DONNÉES ============ -->
@@ -289,7 +343,7 @@
       <div class="c"><div class="s">🟡</div><div><b>PRC-Saltillo Accent avec module Look</b><span>Non testé. Appareil « open » obligatoire ; moteur direct possible, sinon mode « Curseur ».</span></div></div>
       <div class="c"><div class="s">✅</div><div><b>Au doigt et à la souris</b><span>Sans capteur, pour les frères et sœurs, ou pour préparer une activité.</span></div></div>
       <div class="c"><div class="s">✅</div><div><b>Voix</b><span>Voix naturelle hors ligne, voix Windows, voix Azure en option. Français ; anglais pour le module d'anglais.</span></div></div>
-      <div class="c"><div class="s">🟡</div><div><b>L'écoute</b><span>Micro de la tablette et reconnaissance vocale Azure, une clé gratuite par famille (<a href="guide.html#crer-sa-cl-azure-en-dix-minutes">la procédure, dix minutes</a>). En bêta, ouverte progressivement.</span></div></div>
+      <div class="c"><div class="s">🟡</div><div><b>L'écoute</b><span>Micro de la tablette et reconnaissance vocale Azure : accès ouvert par Eyzi pendant la bêta, ou clé gratuite de la famille (<a href="guide.html#crer-sa-cl-azure-en-dix-minutes">la procédure, dix minutes</a>). Ouverte progressivement.</span></div></div>
       <div class="c"><div class="s">🟡</div><div><b>La télé</b><span>Télécommande au regard pour les télés LG (webOS), sur le Wi-Fi de la maison. Testée sur un modèle 2023.</span></div></div>
       <div class="c"><div class="s">❌</div><div><b>Pas encore</b><span>Mac, iPad, Android, Chromebook.</span></div></div>
     </div>
@@ -320,6 +374,11 @@
 </div>
 <footer><img src="img/eyzi-logo-dark.png" alt="Eyzi">Eyzi · version bêta · jouer, apprendre, parler, avec les yeux<br><a href="conseils/">conseils aux familles</a> · <a href="conseils/questions.html">questions fréquentes</a> · <a href="guide.html">guide utilisateur</a> · <a href="licence.html">demander une licence</a> · <a href="retours.html">vos retours</a> · <a href="confidentialite.html">confidentialité</a> · <a href="https://github.com/nicolas1kowalski-blip/eyzi/releases">toutes les versions</a> · <a href="mailto:contact@eyzi.fr">contact@eyzi.fr</a><br><span style="opacity:.7">pictogrammes ARASAAC (auteur Sergio Palao, Gouvernement d'Aragon, CC BY-NC-SA) et Mulberry Symbols (CC BY-SA) · emojis Twemoji (CC BY) · fait avec amour pour Laura</span></footer>
 <script>
+// la boucle du haut : arrêtée si l'appareil demande moins d'animations (l'image fixe reste)
+(function(){ var v=document.getElementById('boucle'); if(!v) return; try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); } }catch(e){} })();
+// les quatre mondes en carrousel sur téléphone : les petits points suivent la carte visible
+(function(){ var l=document.getElementById('mondes-liste'), pts=document.querySelectorAll('.points i'); if(!l||!pts.length) return;
+  l.addEventListener('scroll',function(){ var c=l.children, best=0, d=1e9, mid=l.scrollLeft+l.clientWidth/2; for(var i=0;i<c.length;i++){ var x=Math.abs(c[i].offsetLeft+c[i].offsetWidth/2-mid); if(x<d){d=x;best=i;} } pts.forEach(function(p,i){ p.classList.toggle('on',i===best); }); },{passive:true}); })();
 // apparition douce des cartes au défilement
 (function(){ try{ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12}); document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); }); }catch(e){ document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); }); } })();
 (async function(){

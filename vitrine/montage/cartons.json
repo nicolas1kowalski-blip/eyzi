@@ -1,0 +1,108 @@
+[
+ {
+  "id": "fond"
+ },
+ {
+  "id": "masque"
+ },
+ {
+  "id": "titre",
+  "carton": true,
+  "logo": true,
+  "titre": "Une visite d'Eyzi",
+  "sous": "Jouer, apprendre, créer, parler. Avec les yeux.",
+  "points": true
+ },
+ {
+  "id": "fin",
+  "carton": true,
+  "logo": true,
+  "titre": "Gratuite pendant la bêta",
+  "sous": "Windows · commande oculaire Tobii Dynavox",
+  "url": "eyzi.fr"
+ },
+ {
+  "id": "accueil",
+  "ic": "🏠",
+  "couleur": "#2A1C4E",
+  "titre": "L'accueil",
+  "sous": "l'ami du jour, et les rendez-vous du jour"
+ },
+ {
+  "id": "regard",
+  "ic": "👀",
+  "couleur": "#FFC53D",
+  "titre": "Un regard qui s'attarde",
+  "sous": "un cercle se remplit, et la tuile s'ouvre"
+ },
+ {
+  "id": "jeu",
+  "ic": "🎲",
+  "couleur": "#FF7A59",
+  "titre": "Le jeu du jour",
+  "sous": "retrouver la même forme"
+ },
+ {
+  "id": "histoire",
+  "ic": "📖",
+  "couleur": "#2EB88A",
+  "titre": "L'histoire du jour",
+  "sous": "les mots lus un à un"
+ },
+ {
+  "id": "humeur",
+  "ic": "😊",
+  "couleur": "#49B6F2",
+  "titre": "Mon humeur",
+  "sous": "dire comment ça va"
+ },
+ {
+  "id": "jouer",
+  "ic": "🎮",
+  "couleur": "#FF9F43",
+  "titre": "Jouer",
+  "sous": "des jeux qui entraînent le regard"
+ },
+ {
+  "id": "apprendre",
+  "ic": "🎓",
+  "couleur": "#2EB88A",
+  "titre": "Apprendre",
+  "sous": "le programme de maternelle, à son rythme"
+ },
+ {
+  "id": "peindre",
+  "ic": "🎨",
+  "couleur": "#F26B8A",
+  "titre": "Créer : peindre",
+  "sous": "la couleur suit le regard"
+ },
+ {
+  "id": "sculpter",
+  "ic": "🗿",
+  "couleur": "#F26B8A",
+  "titre": "Créer : sculpter",
+  "sous": "le ciseau suit le regard"
+ },
+ {
+  "id": "parler",
+  "ic": "💬",
+  "couleur": "#7E3FF2",
+  "titre": "Parler",
+  "sous": "un regard sur une case, et la tablette dit la phrase"
+ },
+ {
+  "id": "tableau",
+  "ic": "💬",
+  "couleur": "#7E3FF2",
+  "titre": "Le bouton Parler",
+  "sous": "le tableau s'ouvre par-dessus tout, d'un regard"
+ },
+ {
+  "id": "potier",
+  "ic": "🏺",
+  "couleur": "#F26B8A",
+  "titre": "Créer : le tour de potier",
+  "sous": "la terre suit le regard"
+ }
+]

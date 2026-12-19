@@ -1,5 +1,5 @@
 /* Eyzi — style du site */
-:root{--bg:#F5F8FC;--bg2:#FFFFFF;--ink:#0F1F3A;--muted:#55657F;--line:#E1E8F2;--violet:#1F5EFF;--violet2:#1F5EFF;--yellow:#FFC83D;--dark:#0B1A33;--dark2:#13306B;--code:#EAF0FA;--topbar:rgba(11,26,51,.88);--glow1:rgba(31,94,255,.5);--glow2:rgba(255,200,61,.22);--ok:#2E9E4F;--err:#C0392B;--r:22px}
+:root{--bg:#F5F8FC;--bg2:#FFFFFF;--ink:#0F1F3A;--muted:#55657F;--line:#E1E8F2;--violet:#1F5EFF;--violet2:#1F5EFF;--yellow:#FFC83D;--dark:#22163F;--dark2:#3B2A6B;--code:#EAF0FA;--topbar:rgba(34,22,63,.92);--glow1:rgba(126,63,242,.45);--glow2:rgba(255,200,61,.22);--ok:#2E9E4F;--err:#C0392B;--r:22px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1324;--bg2:#13203A;--ink:#EEF3FF;--muted:#A9B7D0;--line:#243656;--code:#1A2A48;--violet:#7FA6FF;--violet2:#9DBAFF}}
 :root[data-theme="dark"]{--bg:#0B1324;--bg2:#13203A;--ink:#EEF3FF;--muted:#A9B7D0;--line:#243656;--code:#1A2A48;--violet:#7FA6FF;--violet2:#9DBAFF}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -254,3 +254,17 @@ button:disabled{opacity:.6;cursor:wait}
 .ticks{list-style:none;padding:0;margin:8px 0 18px}
 .ticks li{position:relative;padding-left:28px;margin:10px 0;color:var(--muted);font-size:15.5px}
 .ticks li:before{content:"✓";position:absolute;left:0;top:0;font-weight:800;color:#2EB88A}
+
+/* ======== téléphone : une barre d'une seule ligne, le menu défile du doigt ======== */
+@media(max-width:760px){
+  .top .in{flex-wrap:nowrap;padding:7px 10px;gap:8px}
+  .top .brand{flex:none}.top .brand img{height:28px}
+  .top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;min-width:0;
+    -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:22px}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{white-space:nowrap;font-size:14px;padding:7px 11px;scroll-snap-align:start}
+  .top nav a.hl{order:-1}
+  body{font-size:16px}
+  section{margin:34px 0;scroll-margin-top:56px}
+  .btn{padding:14px 22px;font-size:17px}
+}
