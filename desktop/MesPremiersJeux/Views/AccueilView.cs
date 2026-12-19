@@ -44,7 +44,7 @@ namespace MesPremiersJeux.Views
         private readonly Canvas _fx = new Canvas { IsHitTestVisible = false };
         private readonly Canvas _page = new Canvas { Width = Largeur, Height = Hauteur };
         private readonly List<Tuile> _tuiles = new List<Tuile>();      // dans l'ordre d'empilement (l'ami en dernier, par-dessus)
-        private Tuile _tBonjour, _tAmi, _tJeu, _tAvent, _tLettre, _tSurprise, _tChanson, _tHistoire, _tHumeur;
+        private Tuile _tBonjour, _tAmi, _tJeu, _tAvent, _tLettre, _tSurprise, _tChanson, _tHistoire, _tHumeur, _tVie;
 
         // Tant qu'une tuile est regardée, une petite horloge vérifie que le regard (ou la souris) est toujours là ; elle s'arrête ensuite.
         private readonly DispatcherTimer _veille = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
@@ -75,6 +75,7 @@ namespace MesPremiersJeux.Views
             TuileLettre();
             TuileChanson();
             TuileHistoire();
+            TuileVie();
             TuileHumeur();
             TuileAmi();
 
@@ -96,6 +97,7 @@ namespace MesPremiersJeux.Views
                 if (!(bool)e.NewValue) return;
                 RefreshName(); // le prénom des réglages, même changé en cours de route
                 MettreLeJour(false);
+                MontrerVie();  // un souvenir arrivé du téléphone, ou lu depuis
                 MettreLaTeinte(false);
                 if ((DateTime.Now - _lastHello).TotalMinutes < 60) return;
                 _lastHello = DateTime.Now;
@@ -131,6 +133,7 @@ namespace MesPremiersJeux.Views
             MontrerChanson(d);
             MontrerHistoire(d);
             MontrerHumeur(d);
+            MontrerVie();
             Visibilites();
         }
 
@@ -223,7 +226,8 @@ namespace MesPremiersJeux.Views
             Montrer(_tSurprise, !saison);
             Montrer(_tChanson, !saison && _jouer && _chanson.Titre != null);
             Montrer(_tJeu, _jouer);
-            Montrer(_tHistoire, _apprendre);
+            Montrer(_tHistoire, _apprendre && !_vieLa);
+            Montrer(_tVie, _vieLa);
             Montrer(_tHumeur, _humeursLa);
         }
 
@@ -675,6 +679,57 @@ namespace MesPremiersJeux.Views
             else Placer(livre, Art.Visual(_histoire.Image, "📖", 150), 19, 40);
             Placer(_histoireSaut, livre, 13, 16);
             AutomationProperties.SetName(_tHistoire.Bouton, "L'histoire du jour : " + _histoire.Titre);
+        }
+
+        // ------------------------------------------------------------------
+        //  📸 Ma vie (le livre de vie) : dès que la famille a envoyé un premier
+        //  souvenir depuis son téléphone, il prend la place de l'histoire du jour
+        //  (toujours dans Apprendre) : la photo du dernier souvenir, en polaroïd.
+        // ------------------------------------------------------------------
+        private Canvas _vieSaut;
+        private bool _vieLa;
+
+        private void TuileVie()
+        {
+            var t = _tVie = Poser(new Tuile(212, 347, "Ma vie", Rose, cy: 0.30, fin: 0.66), 794, 249);
+            Rond(t, -50, 150, 170, 0.13);
+            Rond(t, 140, -40, 120, 0.13);
+            _vieSaut = Saut(t);
+            t.Bouton.Visibility = Visibility.Collapsed;
+            t.Bouton.Click += (s, e) => { SoundFx.PopSound(); Navigate?.Invoke("vie"); };
+        }
+
+        /// <summary>Relit les souvenirs : la tuile montre le dernier (et « Nouveau ! » s'il n'a pas encore été ouvert).</summary>
+        public void MontrerVie()
+        {
+            if (_vieSaut == null) return;
+            List<LivreDeVie.Souvenir> tous;
+            try { tous = LivreDeVie.Tous(); } catch { tous = new List<LivreDeVie.Souvenir>(); }
+            bool avant = _vieLa;
+            _vieLa = tous.Count > 0;
+            _vieSaut.Children.Clear();
+            if (_vieLa)
+            {
+                var dernier = tous[0];
+                var src = LivreDeVie.Image(dernier.Couverture, 360);
+                var polaroid = new Border
+                {
+                    Width = 172, Height = 214, Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 10, 10, 34),
+                    Effect = new DropShadowEffect { BlurRadius = 14, ShadowDepth = 4, Opacity = 0.25 },
+                    Child = new Border { CornerRadius = new CornerRadius(6), Background = src != null ? (Brush)new ImageBrush(src) { Stretch = Stretch.UniformToFill } : new SolidColorBrush(Color.FromRgb(0xF1, 0xEC, 0xFF)) },
+                };
+                Placer(_vieSaut, Tourner(polaroid, -4), 20, 22);
+                var em = Art.ForEmoji(dernier.Emoji, 50);
+                if (em != null) Placer(_vieSaut, Tourner(em, 8), 142, 196);
+                if (tous.Any(x => !x.Lu))
+                    Placer(_vieSaut, Tourner(new Border
+                    {
+                        Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xC8, 0x3D)), CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 2, 12, 4),
+                        Child = new TextBlock { Text = "Nouveau !", FontSize = 22, FontWeight = FontWeights.Black, Foreground = new SolidColorBrush(Encre) },
+                    }, -8), 6, 4);
+                AutomationProperties.SetName(_tVie.Bouton, "Ma vie : " + dernier.Titre);
+            }
+            if (avant != _vieLa) Visibilites();
         }
 
         // ------------------------------------------------------------------

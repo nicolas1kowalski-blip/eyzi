@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livre de vie · Eyzi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22163F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Livre de vie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="img/vie-icon-180.png">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1FB;--card:#FFFFFF;--ink:#1D1736;--muted:#6A6585;--line:#E6E0F3;--violet:#5B3FD0;--dark:#22163F;--dark2:#3B2A6B;--yellow:#FFC83D;--ok:#2E9E4F;--err:#C0392B;--chip:#F1ECFF;--chipInk:#3E2A99;--shadow:0 10px 30px rgba(34,22,63,.10)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#120D24;--card:#1E1638;--ink:#F2EEFF;--muted:#B3AACF;--line:#33295A;--violet:#A994FF;--chip:#2C2152;--chipInk:#E0D7FF;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#120D24;--card:#1E1638;--ink:#F2EEFF;--muted:#B3AACF;--line:#33295A;--violet:#A994FF;--chip:#2C2152;--chipInk:#E0D7FF;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Fredoka,"Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,textarea,input{font:inherit;color:inherit}
+.top{background:radial-gradient(600px 300px at 20% -20%,rgba(126,63,242,.55),transparent 60%),radial-gradient(500px 260px at 100% 0%,rgba(255,200,61,.25),transparent 60%),linear-gradient(160deg,var(--dark),var(--dark2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 26px;border-radius:0 0 28px 28px;box-shadow:0 12px 30px rgba(34,22,63,.25)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.top img{width:54px;height:54px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.top small{display:block;color:#D9D0FF;font-size:14px;font-weight:500}
+.top h1{font-family:"Baloo 2",Fredoka,sans-serif;font-size:26px;line-height:1.1;margin:0}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+.ecran{display:none}.ecran.on{display:block;animation:entre .25s ease}
+@keyframes entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin:0 0 16px}
+h2{font-family:"Baloo 2",Fredoka,sans-serif;font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 10px}.muted{color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:999px;padding:17px 22px;font-weight:700;font-size:19px;cursor:pointer;transition:transform .12s,opacity .2s;text-decoration:none}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.jaune{background:var(--yellow);color:#1B1430;box-shadow:0 10px 26px rgba(255,200,61,.35)}
+.btn.violet{background:var(--violet);color:#fff;box-shadow:0 10px 26px rgba(91,63,208,.3)}
+.btn.clair{background:var(--chip);color:var(--chipInk)}
+.btn.petit{padding:11px 16px;font-size:16px;width:auto}
+.gros{font-size:60px;line-height:1;margin:6px 0 10px;text-align:center}
+.etapes{margin:12px 0 0;padding:0;list-style:none;counter-reset:e}
+.etapes li{counter-increment:e;display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.etapes li:before{content:counter(e);flex:0 0 32px;height:32px;border-radius:50%;background:var(--chip);color:var(--chipInk);display:grid;place-items:center;font-weight:700}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.vignette{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--chip)}
+.vignette img{width:100%;height:100%;object-fit:cover;display:block}
+.vignette button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.ajout{aspect-ratio:1;border-radius:16px;border:2px dashed var(--line);display:grid;place-items:center;font-size:32px;color:var(--muted);background:transparent;cursor:pointer}
+textarea{width:100%;border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);font-size:18px;resize:vertical;min-height:96px;outline:none}
+textarea:focus,input:focus{border-color:var(--violet)}
+.aide{font-size:14px;color:var(--muted);margin-top:6px}
+.barre{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:5}
+.barre .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.attente{text-align:center;padding:40px 10px}
+.livre{font-size:84px;display:inline-block;animation:respire 1.8s ease-in-out infinite}
+@keyframes respire{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08) rotate(3deg)}}
+.points span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--violet);margin:0 4px;animation:saute 1s infinite}
+.points span:nth-child(2){animation-delay:.15s}.points span:nth-child(3){animation-delay:.3s}
+@keyframes saute{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.couverture{display:flex;gap:14px;align-items:center}
+.couverture .em{font-size:44px}
+.couverture input{width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font-family:"Baloo 2",Fredoka,sans-serif;font-size:24px;font-weight:800;padding:2px 0;outline:none}
+.page{padding:0;overflow:hidden}
+.page .photo{position:relative;background:#000}
+.page .photo img{width:100%;max-height:62vh;object-fit:contain;display:block}
+.page .num{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
+.page .corps{padding:14px 16px 16px}
+.page textarea{min-height:70px;font-size:20px;font-weight:500}
+.etiquette{font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:var(--chipInk);border-radius:999px;padding:7px 8px 7px 13px;font-weight:600;font-size:15px}
+.puce button{border:0;background:rgba(0,0,0,.08);border-radius:50%;width:24px;height:24px;cursor:pointer;color:inherit;font-size:13px}
+.lien{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:15px}
+.question{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}
+.question:first-of-type{border-top:0}
+.question img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 64px}
+.question .q{font-weight:600}
+.bonne{color:var(--ok);font-weight:700}
+.alerte{background:#FFF4D6;color:#5A4200;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .alerte{background:#3A3010;color:#FFE7A3}}
+.erreur{background:#FDE7E4;color:#7A1F14;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .erreur{background:#3D1712;color:#FFC9C0}}
+.histo{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.histo:first-of-type{border-top:0}
+.histo img{width:54px;height:54px;border-radius:12px;object-fit:cover}
+.histo .t{font-weight:600}.histo .d{font-size:14px;color:var(--muted)}
+.progres{height:12px;border-radius:999px;background:var(--chip);overflow:hidden;margin:16px 0 8px}
+.progres i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),#9B7BFF);border-radius:999px;transition:width .2s}
+.prive{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="img/vie-icon-180.png" alt="">
+  <div><small>Eyzi</small><h1 id="titre">Le livre de vie</h1></div>
+</div></header>
+
+<main>
+  <!-- Pas encore relié à la tablette -->
+  <section class="ecran" id="e-relier">
+    <div class="card">
+      <div class="gros">📱➜📖</div>
+      <h2>Relie ton téléphone à la tablette</h2>
+      <p class="muted">Une seule fois. Ensuite, tu envoies tes photos en deux gestes, et la tablette en fait un livre de vie.</p>
+      <ol class="etapes">
+        <li><span>Sur la tablette Eyzi, ouvre l'<b>Admin</b> (appui long sur ⚙), page <b>Livre de vie</b>.</span></li>
+        <li><span>Scanne le <b>QR code</b> avec l'appareil photo de ce téléphone.</span></li>
+        <li><span>Cette page s'ouvre, reliée. Ajoute-la à ton écran d'accueil.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Accueil -->
+  <section class="ecran" id="e-accueil">
+    <div class="alerte" id="ios-astuce" hidden>📲 Pour retrouver cette page en un geste : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.</div>
+    <div class="card" style="text-align:center">
+      <div class="gros">📸</div>
+      <h2 id="accroche">Un moment à raconter ?</h2>
+      <p class="muted">Choisis les photos. Eyzi les regarde, écrit l'histoire, et l'envoie sur la tablette.</p>
+      <label class="btn jaune" for="choisir" style="margin-top:14px">📷 Choisir des photos</label>
+      <input type="file" id="choisir" accept="image/*" multiple hidden>
+    </div>
+    <div class="card" id="historique" hidden>
+      <h2 style="font-size:20px">Déjà envoyés</h2>
+      <div id="histo-liste"></div>
+    </div>
+    <p class="prive">🔒 Les photos partent chiffrées vers la tablette avec le mot de passe famille. Pour écrire l'histoire, une version réduite passe par l'IA d'eyzi.fr, sans être gardée.</p>
+  </section>
+
+  <!-- Photos choisies -->
+  <section class="ecran" id="e-choix">
+    <div class="card">
+      <h2>Tes photos</h2>
+      <p class="muted" id="choix-info">10 photos au plus.</p>
+      <div class="grille" id="grille"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:20px">Raconte en une phrase <span class="muted" style="font-weight:500">(si tu veux)</span></h2>
+      <textarea id="phrase" maxlength="600" placeholder="Samedi chez Mamie, on a fait un gâteau au chocolat avec Inès."></textarea>
+      <div class="aide">🎤 Tu peux dicter avec le micro du clavier. Les prénoms et le lieu aident Eyzi à écrire juste.</div>
+    </div>
+  </section>
+
+  <!-- Eyzi travaille -->
+  <section class="ecran" id="e-travail">
+    <div class="attente">
+      <div class="livre">📖</div>
+      <h2 id="travail-titre" style="margin-top:14px">Eyzi regarde tes photos…</h2>
+      <p class="muted" id="travail-sous">Ça prend une vingtaine de secondes.</p>
+      <div class="points"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <!-- Aperçu -->
+  <section class="ecran" id="e-apercu">
+    <div class="erreur" id="apercu-alerte" hidden></div>
+    <div class="card couverture">
+      <div class="em" id="ap-emoji">📷</div>
+      <div style="flex:1"><input id="ap-titre" maxlength="60" aria-label="Titre du livre"><div class="aide" id="ap-resume"></div></div>
+    </div>
+    <div id="ap-pages"></div>
+    <div class="card" id="ap-questions-carte">
+      <h2 style="font-size:20px">❓ Les questions de la fin</h2>
+      <div id="ap-questions"></div>
+    </div>
+    <p class="aide" style="text-align:center">Corrige ce que tu veux, puis envoie. Le livre arrive dans « Ma vie », sur la tablette.</p>
+  </section>
+
+  <!-- Envoi -->
+  <section class="ecran" id="e-envoi">
+    <div class="attente">
+      <div class="livre">🔒</div>
+      <h2 id="envoi-titre" style="margin-top:14px">Envoi à la tablette…</h2>
+      <div class="progres"><i id="envoi-barre"></i></div>
+      <p class="muted" id="envoi-sous">Chiffrement des photos…</p>
+    </div>
+  </section>
+
+  <!-- Fini -->
+  <section class="ecran" id="e-fini">
+    <div class="card" style="text-align:center">
+      <div class="gros">✅</div>
+      <h2>C'est envoyé !</h2>
+      <p class="muted" id="fini-texte">Le livre arrive dans « Ma vie » sur la tablette dans une minute ou deux, si elle est allumée. Sinon, à son prochain démarrage.</p>
+    </div>
+  </section>
+
+  <div class="erreur" id="erreur" hidden></div>
+</main>
+
+<div class="barre" id="barre" hidden><div class="in" id="barre-in"></div></div>
+
+<script>
+'use strict';
+// LE LIVRE DE VIE, côté téléphone.
+// Le QR code de la tablette ouvre cette page avec, APRÈS le « # » (jamais envoyé
+// au serveur), la licence, l'identité du nuage famille et le mot de passe
+// famille. Les photos sont réduites ici, une version de 1024 px part vers
+// l'IA d'eyzi.fr qui écrit l'histoire ; puis tout le livre est chiffré ICI
+// (AES-256 + HMAC, clé tirée du mot de passe famille, comme la tablette) et
+// déposé dans la boîte aux lettres de la famille, que la tablette relève.
+const SUPA = 'https://qtdyasvrvijesyfiktcc.supabase.co';
+const ANON = 'sb_publishable_M3IQlASfAbLHdRN2kbf7rA_1CEitiqv';
+const MAX = 10;
+const $ = (id) => document.getElementById(id);
+const te = new TextEncoder();
+const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const autonome = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+let config = null;
+let photos = [];   // { grand: Blob, petit: Blob, url, date }
+let livre = null;  // le livre proposé, modifié par le parent
+let avecIa = true;
+
+// ---------------------------------------------------------------- réglages
+function lireConfig() {
+  const h = location.hash.replace(/^#/, '');
+  if (h) {
+    const p = new URLSearchParams(h);
+    const c = { k: p.get('k'), m: p.get('m'), e: p.get('e'), s: p.get('s'), p: p.get('p'), f: p.get('f'), n: p.get('n') || '', g: p.get('g') === 'm' ? 'm' : 'f', a: p.get('a') || '4' };
+    if (c.k && c.m && c.e && c.s && c.p && c.f) {
+      try { localStorage.setItem('eyzi-vie', JSON.stringify(c)); } catch (e) {}
+      // Sur iPhone, l'écran d'accueil garde l'adresse avec son « # » : on la laisse.
+      if (!ios) history.replaceState(null, '', location.pathname + location.search);
+      return c;
+    }
+  }
+  try { const c = JSON.parse(localStorage.getItem('eyzi-vie') || 'null'); if (c && c.k) return c; } catch (e) {}
+  return null;
+}
+
+function montrer(id, boutons) {
+  document.querySelectorAll('.ecran').forEach((e) => e.classList.toggle('on', e.id === id));
+  $('erreur').hidden = true;
+  const barre = $('barre'), bin = $('barre-in');
+  bin.textContent = '';
+  (boutons || []).forEach((b) => bin.appendChild(b));
+  barre.hidden = !(boutons && boutons.length);
+  window.scrollTo(0, 0);
+}
+function bouton(texte, classe, action) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn ' + classe; b.textContent = texte; b.onclick = action;
+  return b;
+}
+function erreur(msg) { const e = $('erreur'); e.textContent = msg; e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+// ---------------------------------------------------------------- photos
+async function dateExif(file) {
+  try {
+    const v = new DataView(await file.slice(0, 196608).arrayBuffer());
+    if (v.byteLength < 12 || v.getUint16(0) !== 0xFFD8) return '';
+    let o = 2;
+    while (o + 10 < v.byteLength) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if ((m & 0xFF00) !== 0xFF00) break;
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = (p) => v.getUint16(t + p, le), u32 = (p) => v.getUint32(t + p, le);
+        const tag = (ifd, id) => { const n = u16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === id) return e; } return -1; };
+        const ascii = (e) => { const n = u32(e + 4), off = n > 4 ? u32(e + 8) : e + 8; let s = ''; for (let i = 0; i < Math.min(n, 19); i++) s += String.fromCharCode(v.getUint8(t + off + i)); return s; };
+        const ifd0 = u32(4);
+        let s = '';
+        const ex = tag(ifd0, 0x8769);
+        if (ex >= 0) { const e = tag(u32(ex + 8), 0x9003); if (e >= 0) s = ascii(e); }
+        if (!s) { const e = tag(ifd0, 0x0132); if (e >= 0) s = ascii(e); }
+        const d = s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);
+        if (!d) return '';
+        const date = new Date(+d[1], +d[2] - 1, +d[3], +d[4], +d[5]);
+        return isNaN(date) ? '' : date.toISOString();
+      }
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return '';
+}
+
+function versJpeg(img, max, q) {
+  const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * r)), h = Math.max(1, Math.round(img.naturalHeight * r));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(img, 0, 0, w, h);
+  return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('jpeg'))), 'image/jpeg', q));
+}
+
+async function preparer(file, modifie) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const grand = await versJpeg(img, 1600, 0.84);
+    const petit = await versJpeg(img, 1024, 0.72);
+    const mini = await versJpeg(img, 720, 0.62);
+    let date = await dateExif(file);
+    const lm = modifie || file.lastModified || 0;
+    if (!date && lm && Date.now() - lm > 120000) date = new Date(lm).toISOString();
+    return { grand, petit, mini, url: URL.createObjectURL(grand), date };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function ajouter(files, modifies) {
+  const liste = Array.from(files || []);
+  if (!liste.length) return;
+  montrer('e-travail');
+  $('travail-titre').textContent = 'Je prépare les photos…'; $('travail-sous').textContent = '';
+  let rates = 0;
+  for (let i = 0; i < liste.length && photos.length < MAX; i++) {
+    $('travail-sous').textContent = `${i + 1} / ${Math.min(liste.length, MAX)}`;
+    try { photos.push(await preparer(liste[i], modifies && modifies[i])); } catch (e) { rates++; }
+  }
+  photos.sort((a, b) => (a.date && b.date ? a.date.localeCompare(b.date) : 0));
+  ecranChoix(rates ? `${rates} photo${rates > 1 ? 's' : ''} illisible${rates > 1 ? 's' : ''} (format non pris en charge).` : (liste.length > MAX ? `${MAX} photos au plus : les autres sont restées de côté.` : ''));
+}
+
+function ecranChoix(note) {
+  if (!photos.length) { ecranAccueil(); if (note) erreur(note); return; }
+  const g = $('grille'); g.textContent = '';
+  photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'vignette';
+    const im = document.createElement('img'); im.src = p.url; im.alt = '';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Retirer cette photo');
+    x.onclick = () => { URL.revokeObjectURL(p.url); photos.splice(i, 1); ecranChoix(); };
+    d.append(im, x); g.appendChild(d);
+  });
+  if (photos.length < MAX) {
+    const plus = document.createElement('label'); plus.className = 'ajout'; plus.htmlFor = 'choisir'; plus.textContent = '＋';
+    g.appendChild(plus);
+  }
+  $('choix-info').textContent = `${photos.length} photo${photos.length > 1 ? 's' : ''} · ${MAX} au plus.`;
+  montrer('e-choix', [bouton('✨ Créer le livre', 'violet', creer)]);
+  if (note) erreur(note);
+}
+
+// ---------------------------------------------------------------- l'IA écrit le livre
+function enBase64(blob) {
+  return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(blob); });
+}
+
+async function creer() {
+  montrer('e-travail');
+  const etapes = ['Eyzi regarde tes photos…', "Eyzi écrit l'histoire…", 'Eyzi prépare les questions…', 'Encore un petit instant…'];
+  let n = 0;
+  $('travail-titre').textContent = etapes[0]; $('travail-sous').textContent = 'Ça prend une vingtaine de secondes.';
+  const minuteur = setInterval(() => { n = Math.min(n + 1, etapes.length - 1); $('travail-titre').textContent = etapes[n]; }, 7000);
+  const phrase = $('phrase').value.trim();
+  let message = '';
+  try {
+    const lourd = photos.reduce((t, p) => t + p.petit.size, 0) > 2200000;
+    const corps = {
+      key: config.k, machine: config.m, prenom: config.n, genre: config.g, age: config.a, phrase,
+      maintenant: new Date().toISOString(),
+      // Le serveur n'accepte pas plus de 4,5 Mo : au-delà de ~3 Mo, on prend les copies plus petites.
+      photos: await Promise.all(photos.map(async (p) => ({ data: await enBase64(lourd ? p.mini : p.petit), date: p.date }))),
+    };
+    const ctrl = new AbortController();
+    const delai = setTimeout(() => ctrl.abort(), 75000);
+    const r = await fetch('/api/vie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps), signal: ctrl.signal });
+    clearTimeout(delai);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok && j.livre && j.livre.pages && j.livre.pages.length) { livre = j.livre; avecIa = true; }
+    else message = j.message || `Le serveur n'a pas répondu (${r.status}).`;
+  } catch (e) {
+    message = e && e.name === 'AbortError' ? "L'IA a mis trop de temps." : 'Pas de réseau ?';
+  } finally { clearInterval(minuteur); }
+  if (!livre || message) {
+    // Sans IA : le livre se fait quand même, le parent écrit une phrase par photo.
+    avecIa = false;
+    livre = { titre: 'Mon souvenir', emoji: '📷', resume: phrase, pages: photos.map((p, i) => ({ photo: i, texte: i === 0 ? phrase : '', mot: '', je_dis: [] })), questions: [] };
+  }
+  ecranApercu(message ? `${message} Écris une petite phrase sous chaque photo, le livre partira quand même.` : '');
+}
+
+// ---------------------------------------------------------------- aperçu
+function ecranApercu(alerte) {
+  const a = $('apercu-alerte'); a.hidden = !alerte; a.textContent = alerte || '';
+  $('ap-emoji').textContent = livre.emoji || '📷';
+  $('ap-titre').value = livre.titre || '';
+  $('ap-titre').oninput = (e) => { livre.titre = e.target.value; };
+  $('ap-resume').textContent = livre.resume || '';
+  const conteneur = $('ap-pages'); conteneur.textContent = '';
+  const prenom = config.n || "L'enfant";
+  livre.pages.forEach((pg, i) => {
+    const c = document.createElement('div'); c.className = 'card page';
+    const ph = document.createElement('div'); ph.className = 'photo';
+    const im = document.createElement('img'); im.src = photos[pg.photo].url; im.alt = '';
+    const num = document.createElement('span'); num.className = 'num'; num.textContent = `Page ${i + 1}`;
+    ph.append(im, num);
+    const corps = document.createElement('div'); corps.className = 'corps';
+    const ta = document.createElement('textarea'); ta.value = pg.texte || ''; ta.maxLength = 220; ta.placeholder = 'Une phrase, comme si ' + prenom + ' racontait : « J\'ai… »';
+    ta.oninput = () => { pg.texte = ta.value; };
+    corps.appendChild(ta);
+    if (pg.je_dis && pg.je_dis.length) {
+      const et = document.createElement('div'); et.className = 'etiquette'; et.textContent = `💬 ${prenom} pourra dire :`;
+      const puces = document.createElement('div'); puces.className = 'puces';
+      pg.je_dis.forEach((d, k) => {
+        const s = document.createElement('span'); s.className = 'puce';
+        s.append(document.createTextNode(`${d.emoji ? d.emoji + ' ' : ''}${d.texte}`));
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Retirer');
+        x.onclick = () => { pg.je_dis.splice(k, 1); ecranApercu(alerte); };
+        s.appendChild(x); puces.appendChild(s);
+      });
+      corps.append(et, puces);
+    }
+    if (livre.pages.length > 1) {
+      const suppr = document.createElement('button'); suppr.type = 'button'; suppr.className = 'lien'; suppr.textContent = '🗑 Retirer cette page';
+      suppr.onclick = () => {
+        livre.pages.splice(i, 1);
+        livre.questions = livre.questions.filter((q) => q.type !== 'photo' || livre.pages.some((p) => p.photo === q.photo));
+        ecranApercu(alerte);
+      };
+      corps.appendChild(suppr);
+    }
+    c.append(ph, corps); conteneur.appendChild(c);
+  });
+  const qc = $('ap-questions'); qc.textContent = '';
+  livre.questions.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'question';
+    if (q.type === 'photo' && photos[q.photo]) { const im = document.createElement('img'); im.src = photos[q.photo].url; im.alt = ''; d.appendChild(im); }
+    const t = document.createElement('div'); t.style.flex = '1';
+    const qq = document.createElement('div'); qq.className = 'q'; qq.textContent = q.question; t.appendChild(qq);
+    const rep = document.createElement('div'); rep.className = 'aide';
+    if (q.type === 'photo') rep.textContent = `${prenom} montre la bonne photo.`;
+    else q.choix.forEach((c, k) => { const s = document.createElement('span'); s.className = k === q.bonne ? 'bonne' : ''; s.textContent = (k ? ' · ' : '') + c.texte + (k === q.bonne ? ' ✓' : ''); rep.appendChild(s); });
+    t.appendChild(rep);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'lien'; x.textContent = '✕'; x.setAttribute('aria-label', 'Retirer la question');
+    x.onclick = () => { livre.questions.splice(i, 1); ecranApercu(alerte); };
+    d.append(t, x); qc.appendChild(d);
+  });
+  $('ap-questions-carte').hidden = !livre.questions.length;
+  montrer('e-apercu', [bouton('↺', 'clair petit', () => ecranChoix()), bouton('📤 Envoyer à la tablette', 'jaune', envoyer)]);
+  if (alerte) a.scrollIntoView({ block: 'center' });
+}
+
+// ---------------------------------------------------------------- chiffrement (le même que la tablette)
+async function cles() {
+  const base = await crypto.subtle.importKey('raw', te.encode(config.p), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-1', salt: te.encode('MPJ-famille:' + config.f), iterations: 150000 }, base, 512));
+  return {
+    aes: await crypto.subtle.importKey('raw', bits.slice(0, 32), { name: 'AES-CBC' }, false, ['encrypt']),
+    mac: await crypto.subtle.importKey('raw', bits.slice(32, 64), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+  };
+}
+async function chiffrer(clair, k) {
+  const iv = crypto.getRandomValues(new Uint8Array(16));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k.aes, clair));
+  const corps = new Uint8Array(20 + ct.length);
+  corps.set(te.encode('MPJ1'), 0); corps.set(iv, 4); corps.set(ct, 20);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k.mac, corps));
+  const tout = new Uint8Array(corps.length + 32); tout.set(corps); tout.set(mac, corps.length);
+  return tout;
+}
+// Le paquet : « LDV1 », le livre en JSON, puis les photos JPEG, chacune précédée de sa taille.
+function paquet(json, images) {
+  const j = te.encode(JSON.stringify(json));
+  let total = 12 + j.length; images.forEach((p) => { total += 4 + p.length; });
+  const out = new Uint8Array(total), dv = new DataView(out.buffer);
+  out.set(te.encode('LDV1'), 0); dv.setUint32(4, j.length, true); out.set(j, 8);
+  let o = 8 + j.length; dv.setUint32(o, images.length, true); o += 4;
+  images.forEach((p) => { dv.setUint32(o, p.length, true); o += 4; out.set(p, o); o += p.length; });
+  return out;
+}
+
+function deposer(chemin, octets, jeton, avance) {
+  return new Promise((ok, ko) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${SUPA}/storage/v1/object/familles/${chemin}`);
+    x.setRequestHeader('apikey', ANON);
+    x.setRequestHeader('Authorization', 'Bearer ' + jeton);
+    x.setRequestHeader('x-upsert', 'true');
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = (e) => { if (e.lengthComputable) avance(e.loaded / e.total); };
+    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : ko(new Error(`dépôt refusé (${x.status})`)));
+    x.onerror = () => ko(new Error('pas de réseau'));
+    x.send(new Blob([octets], { type: 'application/octet-stream' }));
+  });
+}
+
+function miniature(url) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 96; const g = cv.getContext('2d'); const s = Math.min(im.naturalWidth, im.naturalHeight); g.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, 96, 96); ok(cv.toDataURL('image/jpeg', 0.7)); };
+    im.onerror = () => ok('');
+    im.src = url;
+  });
+}
+
+async function envoyer() {
+  livre.pages.forEach((p) => { p.texte = (p.texte || '').trim(); });
+  if (livre.pages.some((p) => !p.texte) && avecIa === false && livre.pages.every((p) => !p.texte)) { erreur('Écris au moins une phrase.'); return; }
+  montrer('e-envoi');
+  const barre = $('envoi-barre'), sous = $('envoi-sous');
+  const etat = (t, f) => { sous.textContent = t; barre.style.width = Math.round(f * 100) + '%'; };
+  try {
+    etat('Préparation du livre…', 0.03);
+    const pages = livre.pages.filter((p) => photos[p.photo]);
+    const nom = (i) => `p${i + 1}.jpg`;
+    const index = new Map(pages.map((p, i) => [p.photo, nom(i)]));
+    const now = new Date();
+    const id = now.toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6);
+    const datePhoto = pages.map((p) => photos[p.photo].date).filter(Boolean).sort()[0] || '';
+    const json = {
+      v: 1, id, cree: now.toISOString(), date: datePhoto || now.toISOString(),
+      titre: (livre.titre || '').trim() || 'Mon souvenir', emoji: livre.emoji || '📷', resume: livre.resume || '',
+      phrase: $('phrase').value.trim(), ia: avecIa,
+      pages: pages.map((p) => ({ image: index.get(p.photo), texte: p.texte, mot: p.mot || '', je_dis: (p.je_dis || []).map((d) => ({ texte: d.texte, mot: d.mot || '', emoji: d.emoji || '' })) })),
+      questions: livre.questions.filter((q) => q.type !== 'photo' || index.has(q.photo)).map((q) => ({
+        type: q.type, question: q.question, image: q.type === 'photo' ? index.get(q.photo) : '',
+        choix: (q.choix || []).map((c) => ({ texte: c.texte, mot: c.mot || '', emoji: c.emoji || '' })), bonne: q.bonne || 0,
+      })),
+    };
+    const images = [];
+    for (const p of pages) images.push(new Uint8Array(await photos[p.photo].grand.arrayBuffer()));
+    etat('Chiffrement avec le mot de passe famille…', 0.08);
+    const k = await cles();
+    const enc = await chiffrer(paquet(json, images), k);
+    etat('Connexion…', 0.12);
+    const r = await fetch(SUPA + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: config.e, password: config.s }) });
+    const t = await r.json().catch(() => ({}));
+    if (!r.ok || !t.access_token || !t.user) throw new Error(`connexion au nuage refusée (${r.status}) : scanne à nouveau le QR code`);
+    await deposer(`${t.user.id}/boite/${id}.enc`, enc, t.access_token, (f) => etat(`Envoi (${(enc.length / 1048576).toFixed(1)} Mo)…`, 0.15 + f * 0.83));
+    etat('Envoyé !', 1);
+    try {
+      const h = JSON.parse(localStorage.getItem('eyzi-vie-envois') || '[]');
+      h.unshift({ id, titre: json.titre, emoji: json.emoji, quand: now.toISOString(), n: pages.length, mini: await miniature(photos[pages[0].photo].url) });
+      localStorage.setItem('eyzi-vie-envois', JSON.stringify(h.slice(0, 15)));
+    } catch (e) {}
+    photos.forEach((p) => URL.revokeObjectURL(p.url));
+    photos = []; livre = null; $('phrase').value = '';
+    montrer('e-fini', [bouton('📷 Un autre souvenir', 'jaune', () => ecranAccueil())]);
+  } catch (e) {
+    ecranApercu("L'envoi n'a pas marché : " + (e && e.message ? e.message : e) + '. Réessaie.');
+  }
+}
+
+// ---------------------------------------------------------------- accueil
+function ecranAccueil() {
+  const prenom = config.n || '';
+  $('titre').textContent = prenom ? `Le livre de vie de ${prenom}` : 'Le livre de vie';
+  $('accroche').textContent = prenom ? `Un moment à raconter à ${prenom} ?` : 'Un moment à raconter ?';
+  $('ios-astuce').hidden = !(ios && !autonome);
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem('eyzi-vie-envois') || '[]'); } catch (e) {}
+  const l = $('histo-liste'); l.textContent = '';
+  h.slice(0, 6).forEach((x) => {
+    const d = document.createElement('div'); d.className = 'histo';
+    if (x.mini) { const im = document.createElement('img'); im.src = x.mini; im.alt = ''; d.appendChild(im); }
+    const t = document.createElement('div');
+    const a = document.createElement('div'); a.className = 't'; a.textContent = `${x.emoji || ''} ${x.titre}`;
+    const b = document.createElement('div'); b.className = 'd'; b.textContent = `${new Date(x.quand).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${x.n} page${x.n > 1 ? 's' : ''}`;
+    t.append(a, b); d.appendChild(t); l.appendChild(d);
+  });
+  $('historique').hidden = !h.length;
+  montrer('e-accueil');
+}
+
+async function photosPartagees() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('partage')) return false;
+  history.replaceState(null, '', location.pathname + location.hash);
+  try {
+    const cache = await caches.open('vie-partage');
+    const files = [], modifies = [];
+    for (const req of await cache.keys()) {
+      const r = await cache.match(req);
+      if (req.url.endsWith('/texte')) { $('phrase').value = (await r.text()).slice(0, 600); continue; }
+      const b = await r.blob();
+      files.push(new File([b], 'photo.jpg', { type: b.type || 'image/jpeg' }));
+      modifies.push(parseInt(r.headers.get('x-modifie') || '0', 10) || 0);
+    }
+    await caches.delete('vie-partage');
+    if (!files.length) return false;
+    await ajouter(files, modifies);
+    return true;
+  } catch (e) { return false; }
+}
+
+$('choisir').addEventListener('change', (e) => { const f = e.target.files; ajouter(f).finally(() => { e.target.value = ''; }); });
+
+(async () => {
+  config = lireConfig();
+  if (!ios) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/vie-manifest.json'; document.head.appendChild(l);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vie-sw.js', { scope: '/vie' }).catch(() => {});
+  }
+  if (!config) { montrer('e-relier'); return; }
+  fetch('/api/vie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"ping":true}' }).catch(() => {});
+  if (!(await photosPartagees())) ecranAccueil();
+})();
+</script>
+</body>
+</html>

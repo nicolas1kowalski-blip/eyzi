@@ -39,6 +39,7 @@ namespace MesPremiersJeux.Lib
         public string QuickOffset = "";  // décalage du « réglage éclair » (x;y)
         public string ChildName = "Laura"; // prénom de l'enfant (activité « Mon prénom »)
         public int ChildAge = 4;           // âge (réponses proposées adaptées)
+        public bool ChildGarcon = false;   // pour les accords du livre de vie écrit par l'IA (« je suis allée » / « je suis allé »)
         public string ChildProfile = "";   // ce qu'elle aime, n'aime pas, ses habitudes (pour les réponses proposées)
         public string ContentDir = "";   // dossier du contenu (ex. OneDrive partagé entre tablettes)
         public string SpotifyClientId = "";     // « Client ID » de l'app Spotify du parent
@@ -138,6 +139,7 @@ namespace MesPremiersJeux.Lib
                         case "GazeDriver": s.GazeDriver = val; break;
                         case "QuickOffset": s.QuickOffset = val; break;
                         case "ChildName": if (val.Length > 0) s.ChildName = val; break;
+                        case "ChildGarcon": s.ChildGarcon = val == "1"; break;
                         case "ChildAge": if (int.TryParse(val, out var age) && age > 0 && age < 30) s.ChildAge = age; break;
                         case "ChildProfile": s.ChildProfile = val.Replace("\\n", "\n"); break;
                         case "ContentDir": s.ContentDir = val; break;
@@ -234,6 +236,7 @@ namespace MesPremiersJeux.Lib
                     "QuickOffset=" + (QuickOffset ?? ""),
                     "ChildName=" + (ChildName ?? "Laura"),
                     "ChildAge=" + ChildAge,
+                    "ChildGarcon=" + (ChildGarcon ? "1" : "0"),
                     "ChildProfile=" + (ChildProfile ?? "").Replace("\r", "").Replace("\n", "\\n"),
                     "ContentDir=" + (ContentDir ?? ""),
                     "CommButton=" + (CommButton ? "1" : "0"),

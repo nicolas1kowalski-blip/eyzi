@@ -107,6 +107,8 @@ namespace MesPremiersJeux
             tv.BackRequested += () => { (_views["games"] as GamesView)?.ShowRoot(); Select("games"); };
             _views["tv"] = tv;
             _views["humeurs"] = new HumeursView();            // les humeurs animées, ouvertes par le logo
+            _vie = new VieView();                             // 📖 Ma vie : le livre de vie envoyé depuis le téléphone
+            _views["vie"] = _vie;
 
             foreach (var v in _views.Values)
             {
@@ -446,6 +448,7 @@ namespace MesPremiersJeux
             CheckUpdatesAtStartup();
             RefreshCloudStatus();
             CloudSyncAtStartup();
+            DemarrerLivreDeVie();
 
             // 👋 PREMIER DÉMARRAGE sur cette tablette : on demande le prénom de
             // l'enfant (une seule fois ; les réglages partagés peuvent déjà l'avoir).
@@ -1235,6 +1238,7 @@ namespace MesPremiersJeux
         {
             if (AdminHost == null || AdminHost.Visibility != Visibility.Visible) return;
             AdminHost.Visibility = Visibility.Collapsed;
+            CacherQrVie();   // le QR code porte le mot de passe famille : il ne reste pas affiché
             if (ReferenceEquals(GazeTargets.ModalRoot, AdminHost)) GazeTargets.ModalRoot = _modalBeforeAdmin;
             _modalBeforeAdmin = null;
             GazeGate.Pop();
@@ -1251,8 +1255,9 @@ namespace MesPremiersJeux
             var pages = new Dictionary<string, StackPanel>
             {
                 ["regard"] = PageRegard, ["enfant"] = PageEnfant, ["parler"] = PageParler, ["maison"] = PageMaison, ["voix"] = PageVoix,
-                ["contenu"] = PageContenu, ["nuage"] = PageNuage, ["suivi"] = PageSuivi, ["avance"] = PageAvance,
+                ["contenu"] = PageContenu, ["nuage"] = PageNuage, ["suivi"] = PageSuivi, ["avance"] = PageAvance, ["vie"] = PageVie,
             };
+            if (key == "vie") RefreshVieAdmin();
             foreach (var kv in pages)
                 kv.Value.Visibility = kv.Key == key ? Visibility.Visible : Visibility.Collapsed;
             // le bouton du menu sélectionné se distingue
@@ -2420,6 +2425,117 @@ namespace MesPremiersJeux
                       (string.IsNullOrEmpty(_settings.CloudLastSync) ? "" : " · dernière synchro " + _settings.CloudLastSync.Split('T')[0]);
             }
             catch { }
+        }
+
+        // ------------------------------------------------------------------
+        //  📖 Le livre de vie : la boîte aux lettres du téléphone, et sa page d'administration
+        // ------------------------------------------------------------------
+        private VieView _vie;
+        private System.Windows.Threading.DispatcherTimer _vieReleve;
+
+        /// <summary>Relève la boîte une première fois après la synchro du démarrage, puis toutes les deux minutes.</summary>
+        private async void DemarrerLivreDeVie()
+        {
+            _vieReleve = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
+            _vieReleve.Tick += async (s, e) => await ReleverLivreDeVie();
+            _vieReleve.Start();
+            try { await System.Threading.Tasks.Task.Delay(9000); await ReleverLivreDeVie(); }
+            catch (Exception ex) { Lib.Log.Write("vie", "Première relève : " + ex.Message); }
+        }
+
+        private async System.Threading.Tasks.Task ReleverLivreDeVie()
+        {
+            if (_settings == null || !FamilyCloud.Available(_settings)) return;
+            int n = await LivreDeVie.ReleverAsync(_settings);
+            if (n > 0)
+            {
+                _accueil?.MontrerVie();
+                _vie?.Recharger();
+                ShowParentNotice("📖 " + (n > 1 ? n + " nouveaux souvenirs" : "Un nouveau souvenir") + " dans « Ma vie ».");
+            }
+            if (AdminHost.Visibility == Visibility.Visible && PageVie.Visibility == Visibility.Visible) RefreshVieAdmin();
+        }
+
+        private void RefreshVieAdmin()
+        {
+            try
+            {
+                _remplissage = true;
+                VieFilleRadio.IsChecked = !_settings.ChildGarcon;
+                VieGarconRadio.IsChecked = _settings.ChildGarcon;
+                _remplissage = false;
+                bool ok = LivreDeVie.PeutRelier(_settings);
+                VieQrBtn.IsEnabled = ok;
+                VieRelierInfo.Text = ok
+                    ? "Sur le téléphone d'un adulte de la famille : scanne ce QR code une fois. Ensuite, « Choisir des photos » (ou, sur Android, « Partager → Livre de vie »), une phrase si tu veux, et Envoyer."
+                    : "Il faut d'abord le nuage de la famille : une licence activée en ligne et un mot de passe famille (page « Licence & nuage », bouton « Changer la licence »).";
+                VieStatusText.Text = string.IsNullOrEmpty(LivreDeVie.Statut) ? (ok ? "Boîte pas encore relevée." : "") : "Boîte : " + LivreDeVie.Statut;
+                VieListe.Children.Clear();
+                var tous = LivreDeVie.Tous();
+                if (tous.Count == 0) VieListe.Children.Add(new TextBlock { Text = "Aucun souvenir pour l'instant.", FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(0x55, 0x65, 0x7F)) });
+                foreach (var sv in tous)
+                {
+                    var souvenir = sv;
+                    var ligne = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+                    var suppr = new Button { Content = "🗑  Supprimer", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
+                    suppr.Click += (s, e) =>
+                    {
+                        if (MessageBox.Show(this, "Supprimer le souvenir « " + souvenir.Titre + " » de cette tablette ?", "Livre de vie", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                        LivreDeVie.Supprimer(souvenir);
+                        _accueil?.MontrerVie();
+                        RefreshVieAdmin();
+                    };
+                    DockPanel.SetDock(suppr, Dock.Right);
+                    ligne.Children.Add(suppr);
+                    ligne.Children.Add(new TextBlock
+                    {
+                        Text = souvenir.Emoji + "  " + souvenir.Titre + "  ·  " + souvenir.Date.ToString("dddd d MMMM", new System.Globalization.CultureInfo("fr-FR")) + "  ·  " + souvenir.Pages.Count + " page" + (souvenir.Pages.Count > 1 ? "s" : "") + (souvenir.Lu ? "" : "  · nouveau"),
+                        FontSize = 15, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+                    });
+                    VieListe.Children.Add(ligne);
+                }
+            }
+            catch (Exception ex) { _remplissage = false; Lib.Log.Write("vie", "Page d'administration : " + ex.Message); }
+        }
+
+        private void VieQr_Click(object sender, RoutedEventArgs e)
+        {
+            if (VieQrCadre.Visibility == Visibility.Visible) { CacherQrVie(); return; }
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
+            try
+            {
+                VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienTelephone(_settings));
+                VieQrCadre.Visibility = Visibility.Visible;
+                VieQrBtn.Content = "🙈  Cacher le QR code";
+                Lib.Log.Write("vie", "QR code de liaison affiché");
+            }
+            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Livre de vie"); }
+        }
+
+        private void CacherQrVie()
+        {
+            if (VieQrCadre == null) return;
+            VieQrImage.Source = null;
+            VieQrCadre.Visibility = Visibility.Collapsed;
+            VieQrBtn.Content = "📷  Montrer le QR code du téléphone";
+        }
+
+        private void VieGenre_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_settings == null || _remplissage) return;
+            bool garcon = VieGarconRadio.IsChecked == true;
+            if (garcon == _settings.ChildGarcon) return;
+            _settings.ChildGarcon = garcon;
+            _settings.Save();
+            if (VieQrCadre.Visibility == Visibility.Visible) VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienTelephone(_settings));
+        }
+
+        private async void VieReleve_Click(object sender, RoutedEventArgs e)
+        {
+            if (!FamilyCloud.Available(_settings)) { RefreshVieAdmin(); return; }
+            VieStatusText.Text = "Relève en cours…";
+            await ReleverLivreDeVie();
+            RefreshVieAdmin();
         }
 
         // Au démarrage : on récupère ce que l'autre tablette a ajouté ; à la fermeture : on envoie ce qu'on a ajouté.

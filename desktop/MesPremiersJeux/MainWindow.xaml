@@ -266,6 +266,7 @@
                             <Button Tag="maison"  Content="🏠   Maison connectée"  Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="voix"    Content="🔊   Voix"              Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="contenu" Content="📁   Contenu"           Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
+                            <Button Tag="vie"     Content="📖   Livre de vie"      Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="nuage"   Content="☁️   Licence &amp; nuage" Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="suivi"   Content="📊   Suivi"             Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="avance"  x:Name="NavAvance" Content="🛠   Avancé"  Style="{StaticResource AdminNav}" Click="AdminNav_Click" Visibility="Collapsed" />
@@ -647,6 +648,37 @@
                                     </UniformGrid>
                                     <TextBlock Style="{StaticResource Hint}"
                                                Text="Photos, voix, livres, coloriages et images ajoutées vivent sur cette tablette. « Exporter » fait un seul fichier (sauvegarde, ou copie vers une autre tablette avec « Importer »)." />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 📖 LIVRE DE VIE -->
+                        <StackPanel x:Name="PageVie" Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" FontSize="14.5" Text="Les souvenirs de l'enfant en photos. Un adulte les envoie depuis son téléphone, l'IA regarde les photos et écrit l'histoire à la première personne, et le livre arrive dans « Ma vie » (sur l'accueil)." />
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="📱 Relier un téléphone" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="VieRelierInfo" Style="{StaticResource Hint}" Margin="0" />
+                                    <TextBlock Text="Pour les accords du texte (à choisir avant de scanner)" Style="{StaticResource Label}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                                        <RadioButton x:Name="VieFilleRadio" Content="Une fille (« je suis allée »)" GroupName="VieGenre" FontSize="15" Margin="0,0,22,0" Checked="VieGenre_Changed" />
+                                        <RadioButton x:Name="VieGarconRadio" Content="Un garçon (« je suis allé »)" GroupName="VieGenre" FontSize="15" Checked="VieGenre_Changed" />
+                                    </StackPanel>
+                                    <Button x:Name="VieQrBtn" Content="📷  Montrer le QR code du téléphone" Style="{StaticResource AdminBtn}" Click="VieQr_Click" />
+                                    <Border x:Name="VieQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
+                                        <Image x:Name="VieQrImage" Width="320" Height="320" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="Scanne-le avec l'appareil photo du téléphone : la page Eyzi s'ouvre, déjà reliée, à ajouter à l'écran d'accueil. Le QR code contient le mot de passe famille : ne le montre qu'aux adultes de la famille. Il disparaît quand l'administration se ferme." />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="📬 Les souvenirs reçus" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="VieStatusText" Style="{StaticResource Hint}" Margin="0" FontWeight="Bold" Foreground="#FF13306B" />
+                                    <Button Content="📥  Relever la boîte maintenant" Style="{StaticResource AdminBtn}" Click="VieReleve_Click" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="La tablette relève la boîte toute seule au démarrage, puis toutes les deux minutes." />
+                                    <StackPanel x:Name="VieListe" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

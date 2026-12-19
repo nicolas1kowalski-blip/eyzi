@@ -68,6 +68,62 @@ namespace MesPremiersJeux.Lib
         }
 
         // ------------------------------------------------------------------
+        //  📬 La boîte aux lettres (familles/<identité>/boite/) : ce que le
+        //  téléphone d'un parent y dépose (un souvenir du livre de vie), chiffré
+        //  avec le même mot de passe famille, dans le même format.
+        // ------------------------------------------------------------------
+        /// <summary>Les noms des paquets qui attendent dans la boîte (« 20261219153000-ab12.enc »…).</summary>
+        internal static async Task<System.Collections.Generic.List<string>> BoiteListeAsync(Settings s)
+        {
+            await SignInAsync(s);
+            using (var req = new HttpRequestMessage(HttpMethod.Post, Cloud.Base + "/storage/v1/object/list/" + Bucket))
+            {
+                req.Headers.TryAddWithoutValidation("apikey", Cloud.AnonKey);
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                req.Content = new StringContent("{\"prefix\":\"" + _uid + "/boite\",\"limit\":50,\"offset\":0,\"sortBy\":{\"column\":\"name\",\"order\":\"asc\"}}", Encoding.UTF8, "application/json");
+                using (var res = await Http.SendAsync(req))
+                {
+                    var text = await res.Content.ReadAsStringAsync();
+                    if (!res.IsSuccessStatusCode) throw new Exception("boîte illisible (" + (int)res.StatusCode + ")");
+                    return System.Text.RegularExpressions.Regex.Matches(text, "\"name\"\\s*:\\s*\"([A-Za-z0-9._-]+\\.enc)\"")
+                        .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
+                }
+            }
+        }
+
+        /// <summary>Un paquet de la boîte, déchiffré (exception si le mot de passe famille ne correspond pas).</summary>
+        internal static async Task<byte[]> BoiteLireAsync(Settings s, string nom)
+        {
+            await SignInAsync(s);
+            byte[] enc;
+            using (var req = Req(HttpMethod.Get, "boite/" + nom))
+            using (var res = await Http.SendAsync(req))
+            {
+                if (!res.IsSuccessStatusCode) throw new Exception("lecture refusée (" + (int)res.StatusCode + ")");
+                enc = await res.Content.ReadAsByteArrayAsync();
+            }
+            Keys(s, out var k1, out var k2);
+            return Decrypt(enc, k1, k2);
+        }
+
+        /// <summary>Retire un paquet de la boîte, une fois rangé sur la tablette.</summary>
+        internal static async Task BoiteEffacerAsync(Settings s, string nom)
+        {
+            await SignInAsync(s);
+            using (var req = Req(HttpMethod.Delete, "boite/" + nom))
+            using (var res = await Http.SendAsync(req))
+                if (!res.IsSuccessStatusCode) throw new Exception("effacement refusé (" + (int)res.StatusCode + ")");
+        }
+
+        /// <summary>Pour les essais : le déchiffrement seul, avec le mot de passe et l'identité de famille donnés.</summary>
+        internal static byte[] DechiffrerPourEssai(string passphrase, string familyId, byte[] all)
+        {
+            var salt = Encoding.UTF8.GetBytes("MPJ-famille:" + familyId);
+            using (var kdf = new Rfc2898DeriveBytes(passphrase, salt, 150_000))
+                return Decrypt(all, kdf.GetBytes(32), kdf.GetBytes(32));
+        }
+
+        // ------------------------------------------------------------------
         //  Chiffrement : clé AES et clé HMAC dérivées du mot de passe famille
         // ------------------------------------------------------------------
         private static void Keys(Settings s, out byte[] aesKey, out byte[] macKey)
