@@ -25,6 +25,9 @@ regarde #TabAccueil 1.8
 attends 2
 aller accueil
 attends 1.5
+# un coup d'œil ailleurs : le dernier choix de Gloup était juste sous l'histoire, et le regard doit s'éloigner
+# d'un clic (95 px) avant d'en refaire un
+vise 0.5 0.45 0.5
 regarde "L'histoire" 2.2
 attends 3
 cibles
