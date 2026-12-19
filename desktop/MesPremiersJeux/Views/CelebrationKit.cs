@@ -136,7 +136,7 @@ namespace MesPremiersJeux.Views
             string[] glyphs = { "💖", "💛", "💙", "💚", "🧡" };
             for (int i = 0; i < 14; i++)
             {
-                var t = new TextBlock { Text = glyphs[Rng.Next(glyphs.Length)], FontSize = 34 + Rng.Next(36), IsHitTestVisible = false };
+                var t = Emoji.Effet(glyphs[Rng.Next(glyphs.Length)], (34 + Rng.Next(36)) * 1.18);
                 double x0 = Rng.NextDouble() * (w - 60);
                 Canvas.SetLeft(t, x0);
                 Canvas.SetTop(t, h + 20);
@@ -161,7 +161,7 @@ namespace MesPremiersJeux.Views
         {
             for (int i = 0; i < 11; i++)
             {
-                var t = new TextBlock { Text = i % 4 == 0 ? "🎉" : "🎈", FontSize = 52 + Rng.Next(44), IsHitTestVisible = false };
+                var t = Emoji.Effet(i % 4 == 0 ? "🎉" : "🎈", (52 + Rng.Next(44)) * 1.18);
                 Canvas.SetLeft(t, Rng.NextDouble() * (w - 80));
                 Canvas.SetTop(t, h + 30);
                 var tt = new TranslateTransform();
@@ -189,7 +189,8 @@ namespace MesPremiersJeux.Views
             {
                 double angle = i * 0.62;
                 double dist = 90 + i * 22;
-                var t = new TextBlock { Text = i % 3 == 0 ? "✨" : "⭐", FontSize = 22 + Rng.Next(26), IsHitTestVisible = false, Opacity = 0, RenderTransformOrigin = new Point(0.5, 0.5) };
+                var t = Emoji.Effet(i % 3 == 0 ? "✨" : "⭐", (22 + Rng.Next(26)) * 1.18);
+                t.Opacity = 0; t.RenderTransformOrigin = new Point(0.5, 0.5);
                 var tt = new TranslateTransform();
                 var rot = new RotateTransform(0);
                 var grp = new TransformGroup();
@@ -223,7 +224,7 @@ namespace MesPremiersJeux.Views
             int n = 5;
             for (int i = 0; i < n; i++)
             {
-                var t = new TextBlock { Text = animals[Rng.Next(animals.Length)], FontSize = 64, IsHitTestVisible = false };
+                var t = Emoji.Effet(animals[Rng.Next(animals.Length)], 64 * 1.18);
                 Canvas.SetLeft(t, -90);
                 Canvas.SetTop(t, h - 110);
                 var tt = new TranslateTransform();
@@ -249,7 +250,7 @@ namespace MesPremiersJeux.Views
         {
             for (int i = 0; i < 8; i++)
             {
-                var t = new TextBlock { Text = i % 3 == 2 ? "🐝" : "🦋", FontSize = 40 + Rng.Next(26), IsHitTestVisible = false };
+                var t = Emoji.Effet(i % 3 == 2 ? "🐝" : "🦋", (40 + Rng.Next(26)) * 1.18);
                 bool fromLeft = i % 2 == 0;
                 Canvas.SetLeft(t, fromLeft ? -70 : w + 20);
                 Canvas.SetTop(t, h * (0.15 + Rng.NextDouble() * 0.55));

@@ -560,7 +560,7 @@ namespace MesPremiersJeux.Games
             }
             for (int i = 0; i < 4; i++)
             {
-                var star = new TextBlock { Text = "✨", FontSize = 30, IsHitTestVisible = false };
+                var star = Emoji.Effet("✨", 35);
                 Canvas.SetLeft(star, _joyX + _rng.Next(60));
                 Canvas.SetTop(star, _joyY);
                 star.SetValue(Panel.ZIndexProperty, 65);

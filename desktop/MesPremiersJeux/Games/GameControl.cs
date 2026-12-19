@@ -331,15 +331,9 @@ namespace MesPremiersJeux.Games
                 try { target = _jar.TranslatePoint(new Point(_jar.ActualWidth / 2, _jar.ActualHeight / 2), this); }
                 catch { }
 
-                var star = new TextBlock
-                {
-                    Text = "⭐",
-                    FontSize = 76,
-                    IsHitTestVisible = false,
-                    RenderTransformOrigin = new Point(0.5, 0.5),
-                    Effect = new DropShadowEffect
-                    { BlurRadius = 24, ShadowDepth = 0, Color = Color.FromRgb(0xFF, 0xC1, 0x07), Opacity = 0.95 },
-                };
+                var star = Emoji.Effet("⭐", 76);
+                star.RenderTransformOrigin = new Point(0.5, 0.5);
+                star.Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 0, Color = Color.FromRgb(0xFF, 0xC1, 0x07), Opacity = 0.95 };
                 Panel.SetZIndex(star, 999);
                 double x0 = w / 2 - 38, y0 = h / 2 - 38;
                 Canvas.SetLeft(star, x0);
@@ -362,7 +356,7 @@ namespace MesPremiersJeux.Games
                 trail.Tick += (s, e) =>
                 {
                     if (!_fxLayer.Children.Contains(star)) { trail.Stop(); return; }
-                    var spark = new TextBlock { Text = "✨", FontSize = 18 + rng.Next(14), IsHitTestVisible = false };
+                    var spark = Emoji.Effet("✨", 21 + rng.Next(17));
                     Canvas.SetLeft(spark, Canvas.GetLeft(star) + 20 + rng.Next(24));
                     Canvas.SetTop(spark, Canvas.GetTop(star) + 24 + rng.Next(24));
                     _fxLayer.Children.Add(spark);
@@ -380,7 +374,7 @@ namespace MesPremiersJeux.Games
                     // Petit éclat à l'arrivée + la tirelire saute de joie.
                     for (int i = 0; i < 5; i++)
                     {
-                        var p = new TextBlock { Text = "✨", FontSize = 20 + rng.Next(10), IsHitTestVisible = false };
+                        var p = Emoji.Effet("✨", 24 + rng.Next(12));
                         Canvas.SetLeft(p, target.X - 30 + rng.Next(60));
                         Canvas.SetTop(p, target.Y - 20 + rng.Next(40));
                         _fxLayer.Children.Add(p);

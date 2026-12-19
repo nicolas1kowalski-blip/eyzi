@@ -106,6 +106,9 @@ namespace MesPremiersJeux.Lib
                         StandardOutputEncoding = Encoding.UTF8,
                     };
                     _proc = Process.Start(psi);
+                    // La voix se prépare pendant que l'écran s'anime (la forme qui vole, la fête) : elle passe après
+                    // l'application, pour que les animations ne saccadent pas sur une tablette peu puissante.
+                    try { _proc.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
                     _in = new StreamWriter(_proc.StandardInput.BaseStream, new UTF8Encoding(false)) { AutoFlush = true };
                     _out = _proc.StandardOutput;
                     // stderr lu en continu (sinon le processus se bloque quand le tampon est plein)

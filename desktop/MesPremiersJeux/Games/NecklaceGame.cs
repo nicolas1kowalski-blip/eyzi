@@ -239,7 +239,7 @@ namespace MesPremiersJeux.Games
                     Speak("Le collier est fini ! Pour Nounours !");
                     for (int i = 0; i < 8; i++)
                     {
-                        var sp = new TextBlock { Text = "✨", FontSize = 30, IsHitTestVisible = false };
+                        var sp = Emoji.Effet("✨", 35);
                         Canvas.SetLeft(sp, 200 + _rng.Next(900));
                         Canvas.SetTop(sp, 300 + _rng.Next(120));
                         sp.SetValue(Panel.ZIndexProperty, 70);

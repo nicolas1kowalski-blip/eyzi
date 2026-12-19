@@ -225,7 +225,7 @@ namespace MesPremiersJeux.Games
             if (!_seen[idx])
             {
                 _seen[idx] = true;
-                var star = new TextBlock { Text = "⭐", FontSize = 34, IsHitTestVisible = false };
+                var star = Emoji.Effet("⭐", 40);
                 Canvas.SetLeft(star, _p1X[idx] + _p1Size - 26);
                 Canvas.SetTop(star, _p1Y - 20);
                 _canvas.Children.Add(star);
@@ -641,7 +641,7 @@ namespace MesPremiersJeux.Games
             var rng = new Random();
             for (int i = 0; i < 7; i++)
             {
-                var star = new TextBlock { Text = "✨", FontSize = 22 + rng.Next(14), IsHitTestVisible = false };
+                var star = Emoji.Effet("✨", (22 + rng.Next(14)) * 1.18);
                 star.SetValue(Panel.ZIndexProperty, 70);
                 Canvas.SetLeft(star, cx - 12);
                 Canvas.SetTop(star, cy - 12);

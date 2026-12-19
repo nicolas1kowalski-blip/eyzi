@@ -183,7 +183,7 @@ namespace MesPremiersJeux.Games
                 var rng = new Random();
                 for (int i = 0; i < n; i++)
                 {
-                    var star = new TextBlock { Text = "⭐", FontSize = 40, IsHitTestVisible = false };
+                    var star = Emoji.Effet("⭐", 47);
                     star.SetValue(Panel.ZIndexProperty, 60);
                     Canvas.SetLeft(star, cx - 20);
                     Canvas.SetTop(star, cy - 20);

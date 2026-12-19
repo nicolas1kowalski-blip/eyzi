@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # monter.py <plan.json> <sortie.mp4> [--musique] : monte la vidéo du site à partir des films de la vitrine.
 # --musique : ajoute en fond la petite musique de musique.py, qui se fait discrète quand l'application parle.
-# Chaque plan : {"carton": "titre", "d": 3} ou {"morceaux": [[film, début, fin], ...], "legende": "id"} ;
+# Chaque plan : {"carton": "titre", "d": 3} ou {"morceaux": [[film, début, fin], ...], "legende": "id"} (+ "plein": true
+# pour un plan plein cadre, sans fond ni légende : l'ouverture) ;
 # l'application est réduite dans le cadre (fond.png + masque.png), la légende s'affiche dessous.
 # Le son : si le dossier d'un film a sa piste.wav (refaite par son.py), chaque morceau en prend le même passage ;
 # les cartons sont muets ; les fondus enchaînent aussi le son ; le tout est mis au niveau habituel (-16 LUFS).
@@ -25,8 +26,11 @@ for i, p in enumerate(plan):
             parts.append(f'[{k}:v]fps=30,setpts=PTS-STARTPTS,{rogne}scale=1088:612:flags=lanczos[m{k}]')
         n = len(p['morceaux']); d = sum(m[2] - m[1] for m in p['morceaux'])
         f = ';'.join(parts) + ';' + ''.join(f'[m{k}]' for k in range(n)) + f'concat=n={n}:v=1:a=0,format=rgba[app]'
-        ins += ['-loop', '1', '-t', str(d), '-i', os.path.join(C, 'fond.png'), '-loop', '1', '-t', str(d), '-i', os.path.join(C, 'masque.png')]
-        f += f';[{n+1}:v]crop=1088:612:96:14,format=gray[mq];[app][mq]alphamerge[appr];[{n}:v]format=rgba[fd];[fd][appr]overlay=96:14[base]'
+        if p.get('plein'):  # plein cadre (l'ouverture) : l'application occupe toute l'image, sans le fond ni le cadre
+            f = f.replace('scale=1088:612', 'scale=1280:720') + ';[app]null[base]'
+        else:
+            ins += ['-loop', '1', '-t', str(d), '-i', os.path.join(C, 'fond.png'), '-loop', '1', '-t', str(d), '-i', os.path.join(C, 'masque.png')]
+            f += f';[{n+1}:v]crop=1088:612:96:14,format=gray[mq];[app][mq]alphamerge[appr];[{n}:v]format=rgba[fd];[fd][appr]overlay=96:14[base]'
         if p.get('legende'):
             ins += ['-loop', '1', '-t', str(d), '-i', os.path.join(C, p['legende'] + '.png')]
             f += f';[{n+2}:v]format=rgba,fade=t=in:st=0.3:d=0.35:alpha=1,fade=t=out:st={d-0.75:.2f}:d=0.35:alpha=1[lg];[base][lg]overlay=0:0[v]'

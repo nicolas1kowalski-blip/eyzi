@@ -78,6 +78,18 @@ namespace MesPremiersJeux.Lib
         public static bool Has(string text) => !string.IsNullOrEmpty(text) && Rx.IsMatch(text);
 
         /// <summary>Une image d'emoji seule, à la taille voulue (null si pas d'image).</summary>
+        /// <summary>
+        /// Un emoji pour un EFFET (l'étoile qui vole vers la tirelire, les ballons, les étincelles) : sa petite
+        /// image Twemoji de « taille » pixels. Tapé dans un TextBlock, WPF le dessine en noir et blanc :
+        /// une étoile noire au milieu de la fête.
+        /// </summary>
+        public static FrameworkElement Effet(string emoji, double taille)
+        {
+            var img = Picture(emoji, taille);
+            if (img != null) { img.IsHitTestVisible = false; return img; }
+            return new TextBlock { Text = emoji, FontSize = taille / 1.18, IsHitTestVisible = false };
+        }
+
         public static Image Picture(string emoji, double size)
         {
             var src = Find(emoji);

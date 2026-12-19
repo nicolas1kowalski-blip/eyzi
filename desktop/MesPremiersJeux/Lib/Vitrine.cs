@@ -582,7 +582,7 @@ namespace MesPremiersJeux.Lib
             int l = ((int)Math.Round(br.X - tl.X)) / 2 * 2, h = ((int)Math.Round(br.Y - tl.Y)) / 2 * 2;
             var args = string.Format(CultureInfo.InvariantCulture,
                 "-y -hide_banner -loglevel warning -f gdigrab -framerate 30 -draw_mouse 0 -offset_x {0} -offset_y {1} -video_size {2}x{3} -i desktop " +
-                "-c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p \"{4}\"",
+                "-c:v libx264 -preset ultrafast -crf 16 -pix_fmt yuv420p \"{4}\"",
                 (int)Math.Round(tl.X), (int)Math.Round(tl.Y), l, h, Path.Combine(_dir, "film.mp4"));
             var psi = new ProcessStartInfo(ffmpeg, args)
             {
@@ -592,6 +592,9 @@ namespace MesPremiersJeux.Lib
                 CreateNoWindow = true,
             };
             _ffmpeg = Process.Start(psi);
+            // La machine de GitHub n'a que quelques cœurs : l'encodage passe après l'application, sinon les animations
+            // saccadent à l'écran (et donc dans le film).
+            try { _ffmpeg.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
             _ffmpeg.ErrorDataReceived += (s, e) => { if (e.Data != null) Ecrire("   ffmpeg : " + e.Data); };
             _ffmpeg.BeginErrorReadLine();
             _depuisFilm.Restart();

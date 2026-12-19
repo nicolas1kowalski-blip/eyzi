@@ -147,7 +147,7 @@ namespace MesPremiersJeux.Games
 
         private void AddStar(Button btn)
         {
-            var star = new TextBlock { Text = "⭐", FontSize = 36, IsHitTestVisible = false };
+            var star = Emoji.Effet("⭐", 42);
             star.SetValue(Panel.ZIndexProperty, 60);
             Canvas.SetLeft(star, Canvas.GetLeft(btn) + btn.Width - 34);
             Canvas.SetTop(star, Canvas.GetTop(btn) - 6);

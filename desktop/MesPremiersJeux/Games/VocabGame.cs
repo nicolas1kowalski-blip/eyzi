@@ -135,7 +135,7 @@ namespace MesPremiersJeux.Games
             _seen[i] = true;
             Speak("C'est " + _session[i].Fr + " !");
             Bounce(btn);
-            var star = new TextBlock { Text = "⭐", FontSize = 34, IsHitTestVisible = false };
+            var star = Emoji.Effet("⭐", 40);
             star.SetValue(Panel.ZIndexProperty, 60);
             Canvas.SetLeft(star, Canvas.GetLeft(btn) + btn.Width - 30);
             Canvas.SetTop(star, Canvas.GetTop(btn) - 8);

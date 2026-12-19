@@ -6,10 +6,13 @@ Montage de la vidéo du site (site/video/eyzi-visite.mp4) à partir des films de
    (copie de site/img/eyzi-logo-light.png), puis générer les images dans cartons/ :
    Commande exacte : node cartons.js cartons.json cartons
    (fond et cadre, masque arrondi, cartons titre et fin, légendes ; textes dans cartons.json).
+   Un carton peut porter des dessins de l'application (« images » : chemins depuis desktop/MesPremiersJeux,
+   cherchés à côté de cartons.json, puis dans le dépôt).
 3. Le son : le runner n'a pas de carte son, l'application note ce qu'elle joue (son/son.txt et les fichiers).
    Pour chaque passage : python3 son.py passageN   (écrit passageN/piste.wav ; voir l'en-tête de son.py)
 4. python3 monter.py plan.json eyzi-visite.mp4 --musique
    plan.json : {"carton": id, "d": s} ou {"morceaux": [[film, début, fin, (recadrage)]], "legende": id}.
+   "plein": true à la place de la légende : le plan occupe toute l'image (l'ouverture du film).
    Le 4e champ d'un morceau recadre l'image (ex. "1195:672:42:0" quand la barre des tâches est visible).
    Chaque morceau prend le son de sa piste.wav (s'il y en a une) ; les cartons sont muets ; --musique ajoute en
    fond la petite musique de musique.py (composée ici), qui se fait discrète quand l'application parle.

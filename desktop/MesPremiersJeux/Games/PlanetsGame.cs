@@ -187,7 +187,7 @@ namespace MesPremiersJeux.Games
                     if (!_visited[idx])
                     {
                         _visited[idx] = true;
-                        var star = new TextBlock { Text = "⭐", FontSize = 36, IsHitTestVisible = false };
+                        var star = Emoji.Effet("⭐", 42);
                         Canvas.SetLeft(star, Canvas.GetLeft(captured) + 20);
                         Canvas.SetTop(star, Canvas.GetTop(captured) - 10);
                         star.SetValue(Panel.ZIndexProperty, 70);
@@ -409,7 +409,7 @@ namespace MesPremiersJeux.Games
                     // Petites étincelles d'arrivée.
                     for (int i = 0; i < 8; i++)
                     {
-                        var sp = new TextBlock { Text = "✨", FontSize = 26, IsHitTestVisible = false };
+                        var sp = Emoji.Effet("✨", 31);
                         Canvas.SetLeft(sp, tx - 60 + _rng.Next(120));
                         Canvas.SetTop(sp, ty - 100 + _rng.Next(90));
                         sp.SetValue(Panel.ZIndexProperty, 79);

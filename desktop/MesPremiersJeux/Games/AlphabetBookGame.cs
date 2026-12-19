@@ -232,7 +232,7 @@ namespace MesPremiersJeux.Games
 
             if (_starred[_idx])
             {
-                var done = new TextBlock { Text = "⭐", FontSize = 56, IsHitTestVisible = false };
+                var done = Emoji.Effet("⭐", 66);
                 Canvas.SetLeft(done, 640);
                 Canvas.SetTop(done, 10);
                 _canvas.Children.Add(done);
@@ -271,7 +271,8 @@ namespace MesPremiersJeux.Games
             Celebrate();
             var page = Book[_idx];
             Speak("Bravo ! Tu connais tout du " + page.L + " ! Tourne la page quand tu veux !");
-            var star = new TextBlock { Text = "⭐", FontSize = 56, IsHitTestVisible = false, RenderTransformOrigin = new Point(0.5, 0.5) };
+            var star = Emoji.Effet("⭐", 66);
+            star.RenderTransformOrigin = new Point(0.5, 0.5);
             var sc = new ScaleTransform(0.2, 0.2);
             star.RenderTransform = sc;
             Canvas.SetLeft(star, 640);

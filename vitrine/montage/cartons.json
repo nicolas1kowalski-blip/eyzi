@@ -8,10 +8,16 @@
  {
   "id": "titre",
   "carton": true,
-  "logo": true,
   "titre": "Une visite d'Eyzi",
   "sous": "Jouer, apprendre, créer, parler. Avec les yeux.",
-  "points": true
+  "points": true,
+  "images": [
+   "Images/amis/girafe.png",
+   "Images/accueil/chanson-cloche.png",
+   "Images/accueil/jeu-ShapesGame.png",
+   "Images/accueil/humeur-youpi.png",
+   "Images/accueil/tuile-cadeau.png"
+  ]
  },
  {
   "id": "fin",
