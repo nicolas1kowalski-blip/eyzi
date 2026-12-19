@@ -1,4 +1,4 @@
-# Parcours complémentaire de la vitrine : un vrai exercice d'Apprendre, puis peindre et sculpter avec les yeux
+# Parcours complémentaire de la vitrine : un vrai exercice d'Apprendre, puis peindre, sculpter et tourner un pot avec les yeux
 # (« trace » : le regard suit une forme sur la toile ou le bloc). On repasse toujours par l'accueil (« aller accueil »)
 # avant de viser un onglet : dans un jeu en plein écran, la barre du haut est cachée.
 attends 14
@@ -48,11 +48,11 @@ regarde "La statue" 2.2
 attends 3
 cibles
 photo 84-statue-choix
-regarde-jeu 1 2.2
+regarde "Le bronze" 2.2
 attends 3
 cibles
 photo 85-statue-etape
-regarde-jeu 1 2.2
+regarde "Surprise" 2.2
 attends 3
 cibles
 photo 86-statue-bloc
@@ -62,6 +62,25 @@ trace huit 14 0.32 0.2 0.68 0.86
 trace boucle 14 0.32 0.2 0.68 0.86
 cibles
 photo 88-statue-fin
+aller accueil
+attends 2
+marque Potier
+regarde @monde:creer 2
+attends 2.5
+regarde "Sculpture" 2
+attends 3
+regarde "Le tour de potier" 2.2
+attends 3
+cibles
+photo 89-potier
+regarde "bleu" 1.8
+attends 2
+trace spirale 14 0.30 0.18 0.70 0.88
+photo 90-potier-en-cours regard
+trace huit 12 0.32 0.2 0.68 0.86
+ailleurs
+attends 1.5
+photo 91-potier-fin
 aller accueil
 attends 2
 coupe
