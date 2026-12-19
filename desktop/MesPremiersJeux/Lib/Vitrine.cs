@@ -1,0 +1,473 @@
+#if VITRINE
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// LA VITRINE : le film et les photos de l'application pour le site eyzi.fr.
+// Compilé SEULEMENT avec « dotnet build -p:Vitrine=1 » (workflow .github/workflows/vitrine.yml) : jamais dans les
+// versions livrées aux familles. Ne touche pas au moteur du regard : l'application est réglée sur le pilote
+// « Curseur » (comme avec TD Control), et la vitrine déplace le curseur de Windows comme le ferait un regard
+// (saut rapide vers la cible, puis fixation avec un léger tremblement). Tout le reste est l'application telle quelle.
+//
+// Variables d'environnement :
+//   EYZI_VITRINE           dossier de sortie (photos, film.mp4, journal.txt, marques.txt)
+//   EYZI_VITRINE_PARCOURS  le fichier du parcours (desktop/vitrine/parcours.txt)
+//   EYZI_FFMPEG            ffmpeg.exe (pour filmer l'écran ; sans lui : seulement les photos)
+//
+// Le parcours, une commande par ligne (# = commentaire) :
+//   attends <s>                     ne rien faire (le regard reste où il est)
+//   filme | coupe                   démarre / arrête le film de l'écran
+//   marque <texte>                  note l'instant (secondes depuis « filme ») et un titre, pour le montage
+//   photo <nom> [regard]            photo nette de la fenêtre en 2× (photos/<nom>.png) ; « regard » garde le point
+//   cibles                          écrit au journal toutes les cibles visibles (texte, nom, position)
+//   regarde <cible> [s]             saute sur la cible et la fixe (s secondes, 1,8 par défaut) : elle se déclenche
+//   coup-d-oeil <cible> [s]         un regard bref, sans déclencher (0,5 s par défaut)
+//   regarde-jeu <n> [s]             fixe la n-ième cible de la zone d'activité (sous la barre du haut, sans Oui/Non/Parler)
+//   vise <x> <y> [s]                regarde un point de la fenêtre (x, y entre 0 et 1)
+//   balade <s>                      des coups d'œil brefs sur des cibles au hasard (rien ne se déclenche)
+//   joue <s> [fixation]             fixe des cibles au hasard de la zone d'activité (ou, sans cible, des points au hasard)
+//   aller <vue> | monde <nom>       ouvre directement une page (secours, si une cible n'est pas trouvée)
+//   ailleurs                        le regard quitte l'écran (le point disparaît)
+//   fin                             arrête le film et ferme l'application
+// Une <cible> : un texte entre guillemets (« "L'ami du jour" » : texte exact, sinon contenu), « #Nom » (x:Name),
+// ou « @étiquette » (Tag, ex. @monde:jouer). « …|n » prend la n-ième (1 = la première, dans l'ordre de l'écran).
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using MesPremiersJeux.Gaze;
+
+namespace MesPremiersJeux.Lib
+{
+    public static class Vitrine
+    {
+        [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+
+        private static MainWindow _w;
+        private static string _dir;
+        private static StreamWriter _journal;
+        private static readonly Stopwatch _depuisDebut = new Stopwatch();
+        private static readonly Stopwatch _depuisFilm = new Stopwatch();
+        private static Process _ffmpeg;
+        private static readonly Random _rng = new Random(20270604);
+        private static bool _lance;
+
+        // ── Le « regard » : un fil à part déplace le curseur 125 fois par seconde ──
+        private static readonly object _verrou = new object();
+        private static double _fixX = -50, _fixY = -50;          // le point fixé
+        private static double _depX = -50, _depY = -50;          // départ du saut
+        private static long _sautDebut, _sautDuree;              // en ticks Stopwatch
+        private static double _bruitX, _bruitY, _deriveX, _deriveY;
+
+        public static void Demarrer(MainWindow w)
+        {
+            if (_lance) return;
+            var dir = Environment.GetEnvironmentVariable("EYZI_VITRINE");
+            var parcours = Environment.GetEnvironmentVariable("EYZI_VITRINE_PARCOURS");
+            if (string.IsNullOrWhiteSpace(dir) || string.IsNullOrWhiteSpace(parcours) || !File.Exists(parcours)) return;
+            _lance = true;
+            _w = w;
+            _dir = dir;
+            Directory.CreateDirectory(Path.Combine(_dir, "photos"));
+            _journal = new StreamWriter(Path.Combine(_dir, "journal.txt"), false, new UTF8Encoding(false)) { AutoFlush = true };
+            _depuisDebut.Start();
+            Ecrire("Vitrine : parcours " + parcours + " ; écran " + SystemParameters.PrimaryScreenWidth + "×" + SystemParameters.PrimaryScreenHeight
+                + " ; date " + DateTime.Now.ToString("dddd d MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("fr-FR")));
+            var fil = new Thread(BougerLeCurseur) { IsBackground = true, Name = "vitrine-regard", Priority = ThreadPriority.AboveNormal };
+            fil.Start();
+            var lignes = File.ReadAllLines(parcours, Encoding.UTF8);
+            _w.Dispatcher.BeginInvoke(new Action(async () => await Jouer(lignes)), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+
+        private static void Ecrire(string texte)
+        {
+            try { _journal?.WriteLine((_depuisDebut.Elapsed.TotalSeconds).ToString("000.00", CultureInfo.InvariantCulture) + "  " + texte); } catch { }
+        }
+
+        // ───────────────────────────── Le parcours ─────────────────────────────
+        private static async Task Jouer(string[] lignes)
+        {
+            int n = 0;
+            foreach (var brute in lignes)
+            {
+                n++;
+                var ligne = brute.Trim();
+                if (ligne.Length == 0 || ligne.StartsWith("#")) continue;
+                var mots = Decouper(ligne);
+                if (mots.Count == 0) continue;
+                var cmd = mots[0].ToLowerInvariant();
+                Ecrire("» " + ligne);
+                try
+                {
+                    switch (cmd)
+                    {
+                        case "attends": await Task.Delay(Ms(Nombre(mots, 1, 1))); break;
+                        case "filme": DemarrerFilm(); break;
+                        case "coupe": ArreterFilm(); break;
+                        case "marque":
+                            File.AppendAllText(Path.Combine(_dir, "marques.txt"),
+                                _depuisFilm.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + "\t" + string.Join(" ", mots.Skip(1)) + "\n", new UTF8Encoding(false));
+                            break;
+                        case "photo": Photo(mots.Count > 1 ? mots[1] : "photo-" + n, mots.Count > 2 && mots[2] == "regard"); break;
+                        case "cibles": EcrireCibles(); break;
+                        case "regarde": await Regarder(mots.Count > 1 ? mots[1] : "", Nombre(mots, 2, 1.8), true); break;
+                        case "regarde-jeu":
+                            {
+                                var zone = ZoneActivite();
+                                var jeu = Cibles().Where(c => CibleDeJeu(c, zone)).ToList();
+                                int rang = (int)Nombre(mots, 1, 1);
+                                if (jeu.Count == 0) { Ecrire("   aucune cible dans la zone d'activité"); break; }
+                                var c = jeu[Math.Max(0, Math.Min(jeu.Count, rang) - 1)];
+                                Ecrire("   → " + c.Resume);
+                                Sauter(c.Ecran.X + c.Ecran.Width / 2, c.Ecran.Y + c.Ecran.Height / 2);
+                                await Task.Delay(Ms(Nombre(mots, 2, 1.8)));
+                                break;
+                            }
+                        case "coup-d-oeil": await Regarder(mots.Count > 1 ? mots[1] : "", Nombre(mots, 2, 0.5), false); break;
+                        case "vise":
+                            {
+                                var p = PointFenetre(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5));
+                                Sauter(p.X, p.Y);
+                                await Task.Delay(Ms(Nombre(mots, 3, 1.2)));
+                                break;
+                            }
+                        case "balade": await Balader(Nombre(mots, 1, 3)); break;
+                        case "joue": await JouerAuHasard(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5)); break;
+                        case "aller": Appeler("Select", mots[1]); await Task.Delay(800); break;
+                        case "monde": Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
+                        case "ailleurs": Sauter(-60, -60); break;
+                        case "fin": await Finir(); return;
+                        default: Ecrire("   commande inconnue : " + cmd); break;
+                    }
+                }
+                catch (Exception ex) { Ecrire("   ERREUR : " + ex.Message); }
+            }
+            await Finir();
+        }
+
+        private static async Task Finir()
+        {
+            Ecrire("Fin du parcours");
+            ArreterFilm();
+            try { File.WriteAllText(Path.Combine(_dir, "FINI.txt"), "ok"); } catch { }
+            await Task.Delay(500);
+            try { _journal?.Flush(); } catch { }
+            Application.Current.Shutdown();
+        }
+
+        private static List<string> Decouper(string ligne)
+        {
+            var mots = new List<string>();
+            var sb = new StringBuilder();
+            bool guillemets = false;
+            foreach (var c in ligne)
+            {
+                if (c == '"') { guillemets = !guillemets; continue; }
+                if (char.IsWhiteSpace(c) && !guillemets)
+                {
+                    if (sb.Length > 0) { mots.Add(sb.ToString()); sb.Clear(); }
+                    continue;
+                }
+                sb.Append(c);
+            }
+            if (sb.Length > 0) mots.Add(sb.ToString());
+            return mots;
+        }
+
+        private static double Nombre(List<string> mots, int i, double defaut) =>
+            i < mots.Count && double.TryParse(mots[i].Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : defaut;
+
+        private static int Ms(double secondes) => (int)Math.Max(0, Math.Round(secondes * 1000));
+
+        private static void Appeler(string methode, string arg)
+        {
+            var m = typeof(MainWindow).GetMethod(methode, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            if (m == null) { Ecrire("   méthode introuvable : " + methode); return; }
+            m.Invoke(_w, new object[] { arg });
+        }
+
+        // ───────────────────────────── Le regard ─────────────────────────────
+        private static void Sauter(double x, double y)
+        {
+            lock (_verrou)
+            {
+                var (cx, cy) = PositionActuelle(Stopwatch.GetTimestamp());
+                _depX = cx; _depY = cy;
+                _fixX = x; _fixY = y;
+                double dist = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                double ms = Math.Min(170, 70 + dist * 0.09);
+                _sautDebut = Stopwatch.GetTimestamp();
+                _sautDuree = (long)(ms / 1000.0 * Stopwatch.Frequency);
+            }
+        }
+
+        private static (double, double) PositionActuelle(long maintenant)
+        {
+            if (_sautDuree <= 0) return (_fixX, _fixY);
+            double k = (maintenant - _sautDebut) / (double)_sautDuree;
+            if (k >= 1) return (_fixX, _fixY);
+            k = k < 0 ? 0 : k;
+            double e = k < 0.5 ? 4 * k * k * k : 1 - Math.Pow(-2 * k + 2, 3) / 2; // départ doux, arrivée douce
+            return (_depX + (_fixX - _depX) * e, _depY + (_fixY - _depY) * e);
+        }
+
+        private static double Gauss()
+        {
+            double u1 = 1.0 - _rng.NextDouble(), u2 = _rng.NextDouble();
+            return Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+        }
+
+        private static void BougerLeCurseur()
+        {
+            while (true)
+            {
+                try
+                {
+                    double x, y;
+                    lock (_verrou)
+                    {
+                        (x, y) = PositionActuelle(Stopwatch.GetTimestamp());
+                        // Le tremblement d'une fixation (quelques pixels) et une lente dérive : un vrai regard n'est jamais immobile.
+                        _bruitX = 0.82 * _bruitX + 1.5 * Gauss();
+                        _bruitY = 0.82 * _bruitY + 1.5 * Gauss();
+                        _deriveX = 0.995 * _deriveX + 0.25 * Gauss();
+                        _deriveY = 0.995 * _deriveY + 0.25 * Gauss();
+                    }
+                    if (x > -40 && y > -40) { x += _bruitX + _deriveX; y += _bruitY + _deriveY; }
+                    SetCursorPos((int)Math.Round(x), (int)Math.Round(y));
+                }
+                catch { }
+                Thread.Sleep(8);
+            }
+        }
+
+        private static Point PointFenetre(double fx, double fy)
+        {
+            var root = _w.RootGrid;
+            return root.PointToScreen(new Point(root.ActualWidth * fx, root.ActualHeight * fy));
+        }
+
+        // ───────────────────────────── Les cibles ─────────────────────────────
+        private sealed class Cible
+        {
+            public FrameworkElement El;
+            public Rect Ecran;
+            public string Texte = "", Nom = "", Etiquette = "";
+            public string Resume => (Nom.Length > 0 ? "#" + Nom + " " : "") + (Etiquette.Length > 0 ? "@" + Etiquette + " " : "") + "« " + Texte + " »"
+                + FormattableString.Invariant($" [{Ecran.X:0},{Ecran.Y:0} {Ecran.Width:0}×{Ecran.Height:0}]");
+        }
+
+        private static List<Cible> Cibles()
+        {
+            var liste = new List<Cible>();
+            foreach (var t in GazeTargets.Collect(_w.RootGrid))
+            {
+                var c = new Cible { El = t.Element, Ecran = t.ScreenRect, Nom = t.Element.Name ?? "", Etiquette = t.Element.Tag as string ?? "" };
+                var sb = new StringBuilder();
+                Textes(t.Element, sb, 0);
+                if (t.Element is ContentControl cc && cc.Content is string s) sb.Append(' ').Append(s);
+                if (t.Element.ToolTip is string tip) sb.Append(' ').Append(tip);
+                var nomAuto = System.Windows.Automation.AutomationProperties.GetName(t.Element);
+                if (!string.IsNullOrWhiteSpace(nomAuto)) sb.Append(' ').Append(nomAuto);
+                c.Texte = Normaliser(sb.ToString());
+                liste.Add(c);
+            }
+            // L'ordre de l'écran : de haut en bas, puis de gauche à droite.
+            return liste.OrderBy(c => Math.Round(c.Ecran.Y / 40)).ThenBy(c => c.Ecran.X).ToList();
+        }
+
+        private static void Textes(DependencyObject d, StringBuilder sb, int profondeur)
+        {
+            if (d == null || profondeur > 40) return;
+            if (d is TextBlock tb && !string.IsNullOrWhiteSpace(tb.Text)) sb.Append(' ').Append(tb.Text);
+            int n = VisualTreeHelper.GetChildrenCount(d);
+            for (int i = 0; i < n; i++) Textes(VisualTreeHelper.GetChild(d, i), sb, profondeur + 1);
+        }
+
+        private static string Normaliser(string s) =>
+            System.Text.RegularExpressions.Regex.Replace((s ?? "").Replace('’', '\'').Replace('\u00A0', ' ').Replace('\u202F', ' '), @"\s+", " ").Trim();
+
+        private static Cible Trouver(string recherche)
+        {
+            int rang = 1;
+            int barre = recherche.LastIndexOf('|');
+            if (barre > 0 && int.TryParse(recherche.Substring(barre + 1), out var r)) { rang = Math.Max(1, r); recherche = recherche.Substring(0, barre); }
+            var toutes = Cibles();
+            List<Cible> trouvees;
+            if (recherche.StartsWith("#")) trouvees = toutes.Where(c => string.Equals(c.Nom, recherche.Substring(1), StringComparison.OrdinalIgnoreCase)).ToList();
+            else if (recherche.StartsWith("@")) trouvees = toutes.Where(c => string.Equals(c.Etiquette, recherche.Substring(1), StringComparison.OrdinalIgnoreCase)).ToList();
+            else
+            {
+                var q = Normaliser(recherche);
+                trouvees = toutes.Where(c => string.Equals(c.Texte, q, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (trouvees.Count == 0) trouvees = toutes.Where(c => c.Texte.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            }
+            if (trouvees.Count == 0)
+            {
+                Ecrire("   cible introuvable : " + recherche + " — cibles visibles :");
+                foreach (var c in toutes) Ecrire("      " + c.Resume);
+                return null;
+            }
+            var choisie = trouvees[Math.Min(rang, trouvees.Count) - 1];
+            Ecrire("   → " + choisie.Resume + (trouvees.Count > 1 ? " (" + trouvees.Count + " possibles)" : ""));
+            return choisie;
+        }
+
+        private static void EcrireCibles()
+        {
+            foreach (var c in Cibles()) Ecrire("      " + c.Resume);
+        }
+
+        private static async Task Regarder(string recherche, double secondes, bool fixer)
+        {
+            var c = Trouver(recherche);
+            if (c == null) return;
+            // Un vrai regard ne tombe pas pile au centre : un peu à côté, mais bien dedans.
+            double ox = (_rng.NextDouble() - 0.5) * Math.Min(60, c.Ecran.Width * 0.25);
+            double oy = (_rng.NextDouble() - 0.5) * Math.Min(50, c.Ecran.Height * 0.25);
+            Sauter(c.Ecran.X + c.Ecran.Width / 2 + ox, c.Ecran.Y + c.Ecran.Height / 2 + oy);
+            await Task.Delay(Ms(fixer ? secondes : Math.Min(secondes, 0.7)));
+        }
+
+        private static Rect ZoneActivite()
+        {
+            var root = _w.RootGrid;
+            var tl = root.PointToScreen(new Point(0, 0));
+            var br = root.PointToScreen(new Point(root.ActualWidth, root.ActualHeight));
+            var zone = new Rect(tl, br);
+            try
+            {
+                if (_w.TopBar.IsVisible)
+                {
+                    var bas = _w.TopBar.PointToScreen(new Point(0, _w.TopBar.ActualHeight)).Y;
+                    zone = new Rect(zone.X, bas, zone.Width, Math.Max(10, zone.Bottom - bas));
+                }
+            }
+            catch { }
+            return zone;
+        }
+
+        private static readonly string[] Interdits = { "Oui", "Non", "Parler", "Retour", "⚙", "⛶", "Accueil", "🏠", "←", "⬅", "Pause", "Stop", "Quitter", "Fermer" };
+
+        private static bool CibleDeJeu(Cible c, Rect zone)
+        {
+            if (!zone.Contains(new Point(c.Ecran.X + c.Ecran.Width / 2, c.Ecran.Y + c.Ecran.Height / 2))) return false;
+            foreach (var i in Interdits) if (c.Texte.Equals(i, StringComparison.OrdinalIgnoreCase) || c.Texte.StartsWith(i + " ", StringComparison.OrdinalIgnoreCase)) return false;
+            return c.Ecran.Width < zone.Width * 0.9 || c.Ecran.Height < zone.Height * 0.9;
+        }
+
+        private static async Task Balader(double secondes)
+        {
+            var fin = _depuisDebut.Elapsed.TotalSeconds + secondes;
+            Cible derniere = null;
+            while (_depuisDebut.Elapsed.TotalSeconds < fin)
+            {
+                var toutes = Cibles();
+                var zone = ZoneActivite();
+                var possibles = toutes.Where(c => CibleDeJeu(c, zone) && !ReferenceEquals(c.El, derniere?.El)).ToList();
+                if (possibles.Count == 0) { var p = new Point(zone.X + zone.Width * (0.2 + 0.6 * _rng.NextDouble()), zone.Y + zone.Height * (0.2 + 0.6 * _rng.NextDouble())); Sauter(p.X, p.Y); }
+                else
+                {
+                    derniere = possibles[_rng.Next(possibles.Count)];
+                    Sauter(derniere.Ecran.X + derniere.Ecran.Width * (0.3 + 0.4 * _rng.NextDouble()), derniere.Ecran.Y + derniere.Ecran.Height * (0.3 + 0.4 * _rng.NextDouble()));
+                }
+                await Task.Delay(350 + _rng.Next(250)); // trop court pour déclencher
+            }
+        }
+
+        private static async Task JouerAuHasard(double secondes, double fixation)
+        {
+            var fin = _depuisDebut.Elapsed.TotalSeconds + secondes;
+            FrameworkElement derniere = null;
+            int tours = 0;
+            while (_depuisDebut.Elapsed.TotalSeconds < fin)
+            {
+                var zone = ZoneActivite();
+                var possibles = Cibles().Where(c => CibleDeJeu(c, zone) && !ReferenceEquals(c.El, derniere)).ToList();
+                if (tours++ == 0) Ecrire("   " + possibles.Count + " cibles de jeu : " + string.Join(" ; ", possibles.Take(12).Select(c => c.Resume)));
+                if (possibles.Count == 0)
+                {
+                    var p = new Point(zone.X + zone.Width * (0.12 + 0.76 * _rng.NextDouble()), zone.Y + zone.Height * (0.15 + 0.7 * _rng.NextDouble()));
+                    Sauter(p.X, p.Y);
+                    await Task.Delay(Ms(fixation * 0.8));
+                    continue;
+                }
+                var c = possibles[_rng.Next(possibles.Count)];
+                derniere = c.El;
+                Sauter(c.Ecran.X + c.Ecran.Width * (0.35 + 0.3 * _rng.NextDouble()), c.Ecran.Y + c.Ecran.Height * (0.35 + 0.3 * _rng.NextDouble()));
+                await Task.Delay(Ms(fixation));
+            }
+        }
+
+        // ───────────────────────────── Photos et film ─────────────────────────────
+        private static void Photo(string nom, bool avecRegard)
+        {
+            var root = _w.RootGrid;
+            var calque = _w.GazeLayer;
+            var avant = calque.Visibility;
+            if (!avecRegard) calque.Visibility = Visibility.Hidden;
+            try
+            {
+                root.UpdateLayout();
+                const double echelle = 2;
+                var rtb = new RenderTargetBitmap((int)Math.Round(root.ActualWidth * echelle), (int)Math.Round(root.ActualHeight * echelle), 96 * echelle, 96 * echelle, PixelFormats.Pbgra32);
+                rtb.Render(root);
+                var enc = new PngBitmapEncoder();
+                enc.Frames.Add(BitmapFrame.Create(rtb));
+                var chemin = Path.Combine(_dir, "photos", nom + ".png");
+                using (var f = File.Create(chemin)) enc.Save(f);
+                Ecrire("   photo " + chemin + " (" + rtb.PixelWidth + "×" + rtb.PixelHeight + ")");
+            }
+            finally { calque.Visibility = avant; }
+        }
+
+        private static void DemarrerFilm()
+        {
+            var ffmpeg = Environment.GetEnvironmentVariable("EYZI_FFMPEG");
+            if (string.IsNullOrWhiteSpace(ffmpeg) || _ffmpeg != null) { Ecrire("   pas de film (ffmpeg absent ou déjà en route)"); return; }
+            var root = _w.RootGrid;
+            var tl = root.PointToScreen(new Point(0, 0));
+            var br = root.PointToScreen(new Point(root.ActualWidth, root.ActualHeight));
+            int l = ((int)Math.Round(br.X - tl.X)) / 2 * 2, h = ((int)Math.Round(br.Y - tl.Y)) / 2 * 2;
+            var args = string.Format(CultureInfo.InvariantCulture,
+                "-y -hide_banner -loglevel warning -f gdigrab -framerate 30 -draw_mouse 0 -offset_x {0} -offset_y {1} -video_size {2}x{3} -i desktop " +
+                "-c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p \"{4}\"",
+                (int)Math.Round(tl.X), (int)Math.Round(tl.Y), l, h, Path.Combine(_dir, "film.mp4"));
+            var psi = new ProcessStartInfo(ffmpeg, args)
+            {
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            _ffmpeg = Process.Start(psi);
+            _ffmpeg.ErrorDataReceived += (s, e) => { if (e.Data != null) Ecrire("   ffmpeg : " + e.Data); };
+            _ffmpeg.BeginErrorReadLine();
+            _depuisFilm.Restart();
+            Ecrire("   film : ffmpeg " + args);
+        }
+
+        private static void ArreterFilm()
+        {
+            if (_ffmpeg == null) return;
+            try
+            {
+                _ffmpeg.StandardInput.Write("q");
+                _ffmpeg.StandardInput.Flush();
+                if (!_ffmpeg.WaitForExit(20000)) { _ffmpeg.Kill(); Ecrire("   ffmpeg arrêté de force"); }
+                Ecrire("   film arrêté après " + _depuisFilm.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + " s");
+            }
+            catch (Exception ex) { Ecrire("   arrêt du film : " + ex.Message); }
+            _ffmpeg = null;
+        }
+    }
+}
+#endif

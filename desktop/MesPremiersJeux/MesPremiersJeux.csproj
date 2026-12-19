@@ -25,6 +25,11 @@
     <Copyright>© Eyzi</Copyright>
   </PropertyGroup>
 
+  <!-- La « vitrine » (film et photos du site, voir Lib/Vitrine.cs) : seulement avec -p:Vitrine=1, jamais dans les versions livrées. -->
+  <PropertyGroup Condition="'$(Vitrine)' == '1'">
+    <DefineConstants>$(DefineConstants);VITRINE</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Police enfantine « Fredoka One » embarquée (licence OFL, voir Fonts/OFL.txt). -->
     <Resource Include="Fonts\*.ttf" />

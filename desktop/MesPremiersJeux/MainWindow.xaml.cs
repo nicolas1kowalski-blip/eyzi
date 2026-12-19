@@ -49,6 +49,9 @@ namespace MesPremiersJeux
             });
             BuildViews();
             Loaded += OnLoaded;
+#if VITRINE
+            Loaded += (s, e) => Lib.Vitrine.Demarrer(this); // le film du site (compilation « vitrine » seulement)
+#endif
             Closed += (s, e) =>
             {
                 try { System.IO.File.Delete(CrashFlag); } catch { } // fermeture normale : pas un plantage

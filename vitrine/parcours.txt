@@ -1,0 +1,95 @@
+# Parcours de la vitrine (voir desktop/MesPremiersJeux/Lib/Vitrine.cs pour les commandes).
+# Premier passage : une visite d'exploration, avec la liste des cibles et une photo à chaque écran.
+attends 10
+cibles
+photo 00-demarrage
+filme
+marque Accueil
+photo 01-accueil
+balade 4
+regarde "L'ami du jour" 3.5
+photo 02-ami regard
+attends 3
+cibles
+regarde "Le jeu du jour" 2.2
+attends 3
+cibles
+photo 03-jeu-du-jour
+joue 14
+photo 04-jeu-du-jour-en-cours
+cibles
+regarde #TabAccueil 1.8
+attends 2
+aller accueil
+attends 1.5
+regarde "L'histoire" 2.2
+attends 3
+cibles
+photo 05-histoire
+joue 8 2
+cibles
+aller accueil
+attends 1.5
+regarde "Mon humeur" 2.2
+attends 4
+cibles
+photo 06-humeurs
+joue 8 2
+aller accueil
+attends 1.5
+regarde @monde:jouer 2
+attends 2.5
+marque Jouer
+cibles
+photo 10-monde-jouer
+balade 3
+regarde-jeu 1 2
+attends 3
+cibles
+photo 11-jouer-ouvert
+joue 12
+photo 12-jouer-en-cours
+cibles
+aller accueil
+attends 1.5
+regarde @monde:apprendre 2
+attends 2.5
+marque Apprendre
+cibles
+photo 20-monde-apprendre
+regarde-jeu 1 2
+attends 3
+cibles
+photo 21-apprendre-ouvert
+joue 12
+photo 22-apprendre-en-cours
+cibles
+aller accueil
+attends 1.5
+regarde @monde:creer 2
+attends 2.5
+marque Créer
+cibles
+photo 30-monde-creer
+regarde-jeu 1 2
+attends 3
+cibles
+photo 31-creer-ouvert
+joue 12
+photo 32-creer-en-cours
+cibles
+aller accueil
+attends 1.5
+regarde @monde:parler 2
+attends 2.5
+marque Parler
+cibles
+photo 40-monde-parler
+joue 12
+photo 41-parler-en-cours
+cibles
+aller accueil
+attends 2
+photo 99-fin
+coupe
+fin
