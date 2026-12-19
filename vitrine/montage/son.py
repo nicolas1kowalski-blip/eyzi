@@ -6,7 +6,8 @@
 # fichier) et en garde une copie (son/0001.wav…). On rejoue ici ces sons aux mêmes instants, comme l'application :
 #   winmm  — les bruitages et la voix hors ligne (SoundPlayer) : un seul son à la fois, un nouveau coupe le précédent ;
 #   banque — la voix enregistrée (MediaPlayer) : un seul son à la fois, à part ;
-#   humeur — le petit film d'une humeur (sa piste son, volume 0,85).
+#   humeur — le petit film d'une humeur (sa piste son, volume 0,85) ;
+#   boucle-… — un son qui reboucle jusqu'à sa fin notée (les oiseaux chanteurs : un canal par oiseau, volume 0,6).
 # Le décalage : ffmpeg pose sa première image un peu après le top du film (0,17 s sur les passages mesurés).
 # Un retard par canal (ex. humeur=4.6) : les passages filmés avant que l'application note l'ouverture réelle du film
 # d'une humeur (MediaOpened) notaient l'instant où on le demandait ; sur le runner, l'image n'arrive que ~4,6 s après.
@@ -55,6 +56,9 @@ def main():
         if nom not in cache:
             cache[nom] = lire(os.path.join(d, 'son', nom))
         s = cache[nom]
+        if canal.startswith('boucle') and len(s):  # reboucle jusqu'à la fin notée (ou celle du film)
+            jusqua = fin if fin is not None else total
+            s = np.tile(s, int(max(0, jusqua - debut) * R / len(s)) + 1)
         if fin is not None and fin < debut + len(s) / R:
             s = s[:max(0, int((fin - debut) * R))].copy(); n_coupes += 1
             f = min(len(s), int(0.012 * R))        # pas de clic là où le son est coupé
@@ -65,7 +69,7 @@ def main():
             s = s[-i:]; i = 0
         j = min(len(piste), i + len(s))
         if j > i:
-            piste[i:j] += s[:j - i] * GAIN.get(canal, 1.0)
+            piste[i:j] += s[:j - i] * GAIN.get(canal, 0.6 if canal.startswith('boucle') else 1.0)
     piste = piste[:int(total * R)]
     crete = float(np.max(np.abs(piste))) if len(piste) else 0
     if crete > 0.98:                               # un léger écrêtage doux, au cas où deux sons s'additionnent trop

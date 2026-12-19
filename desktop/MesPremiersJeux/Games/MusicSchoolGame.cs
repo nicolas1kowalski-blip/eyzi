@@ -254,7 +254,7 @@ namespace MesPremiersJeux.Games
             _startAct = startAct;
             _repeat.Tick += (o, ev) =>
             {
-                if (Closed || Locked || _gazeBar < 0 || _repeatAction == null) return;
+                if (Closed || Locked || _gazeBar < 0 || _repeatAction == null || !IsVisible) return;
                 if (_lastPlay.TryGetValue(_gazeBar, out var t) && (DateTime.Now - t).TotalMilliseconds < RepeatMs) return;
                 _repeatAction(_gazeBar);
             };

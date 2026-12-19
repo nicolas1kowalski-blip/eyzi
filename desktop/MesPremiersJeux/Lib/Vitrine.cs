@@ -234,6 +234,7 @@ namespace MesPremiersJeux.Lib
         {
             Ecrire("Fin du parcours");
             ArreterFilm();
+            try { await _photos; } catch { }
             try { File.WriteAllText(Path.Combine(_dir, "FINI.txt"), "ok"); } catch { }
             await Task.Delay(500);
             try { _journal?.Flush(); } catch { }
@@ -603,6 +604,7 @@ namespace MesPremiersJeux.Lib
         }
 
         // ───────────────────────────── Photos et film ─────────────────────────────
+        private static Task _photos = Task.CompletedTask;   // les PNG encore en cours d'écriture
         private static void Photo(string nom, bool avecRegard)
         {
             var root = _w.RootGrid;
@@ -615,11 +617,21 @@ namespace MesPremiersJeux.Lib
                 const double echelle = 2;
                 var rtb = new RenderTargetBitmap((int)Math.Round(root.ActualWidth * echelle), (int)Math.Round(root.ActualHeight * echelle), 96 * echelle, 96 * echelle, PixelFormats.Pbgra32);
                 rtb.Render(root);
-                var enc = new PngBitmapEncoder();
-                enc.Frames.Add(BitmapFrame.Create(rtb));
+                rtb.Freeze();
+                // Le PNG s'écrit à côté : le fil de l'interface ne reste pris que le temps de l'image (le guetteur a montré
+                // que chaque photo figeait le film, et le jeu en cours, une demi-seconde).
                 var chemin = Path.Combine(_dir, "photos", nom + ".png");
-                using (var f = File.Create(chemin)) enc.Save(f);
-                Ecrire("   photo " + chemin + " (" + rtb.PixelWidth + "×" + rtb.PixelHeight + ")");
+                _photos = Task.WhenAll(_photos, Task.Run(() =>
+                {
+                    try
+                    {
+                        var enc = new PngBitmapEncoder();
+                        enc.Frames.Add(BitmapFrame.Create(rtb));
+                        using (var f = File.Create(chemin)) enc.Save(f);
+                        Ecrire("   photo " + chemin + " (" + rtb.PixelWidth + "×" + rtb.PixelHeight + ")");
+                    }
+                    catch (Exception ex) { Ecrire("   photo " + nom + " : " + ex.Message); }
+                }));
             }
             finally { calque.Visibility = avant; }
         }

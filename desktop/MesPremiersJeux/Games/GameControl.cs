@@ -591,7 +591,14 @@ namespace MesPremiersJeux.Games
         private void OnGazeSample(Point screen, bool valid)
         {
             if (valid) { LastGazeScreen = screen; LastGazeAt = DateTime.Now; }
-            if (_gazePads == null || Closed || !IsVisible) return;
+            if (_gazePads == null) return;
+            if (Closed || !IsVisible)
+            {
+                // Le jeu est caché (on est passé ailleurs) alors que le regard était sur une lame : elle est quittée,
+                // sinon la note se répéterait toute seule derrière l'accueil.
+                if (_gazeIdx != -1) { _gazeIdx = -1; try { _gazeEnter?.Invoke(-1); } catch { } }
+                return;
+            }
             int hit = -1;
             if (valid)
                 for (int i = 0; i < _gazePads.Count; i++)

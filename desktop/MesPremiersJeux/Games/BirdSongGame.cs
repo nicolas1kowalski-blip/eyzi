@@ -50,11 +50,19 @@ namespace MesPremiersJeux.Games
         private readonly DispatcherTimer[] _anim = new DispatcherTimer[6];
         private readonly bool[] _on = new bool[6];
         private bool _celebrated;
+        private bool _aRefaire;
 
         public BirdSongGame(Action celebrate) : base(celebrate)
         {
             GateVoice = false; // allumer/éteindre un oiseau répond toujours tout de suite
             Unloaded += (s, e) => StopAll(); // quitter le jeu coupe les chants
+            // Passer à un autre écran (l'accueil, un autre monde) garde le jeu ouvert, mais caché : les chants s'arrêtent
+            // aussi (ils continuaient derrière l'accueil), et au retour les oiseaux attendent qu'on les regarde.
+            IsVisibleChanged += (s, e) =>
+            {
+                if (!IsVisible) { if (Array.IndexOf(_on, true) >= 0) { StopAll(); _aRefaire = true; } }
+                else if (_aRefaire) { _aRefaire = false; if (!Closed) NewRound(); }
+            };
         }
 
         protected override void NewRound()
@@ -226,8 +234,12 @@ namespace MesPremiersJeux.Games
                     p.MediaEnded += (s, e) => { p.Position = TimeSpan.Zero; p.Play(); };
                     _players[idx] = p;
                 }
-                p.Open(new Uri(UserBirdSound(idx) ?? SoundFx.BirdLoopFile(idx)));
+                var chant = UserBirdSound(idx) ?? SoundFx.BirdLoopFile(idx);
+                p.Open(new Uri(chant));
                 p.Play();
+#if VITRINE
+                Vitrine.Son("boucle-oiseau" + idx, chant);
+#endif
             }
             catch { }
 
@@ -287,6 +299,9 @@ namespace MesPremiersJeux.Games
             _anim[idx] = null;
             body.Content = closed;
             try { _players[idx]?.Stop(); } catch { }
+#if VITRINE
+            Vitrine.SonStop("boucle-oiseau" + idx);
+#endif
         }
 
         private void StopAll()
@@ -296,6 +311,9 @@ namespace MesPremiersJeux.Games
                 _on[i] = false;
                 try { _anim[i]?.Stop(); } catch { }
                 _anim[i] = null;
+#if VITRINE
+                if (_players[i] != null) Vitrine.SonStop("boucle-oiseau" + i);
+#endif
                 try { _players[i]?.Stop(); } catch { }
                 try { _players[i]?.Close(); } catch { }
                 _players[i] = null;
