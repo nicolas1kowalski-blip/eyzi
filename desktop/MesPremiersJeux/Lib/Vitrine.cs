@@ -22,6 +22,8 @@
 //   regarde-jeu <n> [s]             fixe la n-ième cible de la zone d'activité (sous la barre du haut, sans Oui/Non/Parler)
 //   vise <x> <y> [s]                regarde un point de la fenêtre (x, y entre 0 et 1)
 //   balade <s>                      des coups d'œil brefs sur des cibles au hasard (rien ne se déclenche)
+//   trace <forme> <s> [x0 y0 x1 y1] le regard suit une forme (vague, spirale, huit, boucle) dans ce rectangle (fractions
+//                                   de la fenêtre) : pour peindre, sculpter, faire éclater des bulles…
 //   joue <s> [fixation]             fixe des cibles au hasard de la zone d'activité (ou, sans cible, des points au hasard),
 //                                   jamais les boutons de service (Parler, Oui/Non, Retour, réglages…)
 //   aller <vue> | monde <nom>       ouvre directement une page (secours, si une cible n'est pas trouvée) ; referme d'abord
@@ -144,6 +146,7 @@ namespace MesPremiersJeux.Lib
                                 break;
                             }
                         case "balade": await Balader(Nombre(mots, 1, 3)); break;
+                        case "trace": await Tracer(mots.Count > 1 ? mots[1] : "vague", Nombre(mots, 2, 6), Nombre(mots, 3, 0.25), Nombre(mots, 4, 0.3), Nombre(mots, 5, 0.75), Nombre(mots, 6, 0.85)); break;
                         case "joue": await JouerAuHasard(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5)); break;
                         case "aller": FermerSurcouches(); Appeler("Select", mots[1]); await Task.Delay(800); break;
                         case "monde": FermerSurcouches(); Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
@@ -220,6 +223,41 @@ namespace MesPremiersJeux.Lib
                 double ms = Math.Min(170, 70 + dist * 0.09);
                 _sautDebut = Stopwatch.GetTimestamp();
                 _sautDuree = (long)(ms / 1000.0 * Stopwatch.Frequency);
+            }
+        }
+
+        /// <summary>Le regard qui suit doucement (poursuite) : pas de saut, la position change un peu à chaque fois.</summary>
+        private static void Glisser(double x, double y)
+        {
+            lock (_verrou) { _fixX = x; _fixY = y; _depX = x; _depY = y; _sautDuree = 0; }
+        }
+
+        /// <summary>« trace » : le regard suit une forme (vague, spirale, huit, boucle) dans un rectangle de la fenêtre,
+        /// comme un enfant qui peint ou sculpte avec les yeux.</summary>
+        private static async Task Tracer(string forme, double secondes, double fx0, double fy0, double fx1, double fy1)
+        {
+            var a = PointFenetre(fx0, fy0); var b = PointFenetre(fx1, fy1);
+            double cx = (a.X + b.X) / 2, cy = (a.Y + b.Y) / 2, rx = Math.Abs(b.X - a.X) / 2, ry = Math.Abs(b.Y - a.Y) / 2;
+            // on rejoint le départ d'un saut, puis on suit
+            (double, double) Pt(double t)
+            {
+                double u = t / Math.Max(0.1, secondes);
+                switch (forme)
+                {
+                    case "spirale": { double r = 0.12 + 0.88 * (0.5 - 0.5 * Math.Cos(2 * Math.PI * u)); double ang = t * 2.6; return (cx + rx * r * Math.Cos(ang), cy + ry * r * Math.Sin(ang)); }
+                    case "huit": { double ang = t * 1.5; return (cx + rx * Math.Sin(ang), cy + ry * Math.Sin(2 * ang) * 0.8); }
+                    case "boucle": { double ang = t * 1.3; return (cx + rx * Math.Sin(3 * ang + 0.5), cy + ry * Math.Sin(2 * ang)); }
+                    default: { double x = 0.5 - 0.5 * Math.Cos(Math.PI * t / 2.2); return (a.X + (b.X - a.X) * x, cy + ry * Math.Sin(t * 3.4)); }   // vague
+                }
+            }
+            var d = Pt(0); Sauter(d.Item1, d.Item2); await Task.Delay(260);
+            var debut = _depuisDebut.Elapsed.TotalSeconds;
+            while (true)
+            {
+                double t = _depuisDebut.Elapsed.TotalSeconds - debut;
+                if (t >= secondes) break;
+                var q = Pt(t); Glisser(q.Item1, q.Item2);
+                await Task.Delay(16);
             }
         }
 
