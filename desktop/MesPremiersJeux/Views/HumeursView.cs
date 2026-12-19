@@ -311,6 +311,9 @@ namespace MesPremiersJeux.Views
                 _film.Source = new Uri(f);
                 _film.Position = TimeSpan.Zero;
                 _film.Play();
+#if VITRINE
+                Lib.Vitrine.Son("humeur", f);
+#endif
             }
             catch (Exception ex) { Log.Write("humeurs", ex.Message); Secours(); }
         }
@@ -320,6 +323,9 @@ namespace MesPremiersJeux.Views
         {
             var h = _enCours;
             if (h == null) return;
+#if VITRINE
+            Lib.Vitrine.SonStop("humeur");
+#endif
             try { _film.Stop(); _film.Source = null; } catch { }
             _film.Visibility = Visibility.Collapsed;
             _secoursImage.Source = Vignette(h.Cle);
@@ -336,6 +342,9 @@ namespace MesPremiersJeux.Views
             if (_sansClic) { Gaze.GazeGate.PopTargetsOnly(); _sansClic = false; }
             if (_enCours == null && _scene.Visibility != Visibility.Visible) return;
             _enCours = null;
+#if VITRINE
+            Lib.Vitrine.SonStop("humeur");
+#endif
             try { _film.Stop(); _film.Source = null; } catch { }
             _scene.Visibility = Visibility.Collapsed;
             if (ReferenceEquals(Gaze.GazeTargets.ModalRoot, _scene)) Gaze.GazeTargets.ModalRoot = null;

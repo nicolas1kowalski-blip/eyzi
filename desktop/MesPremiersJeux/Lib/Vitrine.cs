@@ -11,6 +11,12 @@
 //   EYZI_VITRINE_PARCOURS  le fichier du parcours (desktop/vitrine/parcours.txt)
 //   EYZI_FFMPEG            ffmpeg.exe (pour filmer l'écran ; sans lui : seulement les photos)
 //
+// Le son : la machine de GitHub n'a pas de carte son. Pendant le film, chaque son que l'application lance
+// (voix Piper, bruitages, films des humeurs, voix enregistrées) est noté dans son/son.txt (l'instant depuis
+// « filme », le canal, début ou fin) avec une copie du fichier joué ; le montage (vitrine/montage/son.py) les
+// remet sous l'image. Les sons de SoundPlayer partagent un seul canal (« winmm ») : sous Windows, un son lancé
+// coupe le précédent, et le montage fait de même.
+//
 // Le parcours, une commande par ligne (# = commentaire) :
 //   attends <s>                     ne rien faire (le regard reste où il est)
 //   filme | coupe                   démarre / arrête le film de l'écran
@@ -532,6 +538,74 @@ namespace MesPremiersJeux.Lib
             _depuisFilm.Restart();
             Ecrire("   film : ffmpeg " + args);
         }
+
+        // ───────────────────────────── Le son ─────────────────────────────
+        private static readonly object _sonVerrou = new object();
+        private static readonly Dictionary<string, string> _sonCopies = new Dictionary<string, string>();
+
+        /// <summary>Un son commence sur ce canal : le fichier joué (copié une fois).</summary>
+        public static void Son(string canal, string fichier)
+        {
+            if (!EnFilm() || string.IsNullOrEmpty(fichier)) return;
+            double t = _depuisFilm.Elapsed.TotalSeconds;
+            try
+            {
+                lock (_sonVerrou)
+                {
+                    if (!_sonCopies.TryGetValue(fichier, out var nom))
+                    {
+                        nom = (_sonCopies.Count + 1).ToString("0000", CultureInfo.InvariantCulture) + Path.GetExtension(fichier).ToLowerInvariant();
+                        File.Copy(fichier, Path.Combine(DossierSon(), nom), true);
+                        _sonCopies[fichier] = nom;
+                    }
+                    NoterSon(t, canal, "debut", nom);
+                }
+            }
+            catch (Exception ex) { Ecrire("   son : " + ex.Message); }
+        }
+
+        /// <summary>Un son commence sur ce canal : un WAV en mémoire (les bruitages), rangé sous sa clé.</summary>
+        public static void Son(string canal, byte[] wav, string cle)
+        {
+            if (!EnFilm() || wav == null) return;
+            double t = _depuisFilm.Elapsed.TotalSeconds;
+            try
+            {
+                lock (_sonVerrou)
+                {
+                    var k = "fx:" + cle;
+                    if (!_sonCopies.TryGetValue(k, out var nom))
+                    {
+                        nom = (_sonCopies.Count + 1).ToString("0000", CultureInfo.InvariantCulture) + "-" + string.Concat(cle.Where(char.IsLetterOrDigit)) + ".wav";
+                        File.WriteAllBytes(Path.Combine(DossierSon(), nom), wav);
+                        _sonCopies[k] = nom;
+                    }
+                    NoterSon(t, canal, "debut", nom);
+                }
+            }
+            catch (Exception ex) { Ecrire("   son : " + ex.Message); }
+        }
+
+        /// <summary>Le son de ce canal s'arrête.</summary>
+        public static void SonStop(string canal)
+        {
+            if (!EnFilm()) return;
+            double t = _depuisFilm.Elapsed.TotalSeconds;
+            try { lock (_sonVerrou) NoterSon(t, canal, "fin", ""); } catch { }
+        }
+
+        private static bool EnFilm() => _dir != null && _ffmpeg != null;
+
+        private static string DossierSon()
+        {
+            var d = Path.Combine(_dir, "son");
+            Directory.CreateDirectory(d);
+            return d;
+        }
+
+        private static void NoterSon(double t, string canal, string quoi, string nom)
+            => File.AppendAllText(Path.Combine(DossierSon(), "son.txt"),
+                t.ToString("0.000", CultureInfo.InvariantCulture) + "\t" + canal + "\t" + quoi + "\t" + nom + "\n", new UTF8Encoding(false));
 
         private static void ArreterFilm()
         {

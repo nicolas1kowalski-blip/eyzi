@@ -198,6 +198,9 @@ namespace MesPremiersJeux.Lib
                 Speech.MarkBusyExact(WavDurationSeconds(file) + 0.2);
                 _player = new SoundPlayer(file);
                 _player.Play();
+#if VITRINE
+                Vitrine.Son("winmm", file);
+#endif
             }
             catch { onFail?.Invoke(); }
         }
@@ -431,6 +434,9 @@ namespace MesPremiersJeux.Lib
                 Speech.MarkBusyExact(duration + 0.2);
                 _player = new SoundPlayer(file);
                 _player.Play();
+#if VITRINE
+                Vitrine.Son("winmm", file);
+#endif
                 _playClock = Stopwatch.StartNew();
                 int next = 0;
                 _wordTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
@@ -447,6 +453,9 @@ namespace MesPremiersJeux.Lib
 
         public static void StopPlayback()
         {
+#if VITRINE
+            Vitrine.SonStop("winmm");
+#endif
             try { _wordTimer?.Stop(); } catch { }
             try { _player?.Stop(); } catch { }
         }

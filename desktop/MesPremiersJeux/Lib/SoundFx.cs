@@ -784,6 +784,9 @@ namespace MesPremiersJeux.Lib
                     {
                         _player = new SoundPlayer(path);
                         _player.Play();
+#if VITRINE
+                        Vitrine.Son("winmm", path);
+#endif
                         return;
                     }
                 }
@@ -795,6 +798,9 @@ namespace MesPremiersJeux.Lib
                 _stream = new MemoryStream(wav);
                 _player = new SoundPlayer(_stream);
                 _player.Play();
+#if VITRINE
+                Vitrine.Son("winmm", wav, key);
+#endif
             }
             catch { }
         }

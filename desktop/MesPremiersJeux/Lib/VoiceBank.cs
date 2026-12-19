@@ -89,6 +89,9 @@ namespace MesPremiersJeux.Lib
         /// <summary>Coupe le clip en cours (un clic de l'enfant a le dernier mot).</summary>
         public static void Stop()
         {
+#if VITRINE
+            Vitrine.SonStop("banque");
+#endif
             try { _player?.Stop(); } catch { }
             _clipUntil = DateTime.MinValue;
         }
@@ -102,6 +105,9 @@ namespace MesPremiersJeux.Lib
                 _player.Stop();
                 _player.Open(new Uri(path));
                 _player.Play();
+#if VITRINE
+                Vitrine.Son("banque", path);
+#endif
                 double dur = WavSeconds(path);
                 _clipUntil = DateTime.Now.AddSeconds(dur + 0.2);
                 Speech.MarkBusy(dur + 0.25); // la synthèse attend la fin du clip
