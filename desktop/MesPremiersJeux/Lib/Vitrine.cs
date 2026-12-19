@@ -98,6 +98,10 @@ namespace MesPremiersJeux.Lib
             // Le curseur attend dans le coin (0 ; 0) : le regard y choisirait le logo (les humeurs). Il reste en pause
             // jusqu'au premier mouvement du parcours.
             GazeGate.Push(); _regardRetenu = true;
+            // Sur la machine de GitHub, la console de l'agent repasse parfois devant l'application : le regard
+            // tombe alors sur une fenêtre d'un autre programme (pas de clic, à raison) et le film montre la console.
+            // L'application reste donc au premier plan pendant tout le parcours.
+            _w.Topmost = true; _w.Activate();
             var fil = new Thread(BougerLeCurseur) { IsBackground = true, Name = "vitrine-regard", Priority = ThreadPriority.AboveNormal };
             fil.Start();
             var lignes = File.ReadAllLines(parcours, Encoding.UTF8);

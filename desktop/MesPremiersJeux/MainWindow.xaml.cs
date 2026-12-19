@@ -2020,6 +2020,25 @@ namespace MesPremiersJeux
             if (hors == _regardHors) return;
             _regardHors = hors;
             _dwell.Enabled = _regardVoulu && !_regardHors;
+            // Au journal : une fenêtre d'un autre programme passée devant l'application coupe les clics au regard,
+            // sans rien montrer à l'écran. Le journal dit laquelle.
+            if ((maintenant - _horsJournal).TotalSeconds < 5) return;     // un regard au bord d'une fenêtre : pas une ligne par dixième de seconde
+            _horsJournal = maintenant;
+            Lib.Log.Write("regard", hors ? "Regard sur une autre fenêtre (" + FenetreSous(ecran) + ") : pas de clic" : "Regard revenu sur l'application");
+        }
+        private DateTime _horsJournal = DateTime.MinValue;
+
+        private static string FenetreSous(Point ecran)
+        {
+            try
+            {
+                if (GazeTargets.IsForbidden(ecran)) return "zone réservée à l'accompagnant";
+                var h = WindowFromPoint(new PointEcran { X = (int)Math.Round(ecran.X), Y = (int)Math.Round(ecran.Y) });
+                var racine = GetAncestor(h, 2);
+                GetWindowThreadProcessId(racine != IntPtr.Zero ? racine : h, out uint pid);
+                using (var p = System.Diagnostics.Process.GetProcessById((int)pid)) return p.ProcessName + (string.IsNullOrEmpty(p.MainWindowTitle) ? "" : " « " + p.MainWindowTitle + " »");
+            }
+            catch { return "?"; }
         }
 
         private void ApplyGazeMode()
