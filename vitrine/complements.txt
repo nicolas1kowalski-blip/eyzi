@@ -1,27 +1,31 @@
 # Parcours complémentaire de la vitrine : un vrai exercice d'Apprendre, puis peindre et sculpter avec les yeux
-# (« trace » : le regard suit une forme sur la toile ou le bloc).
-attends 10
+# (« trace » : le regard suit une forme sur la toile ou le bloc). On repasse toujours par l'accueil (« aller accueil »)
+# avant de viser un onglet : dans un jeu en plein écran, la barre du haut est cachée.
+attends 14
 filme
 marque Apprendre
 regarde @monde:apprendre 2
 attends 2.5
+cibles
 regarde "Compter" 2
 attends 3
 cibles
-photo 70-compter
+photo 80-compter
 regarde-jeu 1 2
 attends 3
 cibles
-photo 71-compter-ouvert
+photo 81-compter-ouvert
 joue 16 1.5
 cibles
-photo 72-compter-en-cours regard
-joue 10 1.5
+photo 82-compter-en-cours regard
+aller accueil
+attends 2
 marque Peindre
 regarde @monde:creer 2
 attends 2.5
 regarde "Peindre" 2
 attends 3
+cibles
 regarde "rouge" 1.6
 trace vague 6 0.30 0.25 0.68 0.80
 regarde "bleu" 1.6
@@ -32,28 +36,32 @@ regarde "Arc-en-ciel" 1.6
 trace boucle 7 0.30 0.22 0.68 0.86
 ailleurs
 attends 1.5
-photo 73-peinture
-marque Sculpture
+photo 83-peinture
+aller accueil
+attends 2
+marque Statue
 regarde @monde:creer 2
 attends 2.5
 regarde "Sculpture" 2
 attends 3
+regarde "La statue" 2.2
+attends 3
 cibles
-photo 74-sculpture-choix
+photo 84-statue-choix
 regarde-jeu 1 2.2
 attends 3
 cibles
-photo 75-sculpture-etape
+photo 85-statue-etape
 regarde-jeu 1 2.2
 attends 3
 cibles
-photo 76-sculpture-bloc
-trace spirale 14 0.30 0.18 0.70 0.88
-photo 77-sculpture-en-cours regard
-trace huit 12 0.32 0.2 0.68 0.86
-trace boucle 12 0.32 0.2 0.68 0.86
+photo 86-statue-bloc
+trace spirale 16 0.30 0.15 0.70 0.88
+photo 87-statue-en-cours regard
+trace huit 14 0.32 0.2 0.68 0.86
+trace boucle 14 0.32 0.2 0.68 0.86
 cibles
-photo 78-sculpture-fin
+photo 88-statue-fin
 aller accueil
 attends 2
 coupe
