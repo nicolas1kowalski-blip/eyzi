@@ -16,7 +16,9 @@ regarde "Le jeu du jour" 2.2
 attends 3
 cibles
 photo 03-jeu-du-jour
-joue 14
+joue-bien 10 1.4 0.25
+photo 04a-jeu-du-jour regard
+joue-bien 13 1.4 0.2
 photo 04-jeu-du-jour-en-cours
 cibles
 regarde #TabAccueil 1.8

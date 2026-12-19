@@ -64,7 +64,7 @@ namespace MesPremiersJeux.Games
             new Jeu(nameof(PieFaceGame), "Tartes à la crème", "les tartes à la crème", "visage-1", c => new PieFaceGame(c)),
             new Jeu(nameof(SeekFindGame), "Cherche et trouve", "cherche et trouve", "loupe", c => new SeekFindGame(c)),
             new Jeu(nameof(MagicWindowGame), "Fenêtre magique", "la fenêtre magique", "eponge", c => new MagicWindowGame(c)),
-            new Jeu(nameof(ShapesGame), "Formes", "les formes", "jeu-de-formes", c => new ShapesGame(c)),
+            new Jeu(nameof(ShapesGame), "Les formes", "Gloup, le monstre des formes", "jeu-de-formes", c => new ShapesGame(c)),
             new Jeu(nameof(PotatoGame), "Patatou", "Patatou", "pomme-de-terre", c => new PotatoGame(c)),
         };
 

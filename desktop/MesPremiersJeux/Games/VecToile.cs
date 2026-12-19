@@ -128,6 +128,14 @@ namespace MesPremiersJeux.Games
             _racine.MouseLeftButtonUp += (s, e) => { _doigtAppuye = false; };
 
             _tic.Tick += (s, e) => Tic();
+#if VITRINE
+            // la vitrine (Lib/Vitrine.cs, « joue-bien ») demande où est la bonne réponse, pour jouer comme un enfant qui a compris
+            Lib.Vitrine.BonneCible = () =>
+            {
+                if (!_racine.IsVisible || !_moteur.ProchaineCible(out double x, out double y)) return null;
+                return _monde.PointToScreen(new Point(x, y));
+            };
+#endif
             _hote.Loaded += (s, e) =>
             {
                 if (!_incruste) GazeGate.PushTargetsOnly();      // le regard n'actionne que le bouton retour

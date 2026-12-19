@@ -32,6 +32,8 @@
 //                                   de la fenêtre) : pour peindre, sculpter, faire éclater des bulles…
 //   joue <s> [fixation]             fixe des cibles au hasard de la zone d'activité (ou, sans cible, des points au hasard),
 //                                   jamais les boutons de service (Parler, Oui/Non, Retour, réglages…)
+//   joue-bien <s> [fixation] [erreurs]  dans un jeu dessiné, fixe la bonne réponse (et parfois, d'abord, une autre :
+//                                   « erreurs », de 0 à 1) ; entre deux questions, regarde le jeu sans rien choisir
 //   aller <vue> | monde <nom>       ouvre directement une page (secours, si une cible n'est pas trouvée) ; referme d'abord
 //                                   le tableau de communication s'il est ouvert par-dessus
 //   parler | ferme                  ouvre / referme le tableau de communication (comme le bouton 💬 et « Retour au jeu »)
@@ -154,6 +156,7 @@ namespace MesPremiersJeux.Lib
                         case "balade": await Balader(Nombre(mots, 1, 3)); break;
                         case "trace": await Tracer(mots.Count > 1 ? mots[1] : "vague", Nombre(mots, 2, 6), Nombre(mots, 3, 0.25), Nombre(mots, 4, 0.3), Nombre(mots, 5, 0.75), Nombre(mots, 6, 0.85)); break;
                         case "joue": await JouerAuHasard(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5)); break;
+                        case "joue-bien": await JouerBien(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5), Nombre(mots, 3, 0.2)); break;
                         case "aller": FermerSurcouches(); Appeler("Select", mots[1]); await Task.Delay(800); break;
                         case "monde": FermerSurcouches(); Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
                         case "ferme": FermerSurcouches(); await Task.Delay(500); break;
@@ -487,6 +490,45 @@ namespace MesPremiersJeux.Lib
                 var c = possibles[_rng.Next(possibles.Count)];
                 derniere = c.El;
                 Sauter(c.Ecran.X + c.Ecran.Width * (0.35 + 0.3 * _rng.NextDouble()), c.Ecran.Y + c.Ecran.Height * (0.35 + 0.3 * _rng.NextDouble()));
+                await Task.Delay(Ms(fixation));
+            }
+        }
+
+        /// <summary>Un jeu dessiné (VecToile) dit ici où se trouve la bonne réponse, en coordonnées d'écran (ou rien).</summary>
+        public static Func<Point?> BonneCible;
+
+        /// <summary>Joue comme un enfant qui a compris : le regard va sur la bonne réponse (et parfois, d'abord, sur une
+        /// autre) ; entre deux questions, il regarde le jeu sans rien choisir. Pour les jeux dessinés ; sinon, au hasard.</summary>
+        private static async Task JouerBien(double secondes, double fixation, double erreurs)
+        {
+            var fin = _depuisDebut.Elapsed.TotalSeconds + secondes;
+            bool attente = false;
+            while (_depuisDebut.Elapsed.TotalSeconds < fin)
+            {
+                Point? p = null;
+                try { p = BonneCible?.Invoke(); } catch { }
+                if (p == null)
+                {
+                    // pas de question en cours : on regarde le milieu du jeu (une seule fois, le regard ne saute pas sans arrêt)
+                    if (!attente) { var z = ZoneActivite(); Sauter(z.X + z.Width * (0.45 + 0.1 * _rng.NextDouble()), z.Y + z.Height * (0.36 + 0.08 * _rng.NextDouble())); attente = true; }
+                    await Task.Delay(250);
+                    continue;
+                }
+                attente = false;
+                var bonne = p.Value;
+                if (_rng.NextDouble() < erreurs)
+                {
+                    var zone = ZoneActivite();
+                    var autres = Cibles().Where(c => CibleDeJeu(c, zone) && !c.Ecran.Contains(bonne)).ToList();
+                    if (autres.Count > 0)
+                    {
+                        var c = autres[_rng.Next(autres.Count)];
+                        Sauter(c.Ecran.X + c.Ecran.Width * (0.4 + 0.2 * _rng.NextDouble()), c.Ecran.Y + c.Ecran.Height * (0.4 + 0.2 * _rng.NextDouble()));
+                        await Task.Delay(Ms(fixation));
+                        continue;
+                    }
+                }
+                Sauter(bonne.X + (_rng.NextDouble() - 0.5) * 40, bonne.Y + (_rng.NextDouble() - 0.5) * 30);
                 await Task.Delay(Ms(fixation));
             }
         }
