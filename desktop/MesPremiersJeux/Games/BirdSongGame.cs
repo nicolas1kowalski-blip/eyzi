@@ -175,11 +175,11 @@ namespace MesPremiersJeux.Games
                 grp.Children.Add(idle);
                 bird.RenderTransform = grp;
 
-                // Vie permanente : respiration + balancement, phases décalées.
+                // Un peu de vie à l'arrivée : respiration + balancement, phases décalées, puis calme.
                 var bob = new DoubleAnimation(0, -8, TimeSpan.FromSeconds(1.5 + i * 0.27))
                 {
                     AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever,
+                    RepeatBehavior = new RepeatBehavior(3),
                     BeginTime = TimeSpan.FromMilliseconds(i * 340),
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
                 };
@@ -187,7 +187,7 @@ namespace MesPremiersJeux.Games
                 var rock = new DoubleAnimation(-2.6, 2.6, TimeSpan.FromSeconds(2.0 + i * 0.33))
                 {
                     AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever,
+                    RepeatBehavior = new RepeatBehavior(3),
                     BeginTime = TimeSpan.FromMilliseconds(i * 520),
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
                 };

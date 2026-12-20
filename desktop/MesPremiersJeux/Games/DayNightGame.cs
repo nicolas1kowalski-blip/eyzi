@@ -213,7 +213,7 @@ namespace MesPremiersJeux.Games
                 st.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(1200))
                 { BeginTime = TimeSpan.FromMilliseconds(_rng.Next(900)) });
                 var tw = new DoubleAnimation(0.3, 1, TimeSpan.FromSeconds(1.4 + _rng.NextDouble() * 2))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(1.5) };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromSeconds(1.5) };
                 st.BeginAnimation(UIElement.OpacityProperty, tw, HandoffBehavior.Compose);
             }
             _zzz.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(1400)));
@@ -263,7 +263,7 @@ namespace MesPremiersJeux.Games
             Canvas.SetTop(earth, H / 2 - 120);
             _canvas.Children.Add(earth);
             spin.BeginAnimation(RotateTransform.AngleProperty,
-                new DoubleAnimation(0, 360, TimeSpan.FromSeconds(6)) { RepeatBehavior = RepeatBehavior.Forever });
+                new DoubleAnimation(0, 360, TimeSpan.FromSeconds(6)) { RepeatBehavior = new RepeatBehavior(2) });
 
             SetBody(_canvas);
             Speak("Voici le secret : la Terre TOURNE sur elle-même, sans arrêt ! " +
@@ -373,7 +373,7 @@ namespace MesPremiersJeux.Games
                 Canvas.SetTop(star, _rng.NextDouble() * (H - 30));
                 _canvas.Children.Add(star);
                 var tw = new DoubleAnimation(0.25, 1, TimeSpan.FromSeconds(1.5 + _rng.NextDouble() * 2))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 2) };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 2) };
                 star.BeginAnimation(UIElement.OpacityProperty, tw);
             }
             AddDecor("🦉", 70, H - 190, 100);
@@ -472,7 +472,7 @@ namespace MesPremiersJeux.Games
             item.SetValue(Panel.ZIndexProperty, 70);
             _canvas.Children.Add(item);
             sway.BeginAnimation(RotateTransform.AngleProperty,
-                new DoubleAnimation(-8, 8, TimeSpan.FromSeconds(1.6)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                new DoubleAnimation(-8, 8, TimeSpan.FromSeconds(1.6)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
 
             // Sur les dessins, chaque bouton se pose sur le soleil / la lune du
             // dessin (moitié jour cadrée à gauche, moitié nuit à droite).
@@ -533,7 +533,7 @@ namespace MesPremiersJeux.Games
             var tt = new TranslateTransform();
             el.RenderTransform = tt;
             var bob = new DoubleAnimation(0, -12, TimeSpan.FromSeconds(1.9 + seed * 0.4))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(seed * 400), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromMilliseconds(seed * 400), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             tt.BeginAnimation(TranslateTransform.YProperty, bob);
         }
 

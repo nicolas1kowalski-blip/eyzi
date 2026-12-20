@@ -207,7 +207,7 @@ namespace MesPremiersJeux.Games
             if (_cursor >= _copyCells.Length) return;
             var cell = _copyCells[_cursor];
             var blink = new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(500))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(6) };
             cell.BeginAnimation(UIElement.OpacityProperty, blink);
             cell.BorderBrush = new SolidColorBrush(Color.FromRgb(0xE8, 0x5A, 0x2C));
             cell.BorderThickness = new Thickness(5);

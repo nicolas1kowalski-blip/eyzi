@@ -188,7 +188,7 @@ namespace MesPremiersJeux.Views
                     {
                         // L'étape en cours RESPIRE.
                         var breathe = new DoubleAnimation(1, 1.12, TimeSpan.FromSeconds(1.1))
-                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
                         sc.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
                         sc.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
                     }

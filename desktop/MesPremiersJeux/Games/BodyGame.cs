@@ -225,7 +225,7 @@ namespace MesPremiersJeux.Games
             st.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
             _halo.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0.55, 1.0, TimeSpan.FromMilliseconds(600))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4) });
         }
 
         private void ClearHalo()

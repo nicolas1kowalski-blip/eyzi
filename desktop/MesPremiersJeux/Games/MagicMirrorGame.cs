@@ -486,7 +486,7 @@ namespace MesPremiersJeux.Games
                     {
                         var st = new System.Windows.Shapes.Path { Data = StarGeometry, Fill = Gold, Opacity = 0.9, RenderTransform = new ScaleTransform(0.3 + _rng.NextDouble() * 0.9, 0.3 + _rng.NextDouble() * 0.9) };
                         Canvas.SetLeft(st, _rng.NextDouble() * W); Canvas.SetTop(st, _rng.NextDouble() * H * 0.6);
-                        st.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(600 + _rng.Next(1400))) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                        st.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(600 + _rng.Next(1400))) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4) });
                         sky.Children.Add(st);
                     }
                     _worldLayer.Children.Add(sky);

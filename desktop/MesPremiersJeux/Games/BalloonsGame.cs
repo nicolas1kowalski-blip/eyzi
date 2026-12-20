@@ -91,7 +91,7 @@ namespace MesPremiersJeux.Games
             var swing = new DoubleAnimation(-9, 9, TimeSpan.FromMilliseconds(1500 + _rng.Next(1300)))
             {
                 AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
+                RepeatBehavior = new RepeatBehavior(3),
                 BeginTime = TimeSpan.FromMilliseconds(_rng.Next(1000)),
             };
             swingPivot.BeginAnimation(RotateTransform.AngleProperty, swing);

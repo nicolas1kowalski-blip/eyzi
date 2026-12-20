@@ -174,7 +174,7 @@ namespace MesPremiersJeux.Games
             var psc = new ScaleTransform(1, 1);
             _slot.RenderTransform = psc;
             var pulse = new DoubleAnimation(1, 1.1, TimeSpan.FromMilliseconds(600))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(5), EasingFunction = new SineEase() };
             psc.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
             psc.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
 

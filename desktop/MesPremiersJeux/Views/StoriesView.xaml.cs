@@ -988,7 +988,7 @@ namespace MesPremiersJeux.Views
         {
             SetNavContent(_nextBtn, "➡", label);
             _nextBtn.Background = new LinearGradientBrush(Color.FromRgb(0xFF, 0xB8, 0x6B), Color.FromRgb(0xFF, 0x8A, 0x3D), 90);
-            var anim = new DoubleAnimation(1.0, 1.1, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() };
+            var anim = new DoubleAnimation(1.0, 1.1, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4), EasingFunction = new SineEase() };
             var st = (ScaleTransform)_nextBtn.RenderTransform;
             st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
             st.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
@@ -1162,8 +1162,8 @@ namespace MesPremiersJeux.Views
                 star.RenderTransform = tg;
                 Canvas.SetLeft(star, 30 + rnd.NextDouble() * (W - 60));
                 Canvas.SetTop(star, 20 + rnd.NextDouble() * (H - 40));
-                up.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -14 - rnd.Next(18), TimeSpan.FromMilliseconds(1500 + rnd.Next(1500))) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
-                rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(rot.Angle, rot.Angle + (rnd.Next(2) == 0 ? 20 : -20), TimeSpan.FromMilliseconds(2200 + rnd.Next(1800))) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
+                up.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -14 - rnd.Next(18), TimeSpan.FromMilliseconds(1500 + rnd.Next(1500))) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase() });
+                rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(rot.Angle, rot.Angle + (rnd.Next(2) == 0 ? 20 : -20), TimeSpan.FromMilliseconds(2200 + rnd.Next(1800))) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2), EasingFunction = new SineEase() });
                 _endDeco.Children.Add(star);
             }
             var confetti = new[] { Color.FromRgb(0xFF, 0x6B, 0x6B), Color.FromRgb(0x7E, 0x3F, 0xF2), Color.FromRgb(0x2E, 0xB8, 0x8A), Color.FromRgb(0x3F, 0x8E, 0xF2), Color.FromRgb(0xFF, 0x9F, 0x43), Color.FromRgb(0xF2, 0x5F, 0x8F) };
@@ -1178,8 +1178,8 @@ namespace MesPremiersJeux.Views
                 c.RenderTransform = rot;
                 Canvas.SetLeft(c, rnd.NextDouble() * W);
                 double dur = 5000 + rnd.Next(5000);
-                c.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(-40, H + 40, TimeSpan.FromMilliseconds(dur)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(rnd.Next((int)dur)) });
-                rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(1800 + rnd.Next(2200))) { RepeatBehavior = RepeatBehavior.Forever });
+                c.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(-40, H + 40, TimeSpan.FromMilliseconds(dur)) { RepeatBehavior = new RepeatBehavior(2), BeginTime = TimeSpan.FromMilliseconds(rnd.Next((int)dur)) });
+                rot.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(1800 + rnd.Next(2200))) { RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(dur * 3)) });
                 _endDeco.Children.Add(c);
             }
         }

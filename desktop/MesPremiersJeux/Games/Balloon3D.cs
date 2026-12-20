@@ -77,7 +77,7 @@ namespace MesPremiersJeux.Games
             vp.Children.Add(new ModelVisual3D { Content = group });
 
             // Léger balancement (plutôt qu'une rotation complète : plus « ballon »).
-            var sway = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromSeconds(4) };
+            var sway = new DoubleAnimationUsingKeyFrames { RepeatBehavior = new RepeatBehavior(2), Duration = TimeSpan.FromSeconds(4) };
             sway.KeyFrames.Add(new LinearDoubleKeyFrame(-14, KeyTime.FromPercent(0)));
             sway.KeyFrames.Add(new LinearDoubleKeyFrame(14, KeyTime.FromPercent(0.5)));
             sway.KeyFrames.Add(new LinearDoubleKeyFrame(-14, KeyTime.FromPercent(1)));

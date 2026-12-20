@@ -212,7 +212,7 @@ namespace MesPremiersJeux.Games
                 str.Stroke = glow;
                 str.StrokeThickness = 16;
                 str.Effect = new DropShadowEffect { Color = Gold, BlurRadius = 26, ShadowDepth = 0, Opacity = 1 };
-                var pulse = new DoubleAnimation(0.55, 1, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                var pulse = new DoubleAnimation(0.55, 1, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4) };
                 str.BeginAnimation(UIElement.OpacityProperty, pulse);
             }
 
@@ -224,7 +224,7 @@ namespace MesPremiersJeux.Games
                 chateau.RenderTransformOrigin = new Point(0.5, 0.5);
                 var st = new ScaleTransform(1, 1);
                 chateau.RenderTransform = st;
-                var grow = new DoubleAnimation(1, 1.12, TimeSpan.FromMilliseconds(420)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                var grow = new DoubleAnimation(1, 1.12, TimeSpan.FromMilliseconds(420)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(4) };
                 st.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
                 st.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
             }

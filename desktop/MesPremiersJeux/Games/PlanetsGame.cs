@@ -102,7 +102,7 @@ namespace MesPremiersJeux.Games
                 Canvas.SetTop(star, _rng.NextDouble() * (H - 30));
                 _canvas.Children.Add(star);
                 var tw = new DoubleAnimation(0.25, 1, TimeSpan.FromSeconds(1.6 + _rng.NextDouble() * 2.4))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 3) };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 3) };
                 star.BeginAnimation(UIElement.OpacityProperty, tw);
             }
             // Une comète qui traverse de temps en temps.
@@ -110,8 +110,8 @@ namespace MesPremiersJeux.Games
             Canvas.SetTop(comet, 60);
             _canvas.Children.Add(comet);
             var cx = new DoubleAnimation(W + 40, -80, TimeSpan.FromSeconds(5))
-            { RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(4) };
-            var co = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(5), RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(4) };
+            { RepeatBehavior = new RepeatBehavior(2), BeginTime = TimeSpan.FromSeconds(4) };
+            var co = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(5), RepeatBehavior = new RepeatBehavior(2), BeginTime = TimeSpan.FromSeconds(4) };
             co.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, KeyTime.FromPercent(0.08)));
             co.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, KeyTime.FromPercent(0.5)));
             co.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.7)));
@@ -140,7 +140,7 @@ namespace MesPremiersJeux.Games
             var tt = new TranslateTransform();
             el.RenderTransform = tt;
             var bob = new DoubleAnimation(0, -14, TimeSpan.FromSeconds(1.8 + (seed % 5) * 0.4))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(seed * 300), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromMilliseconds(seed * 300), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             tt.BeginAnimation(TranslateTransform.YProperty, bob);
         }
 

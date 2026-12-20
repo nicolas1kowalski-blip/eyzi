@@ -79,7 +79,7 @@ namespace MesPremiersJeux.Views
                 Canvas.SetTop(sp, 40 + _rng.NextDouble() * (H * 0.5));
                 _canvas.Children.Add(sp);
                 var breathe = new DoubleAnimation(0.25, 1, TimeSpan.FromSeconds(2.2 + _rng.NextDouble() * 2))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 3) };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), BeginTime = TimeSpan.FromSeconds(_rng.NextDouble() * 3) };
                 sp.BeginAnimation(UIElement.OpacityProperty, breathe);
             }
         }
@@ -108,9 +108,9 @@ namespace MesPremiersJeux.Views
             Canvas.SetTop(cloud, y);
             _canvas.Children.Add(cloud);
 
-            // Dérive lente, aller-retour infini (douce : ±90 px).
+            // Dérive lente, un seul aller-retour (douce : ±90 px), puis le ciel se tient tranquille.
             var drift = new DoubleAnimation(-90, 90, TimeSpan.FromSeconds(driftSeconds))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(1), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             tt.BeginAnimation(TranslateTransform.XProperty, drift);
         }
 

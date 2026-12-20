@@ -338,7 +338,7 @@ namespace MesPremiersJeux.Views
                 double ms = 4200 + _rng.Next(2500);
                 var up = new DoubleAnimation(0, -(h + 220), TimeSpan.FromMilliseconds(ms));
                 var swayB = new DoubleAnimation(-40, 40, TimeSpan.FromMilliseconds(1500))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(ms)), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
                 var captured = b;
                 up.Completed += (s2, e2) => canvas.Children.Remove(captured);
                 tt.BeginAnimation(TranslateTransform.YProperty, up);

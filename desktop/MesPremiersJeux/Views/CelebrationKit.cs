@@ -149,7 +149,7 @@ namespace MesPremiersJeux.Views
                     new DoubleAnimation(0, -(h + 120), TimeSpan.FromMilliseconds(dur)) { BeginTime = TimeSpan.FromMilliseconds(begin) });
                 tt.BeginAnimation(TranslateTransform.XProperty,
                     new DoubleAnimation(-36, 36, TimeSpan.FromMilliseconds(900))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                    { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(begin + dur)), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
                 FadeOutRemove(c, t, 600, begin + dur - 600);
             }
         }
@@ -173,7 +173,7 @@ namespace MesPremiersJeux.Views
                     new DoubleAnimation(0, -(h + 150), TimeSpan.FromMilliseconds(dur)) { BeginTime = TimeSpan.FromMilliseconds(begin) });
                 tt.BeginAnimation(TranslateTransform.XProperty,
                     new DoubleAnimation(-30, 30, TimeSpan.FromMilliseconds(1200))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                    { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(begin + dur)), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
                 FadeOutRemove(c, t, 500, begin + dur - 500);
             }
             SoundFx.PopSound();
@@ -236,7 +236,7 @@ namespace MesPremiersJeux.Views
                     new DoubleAnimation(0, w + 180, TimeSpan.FromMilliseconds(dur)) { BeginTime = TimeSpan.FromMilliseconds(begin) });
                 // Les petits bonds tout le long.
                 var hop = new DoubleAnimation(0, -46, TimeSpan.FromMilliseconds(260))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(begin), EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(dur)), BeginTime = TimeSpan.FromMilliseconds(begin), EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } };
                 tt.BeginAnimation(TranslateTransform.YProperty, hop);
                 Remove(c, t, begin + dur + 100);
             }
@@ -264,7 +264,7 @@ namespace MesPremiersJeux.Views
                     { BeginTime = TimeSpan.FromMilliseconds(begin) });
                 tt.BeginAnimation(TranslateTransform.YProperty,
                     new DoubleAnimation(-50, 50, TimeSpan.FromMilliseconds(620))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                    { AutoReverse = true, RepeatBehavior = new RepeatBehavior(TimeSpan.FromMilliseconds(begin + dur)), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
                 Remove(c, t, begin + dur + 100);
             }
         }

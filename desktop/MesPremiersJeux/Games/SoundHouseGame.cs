@@ -160,7 +160,7 @@ namespace MesPremiersJeux.Games
             var tt = new TranslateTransform();
             smoke.RenderTransform = tt;
             var drift = new DoubleAnimation(0, -24, TimeSpan.FromSeconds(2))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             tt.BeginAnimation(TranslateTransform.YProperty, drift);
             // La porte grande ouverte.
             Add(_house, RectShape(Color.FromRgb(0x8A, 0x5A, 0x30), 110, 150, 10), 135, 230);
@@ -177,7 +177,7 @@ namespace MesPremiersJeux.Games
             _houseLetter.RenderTransform = new ScaleTransform(1, 1);
             Add(_house, _houseLetter, 150, 30);
             var breathe = new DoubleAnimation(1, 1.12, TimeSpan.FromSeconds(1.4))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             var sc = (ScaleTransform)_houseLetter.RenderTransform;
             sc.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
             sc.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
@@ -240,14 +240,14 @@ namespace MesPremiersJeux.Games
             Canvas.SetTop(image, 0);
             _canvas.Children.Add(image);
 
-            // LA RESPIRATION : un très léger gonflement continu, ancré au sol —
+            // LA RESPIRATION : un très léger gonflement (quelques souffles), ancré au sol —
             // fluide et sans à-coup (les poses, elles, ne changent que les
             // petits détails : notes, traits, confettis).
             image.RenderTransformOrigin = new Point(0.5, 1);
             var bsc = new ScaleTransform(1, 1);
             image.RenderTransform = bsc;
             var breath = new DoubleAnimation(1, 1.015, TimeSpan.FromSeconds(2.2))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             bsc.BeginAnimation(ScaleTransform.ScaleXProperty, breath);
             bsc.BeginAnimation(ScaleTransform.ScaleYProperty, breath);
 
@@ -319,7 +319,7 @@ namespace MesPremiersJeux.Games
             bubble.SetValue(Panel.ZIndexProperty, 32);
             _canvas.Children.Add(bubble);
             var breathe = new DoubleAnimation(1, 1.12, TimeSpan.FromSeconds(1.4))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             var lsc = (ScaleTransform)face.RenderTransform;
             lsc.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
             lsc.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
@@ -466,7 +466,7 @@ namespace MesPremiersJeux.Games
             _canvas.Children.Add(big);
             sway.BeginAnimation(RotateTransform.AngleProperty,
                 new DoubleAnimation(-7, 7, TimeSpan.FromSeconds(1.6))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
 
             // Les rails.
             var rail = new Rectangle { Width = W - 160, Height = 10, RadiusX = 5, RadiusY = 5, Fill = new SolidColorBrush(Color.FromRgb(0x8A, 0x7A, 0x6A)) };
