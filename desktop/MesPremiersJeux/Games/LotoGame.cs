@@ -84,6 +84,7 @@ namespace MesPremiersJeux.Games
         private int _tire = -1;                     // l'image tirée
         private int _tirages, _erreursTirage, _erreursPartie;
         private bool _gazePaused;
+        private bool _ciblesSeules;
 
         // ── l'écran ──
         private Canvas _canvas, _fx;
@@ -100,12 +101,19 @@ namespace MesPremiersJeux.Games
         private Canvas _nounours;
         private TranslateTransform _nounoursSaut;
         private Border _anneau;                     // l'anneau d'or qui aide, après deux erreurs
+        private Ellipse _place;                     // l'emplacement du jeton tiré, sur la table
         private Point _sacBouche, _tirage;
         private double _jetonEchelle;
 
         public LotoGame(Action celebrate) : base(celebrate)
         {
-            Unloaded += (s, e) => ReleaseGaze();
+            // le regard n'actionne que les boutons (jamais de clic « dans le vide » sur la table)
+            Loaded += (s, e) => { if (!_ciblesSeules) { GazeGate.PushTargetsOnly(); _ciblesSeules = true; } };
+            Unloaded += (s, e) =>
+            {
+                ReleaseGaze();
+                if (_ciblesSeules) { GazeGate.PopTargetsOnly(); _ciblesSeules = false; }
+            };
 #if VITRINE
             // la vitrine (« joue-bien ») demande où est la bonne réponse, pour jouer comme un enfant qui a compris
             Lib.Vitrine.BonneCible = () =>
@@ -266,6 +274,7 @@ namespace MesPremiersJeux.Games
                 StrokeDashArray = new DoubleCollection { 3, 2 }, IsHitTestVisible = false,
             };
             Pose(_canvas, place, tokX - place.Width / 2, tokY - place.Height / 2);
+            _place = place;
             _tirage = new Point(tokX, tokY);
 
             // le sac : un bouton transparent, le dessin dedans (on le regarde pour tirer)
@@ -309,10 +318,12 @@ namespace MesPremiersJeux.Games
 
             SetBody(_canvas);
             _etat = Etat.Attente;
+            Rafraichit();
             Schedule(500, () =>
             {
                 Speak(Majuscule(th.Dit) + " ! Regarde le sac pour tirer une image.");
                 Locked = false;
+                Rafraichit();
                 ArmHint(_sacBtn, () => "Regarde le sac pour tirer une image !");
             });
         }
@@ -390,6 +401,7 @@ namespace MesPremiersJeux.Games
             if (_sac.Count == 0) return;
             _etat = Etat.Tirage;
             Locked = true;
+            Rafraichit();
             DisarmHint();
             _tirages++;
             _erreursTirage = 0;
@@ -439,6 +451,7 @@ namespace MesPremiersJeux.Games
                 Montre(_nonBtn, true);
                 Speak(Majuscule(nom) + " ! Tu as " + nom + " sur ton carton ?");
                 Locked = false;
+                Rafraichit();
                 ArmHint(a == 0 ? (FrameworkElement)_cases[Array.IndexOf(_mien, _tire)] : _nonBtn,
                     () => a == 0 ? "Regarde bien ton carton : " + nom + " est là !" : "Si tu ne l'as pas, regarde le bouton : je ne l'ai pas.");
                 return;
@@ -451,6 +464,7 @@ namespace MesPremiersJeux.Games
                     : new[] { Majuscule(nom) + " ! Où est " + nom + " ?", Majuscule(nom) + " ! Trouve " + nom + " sur ton carton !", Majuscule(nom) + " ! Regarde " + nom + " sur ton carton !" };
                 Speak(phrases[_rng.Next(phrases.Length)]);
                 Locked = false;
+                Rafraichit();
                 ArmHint(_cases[Array.IndexOf(_mien, _tire)], () => "Regarde bien ton carton : " + nom + " est là !");
             }
             else PasAMoi(false);
@@ -461,6 +475,7 @@ namespace MesPremiersJeux.Games
         {
             _etat = Etat.Autre;
             Locked = true;
+            Rafraichit();
             DisarmHint();
             Montre(_nonBtn, false);
             string nom = Nom(_tire);
@@ -477,6 +492,7 @@ namespace MesPremiersJeux.Games
                 Speak(debut + "C'est sur l'autre carton ! On touche la bonne case pour poser le jeton.");
                 PauseGaze();
                 Locked = false;
+                Rafraichit();
             }
             else
             {
@@ -496,6 +512,7 @@ namespace MesPremiersJeux.Games
             {
                 _etat = Etat.Autre;
                 Locked = true;
+                Rafraichit();
                 DisarmHint();
                 Montre(_nonBtn, false);
                 Speak(new[] { "Oui ! ", "Bravo ! ", "Bien trouvé ! ", "C'est ça ! " }[_rng.Next(4)] + Majuscule(nom) + " !");
@@ -522,6 +539,7 @@ namespace MesPremiersJeux.Games
             if (_sien[k] == _tire && !_sienCouvert[k])
             {
                 Locked = true;
+                Rafraichit();
                 PoseJeton(false, k);
                 return;
             }
@@ -552,6 +570,21 @@ namespace MesPremiersJeux.Games
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07)), BorderThickness = new Thickness(9), IsHitTestVisible = false,
             };
             Pose(_fx, _anneau, x - 10, y - 10);
+        }
+
+        /// <summary>Seul ce qui attend le regard est une cible : le sac quand on peut tirer, les cases quand une image
+        /// est à trouver (et, à deux, les cases de l'autre quand c'est à lui). Le reste du temps, le regard posé ne
+        /// remplit rien : pas de clic perdu — le regard doit s'éloigner du dernier clic avant d'en refaire un, et un
+        /// clic avalé pendant que le jeton vole obligerait l'enfant à détourner les yeux du sac sans savoir pourquoi.</summary>
+        private void Rafraichit()
+        {
+            if (_sacBtn == null || _cases == null) return;
+            _sacBtn.IsEnabled = _etat == Etat.Attente && !Locked;
+            bool question = _etat == Etat.Question && !Locked;
+            foreach (var c in _cases) c.IsEnabled = question;
+            if (_nonBtn != null) _nonBtn.IsEnabled = question;
+            if (_mode == Mode.Duo && _casesAutre != null)
+                foreach (var c in _casesAutre) c.IsEnabled = _etat == Etat.Autre && !Locked;
         }
 
         private void Desentoure()
@@ -617,6 +650,7 @@ namespace MesPremiersJeux.Games
             _etat = Etat.Attente;
             _tire = -1;
             Locked = false;
+            Rafraichit();
             ArmHint(_sacBtn, () => "Regarde le sac pour tirer une image !");
             if (_tirages == 1 || _rng.Next(4) == 0) Speak(new[] { "À toi de tirer !", "On tire la suivante ?", "Regarde le sac !" }[_rng.Next(3)]);
         }
@@ -628,6 +662,7 @@ namespace MesPremiersJeux.Games
         {
             _etat = Etat.Fin;
             Locked = true;
+            Rafraichit();
             DisarmHint();
             ReleaseGaze();
             Montre(_nonBtn, false);
@@ -821,6 +856,9 @@ namespace MesPremiersJeux.Games
                 case Etat.Question:
                     if (Locked || _tire < 0) return null;
                     return _proprio[_tire] == 0 ? (FrameworkElement)_cases[Array.IndexOf(_mien, _tire)] : _nonBtn;
+                case Etat.Tirage:
+                case Etat.Autre:
+                    return _place; // on suit le jeton des yeux, comme un enfant
                 default:
                     return null;
             }
