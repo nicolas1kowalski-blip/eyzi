@@ -108,6 +108,7 @@ namespace MesPremiersJeux.Views
                     ("🔴", "Puissance 4", c => new ConnectFourGame(c)),
                     ("🪿", "Le jeu de l'oie", c => new GooseGame(c)),
                     ("🐴", "Petits chevaux", c => new HorseGame(c)),
+                    ("🐮", "Le loto", c => new LotoGame(c)),
                 },
             },
         };

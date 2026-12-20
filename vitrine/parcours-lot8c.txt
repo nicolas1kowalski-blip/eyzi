@@ -1,0 +1,108 @@
+# Lot 8c : le loto (Jeux de société), joué « comme un enfant qui a compris » (joue-bien suit la cible du jeu).
+# Quatre parties contre Nounours (le niveau monte : la 4e demande « je ne l'ai pas »), puis « Rien que moi » et « À deux ».
+attends 10
+essai games "Le loto"
+attends 4
+photo 01-loto-qui
+joue-bien 4 1.6 0
+photo 02-loto-themes
+joue-bien 4 1.6 0
+attends 1
+photo 03-loto-depart
+joue-bien 5 1.6 0
+photo 04-loto-ferme-01
+joue-bien 5 1.6 0
+photo 05-loto-ferme-02
+joue-bien 5 1.6 0
+photo 06-loto-ferme-03
+joue-bien 5 1.6 0
+photo 07-loto-ferme-04
+joue-bien 5 1.6 0
+photo 08-loto-ferme-05
+joue-bien 5 1.6 0
+photo 09-loto-ferme-06
+joue-bien 5 1.6 0
+photo 10-loto-ferme-07
+joue-bien 5 1.6 0
+photo 11-loto-ferme-08
+joue-bien 5 1.6 0
+photo 12-loto-ferme-09
+joue-bien 5 1.6 0
+photo 13-loto-ferme-10
+joue-bien 5 1.6 0
+photo 14-loto-ferme-11
+joue-bien 5 1.6 0
+photo 15-loto-ferme-12
+joue-bien 5 1.6 0
+photo 16-loto-ferme-13
+joue-bien 5 1.6 0
+photo 17-loto-ferme-14
+joue-bien 40 1.6 0
+photo 18-loto-themes-2
+joue-bien 80 1.6 0
+photo 19-loto-zoo-fin
+joue-bien 80 1.6 0
+photo 20-loto-mer-fin
+joue-bien 6 1.6 0
+joue-bien 5 1.6 0
+photo 21-loto-niveau1-01
+joue-bien 5 1.6 0
+photo 22-loto-niveau1-02
+joue-bien 5 1.6 0
+photo 23-loto-niveau1-03
+joue-bien 5 1.6 0
+photo 24-loto-niveau1-04
+joue-bien 5 1.6 0
+photo 25-loto-niveau1-05
+joue-bien 5 1.6 0
+photo 26-loto-niveau1-06
+joue-bien 5 1.6 0
+photo 27-loto-niveau1-07
+joue-bien 5 1.6 0
+photo 28-loto-niveau1-08
+joue-bien 5 1.6 0
+photo 29-loto-niveau1-09
+joue-bien 5 1.6 0
+photo 30-loto-niveau1-10
+joue-bien 5 1.6 0
+photo 31-loto-niveau1-11
+joue-bien 5 1.6 0
+photo 32-loto-niveau1-12
+aller accueil
+attends 2
+essai games "Le loto"
+attends 3
+vise .80 .55 3
+photo 33-loto-seule-themes
+joue-bien 4 1.6 0
+attends 1
+photo 34-loto-seule-depart
+joue-bien 5 1.6 0
+photo 35-loto-seule-01
+joue-bien 5 1.6 0
+photo 36-loto-seule-02
+joue-bien 5 1.6 0
+photo 37-loto-seule-03
+joue-bien 5 1.6 0
+photo 38-loto-seule-04
+joue-bien 5 1.6 0
+photo 39-loto-seule-05
+joue-bien 5 1.6 0
+photo 40-loto-seule-06
+aller accueil
+attends 2
+essai games "Le loto"
+attends 3
+vise .50 .55 3
+joue-bien 4 1.6 0
+attends 1
+photo 41-loto-deux-depart
+joue-bien 6 1.6 0
+photo 42-loto-deux-01
+joue-bien 6 1.6 0
+photo 43-loto-deux-02
+joue-bien 6 1.6 0
+photo 44-loto-deux-03
+aller accueil
+attends 1
+fin
