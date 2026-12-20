@@ -92,7 +92,7 @@ namespace MesPremiersJeux.Views
                 Icon = "🌈", Name = "Couleurs, formes,\nnombres", Tint = Color.FromRgb(0xFF, 0xF6, 0xD6),
                 Games = new (string, string, Func<Action, UserControl>)[]
                 {
-                    ("🌈", "Couleurs", c => new ColorsGame(c)),
+                    ("🦎", "Couleurs", c => new ColorsGame(c)),
                     ("🔺", "Formes", c => new ShapesGame(c)),
                     ("🔢", "Compter", c => new CountGame(c)),
                 },

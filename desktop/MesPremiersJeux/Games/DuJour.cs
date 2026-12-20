@@ -55,7 +55,7 @@ namespace MesPremiersJeux.Games
             new Jeu(nameof(MagicGame), "Bulles magiques", "les bulles magiques", "baguette-magique", c => new MagicGame(c)),
             new Jeu(nameof(PuzzleGame), "Puzzle", "le puzzle", "puzzle", c => new PuzzleGame(c)),
             new Jeu(nameof(WaterJetGame), "Le jet d'eau", "le jet d'eau", "pistolet-a-eau", c => new WaterJetGame(c)),
-            new Jeu(nameof(ColorsGame), "Couleurs", "les couleurs", "palette", c => new ColorsGame(c)),
+            new Jeu(nameof(ColorsGame), "Le caméléon", "le caméléon des couleurs", "palette", c => new ColorsGame(c)),
             new Jeu(nameof(BirdSongGame), "Oiseaux chanteurs", "les oiseaux chanteurs", "oiseau-bleu", c => new BirdSongGame(c)),
             new Jeu(nameof(ChambouleGame), "Chamboule-tout", "le chamboule-tout", "ballon-foot", c => new ChambouleGame(c)),
             new Jeu(nameof(ShadowGame), "Les ombres", "les ombres", "lapin", c => new ShadowGame(c)),

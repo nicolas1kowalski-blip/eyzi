@@ -116,7 +116,7 @@ namespace MesPremiersJeux.Views
                     new Step { Icon = "🌑", Label = "Les ombres", Say = "les ombres", Make = c => new ShadowGame(c) },
                     new Step { Icon = "🃏", Label = "Les paires", Say = "les paires", Make = c => new MemoryGame(c) },
                     new Step { Icon = "🧩", Label = "Puzzle", Say = "le puzzle", Make = c => new PuzzleGame(c) },
-                    new Step { Icon = "🌈", Label = "Couleurs", Say = "les couleurs", Make = c => new ColorsGame(c) }),
+                    new Step { Icon = "🦎", Label = "Couleurs", Say = "le caméléon des couleurs", Make = c => new ColorsGame(c) }),
                 new Step { Icon = "⭐", Label = "Boutique", Say = "ta boutique de récompenses", Make = null },
             };
             _current = -1;
