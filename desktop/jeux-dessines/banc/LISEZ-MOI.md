@@ -52,3 +52,5 @@ Ce que le banc ne vérifie pas : l'affichage WPF lui-même, le son, et le vrai r
 La lettre au Père Noël (`../avent-lettre.js`, `LettreMoteur.cs`, pour `LetterGame.cs`) : `lettre` montre son décor de nuit ; le banc fait partir la lettre à 2 s (l'enveloppe s'envole, le traîneau l'emporte) et repasser le traîneau à 9 s.
 
 Le caméléon (`../cameleon.js`, `CameleonArt.cs`, `CameleonMoteur.cs`, pour `ColorsGame.cs`, Jouer → Couleurs) : `cameleon` (quatre couleurs à la suite, puis la fête vers 27 s ; lancer au moins 31 s pour la voir).
+
+La course (`../course.js`, `CourseArt.cs`, `CourseMoteur.cs`, pour `RaceGame.cs`, Jouer → Je regarde, ça bouge) : `course` (la campagne), `course1` (la plage), `course2` (la ville le soir). Le banc choisit la voiture bleue, regarde la voiture (elle avance), regarde ailleurs de temps en temps (elle s'arrête) ; une course de niveau 0 dure environ 30 s, puis la suivante commence (`EYZI_NIVEAU=1` ou `2` : plus longue).

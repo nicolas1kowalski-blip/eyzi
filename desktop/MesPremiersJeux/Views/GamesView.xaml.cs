@@ -38,6 +38,7 @@ namespace MesPremiersJeux.Views
                     ("🎆", "Feux d'artifice", c => new FireworksGame(c)),
                     ("🧽", "Fenêtre magique", c => new MagicWindowGame(c)),
                     ("🐦", "Oiseaux chanteurs", c => new BirdSongGame(c)),
+                    ("🏎️", "La course", c => new RaceGame(c)),
                 },
             },
             new Theme

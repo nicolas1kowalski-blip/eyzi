@@ -397,6 +397,39 @@ namespace MesPremiersJeux.Lib
             return path;
         }
 
+        /// <summary>Le fichier WAV (généré une fois) du moteur des petites voitures de « La course », à jouer en boucle :
+        /// un ronron grave qui tourne, avec un peu de souffle. Son volume suit la vitesse (rien quand la voiture est arrêtée).</summary>
+        public static string EngineLoopFile()
+        {
+            Directory.CreateDirectory(FileCacheDir);
+            var path = Path.Combine(FileCacheDir, "course-moteur-v1.wav");
+            if (!File.Exists(path))
+            {
+                var rng = new Random(21);
+                int n = Rate * 2, fondu = Rate / 4;
+                var brut = new float[n + fondu];
+                double ph = 0, lp = 0, lp2 = 0, souffle = 0;
+                for (int i = 0; i < brut.Length; i++)
+                {
+                    double t = i / (double)Rate;
+                    ph += (64 + 4 * Math.Sin(2 * Math.PI * 0.75 * t)) / Rate;
+                    double scie = 2 * (ph - Math.Floor(ph)) - 1;                      // la dent de scie du moteur
+                    double coup = Math.Pow(Math.Abs(Math.Sin(Math.PI * ph * 0.5)), 6);  // un « teuf » tous les deux tours
+                    lp += 0.09 * (scie - lp); lp2 += 0.05 * (lp - lp2);               // on adoucit : un ronron, pas un bourdon
+                    souffle += 0.04 * ((rng.NextDouble() * 2 - 1) - souffle);
+                    brut[i] = (float)(Math.Tanh((lp2 * 2.2 + coup * 0.35 * lp + souffle * 0.6) * 1.3) * 0.55);
+                }
+                var s = new float[n];
+                for (int i = 0; i < n; i++)
+                {
+                    if (i < fondu) { double u = i / (double)fondu; s[i] = (float)(brut[i] * u + brut[n + i] * (1 - u)); }
+                    else s[i] = brut[i];
+                }
+                File.WriteAllBytes(path, ToWav(s));
+            }
+            return path;
+        }
+
         /// <summary>« Tut tut ! » : le klaxon de la voiture toute propre.</summary>
         public static void Honk()
         {
