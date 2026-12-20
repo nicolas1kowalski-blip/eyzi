@@ -164,6 +164,9 @@ DECORS['salle-jeux'] = {
   ],
 };
 
+// ═════════════ Les petits chevaux : la même grande table, mais dégagée (le plateau 3D et le panneau la couvrent) ═════════════
+DECORS['salle-chevaux'] = { ciel: DECORS['salle-jeux'].ciel, elements: [DECORS['salle-jeux'].elements[0]] };
+
 // ═════════════ L'atelier des lettres : un mur calme, la guirlande de l'alphabet et la chouette ═════════════
 const chouette = (x, y, e) => ({ x, y, e, formes: [
   // les pattes, le corps, le ventre
@@ -586,9 +589,8 @@ DECORS['jardin-cherche'] = {
       return T(`M${x - 10},${y} l4,-16 M${x},${y} l0,-20 M${x + 10},${y} l-4,-16`, '#5FA84A', 4, .55); }),
     ...[...Array(14)].map((_, i) => { const x = r1(80 + alea(i * 7 + 2) * 1440), y = r1(380 + alea(i * 11 + 3) * 480), c = ['#FFFFFF', '#FFD34D', '#FF9FBF'][i % 3];
       return [A(ci(x, y, 9), c, .95), A(ci(x, y, 4), '#F2A93A')]; }),
-    // à gauche, l'arbre ; en bas à gauche, la petite mare ; à droite, un buisson
+    // à gauche, l'arbre ; à droite, un buisson
     T('M64,520 V300', '#8A5A3A', 34), P(ci(60, 250, 120), GR(30, 210, 150, [0, '#8EDB7A'], [1, '#55AA4E']), 6), P(ci(150, 330, 70), GR(130, 310, 90, [0, '#8EDB7A'], [1, '#55AA4E']), 6),
-    P(el(200, 846, 170, 46), GV(800, 892, '#8FD3FF', '#5DB6F0'), 5), T('M120,840 q40,-10 80,0', '#FFFFFF', 5, .8),
     P('M1440,800 a70,60 0 0 1 120,-40 a60,60 0 0 1 80,40 Z', GR(1500, 760, 120, [0, '#8EDB7A'], [1, '#55AA4E']), 6),
   ],
 };
@@ -622,9 +624,6 @@ DECORS['tente-magicien'] = {
     A(el(800, 330, 560, 380), GR(800, 330, 560, [0, '#FFE6A8', .34], [.6, '#FFD27A', .1], [1, '#FFD27A', 0])),
     fanions(-20, 70, 1620, 70, 50, 15, ['#FFC93D', '#FF8FB1', '#7ED8C8', '#9FB8FF']),
     ...[[220, 260], [1380, 250], [320, 470], [1290, 460], [160, 620], [1440, 640]].map(([x, y], i) => etoile5(x, y, 14 + (i % 3) * 4, '#FFE27A')),
-    lapinChapeau(170, 760, 1.05),
-    { x: 1430, y: 770, r: -24, formes: [P(rr(-10, -110, 20, 200, 8), '#241C3A', 5), P(rr(-10, -110, 20, 34, 6), '#FFFFFF', 5), P(rr(-10, 56, 20, 34, 6), '#FFFFFF', 5)] },
-    ...[[1360, 660], [1500, 690], [1400, 600]].map(([x, y]) => etoile5(x, y, 12, '#FFFFFF')),
     P('M-20,840 H1620 V920 H-20 Z', GV(840, 920, '#4A3570', '#35264F'), 0),
   ],
 };
@@ -644,9 +643,6 @@ DECORS['table-couture'] = {
     [...Array(28)].map((_, i) => T(`M${110 + i * 51},40 V846`, '#E9DCC4', 2, .55)),
     [...Array(16)].map((_, i) => T(`M86,${60 + i * 50} H1508`, '#E9DCC4', 2, .55)),
     T(rr(104, 58, 1386, 766, 26), '#E2B9A0', 4, .7),
-    bobine(150, 790, '#FF8FB1', .8, -8), bobine(260, 820, '#7FB8F0', .66, 10),
-    bobine(1460, 160, '#7ED87A', .72, 8),
-    ...bouton(1420, 800, 30, '#FFC93D'), ...bouton(1500, 750, 22, '#B987FF'), ...bouton(150, 150, 24, '#7ED8C8'),
   ],
 };
 // Compter : le pré, sa barrière et une grande pancarte ; les dessins à compter se posent dans l'herbe.
@@ -655,12 +651,12 @@ DECORS['pre-compter'] = {
   elements: [
     { formes: S.lueur, x: 1390, y: 130, e: .5 }, { formes: S.rayons, x: 1390, y: 130, e: .62 }, { formes: S.soleil, x: 1390, y: 130, e: .62 },
     { formes: S.nuage, x: 300, y: 150, e: .5 }, { formes: S.nuage, x: 860, y: 96, e: .36 },
-    A('M-20,300 Q260,220 560,270 T1120,250 T1620,280 V480 H-20 Z', '#C2E8AC'),
-    A('M-20,346 Q420,296 820,330 T1620,322 V920 H-20 Z', GV(320, 920, '#9FDA84', '#7DC562')),
-    // la barrière, tout du long
-    T('M-20,350 Q800,330 1620,350', '#B98552', 12), T('M-20,388 Q800,368 1620,388', '#B98552', 12),
-    ...[...Array(17)].map((_, i) => { const x = i * 100 - 10, y = 354 - 20 * (1 - ((x - 800) / 800) ** 2); return P(rr(x - 12, y - 46, 24, 96, 8), GV(y - 46, y + 50, '#D9A06A', '#B98552'), 4); }),
-    ...[...Array(22)].map((_, i) => { const x = r1(40 + alea(i * 3 + 7) * 1520), y = r1(470 + alea(i * 5 + 2) * 420);
+    A('M-20,220 Q260,150 560,196 T1120,176 T1620,206 V400 H-20 Z', '#C2E8AC'),
+    A('M-20,262 Q420,214 820,246 T1620,238 V920 H-20 Z', GV(240, 920, '#9FDA84', '#7DC562')),
+    // la barrière, tout du long, derrière les dessins
+    T('M-20,262 Q800,244 1620,262', '#B98552', 10), T('M-20,294 Q800,276 1620,294', '#B98552', 10),
+    ...[...Array(17)].map((_, i) => { const x = i * 100 - 10, y = 268 - 18 * (1 - ((x - 800) / 800) ** 2); return P(rr(x - 11, y - 40, 22, 82, 8), GV(y - 40, y + 42, '#D9A06A', '#B98552'), 4); }),
+    ...[...Array(22)].map((_, i) => { const x = r1(40 + alea(i * 3 + 7) * 1520), y = r1(380 + alea(i * 5 + 2) * 500);
       return T(`M${x - 10},${y} l4,-16 M${x},${y} l0,-20 M${x + 10},${y} l-4,-16`, '#5FA84A', 4, .5); }),
     ...[...Array(12)].map((_, i) => { const x = r1(60 + alea(i * 7 + 4) * 1480), y = r1(480 + alea(i * 11 + 5) * 400), c = ['#FFFFFF', '#FFD34D', '#FF9FBF'][i % 3];
       return [A(ci(x, y, 9), c, .95), A(ci(x, y, 4), '#F2A93A')]; }),

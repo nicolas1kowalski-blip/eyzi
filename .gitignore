@@ -18,3 +18,6 @@ __pycache__/
 
 # Amis du jour : les lots en cours de dessin (ils passent dans desktop/amis/lots/ une fois relus)
 desktop/amis/brouillons/
+
+# Petits chevaux 3D : rendus bruts (en 2×) avant finir.py
+desktop/jeux-dessines/chevaux3d/brut/

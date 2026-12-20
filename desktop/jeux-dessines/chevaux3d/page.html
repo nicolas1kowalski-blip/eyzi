@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent">
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as S from './scene.js';
+const THREE = S.THREE;
+function rendu(w, h) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(w, h);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+  r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
+  document.body.innerHTML = ''; document.body.appendChild(r.domElement);
+  return r;
+}
+const projeteur = (cam, W, H) => (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+// Un point : sa position en pixels et l'échelle (pixels par unité) à cet endroit.
+const point = (pr) => (x, y, z) => { const a = pr(x, y, z), b = pr(x + 0.5, y, z); return [a[0], a[1], Math.hypot(b[0] - a[0], b[1] - a[1]) * 2]; };
+
+window.plateau = (W, H) => {
+  const r = rendu(W, H), sc = new THREE.Scene();
+  S.lumieres(sc); sc.add(S.plateau());
+  const cam = S.camera(W / H);
+  r.render(sc, cam);
+  const pt = point(projeteur(cam, W, H));
+  const pts = {
+    piste: [...Array(56)].map((_, i) => { const [x, z] = S.piste(i); return pt(x, 0.14, z); }),
+    marche: [0, 1, 2, 3].map(p => [1, 2, 3, 4, 5, 6].map(k => { const [x, z] = S.marche(p, k); return pt(x, S.HAUT_MARCHE(k), z); })),
+    ecurie: [0, 1, 2, 3].map(p => [0, 1, 2, 3].map(h => { const [x, z] = S.ecurie(p, h); return pt(x, 0.04, z); })),
+    arrivee: [0, 1, 2, 3].map(p => [0, 1, 2, 3].map(h => { const [x, z] = S.arrivee(p, h); return pt(x, 0.56, z); })),
+    centre: pt(0, 0.56, 0),
+    reference: pt(0, 0, 0),
+  };
+  return { png: r.domElement.toDataURL('image/png'), pts };
+};
+
+// Un objet seul (pion ou dé), cadré serré mais vu EXACTEMENT comme sur le plateau.
+function objet(obj, W, H, marge, haut) {
+  const sc = new THREE.Scene(); S.lumieres(sc); sc.add(obj);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.32 }));
+  sol.rotation.x = -Math.PI / 2; sol.position.y = 0.001; sol.receiveShadow = true; sc.add(sol);
+  const cam = haut ? S.cameraPion(W / H, haut) : S.camera(W / H), pr = projeteur(cam, W, H);
+  const b = new THREE.Box3().setFromObject(obj);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const x of [b.min.x - marge, b.max.x + marge]) for (const y of [0, b.max.y]) for (const z of [b.min.z - marge, b.max.z + marge]) {
+    const [px, py] = pr(x, y, z); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py);
+  }
+  x0 = Math.floor(x0) - 8; y0 = Math.floor(y0) - 8; x1 = Math.ceil(x1) + 8; y1 = Math.ceil(y1) + 8;
+  const w = x1 - x0, h = y1 - y0;
+  const [ax, ay] = pr(0, 0, 0), echelle = point(pr)(0, 0, 0)[2];
+  const r = rendu(w, h);
+  cam.setViewOffset(W, H, x0, y0, w, h); cam.updateProjectionMatrix();
+  r.render(sc, cam);
+  return { png: r.domElement.toDataURL('image/png'), ancre: [ax - x0, ay - y0], echelle, taille: [w, h] };
+}
+// lacet : la tête tournée vers la droite (−0.4, de trois quarts vers nous) ou vers la gauche (π + 0.4)
+window.pion = (i, lacet, W, H) => { const p = S.pion(S.COULEURS[i]); p.rotation.y = lacet; const g = new THREE.Group(); g.add(p); return objet(g, W, H, 0.55, 30); };
+// face posée (rx, ry, rz), puis tournée de « lacet » autour de la verticale ; vu de haut (58°) pour lire la face.
+window.de = (rx, ry, rz, lacet, levee, W, H) => {
+  const d = S.de(); d.rotation.set(rx, ry, rz, 'XYZ');
+  const t = new THREE.Group(); t.rotation.y = lacet; t.position.y = 0.5 + levee; t.add(d);
+  const g = new THREE.Group(); g.add(t);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return objet(g, W, H, 0.5, 58);
+};
+window.FACE_EN_HAUT = S.FACE_EN_HAUT;
+window.pret = true;
+</script>

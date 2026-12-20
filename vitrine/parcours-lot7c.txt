@@ -1,0 +1,82 @@
+# Lot 7b (retouches : ombres et puzzle sous le bandeau, jardin sans mare, tente sans chapeau, couture dégagée, pré) et 7c : les petits chevaux en 3D.
+attends 10
+essai games "Les ombres"
+attends 4
+photo 01-ombres
+aller accueil
+attends 1
+essai games "Puzzle"
+attends 4
+photo 02-puzzle
+aller accueil
+attends 1
+essai games "Cherche et trouve"
+attends 4
+photo 03-cherche
+aller accueil
+attends 1
+essai games "Les gobelets"
+attends 2
+photo 04-gobelets
+aller accueil
+attends 1
+essai games "Les ficelles"
+attends 4
+photo 05-ficelles
+aller accueil
+attends 1
+essai games "Compter"
+attends 4
+photo 06-compter
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 5
+photo 20-chevaux-joueurs
+regarde "4 joueurs" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+photo 21-chevaux-nombre
+regarde "Vraie partie" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+photo 22-chevaux-qui
+regarde "C'est parti" 3.5
+attends 4
+photo 23-chevaux-plateau
+vise 0.853 0.42 3
+attends 0.3
+photo 24-chevaux-de-roule
+attends 2
+photo 25-chevaux-de-pose
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 13
+photo 26-chevaux-tour2
+vise 0.853 0.42 3
+attends 3
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 13
+photo 27-chevaux-tour3
+vise 0.853 0.42 3
+attends 3
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 13
+photo 28-chevaux-tour4
+vise 0.853 0.42 3
+attends 3
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 13
+photo 29-chevaux-tour5
+vise 0.853 0.42 3
+attends 3
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 13
+photo 30-chevaux-tour6
+aller accueil
+attends 1
+fin

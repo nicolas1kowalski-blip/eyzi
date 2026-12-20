@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -26,14 +27,31 @@ namespace MesPremiersJeux.Games
         public static Button Carte(string icones, string titre, string sous, double w, double h, Color teinte, Action choisi)
         {
             var dessins = (icones ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var faire = new Func<double, FrameworkElement>[dessins.Length];
+            for (int i = 0; i < dessins.Length; i++)
+            {
+                string d = dessins[i];
+                faire[i] = taille =>
+                {
+                    var img = Art.ForEmoji(d, taille);
+                    img.Margin = new Thickness(3, 0, 3, 0);
+                    return img;
+                };
+            }
+            return Carte(faire, titre, sous, w, h, teinte, choisi);
+        }
+
+        /// <summary>La même carte, avec des dessins fournis (chaque fabrique reçoit la taille
+        /// disponible pour un dessin) — par ex. les pions 3D des petits chevaux.</summary>
+        public static Button Carte(IList<Func<double, FrameworkElement>> dessins, string titre, string sous, double w, double h, Color teinte, Action choisi)
+        {
             double hm = Math.Round(h * 0.52);
-            double taille = Math.Min(hm - 34, (w - 70) / Math.Max(1, dessins.Length) - 6);
+            double taille = Math.Min(hm - 34, (w - 70) / Math.Max(1, dessins.Count) - 6);
 
             var rang = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            foreach (var d in dessins)
+            foreach (var faire in dessins)
             {
-                var img = Art.ForEmoji(d, taille);
-                img.Margin = new Thickness(3, 0, 3, 0);
+                var img = faire(taille);
                 img.IsHitTestVisible = false;
                 rang.Children.Add(img);
             }

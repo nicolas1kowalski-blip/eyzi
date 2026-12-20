@@ -26,26 +26,25 @@ namespace MesPremiersJeux.Games
     /// Le joueur 1 (Rouge) est l'enfant, au regard ; chaque autre joueur peut
     /// être un humain au toucher OU un ordinateur (niveau réglable : très
     /// facile, facile, malin) — l'enfant peut donc jouer même toute seule.
+    ///
+    /// Le plateau, les chevaux et le dé sont en 3D : rendus une fois pour toutes
+    /// (three.js, desktop/jeux-dessines/chevaux3d) en images ; la tablette ne
+    /// fait que les poser et les déplacer — aucun calcul 3D, elle reste fraîche.
+    /// Les positions des cases viennent de ChevauxPlateau (généré avec les images).
     /// </summary>
     public sealed class HorseGame : GameControl
     {
         private const double W = 1440, H = 760;
         private const int Track = 56;                  // cases de la piste
-        private const double Cx = 470, Cy = 390;       // centre du plateau
-        private const double R = 310;                  // demi-côté du plateau CARRÉ
-        private const double CellD = 42;               // diamètre d'une case
-        private const double TokD = 42;                // diamètre d'un cheval
 
-        // Ajoute un élément de décor (emoji) sur le canevas.
-        private static TextBlock Deco(string s, double x, double y, double size)
-        {
-            var t = new TextBlock { Text = s, FontSize = size, IsHitTestVisible = false, Opacity = 0.95 };
-            Canvas.SetLeft(t, x);
-            Canvas.SetTop(t, y);
-            return t;
-        }
+        // Le plateau 3D affiché à gauche ; le panneau (tour, dé, arrivés, règle) à droite.
+        private const double BL = 6, BT = 60, BW = 1000;
+        private static readonly double BD = BW / ChevauxPlateau.LargeurImage;
+        private const double Zoom = 1.12;              // les chevaux, un peu plus gros que nature
+        private const double PanX = 1030, PanW = 396;  // le panneau de droite
 
-        private static readonly int[] StartIdx = { 7, 21, 35, 49 }; // milieux des côtés
+        // Départs : 7 = milieu du bord proche (Rouge), 21 gauche (Bleu), 35 fond (Vert), 49 droite (Jaune).
+        private static readonly int[] StartIdx = { 7, 21, 35, 49 };
         private static readonly Color[] PColor =
         {
             Color.FromRgb(0xE8, 0x43, 0x3A), // Rouge — l'enfant
@@ -54,13 +53,6 @@ namespace MesPremiersJeux.Games
             Color.FromRgb(0xE8, 0xB0, 0x0F), // Jaune
         };
         private static readonly string[] PName = { "Rouge", "Bleu", "Vert", "Jaune" };
-        // Écuries : les quatre coins INTÉRIEURS du plateau carré (comme sur le
-        // vrai plateau de dada). P0 haut → coin NO, P1 droite → NE, P2 bas → SE,
-        // P3 gauche → SO.
-        private static readonly Point[] StablePos =
-        {
-            new Point(194, 108), new Point(598, 108), new Point(598, 544), new Point(194, 544),
-        };
 
         private int _nPlayers = 2;
         private int _nHorses = 4;
@@ -73,15 +65,36 @@ namespace MesPremiersJeux.Games
         private bool _gazePaused;
 
         private Canvas _canvas;
-        private DiceView _dice;
         private Button _dieBtn;
         private ScaleTransform _dieScale;
+        private Image _deImg;
+        private TranslateTransform _deSaut;
+        private ScaleTransform _deEch;
         private Border _banner;
         private TextBlock _bannerText;
-        private readonly Grid[,] _tok = new Grid[4, 4];
-        private readonly Point[,] _tokAt = new Point[4, 4];
+        private readonly Pion[,] _tok = new Pion[4, 4];
         private readonly TextBlock[] _homeTexts = new TextBlock[4];
         private readonly List<Button> _choiceBtns = new List<Button>();
+
+        /// <summary>Un endroit du plateau, à l'écran : le point posé au sol et
+        /// l'échelle locale (DIP par unité 3D — plus grand devant, plus petit au fond).</summary>
+        private struct Place
+        {
+            public Point P;
+            public double S;
+        }
+
+        /// <summary>Un cheval 3D : son image, tournée tête à droite ou à gauche,
+        /// mise à l'échelle autour de son point posé au sol.</summary>
+        private sealed class Pion
+        {
+            public Image Img;
+            public ScaleTransform Ech;
+            public RotateTransform Tour;
+            public TranslateTransform Saut, Pos;
+            public int Joueur, Sens; // Sens : 0 tête à droite, 1 à gauche
+            public Place Ici;
+        }
 
         public HorseGame(Action celebrate) : base(celebrate)
         {
@@ -110,6 +123,38 @@ namespace MesPremiersJeux.Games
         }
 
         // ------------------------------------------------------------------
+        // Les images 3D.
+        // ------------------------------------------------------------------
+        private static Image ImageNette(ImageSource src)
+        {
+            var img = new Image { Source = src, Stretch = Stretch.Fill, IsHitTestVisible = false };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            return img;
+        }
+
+        /// <summary>Un cheval 3D pour les cartes et les étiquettes (l'image a des
+        /// marges transparentes pour l'ombre : on les rattrape).</summary>
+        private static FrameworkElement DessinPion(int p, double taille, int sens = 0)
+        {
+            var img = new Image
+            {
+                Source = Art.Find("chevaux-pion-" + p + (sens == 0 ? "-d" : "-g")),
+                Height = taille * 1.3,
+                Stretch = Stretch.Uniform,
+                IsHitTestVisible = false,
+                Margin = new Thickness(-taille * 0.22, -taille * 0.2, -taille * 0.22, -taille * 0.1),
+            };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            return img;
+        }
+
+        private static Point Ecran(double x, double y) => new Point(BL + x * BD, BT + y * BD);
+
+        private static Place Lire(double[,] t, int i) => new Place { P = Ecran(t[i, 0], t[i, 1]), S = t[i, 2] * BD };
+
+        private static Place Lire(double[,,] t, int i, int j) => new Place { P = Ecran(t[i, j, 0], t[i, j, 1]), S = t[i, j, 2] * BD };
+
+        // ------------------------------------------------------------------
         // Écrans de préparation : combien de joueurs, combien de chevaux.
         // ------------------------------------------------------------------
         private void ShowPlayersSetup()
@@ -120,8 +165,8 @@ namespace MesPremiersJeux.Games
             for (int n = 2; n <= 4; n++)
             {
                 int count = n;
-                var chevaux = string.Join(" ", Enumerable.Repeat("🐴", n));
-                SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(chevaux, n + " joueurs", string.Join(" ", Enumerable.Range(0, n).Select(i => "●")), 360, 300, teintes[n - 2],
+                var dessins = Enumerable.Range(0, n).Select(p => (Func<double, FrameworkElement>)(t => DessinPion(p, t, p % 2))).ToArray();
+                SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(dessins, n + " joueurs", string.Join(" ", Enumerable.Range(0, n).Select(i => PName[i])), 360, 300, teintes[n - 2],
                     () => { _nPlayers = count; ShowHorsesSetup(); }), 110 + (n - 2) * 420, 190);
             }
             SetBody(_canvas);
@@ -132,42 +177,20 @@ namespace MesPremiersJeux.Games
         {
             Question.Text = "🐴 Combien de chevaux par joueur ?";
             _canvas = new Canvas { Width = W, Height = H };
-            var opts = new[] { (2, "Partie rapide", "2 chevaux chacun", "⚡ 🐴 🐴"), (4, "Vraie partie", "4 chevaux chacun", "🏆 🐴 🐴 🐴 🐴") };
+            var opts = new[] { (2, "Partie rapide", "2 chevaux chacun"), (4, "Vraie partie", "4 chevaux chacun") };
             for (int i = 0; i < 2; i++)
             {
-                var (count, title, sub, dessins) = opts[i];
+                var (count, title, sub) = opts[i];
                 int hc = count;
+                var dessins = new List<Func<double, FrameworkElement>>();
+                if (count == 2) dessins.Add(t => Art.ForEmoji("⚡", t * 0.8));
+                for (int k = 0; k < count; k++) { int sens = k % 2; dessins.Add(t => DessinPion(0, t, sens)); }
+                if (count == 4) dessins.Add(t => Art.ForEmoji("🏆", t * 0.8));
                 SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(dessins, title, sub, 440, 320, i == 0 ? Color.FromRgb(0xFF, 0xD9, 0x6B) : Color.FromRgb(0x7F, 0xC8, 0xF8),
                     () => { _nHorses = hc; ShowWhoPlays(); }), 220 + i * 560, 180);
             }
             SetBody(_canvas);
             Schedule(300, () => Speak("Partie rapide à deux chevaux, ou vraie partie à quatre chevaux ?"));
-        }
-
-        // ------------------------------------------------------------------
-        // Le plateau.
-        // ------------------------------------------------------------------
-        // Plateau CARRÉ : 56 cases au bord (14 par côté), sens des aiguilles
-        // d'une montre. Les départs (7, 21, 35, 49) sont au milieu des côtés,
-        // et chaque escalier part du milieu de son côté, droit vers le centre.
-        private Point TrackPoint(int abs)
-        {
-            int side = abs / 14, k = abs % 14;
-            double step = 2 * R / 14.0;
-            switch (side)
-            {
-                case 0: return new Point(Cx - R + k * step, Cy - R);  // haut : gauche → droite
-                case 1: return new Point(Cx + R, Cy - R + k * step);  // droite : haut → bas
-                case 2: return new Point(Cx + R - k * step, Cy + R);  // bas : droite → gauche
-                default: return new Point(Cx - R, Cy + R - k * step); // gauche : bas → haut
-            }
-        }
-
-        private Point LadderPoint(int player, int step)
-        {
-            var s = TrackPoint(StartIdx[player]);
-            double f = 0.14 + step * 0.115; // marche 1..6, vers le centre
-            return new Point(s.X + (Cx - s.X) * f, s.Y + (Cy - s.Y) * f);
         }
 
         // Écran 3 : qui joue ? Chaque joueur (sauf l'enfant) peut être un humain
@@ -182,7 +205,7 @@ namespace MesPremiersJeux.Games
             // Le joueur 1, c'est l'enfant, toujours.
             for (int p = 1; p < _nPlayers; p++) _isBot[p] = true; // défaut : ordinateurs
 
-            var rows = new Button[4];
+            var texts = new TextBlock[4];
             for (int p = 0; p < _nPlayers; p++)
             {
                 var text = new TextBlock
@@ -192,7 +215,14 @@ namespace MesPremiersJeux.Games
                     Foreground = Brushes.White,
                     TextAlignment = TextAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center,
                 };
+                var dedans = new Grid();
+                var pion = DessinPion(p, 62, 0);
+                pion.HorizontalAlignment = HorizontalAlignment.Left;
+                pion.VerticalAlignment = VerticalAlignment.Center;
+                dedans.Children.Add(pion);
+                dedans.Children.Add(new Border { Margin = new Thickness(70, 0, 0, 0), Child = text });
                 var row = new Button
                 {
                     Style = (Style)Application.Current.Resources["AnswerButton"],
@@ -204,7 +234,8 @@ namespace MesPremiersJeux.Games
                         Height = 66,
                         CornerRadius = new CornerRadius(16),
                         Background = new SolidColorBrush(PColor[p]),
-                        Child = text,
+                        Padding = new Thickness(10, 0, 10, 0),
+                        Child = dedans,
                     },
                     IsEnabled = p > 0, // l'enfant ne se change pas
                 };
@@ -212,13 +243,13 @@ namespace MesPremiersJeux.Games
                 row.Click += (s, e) =>
                 {
                     _isBot[player] = !_isBot[player];
-                    RefreshWhoRow(rows[player], player);
+                    RefreshWhoRow(texts[player], player);
                 };
                 Canvas.SetLeft(row, 120);
                 Canvas.SetTop(row, 90 + p * 100);
                 _canvas.Children.Add(row);
-                rows[p] = row;
-                RefreshWhoRow(row, p);
+                texts[p] = text;
+                RefreshWhoRow(text, p);
             }
 
             // Niveau commun des ordinateurs.
@@ -274,14 +305,12 @@ namespace MesPremiersJeux.Games
             Schedule(300, () => Speak("Qui joue ? Choisis les joueurs !"));
         }
 
-        private void RefreshWhoRow(Button row, int p)
+        private void RefreshWhoRow(TextBlock text, int p)
         {
-            var border = (Border)row.Content;
-            var text = (TextBlock)border.Child;
             // deux lignes : qui joue, puis, en petit, comment changer (le texte entier ne tenait pas sur une ligne)
             text.Inlines.Clear();
-            if (p == 0) { text.Inlines.Add(new Run("● " + PName[0] + " — toi, au regard 👁")); return; }
-            text.Inlines.Add(new Run("● " + PName[p] + " — " + (_isBot[p] ? "🤖 Ordinateur" : "👤 Humain")));
+            if (p == 0) { text.Inlines.Add(new Run(PName[0] + " — toi, au regard 👁")); return; }
+            text.Inlines.Add(new Run(PName[p] + " — " + (_isBot[p] ? "🤖 Ordinateur" : "👤 Humain")));
             text.Inlines.Add(new LineBreak());
             text.Inlines.Add(new Run("touche pour changer") { FontSize = 17, FontWeight = FontWeights.SemiBold });
         }
@@ -292,6 +321,9 @@ namespace MesPremiersJeux.Games
             btn.Opacity = l == _botLevel ? 1.0 : 0.55;
         }
 
+        // ------------------------------------------------------------------
+        // La partie : le plateau 3D, les chevaux, le panneau de droite.
+        // ------------------------------------------------------------------
         private void StartMatch()
         {
             _over = false;
@@ -304,293 +336,33 @@ namespace MesPremiersJeux.Games
             Question.Text = "🐴 Les petits chevaux — un 6 pour sortir !";
             _canvas = new Canvas { Width = W, Height = H };
 
-            // Le plateau, posé sur la grande table : une prairie encadrée de bois,
-            // avec des fleurs immobiles (rien ne bouge sans être regardé).
-            var bg = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xD6, 0xF0, 0xC4), 0.0));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xBE, 0xE8, 0x96), 1.0));
-            SalleDeJeux.Plateau(_canvas, Cx - R - 52, Cy - R - 52, 2 * R + 104, 2 * R + 104, bg, 14, 34);
-            _canvas.Children.Add(Deco("🌻", 360, 248, 30));
-            _canvas.Children.Add(Deco("🦋", 556, 252, 28));
-            _canvas.Children.Add(Deco("🌷", 360, 500, 30));
-            _canvas.Children.Add(Deco("🐞", 560, 505, 24));
+            // Le plateau en bois, avec son ombre douce déjà dessinée sur la table.
+            var plateau = ImageNette(Art.Find("chevaux-plateau"));
+            plateau.Width = BW;
+            plateau.Height = ChevauxPlateau.HauteurImage * BD;
+            Canvas.SetLeft(plateau, BL);
+            Canvas.SetTop(plateau, BT);
+            _canvas.Children.Add(plateau);
 
-            // La ROUTE : un anneau de terre battue qui relie les 56 cases.
-            var ring = new PointCollection();
-            for (int i = 0; i < Track; i++) ring.Add(TrackPoint(i));
-            _canvas.Children.Add(new Polygon
-            {
-                Points = ring,
-                Stroke = new SolidColorBrush(Color.FromRgb(0xB9, 0x7A, 0x46)),
-                StrokeThickness = 54,
-                StrokeLineJoin = PenLineJoin.Round,
-                IsHitTestVisible = false,
-            });
-            var ring2 = new PointCollection();
-            for (int i = 0; i < Track; i++) ring2.Add(TrackPoint(i));
-            _canvas.Children.Add(new Polygon
-            {
-                Points = ring2,
-                Stroke = new SolidColorBrush(Color.FromRgb(0xF6, 0xE6, 0xC3)),
-                StrokeThickness = 38,
-                StrokeLineJoin = PenLineJoin.Round,
-                IsHitTestVisible = false,
-            });
-
-            // Pelouse centrale (sous le trophée et le haut des escaliers).
-            var lawn = new Ellipse
-            {
-                Width = 120,
-                Height = 110,
-                Fill = new RadialGradientBrush(Color.FromRgb(0xD9, 0xF2, 0xB8), Color.FromRgb(0xA8, 0xD9, 0x7E)),
-                Stroke = new SolidColorBrush(Color.FromArgb(0x66, 0x6B, 0x8A, 0x3A)),
-                StrokeThickness = 3,
-                IsHitTestVisible = false,
-            };
-            Canvas.SetLeft(lawn, Cx - 60);
-            Canvas.SetTop(lawn, Cy - 62);
-            _canvas.Children.Add(lawn);
-
-            // La piste : 56 pastilles rondes et brillantes ; les départs colorés
-            // portent une flèche qui montre le sens de la course.
-            for (int i = 0; i < Track; i++)
-            {
-                var c = TrackPoint(i);
-                int owner = Array.IndexOf(StartIdx, i);
-
-                if (owner >= 0) // halo lumineux sous la case départ
-                {
-                    var halo = new Ellipse
-                    {
-                        Width = CellD + 26,
-                        Height = CellD + 26,
-                        Fill = new RadialGradientBrush(
-                            Color.FromArgb(0x77, PColor[owner].R, PColor[owner].G, PColor[owner].B),
-                            Color.FromArgb(0x00, PColor[owner].R, PColor[owner].G, PColor[owner].B)),
-                        IsHitTestVisible = false,
-                    };
-                    Canvas.SetLeft(halo, c.X - (CellD + 26) / 2);
-                    Canvas.SetTop(halo, c.Y - (CellD + 26) / 2);
-                    _canvas.Children.Add(halo);
-                }
-
-                var shadow = new Ellipse
-                {
-                    Width = CellD,
-                    Height = CellD,
-                    Fill = new SolidColorBrush(Color.FromArgb(0x2E, 0x2A, 0x1A, 0x00)),
-                    IsHitTestVisible = false,
-                };
-                Canvas.SetLeft(shadow, c.X - CellD / 2);
-                Canvas.SetTop(shadow, c.Y - CellD / 2 + 3);
-                _canvas.Children.Add(shadow);
-
-                Color baseCol = owner >= 0 ? PColor[owner] : Color.FromRgb(0xFF, 0xFD, 0xF4);
-                var cell = new Ellipse
-                {
-                    Width = CellD,
-                    Height = CellD,
-                    Fill = owner >= 0
-                        ? (Brush)new RadialGradientBrush(Lighten(baseCol), baseCol)
-                        { GradientOrigin = new Point(0.35, 0.3), Center = new Point(0.35, 0.3) }
-                        : new RadialGradientBrush(Colors.White, Color.FromRgb(0xF0, 0xE7, 0xD2))
-                        { GradientOrigin = new Point(0.35, 0.3), Center = new Point(0.35, 0.3) },
-                    Stroke = owner >= 0 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xC9, 0xA8, 0x7A)),
-                    StrokeThickness = owner >= 0 ? 3.5 : 2,
-                    IsHitTestVisible = false,
-                };
-                Canvas.SetLeft(cell, c.X - CellD / 2);
-                Canvas.SetTop(cell, c.Y - CellD / 2);
-                _canvas.Children.Add(cell);
-
-                if (owner >= 0) // flèche du sens de la course
-                {
-                    var n = TrackPoint((i + 1) % Track);
-                    double deg = Math.Atan2(n.Y - c.Y, n.X - c.X) * 180.0 / Math.PI;
-                    var arrow = new TextBlock
-                    {
-                        Text = "➤",
-                        FontSize = 19,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = Brushes.White,
-                        RenderTransformOrigin = new Point(0.5, 0.5),
-                        RenderTransform = new RotateTransform(deg),
-                        IsHitTestVisible = false,
-                    };
-                    Canvas.SetLeft(arrow, c.X - 10);
-                    Canvas.SetTop(arrow, c.Y - 14);
-                    _canvas.Children.Add(arrow);
-                }
-            }
-
-            // Écuries (petites fermes à toit coloré) + escaliers des joueurs actifs.
-            for (int p = 0; p < _nPlayers; p++)
-            {
-                double sx = StablePos[p].X, sy = StablePos[p].Y;
-
-                // Toit.
-                _canvas.Children.Add(new Polygon
-                {
-                    Points = new PointCollection { new Point(sx - 8, sy + 8), new Point(sx + 156, sy + 8), new Point(sx + 74, sy - 24) },
-                    Fill = new SolidColorBrush(PColor[p]),
-                    Stroke = Brushes.White,
-                    StrokeThickness = 3,
-                    StrokeLineJoin = PenLineJoin.Round,
-                    IsHitTestVisible = false,
-                });
-
-                // Corps de la ferme : bois clair teinté de la couleur du joueur.
-                var barn = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-                barn.GradientStops.Add(new GradientStop(Color.FromRgb(0xFA, 0xEF, 0xD8), 0));
-                barn.GradientStops.Add(new GradientStop(Color.FromArgb(0x66, PColor[p].R, PColor[p].G, PColor[p].B), 1));
-                var box = new Border
-                {
-                    Width = 148,
-                    Height = 118,
-                    CornerRadius = new CornerRadius(6, 6, 18, 18),
-                    Background = barn,
-                    BorderBrush = new SolidColorBrush(PColor[p]),
-                    BorderThickness = new Thickness(4),
-                };
-                Canvas.SetLeft(box, sx);
-                Canvas.SetTop(box, sy);
-                _canvas.Children.Add(box);
-
-                var lbl = new TextBlock
-                {
-                    Text = "🏇 " + PName[p] + (p == 0 ? " (toi)" : ""),
-                    FontSize = 17,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(PColor[p]),
-                };
-                Canvas.SetLeft(lbl, sx + 8);
-                Canvas.SetTop(lbl, sy + 122);
-                _canvas.Children.Add(lbl);
-
-                // Ruban de l'escalier : du départ vers le centre.
-                var s0 = TrackPoint(StartIdx[p]);
-                var s6 = LadderPoint(p, 6);
-                _canvas.Children.Add(new Line
-                {
-                    X1 = s0.X, Y1 = s0.Y, X2 = s6.X, Y2 = s6.Y,
-                    Stroke = new SolidColorBrush(Color.FromArgb(0x3C, PColor[p].R, PColor[p].G, PColor[p].B)),
-                    StrokeThickness = 26,
-                    StrokeStartLineCap = PenLineCap.Round,
-                    StrokeEndLineCap = PenLineCap.Round,
-                    IsHitTestVisible = false,
-                });
-
-                for (int k = 1; k <= 6; k++)
-                {
-                    var lp = LadderPoint(p, k);
-                    double d = 34;
-                    var stepShadow = new Ellipse
-                    {
-                        Width = d,
-                        Height = d,
-                        Fill = new SolidColorBrush(Color.FromArgb(0x2E, 0x2A, 0x1A, 0x00)),
-                        IsHitTestVisible = false,
-                    };
-                    Canvas.SetLeft(stepShadow, lp.X - d / 2);
-                    Canvas.SetTop(stepShadow, lp.Y - d / 2 + 3);
-                    _canvas.Children.Add(stepShadow);
-                    var step = new Ellipse
-                    {
-                        Width = d,
-                        Height = d,
-                        Fill = new RadialGradientBrush(Lighten(PColor[p]), PColor[p])
-                        { GradientOrigin = new Point(0.35, 0.3), Center = new Point(0.35, 0.3) },
-                        Stroke = Brushes.White,
-                        StrokeThickness = 2.5,
-                        IsHitTestVisible = false,
-                    };
-                    Canvas.SetLeft(step, lp.X - d / 2);
-                    Canvas.SetTop(step, lp.Y - d / 2);
-                    _canvas.Children.Add(step);
-                    var num = new TextBlock
-                    {
-                        Text = k.ToString(),
-                        FontSize = 15,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = Brushes.White,
-                        IsHitTestVisible = false,
-                    };
-                    Canvas.SetLeft(num, lp.X - 5);
-                    Canvas.SetTop(num, lp.Y - 11);
-                    _canvas.Children.Add(num);
-                }
-            }
-
-            // Trophée central : chevaux arrivés par joueur.
-            var trophy = new TextBlock { Text = "🏆", FontSize = 40 };
-            Canvas.SetLeft(trophy, Cx - 22);
-            Canvas.SetTop(trophy, Cy - 58);
-            _canvas.Children.Add(trophy);
-            for (int p = 0; p < _nPlayers; p++)
-            {
-                _homeTexts[p] = new TextBlock
-                {
-                    Text = "● 0/" + _nHorses,
-                    FontSize = 17,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(PColor[p]),
-                };
-                Canvas.SetLeft(_homeTexts[p], Cx - 26);
-                Canvas.SetTop(_homeTexts[p], Cy - 8 + p * 22);
-                _canvas.Children.Add(_homeTexts[p]);
-            }
-
-            // Les chevaux, à l'écurie : un vrai petit cheval sur un jeton brillant.
+            // Les chevaux, dans leurs enclos.
             for (int p = 0; p < _nPlayers; p++)
                 for (int h = 0; h < _nHorses; h++)
                 {
-                    var g = new Grid { Width = TokD, Height = TokD };
-                    g.Children.Add(new Ellipse // ombre portée intégrée (suit le pion)
-                    {
-                        Fill = new SolidColorBrush(Color.FromArgb(0x38, 0x1A, 0x10, 0x00)),
-                        Margin = new Thickness(3, 6, -3, -6),
-                    });
-                    g.Children.Add(new Ellipse
-                    {
-                        Fill = new RadialGradientBrush(Lighten(PColor[p]), PColor[p])
-                        { GradientOrigin = new Point(0.35, 0.3), Center = new Point(0.35, 0.3) },
-                        Stroke = Brushes.White,
-                        StrokeThickness = 3,
-                    });
-                    g.Children.Add(new TextBlock
-                    {
-                        Text = "🐴",
-                        FontSize = TokD * 0.5,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(0, -3, 0, 0),
-                    });
-                    g.Children.Add(new TextBlock
-                    {
-                        Text = (h + 1).ToString(),
-                        FontSize = 11,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = Brushes.White,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        VerticalAlignment = VerticalAlignment.Bottom,
-                        Margin = new Thickness(0, 0, 4, 1),
-                    });
-                    g.SetValue(Panel.ZIndexProperty, 30);
-                    _tok[p, h] = g;
-                    var pt = SpotOf(p, h, -1);
-                    _tokAt[p, h] = pt;
-                    Canvas.SetLeft(g, pt.X - TokD / 2);
-                    Canvas.SetTop(g, pt.Y - TokD / 2);
-                    _canvas.Children.Add(g);
+                    var t = NouveauPion(p, PionSensEcurie(p));
+                    _tok[p, h] = t;
+                    _canvas.Children.Add(t.Img);
+                    Poser(t, SpotOf(p, h, -1));
                 }
 
-            // Bannière + dé, à droite.
+            // ── le panneau de droite ──
             _banner = new Border
             {
-                Width = 470,
+                Width = PanW,
                 CornerRadius = new CornerRadius(24),
-                Padding = new Thickness(18, 14, 18, 14),
+                Padding = new Thickness(16, 12, 16, 12),
                 Background = new SolidColorBrush(PColor[0]),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0xAA, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(3),
             };
             _bannerText = new TextBlock
             {
@@ -601,31 +373,81 @@ namespace MesPremiersJeux.Games
                 TextWrapping = TextWrapping.Wrap,
             };
             _banner.Child = _bannerText;
-            Canvas.SetLeft(_banner, 940);
-            Canvas.SetTop(_banner, 60);
+            Canvas.SetLeft(_banner, PanX);
+            Canvas.SetTop(_banner, 66);
             _canvas.Children.Add(_banner);
 
-            _dice = new DiceView();
+            // Le dé 3D : il roule (8 images en l'air) puis se pose sur sa face.
+            var scene = new Canvas { Width = 250, Height = 250, ClipToBounds = false };
+            _deImg = ImageNette(null);
+            _deSaut = new TranslateTransform();
+            _deEch = new ScaleTransform(1, 1);
+            var tg = new TransformGroup();
+            tg.Children.Add(_deEch);
+            tg.Children.Add(_deSaut);
+            _deImg.RenderTransform = tg;
+            scene.Children.Add(_deImg);
+            MontrerDe(5); // le six, pour commencer
             _dieBtn = new Button
             {
                 Style = (Style)Application.Current.Resources["BalloonButton"],
-                Width = 220,
-                Height = 220,
-                Content = _dice.Root,
+                Width = 250,
+                Height = 250,
+                Content = scene,
             };
             _dieBtn.Click += (s, e) => Roll();
             _dieBtn.RenderTransformOrigin = new Point(0.5, 0.5);
             _dieScale = new ScaleTransform(1, 1);
             _dieBtn.RenderTransform = _dieScale;
-            Canvas.SetLeft(_dieBtn, 940 + 235 - 110);
-            Canvas.SetTop(_dieBtn, 230);
+            Canvas.SetLeft(_dieBtn, PanX + PanW / 2 - 125);
+            Canvas.SetTop(_dieBtn, 196);
             _canvas.Children.Add(_dieBtn);
 
-            // la règle, sur trois lignes dans une petite étiquette crème (une seule ligne était coupée,
-            // et passait sur les cartes dessinées de la table)
+            // Les chevaux arrivés, par joueur : un petit cheval et « 0/4 ».
+            var arrives = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            for (int p = 0; p < _nPlayers; p++)
+            {
+                var cel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 6, 0) };
+                var pion = DessinPion(p, 44, 0);
+                pion.VerticalAlignment = VerticalAlignment.Center;
+                cel.Children.Add(pion);
+                _homeTexts[p] = new TextBlock
+                {
+                    Text = "0/" + _nHorses,
+                    FontSize = 22,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = new SolidColorBrush(SalleDeJeux.Melange(PColor[p], Colors.Black, 0.25)),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(2, 0, 0, 0),
+                };
+                cel.Children.Add(_homeTexts[p]);
+                arrives.Children.Add(cel);
+            }
+            var cadreArrives = new Border
+            {
+                Width = PanW,
+                Padding = new Thickness(8, 6, 8, 6),
+                CornerRadius = new CornerRadius(18),
+                Background = new SolidColorBrush(Color.FromArgb(0xEE, 0xFF, 0xFB, 0xF4)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xC9, 0xA6)),
+                BorderThickness = new Thickness(2),
+                Child = new StackPanel
+                {
+                    Children =
+                    {
+                        new TextBlock { Text = "★ arrivés", FontSize = 17, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0x74, 0x1E)), HorizontalAlignment = HorizontalAlignment.Center },
+                        arrives,
+                    },
+                },
+            };
+            Canvas.SetLeft(cadreArrives, PanX);
+            Canvas.SetTop(cadreArrives, 462);
+            _canvas.Children.Add(cadreArrives);
+
+            // la règle, sur trois lignes dans une petite étiquette crème
             var rules = new Border
             {
-                Width = 470,
+                Width = PanW,
                 Padding = new Thickness(14, 8, 14, 10),
                 CornerRadius = new CornerRadius(18),
                 Background = new SolidColorBrush(Color.FromArgb(0xEE, 0xFF, 0xFB, 0xF4)),
@@ -641,8 +463,8 @@ namespace MesPremiersJeux.Games
                     TextWrapping = TextWrapping.Wrap,
                 },
             };
-            Canvas.SetLeft(rules, 940);
-            Canvas.SetTop(rules, 462);
+            Canvas.SetLeft(rules, PanX);
+            Canvas.SetTop(rules, 590);
             _canvas.Children.Add(rules);
 
             SetBody(_canvas);
@@ -653,16 +475,172 @@ namespace MesPremiersJeux.Games
             });
         }
 
+        // Dans l'enclos, chaque cheval regarde vers le milieu du plateau :
+        // enclos de droite (Rouge, Jaune) tête à gauche, enclos de gauche tête à droite.
+        private static int PionSensEcurie(int p) => p == 0 || p == 3 ? 1 : 0;
+
         // Position d'un pion selon son état.
-        private Point SpotOf(int p, int h, int pos)
+        private Place SpotOf(int p, int h, int pos)
         {
-            if (pos < 0) // écurie : 2×2
-                return new Point(StablePos[p].X + 40 + (h % 2) * 62, StablePos[p].Y + 34 + (h / 2) * 52);
-            if (pos <= 55)
-                return TrackPoint((StartIdx[p] + pos) % Track);
-            int k = Math.Min(6, pos - 100);
-            var lp = LadderPoint(p, k);
-            return new Point(lp.X + (h - 1.5) * 5, lp.Y - 6); // léger décalage si plusieurs
+            if (pos < 0) return Lire(ChevauxPlateau.Ecurie, p, h);
+            if (pos <= 55) return Lire(ChevauxPlateau.Piste, (StartIdx[p] + pos) % Track);
+            if (pos >= 106)
+            {
+                var a = Lire(ChevauxPlateau.Arrivee, p, h);
+                a.S *= 0.8; // une petite foule sur le podium
+                return a;
+            }
+            var m = Lire(ChevauxPlateau.Marche, p, Math.Min(6, pos - 100) - 1);
+            m.P.X += (h - 1.5) * 0.1 * m.S; // léger décalage si plusieurs
+            return m;
+        }
+
+        private Pion NouveauPion(int p, int sens)
+        {
+            var t = new Pion
+            {
+                Img = ImageNette(null),
+                Ech = new ScaleTransform(1, 1),
+                Tour = new RotateTransform(0),
+                Saut = new TranslateTransform(),
+                Pos = new TranslateTransform(),
+                Joueur = p,
+            };
+            var g = new TransformGroup();
+            g.Children.Add(t.Ech);
+            g.Children.Add(t.Tour);
+            g.Children.Add(t.Saut);
+            g.Children.Add(t.Pos);
+            t.Img.RenderTransform = g;
+            Orienter(t, sens);
+            return t;
+        }
+
+        private static void Orienter(Pion t, int sens)
+        {
+            t.Sens = sens;
+            var P = ChevauxPlateau.Pion;
+            int p = t.Joueur;
+            t.Img.Source = Art.Find("chevaux-pion-" + p + (sens == 0 ? "-d" : "-g"));
+            t.Img.Width = P[p, sens, 3];
+            t.Img.Height = P[p, sens, 4];
+            t.Ech.CenterX = P[p, sens, 0];
+            t.Ech.CenterY = P[p, sens, 1];
+            t.Tour.CenterX = P[p, sens, 0];
+            t.Tour.CenterY = P[p, sens, 1] - 0.5 * P[p, sens, 2]; // il tournoie autour de son ventre
+        }
+
+        private static double Facteur(Pion t, Place pl) => pl.S / ChevauxPlateau.Pion[t.Joueur, t.Sens, 2] * Zoom;
+
+        private static void Fixer(ScaleTransform e, double f)
+        {
+            e.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            e.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            e.ScaleX = f;
+            e.ScaleY = f;
+        }
+
+        private static void Poser(Pion t, Place pl)
+        {
+            t.Ici = pl;
+            Fixer(t.Ech, Facteur(t, pl));
+            t.Pos.BeginAnimation(TranslateTransform.XProperty, null);
+            t.Pos.BeginAnimation(TranslateTransform.YProperty, null);
+            t.Pos.X = pl.P.X - t.Ech.CenterX;
+            t.Pos.Y = pl.P.Y - t.Ech.CenterY;
+            Panel.SetZIndex(t.Img, 100 + (int)pl.P.Y); // devant ce qui est plus au fond
+        }
+
+        /// <summary>Un saut d'un endroit à un autre (le cheval se tourne dans le
+        /// sens où il va ; en l'air, il passe devant tout).</summary>
+        private void Sauter(Pion t, Place to, int ms, double hauteur, Action done, bool tournoie = false)
+        {
+            var from = t.Ici;
+            if (to.P.X < from.P.X - 2 && t.Sens == 0) Orienter(t, 1);
+            else if (to.P.X > from.P.X + 2 && t.Sens == 1) Orienter(t, 0);
+            double ax = t.Ech.CenterX, ay = t.Ech.CenterY;
+            double f0 = Facteur(t, from), f1 = Facteur(t, to);
+            var d = TimeSpan.FromMilliseconds(ms);
+            Panel.SetZIndex(t.Img, 950);
+
+            t.Pos.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(from.P.Y - ay, to.P.Y - ay, d));
+            var ech = new DoubleAnimation(f0, f1, d);
+            t.Ech.BeginAnimation(ScaleTransform.ScaleXProperty, ech);
+            t.Ech.BeginAnimation(ScaleTransform.ScaleYProperty, ech);
+            t.Saut.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -hauteur, TimeSpan.FromMilliseconds(ms / 2.0))
+            { AutoReverse = true, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+            if (tournoie)
+                t.Tour.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, d) { FillBehavior = FillBehavior.Stop });
+
+            var ax2 = new DoubleAnimation(from.P.X - ax, to.P.X - ax, d);
+            ax2.Completed += (s, e) =>
+            {
+                Poser(t, to);
+                if (!Closed) done?.Invoke();
+            };
+            t.Pos.BeginAnimation(TranslateTransform.XProperty, ax2);
+        }
+
+        /// <summary>Le galop : un petit saut par case, avec une note qui monte
+        /// (do, ré, mi…) — on entend compter les cases.</summary>
+        private void Galoper(Pion t, List<Place> etapes, Action done)
+        {
+            int i = 0;
+            Action suivant = null;
+            suivant = () =>
+            {
+                if (i >= etapes.Count) { done?.Invoke(); return; }
+                var pl = etapes[i];
+                SoundFx.PlayNote(Math.Min(7, i), "xylophone", 0.3);
+                i++;
+                Sauter(t, pl, etapes.Count == 1 ? 420 : 250, 16 + pl.S * 0.35, suivant);
+            };
+            suivant();
+        }
+
+        // ------------------------------------------------------------------
+        // Le dé 3D.
+        // ------------------------------------------------------------------
+        private const double DeZoom = 0.8, DeAx = 125, DeAy = 152;
+
+        /// <summary>Image n° i du dé : 0..5 posé sur la face 1..6, 6..13 en l'air.</summary>
+        private void MontrerDe(int i)
+        {
+            var D = ChevauxPlateau.De;
+            _deImg.Source = Art.Find(i < 6 ? "chevaux-de-" + (i + 1) : "chevaux-de-roule-" + (i - 5));
+            _deImg.Width = D[i, 3] * DeZoom;
+            _deImg.Height = D[i, 4] * DeZoom;
+            Canvas.SetLeft(_deImg, DeAx - D[i, 0] * DeZoom);
+            Canvas.SetTop(_deImg, DeAy - D[i, 1] * DeZoom);
+            _deEch.CenterX = D[i, 0] * DeZoom;
+            _deEch.CenterY = D[i, 1] * DeZoom;
+        }
+
+        private void LancerDe(int valeur, Action fini)
+        {
+            SoundFx.Dice();
+            const int n = 11, pas = 68;
+            int depart = GameKit.RandInt(8);
+            for (int k = 0; k < n; k++)
+            {
+                int img = 6 + (depart + k * 3) % 8;
+                Schedule(k * pas, () => MontrerDe(img));
+            }
+            // trois rebonds de plus en plus petits
+            var saut = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(n * pas) };
+            double[] cles = { 0, -46, 0, -24, 0, -9, 0 };
+            for (int k = 0; k < cles.Length; k++)
+                saut.KeyFrames.Add(new EasingDoubleKeyFrame(cles[k], KeyTime.FromPercent(k / (double)(cles.Length - 1)),
+                    new QuadraticEase { EasingMode = cles[k] < 0 ? EasingMode.EaseOut : EasingMode.EaseIn }));
+            _deSaut.BeginAnimation(TranslateTransform.YProperty, saut);
+            Schedule(n * pas, () =>
+            {
+                MontrerDe(valeur - 1);
+                var pop = new DoubleAnimation(1.14, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } };
+                _deEch.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+                _deEch.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+                fini();
+            });
         }
 
         // ------------------------------------------------------------------
@@ -684,7 +662,7 @@ namespace MesPremiersJeux.Games
                 {
                     if (_over) return;
                     _roll = 1 + GameKit.RandInt(6);
-                    _dice.RollTo(_roll, () =>
+                    LancerDe(_roll, () =>
                     {
                         Speak(_roll == 6 ? "Six !" : _roll.ToString() + " !");
                         Schedule(350, AfterRoll);
@@ -709,7 +687,7 @@ namespace MesPremiersJeux.Games
             Locked = true;
             _dieBtn.IsEnabled = false;
             _roll = 1 + GameKit.RandInt(6);
-            _dice.RollTo(_roll, () =>
+            LancerDe(_roll, () =>
             {
                 Speak(_roll == 6 ? "Six !" : _roll.ToString() + " !");
                 Schedule(350, AfterRoll);
@@ -756,32 +734,50 @@ namespace MesPremiersJeux.Games
                 return;
             }
 
-            // Plusieurs chevaux possibles : on les fait choisir (cibles au regard
-            // pour l'enfant, au toucher pour les autres).
+            // Plusieurs chevaux possibles : un anneau d'or autour de chacun, et une
+            // flèche au-dessus (cibles au regard pour l'enfant, au toucher pour les autres).
             _bannerText.Text = "Choisis ton cheval !";
             Speak("Choisis le cheval que tu veux bouger !");
             Locked = false;
+            var or = new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07));
             foreach (var h in movable)
             {
-                var pt = _tokAt[_current, h];
+                var pl = _tok[_current, h].Ici;
+                double u = pl.S * Zoom;                  // DIP par unité, à cet endroit
+                double bw = Math.Max(96, u * 1.5), bh = Math.Max(130, u * 2.0);
+                var dedans = new Grid { Width = bw, Height = bh };
+                dedans.Children.Add(new Ellipse
+                {
+                    Width = u * 1.2,
+                    Height = u * 0.62,
+                    Stroke = or,
+                    StrokeThickness = 6,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Margin = new Thickness(0, 0, 0, bh * 0.06),
+                });
+                dedans.Children.Add(new Path
+                {
+                    Data = Geometry.Parse("M0,0 L28,0 L14,20 Z"),
+                    Fill = or,
+                    Stroke = new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x00)),
+                    StrokeThickness = 2.5,
+                    StrokeLineJoin = PenLineJoin.Round,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                });
                 var btn = new Button
                 {
                     Style = (Style)Application.Current.Resources["BalloonButton"],
-                    Width = 74,
-                    Height = 74,
-                    Content = new Ellipse
-                    {
-                        Width = 60,
-                        Height = 60,
-                        Stroke = new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07)),
-                        StrokeThickness = 5,
-                    },
+                    Width = bw,
+                    Height = bh,
+                    Content = dedans,
                 };
-                btn.SetValue(Panel.ZIndexProperty, 60);
+                btn.SetValue(Panel.ZIndexProperty, 2000);
                 int horse = h;
                 btn.Click += (s, e) => { ClearChoices(); Locked = true; DoMove(horse); };
-                Canvas.SetLeft(btn, pt.X - 37);
-                Canvas.SetTop(btn, pt.Y - 37);
+                Canvas.SetLeft(btn, pl.P.X - bw / 2);
+                Canvas.SetTop(btn, pl.P.Y + u * 0.3 - bh);
                 _canvas.Children.Add(btn);
                 _choiceBtns.Add(btn);
             }
@@ -848,6 +844,7 @@ namespace MesPremiersJeux.Games
             if (!TryTarget(_current, h, _roll, out var newPos, out victim)) { NextTurn(); return; }
             int oldPos = _pos[_current, h];
             _pos[_current, h] = newPos;
+            int me = _current;
 
             // Mange le cheval adverse présent sur la case.
             int vp = -1, vh = -1;
@@ -861,10 +858,23 @@ namespace MesPremiersJeux.Games
                 }
             }
 
-            AnimateToken(_current, h, SpotOf(_current, h, newPos), 520, () =>
+            // Le chemin : case par case sur la piste (avec le rebond au bout),
+            // un seul saut pour sortir de l'écurie, monter une marche ou arriver.
+            var etapes = new List<Place>();
+            if (oldPos >= 0 && oldPos <= 54)
+                for (int i = 1; i <= _roll; i++)
+                {
+                    int v = oldPos + i;
+                    if (v > 55) v = 110 - v;
+                    etapes.Add(SpotOf(me, h, v));
+                }
+            else etapes.Add(SpotOf(me, h, newPos));
+
+            Galoper(_tok[me, h], etapes, () =>
             {
-                if (oldPos < 0) Speak("Un cheval " + PName[_current] + " sort de l'écurie !");
-                else if (newPos == 106) Speak("En haut de l'escalier : un cheval " + PName[_current] + " est arrivé !");
+                if (_over) return;
+                if (oldPos < 0) Speak("Un cheval " + PName[me] + " sort de l'écurie !");
+                else if (newPos == 106) Speak("En haut de l'escalier : un cheval " + PName[me] + " est arrivé !");
                 else if (newPos > 100) Speak("Marche " + (newPos - 100) + " !");
                 else if (newPos == 55) Speak("Pile au pied de l'escalier !");
 
@@ -872,11 +882,12 @@ namespace MesPremiersJeux.Games
                 {
                     _pos[vp, vh] = -1;
                     Speak("Oh ! Le cheval " + PName[vp] + " est mangé : retour à l'écurie !");
-                    AnimateToken(vp, vh, SpotOf(vp, vh, -1), 850, null, spin: true);
+                    var victime = _tok[vp, vh];
+                    Sauter(victime, SpotOf(vp, vh, -1), 900, 150, () => Orienter2(victime, PionSensEcurie(vp)), tournoie: true);
                 }
 
                 UpdateHomeCounts();
-                if (Enumerable.Range(0, _nHorses).All(j => _pos[_current, j] == 106)) { Win(_current); return; }
+                if (Enumerable.Range(0, _nHorses).All(j => _pos[me, j] == 106)) { Win(me); return; }
 
                 if (_roll == 6)
                 {
@@ -887,43 +898,12 @@ namespace MesPremiersJeux.Games
             });
         }
 
-        private void AnimateToken(int p, int h, Point to, int ms, Action done, bool spin = false)
+        // De retour à l'enclos, le cheval se tourne vers le milieu du plateau.
+        private static void Orienter2(Pion t, int sens)
         {
-            var g = _tok[p, h];
-            var from = _tokAt[p, h];
-            _tokAt[p, h] = to;
-            g.SetValue(Panel.ZIndexProperty, 50);
-
-            // Un petit nuage de poussière derrière le galop.
-            var puff = new TextBlock { Text = "💨", FontSize = 22, IsHitTestVisible = false, Opacity = 0.85 };
-            puff.SetValue(Panel.ZIndexProperty, 45);
-            Canvas.SetLeft(puff, from.X - 12);
-            Canvas.SetTop(puff, from.Y - 6);
-            _canvas.Children.Add(puff);
-            var pfade = new DoubleAnimation(0.85, 0, TimeSpan.FromMilliseconds(650));
-            var captPuff = puff;
-            pfade.Completed += (s, e) => _canvas.Children.Remove(captPuff);
-            puff.BeginAnimation(UIElement.OpacityProperty, pfade);
-
-            var ax = new DoubleAnimation(from.X - TokD / 2, to.X - TokD / 2, TimeSpan.FromMilliseconds(ms))
-            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } };
-            // GALOP : le cheval saute en arc au lieu de glisser à plat.
-            var ay = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(ms) };
-            double mid = Math.Min(from.Y, to.Y) - TokD / 2 - 30;
-            ay.KeyFrames.Add(new SplineDoubleKeyFrame(mid, KeyTime.FromPercent(0.5), new KeySpline(0.2, 0.8, 0.3, 1)));
-            ay.KeyFrames.Add(new SplineDoubleKeyFrame(to.Y - TokD / 2, KeyTime.FromPercent(1), new KeySpline(0.4, 0, 0.7, 1)));
-            // Cheval mangé : il TOURNOIE en rentrant à l'écurie.
-            if (spin)
-            {
-                var rot = new RotateTransform(0);
-                g.RenderTransformOrigin = new Point(0.5, 0.5);
-                g.RenderTransform = rot;
-                rot.BeginAnimation(RotateTransform.AngleProperty,
-                    new DoubleAnimation(0, 720, TimeSpan.FromMilliseconds(ms)));
-            }
-            if (done != null) ay.Completed += (s, e) => done();
-            g.BeginAnimation(Canvas.LeftProperty, ax);
-            g.BeginAnimation(Canvas.TopProperty, ay);
+            if (t.Sens == sens) return;
+            Orienter(t, sens);
+            Poser(t, t.Ici);
         }
 
         private void UpdateHomeCounts()
@@ -931,7 +911,7 @@ namespace MesPremiersJeux.Games
             for (int p = 0; p < _nPlayers; p++)
             {
                 int n = Enumerable.Range(0, _nHorses).Count(j => _pos[p, j] == 106);
-                _homeTexts[p].Text = "● " + n + "/" + _nHorses;
+                _homeTexts[p].Text = n + "/" + _nHorses;
             }
         }
 
@@ -1010,20 +990,16 @@ namespace MesPremiersJeux.Games
             _banner.Background = new SolidColorBrush(PColor[p]);
             _bannerText.Text = "🏆 Le " + PName[p] + " a gagné !\nTous ses chevaux sont arrivés ! 🎉";
             Speak("Le " + PName[p] + " a gagné ! Tous ses chevaux sont arrivés en haut de l'escalier ! Bravo !");
-            // Les chevaux du gagnant sautent de joie.
+            // Les chevaux du gagnant sautent de joie sur le podium.
             for (int h = 0; h < _nHorses; h++)
             {
-                var jump = new TranslateTransform();
-                _tok[p, h].RenderTransform = jump;
-                jump.BeginAnimation(TranslateTransform.YProperty,
-                    new DoubleAnimation(0, -22, TimeSpan.FromMilliseconds(300))
-                    { AutoReverse = true, RepeatBehavior = new RepeatBehavior(6), EasingFunction = new SineEase() });
+                var t = _tok[p, h];
+                t.Saut.BeginAnimation(TranslateTransform.YProperty,
+                    new DoubleAnimation(0, -28, TimeSpan.FromMilliseconds(300))
+                    { AutoReverse = true, RepeatBehavior = new RepeatBehavior(6), EasingFunction = new SineEase(), BeginTime = TimeSpan.FromMilliseconds(h * 90) });
             }
             Celebrate();
             ScheduleNext(6500);
         }
-
-        private static Color Lighten(Color c) => Color.FromRgb(
-            (byte)(c.R + (255 - c.R) * 0.55), (byte)(c.G + (255 - c.G) * 0.55), (byte)(c.B + (255 - c.B) * 0.55));
     }
 }

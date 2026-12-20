@@ -1,0 +1,26 @@
+LES PETITS CHEVAUX EN 3D
+========================
+
+Le plateau, les chevaux et le dé du jeu « Petits chevaux » sont modélisés en 3D
+(three.js) puis rendus UNE FOIS en images. L'application ne fait que poser et
+déplacer ces images : aucun calcul 3D sur la tablette, elle reste fraîche.
+
+Fichiers
+  scene.js    les modèles : plateau en bois (piste de 56 cases, enclos, escaliers
+              numérotés, podium étoilé), le cheval sculpté, le dé ; et les
+              positions (mêmes règles que Games/HorseGame.cs).
+  page.html   la page rendue dans Chromium sans écran (WebGL) : lumières, ombres
+              douces, cadrage serré de chaque objet.
+  rendre.js   rend tout dans brut/ (plateau 3600×2700, chevaux tête à droite et
+              à gauche, dé posé sur chaque face, dé qui roule) + brut/infos.json.
+  finir.py    réduit les images, cuit l'ombre du plateau, les copie dans
+              MesPremiersJeux/Images/chevaux-*.png et écrit
+              MesPremiersJeux/Games/ChevauxPlateau.cs (positions et ancres).
+
+Refaire les images
+  npm install                       (une fois : three 0.170.0)
+  NODE_PATH=<modules globaux> node rendre.js          (ou : plateau | pions | de)
+  python3 finir.py
+
+Il faut Playwright + Chromium (rendu WebGL logiciel : SwiftShader).
+brut/ n'est pas gardé dans le dépôt (images intermédiaires, lourdes).

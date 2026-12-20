@@ -1,0 +1,8 @@
+{
+  "name": "chevaux3d",
+  "private": true,
+  "description": "Petits chevaux en 3D : le plateau, les pions et le dé, rendus une fois (three.js) en images pour l'application.",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

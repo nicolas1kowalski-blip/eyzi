@@ -788,7 +788,7 @@ namespace MesPremiersJeux.Games
             { "TicTacToeGame", ("decor-salle-jeux", 0) },
             { "ConnectFourGame", ("decor-salle-jeux", 0) },
             { "GooseGame", ("decor-salle-jeux", 0) },
-            { "HorseGame", ("decor-salle-jeux", 0) },
+            { "HorseGame", ("decor-salle-chevaux", 0) },
             { "MagicWindowGame", ("decor-chambre", 0) },
             { "StringsGame", ("decor-table-couture", 0) },
             { "CountGame", ("decor-pre-compter", 0) },
