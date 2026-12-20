@@ -757,17 +757,17 @@ namespace MesPremiersJeux.Games
                     Width = u * 1.2,
                     Height = u * 0.62,
                     Stroke = or,
-                    StrokeThickness = 6,
+                    StrokeThickness = 7,
                     VerticalAlignment = VerticalAlignment.Bottom,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Margin = new Thickness(0, 0, 0, bh * 0.06),
                 });
                 dedans.Children.Add(new Path
                 {
-                    Data = Geometry.Parse("M0,0 L28,0 L14,20 Z"),
+                    Data = Geometry.Parse("M0,0 L40,0 L20,28 Z"),
                     Fill = or,
                     Stroke = new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x00)),
-                    StrokeThickness = 2.5,
+                    StrokeThickness = 3,
                     StrokeLineJoin = PenLineJoin.Round,
                     VerticalAlignment = VerticalAlignment.Top,
                     HorizontalAlignment = HorizontalAlignment.Center,
