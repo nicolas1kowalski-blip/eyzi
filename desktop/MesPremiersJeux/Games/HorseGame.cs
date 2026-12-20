@@ -44,21 +44,6 @@ namespace MesPremiersJeux.Games
             return t;
         }
 
-        // Fait doucement « vivre » un décor : va-et-vient perpétuel et régulier.
-        private static void Drift(UIElement el, double dx, double dy, int ms)
-        {
-            var tt = new TranslateTransform();
-            el.RenderTransform = tt;
-            if (dx != 0)
-                tt.BeginAnimation(TranslateTransform.XProperty,
-                    new DoubleAnimation(0, dx, TimeSpan.FromMilliseconds(ms))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
-            if (dy != 0)
-                tt.BeginAnimation(TranslateTransform.YProperty,
-                    new DoubleAnimation(0, dy, TimeSpan.FromMilliseconds((int)(ms * 1.35)))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
-        }
-
         private static readonly int[] StartIdx = { 7, 21, 35, 49 }; // milieux des côtés
         private static readonly Color[] PColor =
         {
@@ -130,38 +115,13 @@ namespace MesPremiersJeux.Games
         {
             Question.Text = "🐴 Les petits chevaux — combien de joueurs ?";
             _canvas = new Canvas { Width = W, Height = H };
-            string[] icons = { "👥", "👨‍👩‍👧", "👨‍👩‍👧‍👦" };
+            var teintes = new[] { Color.FromRgb(0xFF, 0x9E, 0xB5), Color.FromRgb(0xFF, 0xD9, 0x6B), Color.FromRgb(0x8F, 0xE0, 0x8A) };
             for (int n = 2; n <= 4; n++)
             {
-                var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                sp.Children.Add(new TextBlock { Text = icons[n - 2], FontSize = 88, HorizontalAlignment = HorizontalAlignment.Center });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = n + " joueurs",
-                    FontSize = 32,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = string.Join(" ", Enumerable.Range(0, n).Select(i => "●")),
-                    FontSize = 24,
-                    Foreground = new SolidColorBrush(PColor[n - 2]),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
-                var btn = new Button
-                {
-                    Style = (Style)Application.Current.Resources["AnswerButton"],
-                    Width = 330,
-                    Height = 280,
-                    Content = sp,
-                };
                 int count = n;
-                btn.Click += (s, e) => { _nPlayers = count; ShowHorsesSetup(); };
-                Canvas.SetLeft(btn, 130 + (n - 2) * 400);
-                Canvas.SetTop(btn, 200);
-                _canvas.Children.Add(btn);
+                var chevaux = string.Join(" ", Enumerable.Repeat("🐴", n));
+                SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(chevaux, n + " joueurs", string.Join(" ", Enumerable.Range(0, n).Select(i => "●")), 360, 300, teintes[n - 2],
+                    () => { _nPlayers = count; ShowHorsesSetup(); }), 110 + (n - 2) * 420, 190);
             }
             SetBody(_canvas);
             Schedule(400, () => Speak("Les petits chevaux ! Combien de joueurs ? Deux, trois ou quatre ?"));
@@ -171,39 +131,13 @@ namespace MesPremiersJeux.Games
         {
             Question.Text = "🐴 Combien de chevaux par joueur ?";
             _canvas = new Canvas { Width = W, Height = H };
-            var opts = new[] { (2, "⚡ Partie rapide", "2 chevaux chacun"), (4, "🏆 Vraie partie", "4 chevaux chacun") };
+            var opts = new[] { (2, "Partie rapide", "2 chevaux chacun", "⚡ 🐴 🐴"), (4, "Vraie partie", "4 chevaux chacun", "🏆 🐴 🐴 🐴 🐴") };
             for (int i = 0; i < 2; i++)
             {
-                var (count, title, sub) = opts[i];
-                var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                sp.Children.Add(new TextBlock { Text = string.Concat(Enumerable.Repeat("🐴", count)), FontSize = 54, HorizontalAlignment = HorizontalAlignment.Center });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = title,
-                    FontSize = 32,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = sub,
-                    FontSize = 22,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
-                var btn = new Button
-                {
-                    Style = (Style)Application.Current.Resources["AnswerButton"],
-                    Width = 400,
-                    Height = 280,
-                    Content = sp,
-                };
+                var (count, title, sub, dessins) = opts[i];
                 int hc = count;
-                btn.Click += (s, e) => { _nHorses = hc; ShowWhoPlays(); };
-                Canvas.SetLeft(btn, 240 + i * 560);
-                Canvas.SetTop(btn, 200);
-                _canvas.Children.Add(btn);
+                SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(dessins, title, sub, 440, 320, i == 0 ? Color.FromRgb(0xFF, 0xD9, 0x6B) : Color.FromRgb(0x7F, 0xC8, 0xF8),
+                    () => { _nHorses = hc; ShowWhoPlays(); }), 220 + i * 560, 180);
             }
             SetBody(_canvas);
             Schedule(300, () => Speak("Partie rapide à deux chevaux, ou vraie partie à quatre chevaux ?"));
@@ -365,30 +299,16 @@ namespace MesPremiersJeux.Games
             Question.Text = "🐴 Les petits chevaux — un 6 pour sortir !";
             _canvas = new Canvas { Width = W, Height = H };
 
-            // Fond « prairie » : ciel → herbe, soleil et fleurs.
+            // Le plateau, posé sur la grande table : une prairie encadrée de bois,
+            // avec des fleurs immobiles (rien ne bouge sans être regardé).
             var bg = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xC3, 0xE8, 0xFF), 0.0));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xDE, 0xF3, 0xD2), 0.45));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xD6, 0xF0, 0xC4), 0.0));
             bg.GradientStops.Add(new GradientStop(Color.FromRgb(0xBE, 0xE8, 0x96), 1.0));
-            _canvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = bg });
-            var sun = Deco("☀️", 640, 0, 48);
-            _canvas.Children.Add(sun);
-            Drift(sun, 0, 7, 3600);
-            _canvas.Children.Add(Deco("🌼", 330, 8, 30));
-            _canvas.Children.Add(Deco("🌷", 420, 4, 30));
-            _canvas.Children.Add(Deco("🌸", 520, 10, 30));
-            var f1 = Deco("🌻", 360, 248, 30);
-            _canvas.Children.Add(f1);
-            Drift(f1, 6, 0, 2400);
-            var b1 = Deco("🦋", 556, 252, 28);
-            _canvas.Children.Add(b1);
-            Drift(b1, 34, 20, 2000);
-            var f2 = Deco("🌷", 360, 500, 30);
-            _canvas.Children.Add(f2);
-            Drift(f2, -6, 0, 2800);
-            var b2 = Deco("🐞", 560, 505, 24);
-            _canvas.Children.Add(b2);
-            Drift(b2, 22, -10, 3100);
+            SalleDeJeux.Plateau(_canvas, Cx - R - 52, Cy - R - 52, 2 * R + 104, 2 * R + 104, bg, 14, 34);
+            _canvas.Children.Add(Deco("🌻", 360, 248, 30));
+            _canvas.Children.Add(Deco("🦋", 556, 252, 28));
+            _canvas.Children.Add(Deco("🌷", 360, 500, 30));
+            _canvas.Children.Add(Deco("🐞", 560, 505, 24));
 
             // La ROUTE : un anneau de terre battue qui relie les 56 cases.
             var ring = new PointCollection();

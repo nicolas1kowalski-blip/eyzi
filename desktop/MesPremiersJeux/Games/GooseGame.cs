@@ -126,34 +126,8 @@ namespace MesPremiersJeux.Games
 
         private void AddSetupChoice(string icon, string title, string sub, double x, bool bot)
         {
-            var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-            sp.Children.Add(new TextBlock { Text = icon, FontSize = 92, HorizontalAlignment = HorizontalAlignment.Center });
-            sp.Children.Add(new TextBlock
-            {
-                Text = title,
-                FontSize = 33,
-                FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-            });
-            sp.Children.Add(new TextBlock
-            {
-                Text = sub,
-                FontSize = 20,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-            });
-            var btn = new Button
-            {
-                Style = (Style)Application.Current.Resources["AnswerButton"],
-                Width = 380,
-                Height = 290,
-                Content = sp,
-            };
-            btn.Click += (s, e) => { _vsBot = bot; StartMatch(); };
-            Canvas.SetLeft(btn, x);
-            Canvas.SetTop(btn, 200);
-            _canvas.Children.Add(btn);
+            var teinte = bot ? Color.FromRgb(0x7F, 0xC8, 0xF8) : Color.FromRgb(0xFF, 0x9E, 0xB5);
+            SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(icon, title, sub, 380, 320, teinte, () => { _vsBot = bot; StartMatch(); }), x, 180);
         }
 
         private void StartMatch()
@@ -233,51 +207,23 @@ namespace MesPremiersJeux.Games
 
         private void DrawBackground()
         {
+            // Le plateau, posé sur la grande table : un jardin encadré de bois.
             var lg = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
             lg.GradientStops.Add(new GradientStop(Color.FromRgb(0xBF, 0xE6, 0xFF), 0.0));
             lg.GradientStops.Add(new GradientStop(Color.FromRgb(0xDD, 0xF3, 0xD6), 0.55));
             lg.GradientStops.Add(new GradientStop(Color.FromRgb(0xC0, 0xEA, 0x9B), 1.0));
-            _canvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = lg });
+            SalleDeJeux.Plateau(_canvas, Bx - 22, By - 24, Cols * Cs + 44, H - By + 18, lg, 12, 30);
 
+            // Des fleurs au pied du plateau (immobiles : rien ne bouge sans être regardé).
             var rng = new Random(7);
             string[] flowers = { "🌷", "🌼", "🌸", "🌻", "🍄", "🌿" };
-            double baseY = By + Rows * Cs + 18;
-            for (double x = Bx + 8; x < Bx + Cols * Cs - 40; x += 90)
-                _canvas.Children.Add(Emoji(flowers[rng.Next(flowers.Length)], x, baseY + rng.Next(14), 36));
-            _canvas.Children.Add(Emoji("🌳", Bx - 10, baseY - 26, 66));
-            _canvas.Children.Add(Emoji("🌳", Bx + Cols * Cs - 58, baseY - 26, 66));
-            // Décors VIVANTS : nuages qui dérivent, soleil qui respire, papillon
-            // qui volette, coccinelle qui se promène.
-            var c1 = Emoji("☁️", Bx + 150, -4, 48);
-            _canvas.Children.Add(c1);
-            Drift(c1, 46, 0, 7800);
-            var c2 = Emoji("☁️", Bx + 470, -10, 54);
-            _canvas.Children.Add(c2);
-            Drift(c2, -38, 0, 9200);
-            var sun = Emoji("☀️", Bx + 660, -6, 52);
-            _canvas.Children.Add(sun);
-            Drift(sun, 0, 7, 3600);
-            var pap = Emoji("🦋", Bx + 250, baseY + 4, 30);
-            _canvas.Children.Add(pap);
-            Drift(pap, 40, 16, 2100);
-            var cocc = Emoji("🐞", Bx + 560, baseY + 12, 24);
-            _canvas.Children.Add(cocc);
-            Drift(cocc, 26, -8, 3000);
-        }
-
-        // Fait doucement « vivre » un décor : va-et-vient perpétuel et régulier.
-        private static void Drift(UIElement el, double dx, double dy, int ms)
-        {
-            var tt = new TranslateTransform();
-            el.RenderTransform = tt;
-            if (dx != 0)
-                tt.BeginAnimation(TranslateTransform.XProperty,
-                    new DoubleAnimation(0, dx, TimeSpan.FromMilliseconds(ms))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
-            if (dy != 0)
-                tt.BeginAnimation(TranslateTransform.YProperty,
-                    new DoubleAnimation(0, dy, TimeSpan.FromMilliseconds((int)(ms * 1.35)))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            double baseY = By + Rows * Cs + 10;
+            for (double x = Bx + 70; x < Bx + Cols * Cs - 90; x += 90)
+                _canvas.Children.Add(Emoji(flowers[rng.Next(flowers.Length)], x, baseY + rng.Next(8), 30));
+            _canvas.Children.Add(Emoji("🌳", Bx - 4, baseY - 30, 56));
+            _canvas.Children.Add(Emoji("🌳", Bx + Cols * Cs - 56, baseY - 30, 56));
+            _canvas.Children.Add(Emoji("🦋", Bx + 250, baseY - 2, 28));
+            _canvas.Children.Add(Emoji("🐞", Bx + 560, baseY + 6, 22));
         }
 
         private static TextBlock Emoji(string s, double x, double y, double size)

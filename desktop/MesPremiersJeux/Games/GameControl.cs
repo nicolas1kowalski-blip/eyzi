@@ -774,6 +774,10 @@ namespace MesPremiersJeux.Games
             new System.Collections.Generic.Dictionary<string, (string, byte)>
         {
             { "SyllableGame", ("decor-mare", 0) },
+            { "TicTacToeGame", ("decor-salle-jeux", 0) },
+            { "ConnectFourGame", ("decor-salle-jeux", 0) },
+            { "GooseGame", ("decor-salle-jeux", 0) },
+            { "HorseGame", ("decor-salle-jeux", 0) },
             { "MagicWindowGame", ("decor-chambre", 0) },
             { "StringsGame", ("decor-foret", 0x70) },
             { "CountGame", ("decor-ferme", 0x30) },

@@ -80,34 +80,8 @@ namespace MesPremiersJeux.Games
 
         private void AddBigChoice(string icon, string title, string sub, double x, Action pick)
         {
-            var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-            sp.Children.Add(new TextBlock { Text = icon, FontSize = 96, HorizontalAlignment = HorizontalAlignment.Center });
-            sp.Children.Add(new TextBlock
-            {
-                Text = title,
-                FontSize = 34,
-                FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-            });
-            sp.Children.Add(new TextBlock
-            {
-                Text = sub,
-                FontSize = 20,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-            });
-            var btn = new Button
-            {
-                Style = (Style)Application.Current.Resources["AnswerButton"],
-                Width = 380,
-                Height = 300,
-                Content = sp,
-            };
-            btn.Click += (s, e) => pick();
-            Canvas.SetLeft(btn, x);
-            Canvas.SetTop(btn, 180);
-            _canvas.Children.Add(btn);
+            var teinte = icon == "🤖" ? Color.FromRgb(0x7F, 0xC8, 0xF8) : Color.FromRgb(0xFF, 0x9E, 0xB5);
+            SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(icon, title, sub, 380, 320, teinte, pick), x, 170);
         }
 
         // --- Écran 2 : niveau de l'ordinateur. ---
@@ -118,30 +92,12 @@ namespace MesPremiersJeux.Games
 
             double size = 280, gap = 50;
             double x0 = (W - 4 * size - 3 * gap) / 2;
+            var teintes = new[] { Color.FromRgb(0xFF, 0xD9, 0x6B), Color.FromRgb(0x8F, 0xE0, 0x8A), Color.FromRgb(0x7F, 0xC8, 0xF8), Color.FromRgb(0xFF, 0xA0, 0x6B) };
             for (int l = 0; l < 4; l++)
             {
-                var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                sp.Children.Add(new TextBlock { Text = LevelIcons[l], FontSize = 84, HorizontalAlignment = HorizontalAlignment.Center });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = LevelNames[l],
-                    FontSize = 27,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
-                var btn = new Button
-                {
-                    Style = (Style)Application.Current.Resources["AnswerButton"],
-                    Width = size,
-                    Height = 250,
-                    Content = sp,
-                };
                 int lvl = l;
-                btn.Click += (s, e) => { _level = lvl; _mode = Mode.Cpu; StartMatch(); };
-                Canvas.SetLeft(btn, x0 + l * (size + gap));
-                Canvas.SetTop(btn, 210);
-                _canvas.Children.Add(btn);
+                SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(LevelIcons[l], LevelNames[l], null, size, 260, teintes[l],
+                    () => { _level = lvl; _mode = Mode.Cpu; StartMatch(); }), x0 + l * (size + gap), 200);
             }
             SetBody(_canvas);
             Schedule(300, () => Speak("Choisis le niveau : très facile, facile, moyen, ou difficile !"));
@@ -161,6 +117,8 @@ namespace MesPremiersJeux.Games
             // La grille 3×3, au centre-gauche.
             double cell = 190, gap = 14;
             double gx = 250, gy = (H - 3 * cell - 2 * gap) / 2;
+            SalleDeJeux.Plateau(_canvas, gx - 34, gy - 34, 3 * cell + 2 * gap + 68, 3 * cell + 2 * gap + 68,
+                new LinearGradientBrush(Color.FromRgb(0xC9, 0x86, 0x4E), Color.FromRgb(0xA8, 0x69, 0x3A), 90), 12, 36);
             _cells = new Button[9];
             for (int i = 0; i < 9; i++)
             {
@@ -170,6 +128,7 @@ namespace MesPremiersJeux.Games
                     Width = cell,
                     Height = cell,
                     FontSize = 110,
+                    Background = SalleDeJeux.BoisClair(),
                     Content = "",
                 };
                 int idx = i;
@@ -205,9 +164,11 @@ namespace MesPremiersJeux.Games
             {
                 Text = "❌ toi   ·   ⭕ " + (_mode == Mode.Cpu ? "l'ordinateur (" + LevelNames[_level] + ")" : "l'autre joueur"),
                 FontSize = 23,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
+                Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
                 Width = 430,
                 TextAlignment = TextAlignment.Center,
+                Background = new SolidColorBrush(Color.FromArgb(0xEE, 0xFF, 0xFB, 0xF4)),
+                Padding = new Thickness(8, 8, 8, 8),
             };
             Canvas.SetLeft(legend, 940);
             Canvas.SetTop(legend, 260);
@@ -253,14 +214,7 @@ namespace MesPremiersJeux.Games
         private void Place(int i, int who)
         {
             _board[i] = who;
-            _cells[i].Content = new TextBlock
-            {
-                Text = who == 1 ? "❌" : "⭕",
-                FontSize = 108,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = new SolidColorBrush(who == 1 ? ChildColor : OtherColor),
-            };
+            _cells[i].Content = who == 1 ? SalleDeJeux.Croix(130, ChildColor) : SalleDeJeux.Rond(130, OtherColor);
             Pop(_cells[i]);
 
             var line = WinLine(_board, who);

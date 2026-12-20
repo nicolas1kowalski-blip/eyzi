@@ -93,12 +93,17 @@ namespace MesPremiersJeux.Games
             for (int r = 0; r < Rows; r++)
                 for (int c = 0; c < Cols; c++)
                 {
-                    _cases[r, c] = new RectangleGeometry(new Rect(GX + c * cw - 0.5, GY + r * ch - 0.5, cw + 1, ch + 1));
+                    // Les carreaux du bord débordent sous le cadre : le flou de la buée
+                    // ne laisse pas de liseré clair contre le bois.
+                    double x0 = c == 0 ? GX - 24 : GX + c * cw - 0.5, y0 = r == 0 ? GY - 24 : GY + r * ch - 0.5;
+                    double x1 = c == Cols - 1 ? GX + GW + 24 : GX + (c + 1) * cw + 0.5, y1 = r == Rows - 1 ? GY + GH + 24 : GY + (r + 1) * ch + 0.5;
+                    _cases[r, c] = new RectangleGeometry(new Rect(x0, y0, x1 - x0, y1 - y0));
                     _buee.Children.Add(_cases[r, c]);
                 }
             var bueeBrosse = new LinearGradientBrush(Color.FromArgb(0xF4, 0xF6, 0xFA, 0xFD), Color.FromArgb(0xF7, 0xE2, 0xEC, 0xF5), new Point(0, GY), new Point(0, GY + GH))
             { MappingMode = BrushMappingMode.Absolute };
-            _canvas.Children.Add(new Path { Data = _buee, Fill = bueeBrosse, IsHitTestVisible = false });
+            // Bords flous : la buée s'efface comme sous un chiffon, pas en carrés.
+            _canvas.Children.Add(new Path { Data = _buee, Fill = bueeBrosse, IsHitTestVisible = false, Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 22 } });
             for (int r = 0; r < Rows; r++)
                 for (int c = 0; c < Cols; c++)
                 {
@@ -137,10 +142,10 @@ namespace MesPremiersJeux.Games
             var poignee = Forme("M0,0 h14 v58 h-14 Z", Grad("#FFE27A", "#E0A21C", false), 4);
             poignee.SetValue(Panel.ZIndexProperty, 47);
             Place(_canvas, poignee, GX + GW + 7, GY + GH / 2 - 29);
-            var rebord = new Rectangle { Width = GW + 120, Height = 36, RadiusX = 8, RadiusY = 8, Fill = Grad("#F2C48E", "#C98B55", true), Stroke = Couleur(Contour), StrokeThickness = 5, IsHitTestVisible = false };
+            var rebord = new Rectangle { Width = GW + 120, Height = 46, RadiusX = 8, RadiusY = 8, Fill = Grad("#F2C48E", "#C98B55", true), Stroke = Couleur(Contour), StrokeThickness = 5, IsHitTestVisible = false };
             rebord.SetValue(Panel.ZIndexProperty, 47);
-            Place(_canvas, rebord, GX - 60, GY + GH + 14);
-            Pot(GX + GW - 80, GY + GH + 16);
+            Place(_canvas, rebord, GX - 60, GY + GH + 12);
+            Pot(GX + GW - 70, GY + GH + 40);
 
             // Les rideaux, retenus de chaque côté, et leur tringle.
             Rideau(false);
@@ -201,7 +206,7 @@ namespace MesPremiersJeux.Games
             double cw = GW / Cols, ch = GH / Rows, x = GX + c * cw, y = GY + r * ch;
             var givre = _givre[r, c];
             _canvas.Children.Remove(givre);
-            var bouffee = new Grid { Width = cw + 1, Height = ch + 1, IsHitTestVisible = false, RenderTransformOrigin = new Point(0.5, 0.5) };
+            var bouffee = new Grid { Width = cw + 1, Height = ch + 1, IsHitTestVisible = false, RenderTransformOrigin = new Point(0.5, 0.5), Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 14 } };
             bouffee.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(0xF4, 0xEE, 0xF4, 0xF9)), CornerRadius = new CornerRadius(30) });
             bouffee.Children.Add(givre);
             Place(_canvas, bouffee, x - 0.5, y - 0.5);

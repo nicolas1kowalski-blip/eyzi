@@ -141,4 +141,38 @@ DECORS.chambre = {
   ],
 };
 
+// ═════════════ Les jeux de société : la grande table en bois, vue d'en haut ═════════════
+const de = (x, y, l, r, points, c) => {
+  const out = [{ formes: [P(rr(-l / 2, -l / 2, l, l, l * .2), GL(-l / 2, -l / 2, l / 2, l / 2, [0, '#FFFFFF'], [1, c]), 5)], x, y, r }];
+  const o = l * .26, pos = { 1: [[0, 0]], 2: [[-o, -o], [o, o]], 3: [[-o, -o], [0, 0], [o, o]], 4: [[-o, -o], [o, -o], [-o, o], [o, o]], 5: [[-o, -o], [o, -o], [0, 0], [-o, o], [o, o]], 6: [[-o, -o], [o, -o], [-o, 0], [o, 0], [-o, o], [o, o]] }[points];
+  out.push({ formes: pos.map(([a, b]) => A(ci(a, b, l * .085), N)), x, y, r });
+  return out;
+};
+const pionTable = (x, y, c) => [A(el(x + 6, y + 8, 30, 26), '#000000', .12), P(ci(x, y, 28), GR(x - 9, y - 10, 34, [0, '#FFFFFF'], [.35, c], [1, c]), 5), A(ci(x, y, 16), '#FFFFFF', .25)];
+DECORS['salle-jeux'] = {
+  ciel: ['#E9B27A', '#D79A5E'],
+  elements: [
+    // les planches de la table, avec leurs veines et quelques nœuds
+    [...Array(7)].map((_, i) => {
+      const y = i * 140 - 30, c = ['#E7AE74', '#DDA167', '#E3A96F', '#D99B60'][i % 4];
+      const v = [...Array(3)].map((_, k) => { const yy = y + 30 + k * 36 + alea(i * 7 + k) * 10;
+        return T(`M-20,${r1(yy)} C300,${r1(yy - 14)} 600,${r1(yy + 16)} 900,${r1(yy)} S1400,${r1(yy - 12)} 1620,${r1(yy + 6)}`, '#B7773F', 3, .28); });
+      const noeud = i % 2 ? [A(el(260 + i * 190 % 1100, y + 70, 26, 12), '#B7773F', .35), T(`M${230 + i * 190 % 1100},${y + 70} q30,-22 60,0 q-30,22 -60,0`, '#A8662F', 3, .3)] : [];
+      return [A(`M-20,${y} H1620 V${y + 140} H-20 Z`, c), ...v, ...noeud, T(`M-20,${y + 140} H1620`, '#9C5F2C', 4, .55)];
+    }),
+    // sur le bord gauche : un bol de chocolat chaud
+    [T('M192,446 q46,6 44,34 q-2,30 -42,26', N, 26), T('M192,446 q46,6 44,34 q-2,30 -42,26', '#FFD7E4', 15)],
+    [A(el(118, 486, 92, 88), '#000000', .12), P(ci(108, 474, 88), GR(90, 450, 100, [0, '#FFFFFF'], [1, '#FFD7E4']), 6), P(ci(108, 474, 64), GR(100, 466, 70, [0, '#B4703F'], [1, '#7A4320']), 5),
+      A(el(92, 458, 20, 10), '#FFFFFF', .35)],
+    // sur le bord droit : deux dés
+    ...de(1506, 330, 92, 14, 5, '#FFF1E0'),
+    ...de(1436, 432, 80, -22, 3, '#FFF1E0'),
+    // en bas à gauche : des pions
+    [...pionTable(84, 780, '#FF5C7A'), ...pionTable(164, 820, '#4DB8FF'), ...pionTable(110, 860, '#FFC93D'), ...pionTable(220, 760, '#5ED67A')],
+    // en bas à droite : un petit paquet de cartes en éventail
+    ...[[-26, '#FFFFFF'], [-8, '#FFFFFF'], [10, '#FFFFFF']].map(([r, c], i) => ({ formes: [A(rr(-48, -70, 96, 140, 12), '#000000', .1), P(rr(-52, -76, 96, 140, 12), c, 5), P(rr(-40, -64, 72, 116, 8), null, 0),
+      ...(i === 2 ? [P('M-4,-24 C-30,-52 -54,-14 -4,16 C46,-14 22,-52 -4,-24 Z', '#FF5C7A', 4)] : [A(rr(-40, -64, 72, 116, 8), i ? '#7FC8F8' : '#FFB3C6', .9)])], x: 1360 + i * 34, y: 760, r })),
+  ],
+};
+
 module.exports = { DECORS };

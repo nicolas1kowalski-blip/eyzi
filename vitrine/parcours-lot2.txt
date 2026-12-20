@@ -1,0 +1,53 @@
+# Lot 2 : la fenêtre magique revue, et les 4 jeux de société sur la grande table.
+attends 10
+essai games "Fenêtre magique"
+attends 3
+joue 4 1.2
+photo 01-fenetre-a
+aller accueil
+attends 1
+essai games "Morpion"
+attends 3
+photo 02-morpion-a
+regarde-jeu 2 2.5
+attends 1.5
+photo 02-morpion-b
+joue 1 2.5
+attends 1.5
+joue 2 2.5
+attends 2.5
+photo 02-morpion-c
+aller accueil
+attends 1
+essai games "Puissance 4"
+attends 3
+regarde-jeu 2 2.5
+attends 1.5
+joue 1 2.5
+attends 1.5
+joue 3 2.5
+attends 3
+photo 03-puissance-a
+aller accueil
+attends 1
+essai games "Le jeu de l'oie"
+attends 3
+photo 04-oie-a
+regarde-jeu 2 2.5
+attends 3
+photo 04-oie-b
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 3
+photo 05-chevaux-a
+joue 1 2.5
+attends 1.5
+photo 05-chevaux-b
+joue 1 2.5
+attends 1.5
+joue 1 2.5
+attends 2
+photo 05-chevaux-c
+aller accueil
+fin
