@@ -166,6 +166,15 @@ namespace MesPremiersJeux.Views
         /// <summary>Ouvre directement la lettre au Père Noël (depuis la page d'accueil).</summary>
         public void OuvreLettre() { ShowRoot(); Play(c => new LetterGame(c)); _depuisAccueil = true; }
 
+        /// <summary>Pour la vitrine : ouvre un jeu par son nom de tuile, comme depuis son thème. Faux si inconnu.</summary>
+        public bool OuvreParNom(string nom)
+        {
+            foreach (var t in _themes)
+                foreach (var g in t.Games)
+                    if (g.Label == nom) { ShowRoot(); Play(g.Make); _depuisAccueil = true; return true; }
+            return false;
+        }
+
         /// <summary>Ouvre directement le jeu du jour (sa clé : le nom de sa classe, voir Games.DuJour). Faux si la clé est inconnue.</summary>
         public bool OuvreJeu(string cle)
         {

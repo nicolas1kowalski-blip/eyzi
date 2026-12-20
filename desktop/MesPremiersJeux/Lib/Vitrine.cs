@@ -217,6 +217,7 @@ namespace MesPremiersJeux.Lib
                         case "joue": await JouerAuHasard(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5)); break;
                         case "joue-bien": await JouerBien(Nombre(mots, 1, 10), Nombre(mots, 2, 1.5), Nombre(mots, 3, 0.2)); break;
                         case "aller": FermerSurcouches(); Appeler("Select", mots[1]); await Task.Delay(800); break;
+                        case "essai": FermerSurcouches(); Appeler("OuvrirActivite", mots[1] + "|" + mots[2]); await Task.Delay(800); break;
                         case "monde": FermerSurcouches(); Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
                         case "ferme": FermerSurcouches(); await Task.Delay(500); break;
                         case "parler": if (!CommBoard.IsOpen) Appeler("OpenComm", null); await Task.Delay(800); break;

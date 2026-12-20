@@ -211,6 +211,15 @@ namespace MesPremiersJeux.Views
         // L'activité a été ouverte depuis les thèmes (pas depuis un thème) : le retour y revient.
         private bool _fromRoot;
 
+        /// <summary>Pour la vitrine : ouvre une activité par son nom de tuile. Faux si inconnue.</summary>
+        public bool OuvreParNom(string nom)
+        {
+            foreach (var t in _themes)
+                foreach (var a in t.Activities)
+                    if (a.Label == nom) { Play(a.Make); _fromRoot = true; return true; }
+            return false;
+        }
+
         /// <summary>Revient à la porte du monde : les thèmes.</summary>
         public void ShowRoot()
         {

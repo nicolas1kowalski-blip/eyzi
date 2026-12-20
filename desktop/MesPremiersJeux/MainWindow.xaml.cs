@@ -2898,6 +2898,17 @@ namespace MesPremiersJeux
             }
         }
 
+        /// <summary>Pour la vitrine : « games|Couleurs » ou « edu|Les suites » ouvre cette activité tout droit.</summary>
+        private void OuvrirActivite(string arg)
+        {
+            int i = arg.IndexOf('|');
+            string vue = arg.Substring(0, i), nom = arg.Substring(i + 1);
+            Select(vue);
+            bool ok = vue == "games" ? (_views["games"] as GamesView)?.OuvreParNom(nom) == true
+                    : vue == "edu" && (_views["edu"] as EducationView)?.OuvreParNom(nom) == true;
+            if (!ok) throw new ArgumentException("activité introuvable : " + arg);
+        }
+
         private void Select(string id)
         {
             Chrome.Immersive = false; // changer d'écran réaffiche toujours la barre
