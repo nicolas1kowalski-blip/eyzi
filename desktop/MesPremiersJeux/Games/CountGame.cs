@@ -56,7 +56,8 @@ namespace MesPremiersJeux.Games
             Question.Text = "Combien ?";
             SetConsigne(null, () => "Regarde chaque dessin pour les compter. " + ask);
 
-            var item = CartoonArt.Items.First(i => i.Name == GameKit.Rand(ACompter));
+            string nom = GameKit.Rand(ACompter);   // tiré UNE fois (dans le filtre, il était retiré à chaque dessin : parfois aucun ne correspondait)
+            var item = CartoonArt.Items.First(i => i.Name == nom);
 
             // Le pré : une rangée (jusqu'à 5), ou deux rangées de 5 au plus.
             int parRang = n <= 5 ? n : (n + 1) / 2;

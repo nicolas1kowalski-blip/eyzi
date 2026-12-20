@@ -73,6 +73,8 @@ namespace MesPremiersJeux.Lib
         private static Process _ffmpeg;
         private static readonly Random _rng = new Random(20270604);
         private static bool _lance;
+        /// <summary>Vrai pendant un parcours de vitrine (photos, film).</summary>
+        public static bool EnCours => _lance;
 
         // ── Le « regard » : un fil à part déplace le curseur 125 fois par seconde ──
         private static readonly object _verrou = new object();

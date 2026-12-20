@@ -132,17 +132,16 @@ namespace MesPremiersJeux.Games
             return img;
         }
 
-        /// <summary>Un cheval 3D pour les cartes et les étiquettes (l'image a des
-        /// marges transparentes pour l'ombre : on les rattrape).</summary>
+        /// <summary>Un cheval 3D pour les cartes et les étiquettes (portrait serré, sans l'ombre).</summary>
         private static FrameworkElement DessinPion(int p, double taille, int sens = 0)
         {
             var img = new Image
             {
-                Source = Art.Find("chevaux-pion-" + p + (sens == 0 ? "-d" : "-g")),
-                Height = taille * 1.3,
+                Source = Art.Find("chevaux-portrait-" + p + (sens == 0 ? "-d" : "-g")),
+                Height = taille,
                 Stretch = Stretch.Uniform,
                 IsHitTestVisible = false,
-                Margin = new Thickness(-taille * 0.22, -taille * 0.2, -taille * 0.22, -taille * 0.1),
+                Margin = new Thickness(2, 0, 2, 0),
             };
             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
             return img;
@@ -687,12 +686,19 @@ namespace MesPremiersJeux.Games
             Locked = true;
             _dieBtn.IsEnabled = false;
             _roll = 1 + GameKit.RandInt(6);
+#if VITRINE
+            if (Vitrine.EnCours && _current == 0 && _tourVitrine++ % 2 == 0) _roll = 6; // photos et film : l'enfant fait un 6 un tour sur deux
+#endif
             LancerDe(_roll, () =>
             {
                 Speak(_roll == 6 ? "Six !" : _roll.ToString() + " !");
                 Schedule(350, AfterRoll);
             });
         }
+
+#if VITRINE
+        private int _tourVitrine;
+#endif
 
         private void AfterRoll()
         {

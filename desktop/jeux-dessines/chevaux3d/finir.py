@@ -72,6 +72,15 @@ def sprite(nom, sortie, ech, info):
     return (ax * ech, ay * ech, info['echelle'] * ech, w, h)
 
 
+# portraits serrés (sans l'ombre ni les marges) pour les cartes de choix et les étiquettes
+for p in infos['pions']:
+    c, s = p['couleur'], p['sens']
+    im = Image.open(os.path.join(BRUT, f'pion-{c}-{s}.png')).convert('RGBA')
+    x0_, y0_, x1_, y1_ = im.getchannel('A').point(lambda a: 255 if a > 150 else 0).getbbox()
+    im = im.crop((max(0, x0_ - 4), max(0, y0_ - 4), min(im.width, x1_ + 4), min(im.height, y1_ + 4)))
+    im.thumbnail((240, 240), Image.LANCZOS)
+    im.save(os.path.join(IMG, f'chevaux-portrait-{c}-{s}.png'), optimize=True)
+
 pions = {}
 for p in infos['pions']:
     c, s = p['couleur'], p['sens']

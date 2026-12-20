@@ -1,0 +1,74 @@
+# Lot 7 : dernières vérifications (ombres et puzzle sous le bandeau, compter), puis les petits chevaux 3D (en vitrine, l'enfant fait un 6 un tour sur deux).
+attends 10
+essai games "Les ombres"
+attends 4
+photo 01-ombres
+aller accueil
+attends 1
+essai games "Puzzle"
+attends 4
+photo 02-puzzle
+aller accueil
+attends 1
+essai games "Compter"
+attends 4
+photo 03-compter-a
+vise 0.3 0.42 1
+vise 0.5 0.42 1
+vise 0.7 0.42 1
+attends 1
+photo 03-compter-b
+joue 1 2
+attends 3
+photo 03-compter-c
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 5
+photo 20-chevaux-joueurs
+regarde "4 joueurs" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+photo 21-chevaux-nombre
+regarde "Vraie partie" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+photo 22-chevaux-qui
+regarde "C'est parti" 3.5
+attends 4
+vise 0.853 0.42 2.6
+attends 0.5
+photo 23-chevaux-de-roule
+attends 2.5
+photo 24-chevaux-sortie
+vise 0.5 0.93 0.7
+attends 12
+photo 25-chevaux-tour2
+vise 0.853 0.42 3
+attends 4
+photo 26-chevaux-avance
+vise 0.5 0.93 0.7
+attends 12
+vise 0.853 0.42 3
+attends 2.5
+photo 27-chevaux-choix
+joue 3 1.8
+attends 2
+photo 28-chevaux-apres-choix
+vise 0.5 0.93 0.7
+attends 12
+photo 29-chevaux-tour4
+vise 0.853 0.42 3
+attends 2.5
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 12
+vise 0.853 0.42 3
+attends 2.5
+joue 3 1.8
+vise 0.5 0.93 0.7
+attends 12
+photo 30-chevaux-tour6
+aller accueil
+attends 1
+fin
