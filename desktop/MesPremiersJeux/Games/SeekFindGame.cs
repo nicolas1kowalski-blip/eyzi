@@ -63,8 +63,8 @@ namespace MesPremiersJeux.Games
             // Deux rangées de trois dans l'herbe : le fond (un peu plus petits),
             // puis le devant ; un peu de hasard, jamais de chevauchement.
             var cells = new List<(double X, double Y, double Taille)>();
-            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 70 + GameKit.RandInt(50), 176));
-            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 360 + GameKit.RandInt(50), 212));
+            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 104 + GameKit.RandInt(40), 170));
+            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 384 + GameKit.RandInt(30), 205));
             cells = GameKit.Shuffle(cells);
 
             for (int i = 0; i < items.Count; i++)

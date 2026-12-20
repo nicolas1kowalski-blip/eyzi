@@ -19,11 +19,11 @@ namespace MesPremiersJeux.Games
         private static readonly double[] SlotX = { 110, 530, 950 }; // gauche des gobelets
         private const double CupW = 240, CupH = 260;
         private const double UpY = 40, DownY = 170;                 // gobelet levé / posé
-        private const double BallY = 300;
+        private const double BallY = 330;
 
         private static readonly Color[] CupColors =
         {
-            Color.FromRgb(0xFF, 0x5F, 0x6D), Color.FromRgb(0x3B, 0x9B, 0xFF), Color.FromRgb(0xFF, 0xC1, 0x07),
+            Color.FromRgb(0xE2, 0x3B, 0x52), Color.FromRgb(0x3E, 0x6F, 0xE0), Color.FromRgb(0x8A, 0x4F, 0xE0),
         };
 
         private enum Phase { Show, Shuffle, Guess, Done }
@@ -38,38 +38,61 @@ namespace MesPremiersJeux.Games
 
         public CupsGame(Action celebrate) : base(celebrate) { }
 
-        // Gobelet RETOURNÉ (ouverture vers le bas) qui recouvre la balle : étroit
-        // en haut, large en bas, avec un rebord d'ouverture en bas.
+        // Gobelet de magicien RETOURNÉ (ouverture vers le bas) qui recouvre la
+        // balle : étroit en haut, large en bas, deux bandes dorées et une étoile.
+        private static readonly Brush Ink = Gel(new SolidColorBrush(Color.FromRgb(0x2A, 0x1C, 0x4E)));
+        private static readonly Brush GoldB = Gel(new LinearGradientBrush(Color.FromRgb(0xFF, 0xD8, 0x6A), Color.FromRgb(0xE0, 0x9A, 0x1E), 90));
+
+        private static T Gel<T>(T b) where T : Freezable { b.Freeze(); return b; }
+
         private static UIElement CupVisual(Color c)
         {
             var g = new Grid { Width = CupW, Height = CupH };
-            if (Art.Find("gobelet") is ImageSource img) // le gobelet dessiné
-            {
-                g.Children.Add(new Image { Source = img, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom });
-                return g;
-            }
-            var ink = new SolidColorBrush(Color.FromRgb(0x2B, 0x2D, 0x42));
+            var corps = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            corps.GradientStops.Add(new GradientStop(Darken(c), 0));
+            corps.GradientStops.Add(new GradientStop(Lighten(c), 0.3));
+            corps.GradientStops.Add(new GradientStop(c, 0.62));
+            corps.GradientStops.Add(new GradientStop(Darken(c), 1));
+            corps.Freeze();
 
-            // Corps.
-            g.Children.Add(new Path
-            {
-                Fill = new LinearGradientBrush(Lighten(c), c, 90),
-                Stroke = ink,
-                StrokeThickness = 5,
-                StrokeLineJoin = PenLineJoin.Round,
-                Data = Geometry.Parse("M 58,12 L 182,12 L 220,244 L 20,244 Z"),
-            });
-            // Bande décorative (près du haut).
-            g.Children.Add(new Path
-            {
-                Fill = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
-                Data = Geometry.Parse("M 62,44 L 178,44 L 184,82 L 56,82 Z"),
-            });
-            // Dessus arrondi (fond fermé du gobelet).
-            g.Children.Add(Ell(120, 12, 62, 12, new SolidColorBrush(Lighten(c)), ink, 4));
-            // Ouverture en bas (rebord qui recouvre la balle).
-            g.Children.Add(Ell(120, 244, 102, 22, new SolidColorBrush(Darken(c)), ink, 5));
+            g.Children.Add(new Path { Fill = corps, Stroke = Ink, StrokeThickness = 5, StrokeLineJoin = PenLineJoin.Round, Data = Geometry.Parse("M 62,16 L 178,16 L 216,240 L 24,240 Z") });
+            // Bandes dorées (haut et bas) et une étoile au milieu.
+            g.Children.Add(new Path { Fill = GoldB, Stroke = Ink, StrokeThickness = 3, Data = Geometry.Parse("M 59,36 L 181,36 L 185,60 L 55,60 Z") });
+            g.Children.Add(new Path { Fill = GoldB, Stroke = Ink, StrokeThickness = 3, Data = Geometry.Parse("M 32,196 L 208,196 L 212,218 L 28,218 Z") });
+            g.Children.Add(new Path { Fill = Brushes.White, Stroke = Ink, StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round, Data = Geometry.Parse("M 120,98 L 128,118 L 150,119 L 133,132 L 139,153 L 120,141 L 101,153 L 107,132 L 90,119 L 112,118 Z") });
+            // Reflet.
+            g.Children.Add(new Path { Fill = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)), Data = Geometry.Parse("M 78,70 L 92,70 L 74,186 L 58,186 Z") });
+            // Dessus arrondi (fond fermé du gobelet) et rebord d'ouverture en bas.
+            g.Children.Add(Ell(120, 16, 58, 12, new SolidColorBrush(Lighten(c)), Ink, 4));
+            g.Children.Add(Ell(120, 240, 98, 18, new SolidColorBrush(Darken(c)), Ink, 5));
             return g;
+        }
+
+        /// <summary>La table du magicien : un plateau de velours et sa jupe à franges dorées.</summary>
+        private static Canvas Table()
+        {
+            var t = new Canvas { Width = W, Height = H, IsHitTestVisible = false };
+            var dessus = new LinearGradientBrush(Color.FromRgb(0xE8, 0x5A, 0x6A), Color.FromRgb(0xC8, 0x34, 0x4A), 90);
+            var jupe = new LinearGradientBrush(Color.FromRgb(0xB8, 0x2A, 0x40), Color.FromRgb(0x86, 0x16, 0x2C), 90);
+            t.Children.Add(new Path { Fill = new SolidColorBrush(Color.FromArgb(0x40, 0x10, 0x08, 0x20)), Data = Geometry.Parse("M 30,420 L 1270,420 L 1300,560 L 0,560 Z") });
+            t.Children.Add(new Path { Fill = dessus, Stroke = Ink, StrokeThickness = 5, StrokeLineJoin = PenLineJoin.Round, Data = Geometry.Parse("M 70,396 L 1230,396 L 1282,468 L 18,468 Z") });
+            t.Children.Add(new Path { Fill = jupe, Stroke = Ink, StrokeThickness = 5, Data = Geometry.Parse("M 18,468 L 1282,468 L 1282,540 L 18,540 Z") });
+            for (int i = 1; i < 12; i++)
+            {
+                double x = 18 + i * 1264.0 / 12;
+                t.Children.Add(new Path { Stroke = new SolidColorBrush(Color.FromArgb(0x40, 0x50, 0x08, 0x18)), StrokeThickness = 6, Data = Geometry.Parse(FormattableString.Invariant($"M {x},474 L {x},536")) });
+            }
+            t.Children.Add(new Path { Stroke = GoldB, StrokeThickness = 8, Data = Geometry.Parse("M 18,470 L 1282,470") });
+            // Franges : de petits festons dorés tout le long.
+            var sb = new System.Text.StringBuilder("M 18,538 ");
+            for (int i = 0; i < 32; i++)
+            {
+                double x0 = 18 + i * 1264.0 / 32, x1 = x0 + 1264.0 / 32;
+                sb.Append(FormattableString.Invariant($"Q {(x0 + x1) / 2},{562} {x1},538 "));
+            }
+            sb.Append("Z");
+            t.Children.Add(new Path { Fill = GoldB, Stroke = Ink, StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round, Data = Geometry.Parse(sb.ToString()) });
+            return t;
         }
 
         private static Path Ell(double cx, double cy, double rx, double ry, Brush fill, Brush stroke, double sw)
@@ -91,14 +114,23 @@ namespace MesPremiersJeux.Games
 
             _canvas = new Canvas { Width = W, Height = H };
 
-            // La balle (dessinée sous les gobelets).
+            // La table, puis la balle (dessinée sous les gobelets).
+            _canvas.Children.Add(Table());
+            var boule = new RadialGradientBrush(Color.FromRgb(0xFF, 0xF3, 0x9A), Color.FromRgb(0xF2, 0xA0, 0x10))
+            {
+                GradientOrigin = new Point(0.34, 0.3),
+                Center = new Point(0.42, 0.38),
+                RadiusX = 0.7,
+                RadiusY = 0.7,
+            };
+            boule.Freeze();
             _ball = new Ellipse
             {
                 Width = 90,
                 Height = 90,
-                Fill = new RadialGradientBrush(Color.FromRgb(0xFF, 0x8F, 0xD3), Color.FromRgb(0xE9, 0x1E, 0x63)),
-                Stroke = new SolidColorBrush(Color.FromRgb(0x2B, 0x2D, 0x42)),
-                StrokeThickness = 4,
+                Fill = boule,
+                Stroke = Ink,
+                StrokeThickness = 5,
             };
             _ballCup = GameKit.RandInt(3);
             Canvas.SetTop(_ball, BallY);

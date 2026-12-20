@@ -790,8 +790,8 @@ namespace MesPremiersJeux.Games
             { "GooseGame", ("decor-salle-jeux", 0) },
             { "HorseGame", ("decor-salle-jeux", 0) },
             { "MagicWindowGame", ("decor-chambre", 0) },
-            { "StringsGame", ("decor-foret", 0x70) },
-            { "CountGame", ("decor-ferme", 0x30) },
+            { "StringsGame", ("decor-table-couture", 0) },
+            { "CountGame", ("decor-pre-compter", 0) },
             { "NumbersGame", ("decor-ferme", 0x30) },
             { "FamiliesGame", ("decor-cabinet-observe", 0) },
             { "CompleteGame", ("decor-ferme", 0x30) },
@@ -799,7 +799,7 @@ namespace MesPremiersJeux.Games
             { "VocabGame", ("decor-montagnes", 0) },
             { "PuzzleGame", ("decor-salle-puzzle", 0) },
             { "ShadowGame", ("decor-theatre-ombres", 0) },
-            { "MemoryGame", ("decor-bonbons", 0x50) },
+            { "MemoryGame", ("decor-tapis-cartes", 0) },
             { "SameGame", ("decor-cabinet-observe", 0) },
             { "NecklaceGame", ("decor-bonbons", 0x50) },
             { "NumberPartyGame", ("decor-montgolfieres", 0x20) },
@@ -808,7 +808,7 @@ namespace MesPremiersJeux.Games
             { "ShapesGame", ("decor-robots", 0x70) },
             { "ModelCopyGame", ("decor-atelier-jouets", 0) },
             { "SeekFindGame", ("decor-jardin-cherche", 0) },
-            { "CupsGame", ("decor-ocean-epave", 0x30) },
+            { "CupsGame", ("decor-tente-magicien", 0) },
             { "EmotionsGame", ("decor-theatre-doux", 0) },
         };
 

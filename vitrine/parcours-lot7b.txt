@@ -1,0 +1,78 @@
+# Lot 7a (retouches : sous le bandeau) et 7b : les paires (tapis de jeu), les gobelets (la tente du magicien), les ficelles (table de couture), compter (le pré).
+attends 10
+essai games "Le même"
+attends 4
+photo 01-meme
+aller accueil
+attends 1
+essai games "Les ombres"
+attends 4
+photo 02-ombres
+joue 1 2
+attends 1
+photo 02-ombres-b
+aller accueil
+attends 1
+essai games "Puzzle"
+attends 4
+photo 03-puzzle
+aller accueil
+attends 1
+essai games "Cherche et trouve"
+attends 4
+photo 04-cherche
+aller accueil
+attends 1
+essai games "Les familles"
+attends 4
+photo 05-familles
+joue 2 2
+attends 1
+photo 05-familles-b
+aller accueil
+attends 1
+essai games "Les paires"
+attends 4
+photo 06-paires
+joue 2 2
+attends 1
+photo 06-paires-b
+aller accueil
+attends 1
+essai games "Les paires à deux"
+attends 4
+photo 07-paires-a-deux
+aller accueil
+attends 1
+essai games "Les gobelets"
+attends 2
+photo 08-gobelets-a
+attends 7
+photo 08-gobelets-b
+joue 1 2
+attends 1
+photo 08-gobelets-c
+aller accueil
+attends 1
+essai games "Les ficelles"
+attends 4
+photo 09-ficelles-a
+joue 1 2
+attends 1
+photo 09-ficelles-b
+aller accueil
+attends 1
+essai games "Compter"
+attends 4
+photo 10-compter-a
+vise 0.3 0.42 1
+vise 0.5 0.42 1
+vise 0.7 0.42 1
+attends 1
+photo 10-compter-b
+joue 1 2
+attends 1
+photo 10-compter-c
+aller accueil
+attends 1
+fin

@@ -78,7 +78,7 @@ namespace MesPremiersJeux.Games
                 Background = new SolidColorBrush(Color.FromArgb(0x55, 0x10, 0x0A, 0x20)),
                 RenderTransform = new TranslateTransform(0, 10),
             };
-            return new Grid { Margin = new Thickness(0, 0, 0, 40), Children = { ombre, pieds, cadre } };
+            return new Grid { Margin = new Thickness(0, 56, 0, 40), Children = { ombre, pieds, cadre } };   // sous le bandeau
         }
 
         protected override void NewRound()

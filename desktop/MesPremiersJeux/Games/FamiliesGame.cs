@@ -57,7 +57,7 @@ namespace MesPremiersJeux.Games
             Question.Text = fam.Trouve;
             SetConsigne(null, () => fam.Trouve + " Il y en a trois à trouver.");
 
-            var grid = new UniformGrid { Columns = 3 }; // 2 rangées de 3, grandes cartes
+            var grid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 64, 0, 0) }; // 2 rangées de 3, sous le bandeau
             foreach (var entry in items)
             {
                 var coche = CarteKit.Coche(70);

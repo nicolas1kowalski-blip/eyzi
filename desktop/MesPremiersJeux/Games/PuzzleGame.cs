@@ -95,7 +95,7 @@ namespace MesPremiersJeux.Games
             bois.Freeze();
             var plateau = new Grid
             {
-                Margin = new Thickness(0, 0, 0, 24),
+                Margin = new Thickness(0, 56, 0, 24),   // sous le bandeau (Menu, 🔊, étoiles)
                 Children =
                 {
                     new Border { CornerRadius = new CornerRadius(30), Background = new SolidColorBrush(Color.FromArgb(0x30, 0x2A, 0x1C, 0x4E)), RenderTransform = new TranslateTransform(0, 10) },

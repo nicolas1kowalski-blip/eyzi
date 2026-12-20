@@ -593,4 +593,78 @@ DECORS['jardin-cherche'] = {
   ],
 };
 
+// ═════════════ Les paires : le tapis de jeu, vu d'en haut ═════════════
+// Les cartes (violettes) se posent sur un grand tapis vert ; la table en bois fait le cadre.
+DECORS['tapis-cartes'] = {
+  ciel: ['#E2A86C', '#D39254'],
+  elements: [
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 10},-20 V920`, '#B7773F', 4, .35)),
+    [...Array(16)].map((_, i) => T(`M${i * 104 + 40},${-20 + (i % 3) * 300} q14,40 0,80`, '#C8874C', 3, .35)),
+    A(rr(58, 36, 1500, 850, 70), '#000000', .14),
+    P(rr(46, 22, 1500, 850, 70), GR(800, 420, 900, [0, '#3DB596'], [1, '#2A957A']), 7),
+    T(rr(76, 52, 1440, 790, 50), '#FFFFFF', 4, .45),
+    ...[[140, 140], [1460, 150], [130, 760], [1470, 770], [800, 70], [800, 840], [110, 450], [1490, 450]].map(([x, y], i) => P(`M${x},${y - 16} Q${x + 2},${y - 2} ${x + 16},${y} Q${x + 2},${y + 2} ${x},${y + 16} Q${x - 2},${y + 2} ${x - 16},${y} Q${x - 2},${y - 2} ${x},${y - 16} Z`, '#FFFFFF', 0, N, .22)),
+  ],
+};
+// La tente du magicien : rayures douces, guirlande d'étoiles, le chapeau et son lapin ; la table est dans le jeu.
+const lapinChapeau = (x, y, e) => ({ x, y, e, formes: [
+  P(el(0, 70, 120, 22), '#000000', 0, N, .15),
+  P('M-60,-8 L-50,62 Q0,80 50,62 L60,-8 Z', GV(-8, 70, '#3A3158', '#221C38'), 6),
+  P(el(0, -8, 62, 18), '#2A2244', 6), A('M-56,30 L56,30 L54,46 L-54,46 Z', '#E2384F'),
+  P('M-26,-14 q-14,-70 6,-82 q14,2 10,72 Z', '#FFFFFF', 5), P('M8,-16 q6,-74 28,-78 q14,10 -10,76 Z', '#FFFFFF', 5),
+  A('M-18,-30 q-6,-44 4,-56 q6,2 4,52 Z', '#FFC2D4'), A('M16,-30 q6,-46 18,-52 q6,6 -8,50 Z', '#FFC2D4'),
+  P('M-38,-6 q0,-40 38,-40 q38,0 38,40 Z', '#FFFFFF', 5), A(ci(-14, -20, 5), N), A(ci(14, -20, 5), N), A(el(0, -10, 6, 4), '#FF8FB1'),
+] });
+DECORS['tente-magicien'] = {
+  ciel: ['#5B3F8C', '#3E2A66'],
+  elements: [
+    [...Array(10)].map((_, i) => A(`M800,-60 L${i * 200 - 220},920 L${i * 200 - 120},920 Z`, '#7A5BB0', .32)),
+    A(el(800, 330, 560, 380), GR(800, 330, 560, [0, '#FFE6A8', .34], [.6, '#FFD27A', .1], [1, '#FFD27A', 0])),
+    fanions(-20, 70, 1620, 70, 50, 15, ['#FFC93D', '#FF8FB1', '#7ED8C8', '#9FB8FF']),
+    ...[[220, 260], [1380, 250], [320, 470], [1290, 460], [160, 620], [1440, 640]].map(([x, y], i) => etoile5(x, y, 14 + (i % 3) * 4, '#FFE27A')),
+    lapinChapeau(170, 760, 1.05),
+    { x: 1430, y: 770, r: -24, formes: [P(rr(-10, -110, 20, 200, 8), '#241C3A', 5), P(rr(-10, -110, 20, 34, 6), '#FFFFFF', 5), P(rr(-10, 56, 20, 34, 6), '#FFFFFF', 5)] },
+    ...[[1360, 660], [1500, 690], [1400, 600]].map(([x, y]) => etoile5(x, y, 12, '#FFFFFF')),
+    P('M-20,840 H1620 V920 H-20 Z', GV(840, 920, '#4A3570', '#35264F'), 0),
+  ],
+};
+// La table de couture : un grand drap de lin clair, des bobines et des boutons sur les bords.
+const bobine = (x, y, c, e, r) => ({ x, y, e, r: r || 0, formes: [
+  P(rr(-46, -70, 92, 20, 8), GV(-70, -50, '#E8B880', '#C98B55'), 5), P(rr(-46, 50, 92, 20, 8), GV(50, 70, '#E8B880', '#C98B55'), 5),
+  P(rr(-36, -50, 72, 100, 6), GV(-50, 50, c, c), 5),
+  ...[-34, -18, -2, 14, 30].map(v => T(`M-34,${v} L34,${v + 10}`, '#FFFFFF', 3, .35)),
+] });
+const bouton = (x, y, rr_, c) => [P(ci(x, y, rr_), c, 5), A(ci(x, y, rr_ * .62), '#000000', .1), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => A(ci(x + a * rr_ * .22, y + b * rr_ * .22, rr_ * .1), N, .7))];
+DECORS['table-couture'] = {
+  ciel: ['#D9A066', '#C88B52'],
+  elements: [
+    [...Array(9)].map((_, i) => T(`M-20,${i * 110 + 20} H1620`, '#B7773F', 4, .3)),
+    A(rr(84, 40, 1450, 830, 40), '#000000', .12),
+    P(rr(72, 26, 1450, 830, 40), GV(26, 856, '#FFFBF2', '#F7EEDC'), 6),
+    [...Array(28)].map((_, i) => T(`M${110 + i * 51},40 V846`, '#E9DCC4', 2, .55)),
+    [...Array(16)].map((_, i) => T(`M86,${60 + i * 50} H1508`, '#E9DCC4', 2, .55)),
+    T(rr(104, 58, 1386, 766, 26), '#E2B9A0', 4, .7),
+    bobine(150, 790, '#FF8FB1', .8, -8), bobine(260, 820, '#7FB8F0', .66, 10),
+    bobine(1460, 160, '#7ED87A', .72, 8),
+    ...bouton(1420, 800, 30, '#FFC93D'), ...bouton(1500, 750, 22, '#B987FF'), ...bouton(150, 150, 24, '#7ED8C8'),
+  ],
+};
+// Compter : le pré, sa barrière et une grande pancarte ; les dessins à compter se posent dans l'herbe.
+DECORS['pre-compter'] = {
+  ciel: ['#9FD6FF', '#E3F5FF'],
+  elements: [
+    { formes: S.lueur, x: 1390, y: 130, e: .5 }, { formes: S.rayons, x: 1390, y: 130, e: .62 }, { formes: S.soleil, x: 1390, y: 130, e: .62 },
+    { formes: S.nuage, x: 300, y: 150, e: .5 }, { formes: S.nuage, x: 860, y: 96, e: .36 },
+    A('M-20,300 Q260,220 560,270 T1120,250 T1620,280 V480 H-20 Z', '#C2E8AC'),
+    A('M-20,346 Q420,296 820,330 T1620,322 V920 H-20 Z', GV(320, 920, '#9FDA84', '#7DC562')),
+    // la barrière, tout du long
+    T('M-20,350 Q800,330 1620,350', '#B98552', 12), T('M-20,388 Q800,368 1620,388', '#B98552', 12),
+    ...[...Array(17)].map((_, i) => { const x = i * 100 - 10, y = 354 - 20 * (1 - ((x - 800) / 800) ** 2); return P(rr(x - 12, y - 46, 24, 96, 8), GV(y - 46, y + 50, '#D9A06A', '#B98552'), 4); }),
+    ...[...Array(22)].map((_, i) => { const x = r1(40 + alea(i * 3 + 7) * 1520), y = r1(470 + alea(i * 5 + 2) * 420);
+      return T(`M${x - 10},${y} l4,-16 M${x},${y} l0,-20 M${x + 10},${y} l-4,-16`, '#5FA84A', 4, .5); }),
+    ...[...Array(12)].map((_, i) => { const x = r1(60 + alea(i * 7 + 4) * 1480), y = r1(480 + alea(i * 11 + 5) * 400), c = ['#FFFFFF', '#FFD34D', '#FF9FBF'][i % 3];
+      return [A(ci(x, y, 9), c, .95), A(ci(x, y, 4), '#F2A93A')]; }),
+  ],
+};
+
 module.exports = { DECORS };

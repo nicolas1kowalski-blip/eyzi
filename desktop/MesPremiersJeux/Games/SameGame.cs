@@ -50,7 +50,7 @@ namespace MesPremiersJeux.Games
 
             // Le modèle, dans son cadre doré, bien séparé des réponses.
             var cadre = CarteKit.Cadre(Draw(target, 250));
-            cadre.Margin = new Thickness(0, 0, 0, 26);
+            cadre.Margin = new Thickness(0, 58, 0, 26);   // sous le bandeau (Menu, 🔊, étoiles)
             _modele = new ScaleTransform(1, 1);
             cadre.RenderTransformOrigin = new Point(0.5, 0.5);
             cadre.RenderTransform = _modele;
@@ -59,7 +59,7 @@ namespace MesPremiersJeux.Games
             Button bon = null;
             foreach (var s in options)
             {
-                var btn = CarteKit.Carte(Draw(s, 172), 218, 218);
+                var btn = CarteKit.Carte(Draw(s, 190), 236, 236);
                 var chosen = s;
                 btn.Click += (ev, e) => Answer(chosen, target, btn);
                 if (s.Name == target.Name) bon = btn;
