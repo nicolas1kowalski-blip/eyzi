@@ -422,17 +422,18 @@ const robot = (x, y, e) => ({ x, y, e, formes: [
 ] });
 const cube = (x, y, l, c, lettre) => [P(rr(x, y, l, l, 12), GV(y, y + l, c, c), 5), A(rr(x + 8, y + 8, l - 16, l - 16, 8), '#FFFFFF', .22),
   { texte: lettre, x: x + l / 2, y: y + l / 2 + 2, taille: l * .55, couleur: '#FFFFFF', contour: N, epais: 6 }];
-const dessinPunaise = (x, y, r, formes) => [{ x, y, r, formes: [A(rr(-70, -54, 150, 118, 8), '#000000', .08), P(rr(-76, -60, 150, 118, 8), '#FFFFFF', 4), ...formes] },
-  P(ci(x + r1(Math.sin(r * Math.PI / 180) * 60) - 2, y - 58, 9), '#FF6B8B', 3)];
 DECORS['atelier-jouets'] = {
   ciel: ['#EAF8F6', '#D8F0EE'],
   elements: [
     // un papier peint quadrillé très léger (comme un cahier de plans)
     [...Array(33)].map((_, i) => T(`M${i * 50},0 V820`, '#C8E8E4', 2, .7)),
     [...Array(17)].map((_, j) => T(`M0,${j * 50} H1600`, '#C8E8E4', 2, .7)),
-    // en haut : deux dessins d'enfant punaisés au mur
-    ...dessinPunaise(400, 120, -6, [P('M-20,40 L0,-34 L20,40 Z', '#FF6B8B', 4), P(rr(-14, -6, 28, 30, 6), '#FFFFFF', 3), P('M-20,40 l-14,10 l14,-24 Z M20,40 l14,10 l-14,-24 Z', '#4DB8FF', 3), T('M-6,46 l6,12 l6,-12', '#FFC93D', 5)]),
-    ...dessinPunaise(1200, 120, 5, [P(rr(-26, -24, 52, 40, 10), '#7ED87A', 4), P(rr(-18, 16, 36, 30, 8), '#7ED87A', 4), A(ci(-10, -6, 6), N), A(ci(10, -6, 6), N), T('M0,-24 v-12', N, 4), A(ci(0, -40, 5), '#FFC93D')]),
+    // en haut : une guirlande de fanions, au-dessus des activités (rien sous le menu ni sous la consigne)
+    T('M260,34 Q800,150 1340,34', '#8A7AA8', 4),
+    [...Array(13)].map((_, i) => {
+      const t = (i + .5) / 13, x = 260 + 1080 * t, y = 34 + 116 * 2 * t * (1 - t) - 2, c = ['#FF8FB1', '#FFC93D', '#7ED8C8', '#9FB8FF'][i % 4];
+      return P(`M${x - 26},${y} L${x + 26},${y} L${x},${y + 52} Z`, c, 4);
+    }),
     // le sol de l'atelier
     P('M-20,820 H1620 V920 H-20 Z', GV(820, 920, '#F2C48C', '#D99A62'), 5),
     [...Array(9)].map((_, i) => T(`M${i * 200 - 40},822 L${i * 200 - 90},920`, '#B97B45', 3, .45)),

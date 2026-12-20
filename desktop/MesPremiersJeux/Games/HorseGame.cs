@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
@@ -190,6 +191,7 @@ namespace MesPremiersJeux.Games
                     FontWeight = FontWeights.Bold,
                     Foreground = Brushes.White,
                     TextAlignment = TextAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
                 };
                 var row = new Button
                 {
@@ -276,9 +278,12 @@ namespace MesPremiersJeux.Games
         {
             var border = (Border)row.Content;
             var text = (TextBlock)border.Child;
-            text.Text = p == 0
-                ? "● " + PName[0] + " — toi, au regard 👁"
-                : "● " + PName[p] + " — " + (_isBot[p] ? "🤖 Ordinateur (touche pour changer)" : "👤 Humain (touche pour changer)");
+            // deux lignes : qui joue, puis, en petit, comment changer (le texte entier ne tenait pas sur une ligne)
+            text.Inlines.Clear();
+            if (p == 0) { text.Inlines.Add(new Run("● " + PName[0] + " — toi, au regard 👁")); return; }
+            text.Inlines.Add(new Run("● " + PName[p] + " — " + (_isBot[p] ? "🤖 Ordinateur" : "👤 Humain")));
+            text.Inlines.Add(new LineBreak());
+            text.Inlines.Add(new Run("touche pour changer") { FontSize = 17, FontWeight = FontWeights.SemiBold });
         }
 
         private void RefreshLevelBtn(Button btn, int l)

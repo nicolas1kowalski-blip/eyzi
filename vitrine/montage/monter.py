@@ -6,14 +6,22 @@
 # l'application est réduite dans le cadre (fond.png + masque.png), la légende s'affiche dessous.
 # Le son : si le dossier d'un film a sa piste.wav (refaite par son.py), chaque morceau en prend le même passage ;
 # les cartons sont muets ; les fondus enchaînent aussi le son ; le tout est mis au niveau habituel (-16 LUFS).
+# --refaire 7,9 : ne refait que ces plans (numéros dans plan.json, à partir de 0) et reprend les autres dans segments/
+# tels qu'ils sont (utile quand on ne remplace qu'un passage et que les films des autres ne sont plus là).
 import json, subprocess, sys, os
 V = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(V, 'cartons'); T = os.path.join(V, 'segments')
 os.makedirs(T, exist_ok=True)
 plan = json.load(open(sys.argv[1])); sortie = sys.argv[2]; FONDU = 0.4
 def run(cmd): subprocess.run(cmd, check=True)
+refaire = None
+if '--refaire' in sys.argv: refaire = {int(x) for x in sys.argv[sys.argv.index('--refaire') + 1].split(',')}
 segs, durees, sons = [], [], []
 for i, p in enumerate(plan):
-    out = os.path.join(T, f'{i:02d}.mp4')
+    out = os.path.join(T, f'{i:02d}.mp4'); son = os.path.join(T, f'{i:02d}.wav')
+    if refaire is not None and i not in refaire and os.path.exists(out) and os.path.exists(son):
+        sons.append(son); segs.append(out)
+        durees.append(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout))
+        print(f'{i:02d} {durees[-1]:.2f}s (repris)', flush=True); continue
     if 'carton' in p:
         d = p['d']
         run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-t', str(d), '-i', os.path.join(C, p['carton'] + '.png'),
@@ -39,7 +47,6 @@ for i, p in enumerate(plan):
         f += ';[v]format=yuv420p[o]'
         run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', f, '-map', '[o]', '-t', f'{d:.3f}', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', out])
     # le son du segment, de la même durée que l'image
-    son = os.path.join(T, f'{i:02d}.wav')
     if 'carton' in p:
         run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'anullsrc=r=48000:cl=stereo', '-t', str(p['d']), son])
     else:

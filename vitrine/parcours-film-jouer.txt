@@ -1,0 +1,82 @@
+# Le film des jeux refaits, pour le plan « Jouer » de la vidéo du site (vitrine/montage/plan.json) :
+# le monde Jouer, les paires (le nouveau dos des cartes), les oiseaux chanteurs (la campagne), les petits chevaux.
+# Puis, film coupé, les photos du site (site/img/app) : les jeux refaits de Jouer et d'Apprendre.
+attends 10
+filme
+marque Accueil
+attends 2
+regarde @monde:jouer 2
+attends 2.5
+marque Jouer
+balade 3
+attends 1
+essai games "Les paires"
+attends 3
+marque Paires
+joue 7 1.4
+attends 1.5
+essai games "Oiseaux chanteurs"
+attends 3
+marque Oiseaux
+regarde-jeu 2 2.2
+attends 1.5
+regarde-jeu 4 2.2
+attends 1.5
+regarde-jeu 1 2.2
+attends 1.5
+essai games "Petits chevaux"
+attends 3
+# 2 joueurs, partie rapide, puis « C'est parti ! » (l'ordinateur joue le bleu)
+regarde-jeu 1 2.2
+attends 1.5
+regarde-jeu 1 2.2
+attends 1.5
+regarde "C'est parti" 2.2
+attends 3
+marque Chevaux
+joue 14 1.6
+attends 1
+coupe
+photo 30-chevaux
+aller accueil
+attends 1
+essai games "Les paires"
+attends 3
+joue 4 1.4
+attends 0.6
+photo 31-paires
+aller accueil
+attends 1
+essai games "Oiseaux chanteurs"
+attends 3
+regarde-jeu 3 2.2
+attends 0.4
+photo 32-oiseaux
+aller accueil
+attends 1
+essai edu "La maison des sons"
+attends 4
+photo 40-maison-des-sons
+aller accueil
+attends 1
+essai edu "Les planètes"
+attends 4
+photo 41-planetes
+aller accueil
+attends 1
+essai edu "Les émotions"
+attends 4
+photo 42-emotions
+aller accueil
+attends 1
+essai edu "Jour et nuit"
+attends 4
+photo 43-jour-nuit
+aller accueil
+attends 1
+essai edu "Reproduis le modèle"
+attends 4
+photo 44-modele
+aller accueil
+attends 1
+fin
