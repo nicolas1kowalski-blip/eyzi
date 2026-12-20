@@ -1,0 +1,40 @@
+# Petits chevaux 3D, à deux : le cheval qui sort, puis l'anneau d'or pour choisir son cheval (en vitrine, l'enfant fait un 6 un tour sur deux).
+attends 10
+essai games "Petits chevaux"
+attends 5
+regarde "2 joueurs" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+regarde "Vraie partie" 3.5
+attends 2.5
+vise 0.5 0.93 0.7
+regarde "C'est parti" 3.5
+attends 4
+vise 0.853 0.42 2.6
+attends 4
+vise 0.5 0.93 0.7
+vise 0.853 0.42 2.6
+attends 0.3
+photo 01-de-roule
+attends 3.5
+photo 02-avance
+vise 0.5 0.93 0.7
+attends 20
+photo 03-tour-bleu
+vise 0.853 0.42 2.6
+attends 2.5
+photo 04-choix
+joue 3 1.8
+attends 3
+photo 05-apres-choix
+vise 0.5 0.93 0.7
+attends 20
+vise 0.853 0.42 2.6
+attends 2.5
+photo 06-encore
+joue 3 1.8
+attends 3
+photo 07-fin
+aller accueil
+attends 1
+fin
