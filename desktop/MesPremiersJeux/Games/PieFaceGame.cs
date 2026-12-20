@@ -69,8 +69,8 @@ namespace MesPremiersJeux.Games
             // Plein écran : la page autour de la scène continue le décor.
             SetPageBackground(new LinearGradientBrush(
                 Color.FromRgb(0xFF, 0xE9, 0xF2), Color.FromRgb(0xFF, 0xF6, 0xDE), 90));
-            // Décor : une IMAGE de scène du parent (decor-tartes.png) si elle
-            // existe — sinon le fond dessiné.
+            // Décor : la baraque de fête foraine (decor-tartes.jpg, fournie ; le
+            // parent peut la remplacer par sa propre image) — sinon le fond uni.
             var decor = Art.Find("decor-tartes");
             if (decor != null)
                 _canvas.Children.Add(new Image { Source = decor, Width = W, Height = H, Stretch = Stretch.UniformToFill });
@@ -83,11 +83,14 @@ namespace MesPremiersJeux.Games
                     RadiusY = 24,
                     Fill = new LinearGradientBrush(Color.FromRgb(0xFF, 0xE9, 0xF2), Color.FromRgb(0xFF, 0xF6, 0xDE), 90),
                 });
-            // Le rideau de cirque en haut.
-            var curtain = new TextBlock { Text = "🎪🎈🎪🎈🎪", FontSize = 46, IsHitTestVisible = false, Opacity = 0.8 };
-            Canvas.SetLeft(curtain, W / 2 - 180);
-            Canvas.SetTop(curtain, 8);
-            _canvas.Children.Add(curtain);
+            // Le rideau de cirque en haut (le décor dessiné a déjà son auvent).
+            if (decor == null)
+            {
+                var curtain = new TextBlock { Text = "🎪🎈🎪🎈🎪", FontSize = 46, IsHitTestVisible = false, Opacity = 0.8 };
+                Canvas.SetLeft(curtain, W / 2 - 180);
+                Canvas.SetTop(curtain, 8);
+                _canvas.Children.Add(curtain);
+            }
             // L'assiette de tartes en bas.
             var pies = new TextBlock { Text = "🥧🥧🥧", FontSize = 58, IsHitTestVisible = false };
             Canvas.SetLeft(pies, W / 2 - 110);

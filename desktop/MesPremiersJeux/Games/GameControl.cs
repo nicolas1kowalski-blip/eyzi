@@ -774,7 +774,7 @@ namespace MesPremiersJeux.Games
             new System.Collections.Generic.Dictionary<string, (string, byte)>
         {
             { "SyllableGame", ("decor-mare", 0) },
-            { "MagicWindowGame", ("decor-foret", 0x40) },
+            { "MagicWindowGame", ("decor-chambre", 0) },
             { "StringsGame", ("decor-foret", 0x70) },
             { "CountGame", ("decor-ferme", 0x30) },
             { "NumbersGame", ("decor-ferme", 0x30) },
@@ -786,7 +786,6 @@ namespace MesPremiersJeux.Games
             { "ShadowGame", ("decor-neige", 0) },
             { "MemoryGame", ("decor-bonbons", 0x50) },
             { "SameGame", ("decor-bonbons", 0x50) },
-            { "ColorsGame", ("decor-bonbons", 0x50) },
             { "NecklaceGame", ("decor-bonbons", 0x50) },
             { "NumberPartyGame", ("decor-montgolfieres", 0x20) },
             { "NumberFormsGame", ("decor-jungle", 0x60) },

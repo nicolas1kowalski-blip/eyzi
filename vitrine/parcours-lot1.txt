@@ -1,0 +1,34 @@
+# Lot 1 des vieux jeux repris : le caméléon, les feux d'artifice, la fenêtre magique, les tartes à la crème.
+attends 10
+essai games "Couleurs"
+attends 5
+photo 01-cameleon-a
+joue-bien 2 2.2 0.1
+attends 2
+photo 01-cameleon-b
+aller accueil
+attends 1
+essai games "Feux d'artifice"
+attends 3
+photo 02-feux-a
+joue 6 0.5
+photo 02-feux-b
+aller accueil
+attends 1
+essai games "Fenêtre magique"
+attends 3
+photo 03-fenetre-a
+joue 3 1.2
+photo 03-fenetre-b
+joue 14 1.0
+attends 0.6
+photo 03-fenetre-c
+aller accueil
+attends 1
+essai games "Tartes à la crème"
+attends 3
+photo 04-tartes-a
+joue 3 1.5
+photo 04-tartes-b
+aller accueil
+fin

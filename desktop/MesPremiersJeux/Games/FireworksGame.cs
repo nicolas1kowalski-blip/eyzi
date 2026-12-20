@@ -50,37 +50,46 @@ namespace MesPremiersJeux.Games
             W = Math.Round(H * ScreenAspect);
             _canvas = new Canvas { Width = W, Height = H };
 
-            // Nuit étoilée.
-            _canvas.Children.Add(new Rectangle
-            {
-                Width = W,
-                Height = H,
-                RadiusX = 24,
-                RadiusY = 24,
-                Fill = new LinearGradientBrush(Color.FromRgb(0x1A, 0x1A, 0x3E), Color.FromRgb(0x3A, 0x2A, 0x5E), 90),
-            });
-            for (int i = 0; i < 26; i++)
+            SetPageBackground(new LinearGradientBrush(Color.FromRgb(0x0B, 0x10, 0x33), Color.FromRgb(0x10, 0x19, 0x4A), 90));
+            // Nuit étoilée : le village au bord du lac (decor-feux.jpg, avec sa lune
+            // et son château) — sinon un ciel uni avec la lune et des maisons.
+            var decor = Art.Find("decor-feux");
+            if (decor != null)
+                _canvas.Children.Add(new Image { Source = decor, Width = W, Height = H, Stretch = Stretch.UniformToFill });
+            else
+                _canvas.Children.Add(new Rectangle
+                {
+                    Width = W,
+                    Height = H,
+                    RadiusX = 24,
+                    RadiusY = 24,
+                    Fill = new LinearGradientBrush(Color.FromRgb(0x1A, 0x1A, 0x3E), Color.FromRgb(0x3A, 0x2A, 0x5E), 90),
+                });
+            for (int i = 0; i < (decor != null ? 12 : 26); i++)
             {
                 var star = new TextBlock
                 {
                     Text = "✦",
-                    FontSize = 10 + _rng.Next(14),
+                    FontSize = 10 + _rng.Next(decor != null ? 8 : 14),
                     Foreground = new SolidColorBrush(Color.FromArgb((byte)(120 + _rng.Next(120)), 255, 255, 220)),
                     IsHitTestVisible = false,
                 };
                 Canvas.SetLeft(star, _rng.NextDouble() * (W - 30));
-                Canvas.SetTop(star, _rng.NextDouble() * (H - 120));
+                Canvas.SetTop(star, _rng.NextDouble() * (decor != null ? H * 0.55 : H - 120));
                 _canvas.Children.Add(star);
             }
-            var moon = Art.ForEmoji("🌙", 90);
-            moon.IsHitTestVisible = false;
-            Canvas.SetLeft(moon, W - 140);
-            Canvas.SetTop(moon, 24);
-            _canvas.Children.Add(moon);
-            var town = new TextBlock { Text = "🏠🏢🏠🌳🏰🌳🏠🏢🏠", FontSize = 52, IsHitTestVisible = false, Opacity = 0.65 };
-            Canvas.SetLeft(town, W / 2 - 300);
-            Canvas.SetTop(town, H - 72);
-            _canvas.Children.Add(town);
+            if (decor == null)
+            {
+                var moon = Art.ForEmoji("🌙", 90);
+                moon.IsHitTestVisible = false;
+                Canvas.SetLeft(moon, W - 140);
+                Canvas.SetTop(moon, 24);
+                _canvas.Children.Add(moon);
+                var town = new TextBlock { Text = "🏠🏢🏠🌳🏰🌳🏠🏢🏠", FontSize = 52, IsHitTestVisible = false, Opacity = 0.65 };
+                Canvas.SetLeft(town, W / 2 - 300);
+                Canvas.SetTop(town, H - 72);
+                _canvas.Children.Add(town);
+            }
 
             // La grille INVISIBLE : tout le ciel est cliquable au regard.
             double cw = W / Cols, ch = (H - 90) / Rows;
