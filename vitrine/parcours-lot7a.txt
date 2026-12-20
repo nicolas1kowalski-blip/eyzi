@@ -1,0 +1,43 @@
+# Lot 7a : J'observe refait (le même, les ombres, le puzzle, cherche et trouve, les familles), chacun à l'ouverture puis après un choix.
+attends 10
+essai games "Le même"
+attends 4
+photo 01-meme-a
+joue 1 2
+attends 1
+photo 01-meme-b
+aller accueil
+attends 1
+essai games "Les ombres"
+attends 4
+photo 02-ombres-a
+joue 2 2
+attends 1
+photo 02-ombres-b
+aller accueil
+attends 1
+essai games "Puzzle"
+attends 4
+photo 03-puzzle-a
+joue 2 2
+attends 1
+photo 03-puzzle-b
+aller accueil
+attends 1
+essai games "Cherche et trouve"
+attends 4
+photo 04-cherche-a
+joue 2 2
+attends 1
+photo 04-cherche-b
+aller accueil
+attends 1
+essai games "Les familles"
+attends 4
+photo 05-familles-a
+joue 3 2
+attends 1
+photo 05-familles-b
+aller accueil
+attends 1
+fin

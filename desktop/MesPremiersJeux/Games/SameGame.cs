@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using MesPremiersJeux.Lib;
 
 namespace MesPremiersJeux.Games
@@ -16,6 +15,7 @@ namespace MesPremiersJeux.Games
     /// seulement comparer. Une carte fausse s'efface (il reste moins de choix) ;
     /// après trois réussites d'affilée au premier regard, les cartes proposées
     /// viennent de la même famille que le modèle, donc se ressemblent davantage.
+    /// Décor : le cabinet de l'explorateur ; les cartes se posent sur la table.
     /// </summary>
     public sealed class SameGame : GameControl
     {
@@ -48,27 +48,18 @@ namespace MesPremiersJeux.Games
             Question.Text = "Où est la même carte ?";
             SetConsigne(null, () => "Regarde bien la carte du haut. Où est la même ?");
 
-            // Le modèle, dans un cadre doré, bien séparé des réponses.
+            // Le modèle, dans son cadre doré, bien séparé des réponses.
+            var cadre = CarteKit.Cadre(Draw(target, 250));
+            cadre.Margin = new Thickness(0, 0, 0, 26);
             _modele = new ScaleTransform(1, 1);
-            var cadre = new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xB3, 0x00)),
-                BorderThickness = new Thickness(8),
-                CornerRadius = new CornerRadius(34),
-                Padding = new Thickness(22),
-                Effect = new DropShadowEffect { BlurRadius = 20, ShadowDepth = 3, Opacity = 0.25 },
-                RenderTransformOrigin = new Point(0.5, 0.5),
-                RenderTransform = _modele,
-                Child = Draw(target, 250),
-            };
+            cadre.RenderTransformOrigin = new Point(0.5, 0.5);
+            cadre.RenderTransform = _modele;
 
             var row = Row();
             Button bon = null;
             foreach (var s in options)
             {
-                var btn = AnswerButton(Draw(s, 175));
-                btn.Margin = new Thickness(12);
+                var btn = CarteKit.Carte(Draw(s, 172), 218, 218);
                 var chosen = s;
                 btn.Click += (ev, e) => Answer(chosen, target, btn);
                 if (s.Name == target.Name) bon = btn;
@@ -83,7 +74,7 @@ namespace MesPremiersJeux.Games
         private void Battre()
         {
             if (_modele == null) return;
-            var a = new DoubleAnimation(1, 1.12, TimeSpan.FromMilliseconds(260)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2), EasingFunction = new SineEase() };
+            var a = new DoubleAnimation(1, 1.08, TimeSpan.FromMilliseconds(240)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2), EasingFunction = new SineEase() };
             _modele.BeginAnimation(ScaleTransform.ScaleXProperty, a);
             _modele.BeginAnimation(ScaleTransform.ScaleYProperty, a);
         }
@@ -96,6 +87,7 @@ namespace MesPremiersJeux.Games
                 Locked = true;
                 DisarmHint();
                 _serie = _erreur ? 0 : _serie + 1;
+                CarteKit.Marquer(btn, CarteKit.Vert);
                 Highlight(btn);
                 Battre();
                 GameKit.Success();
@@ -110,8 +102,7 @@ namespace MesPremiersJeux.Games
                 GameKit.Wrong();
                 Shake(btn);
                 // La carte fausse s'efface : il reste moins de choix, jamais d'impasse.
-                btn.IsEnabled = false;
-                btn.Opacity = 0.3;
+                CarteKit.Eteindre(btn);
                 Battre();
                 Speak("Ce n'est pas pareil. Regarde encore la carte du haut.");
             }

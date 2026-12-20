@@ -463,4 +463,134 @@ DECORS['theatre-doux'] = {
   ],
 };
 
+// ═════════════ J'observe : le cabinet de l'explorateur (Le même, Les familles) ═════════════
+// Le modèle et les cartes occupent le milieu et tout le bas : les objets restent dans les coins du haut,
+// et les cartes se posent sur la grande table.
+const bois = (y1, y2) => GV(y1, y2, '#D99A5E', '#B97A42');
+DECORS['cabinet-observe'] = {
+  ciel: ['#EAF5EE', '#DCEEE2'],
+  elements: [
+    // le papier peint : de petites brindilles très douces
+    [...Array(11)].map((_, i) => [...Array(5)].map((_, j) => {
+      const x = i * 160 + (j % 2) * 80 - 20, y = 60 + j * 130;
+      return [T(`M${x},${y + 18} q4,-20 0,-36`, '#BFDCC8', 4, .8), P(`M${x},${y - 4} q-18,-4 -20,-18 q16,0 20,18 Z`, '#CFE7D6', 0), P(`M${x},${y + 6} q18,-6 20,-20 q-16,2 -20,20 Z`, '#CFE7D6', 0)];
+    })),
+    // en haut à gauche : la fenêtre, et la campagne dehors
+    A(rr(184, 154, 290, 300, 26), '#000000', .08),
+    P(rr(170, 140, 290, 300, 26), bois(140, 440), 6),
+    P(rr(192, 162, 246, 256, 14), GV(162, 418, '#9ED8FF', '#E6F7FF'), 4),
+    { formes: S.nuage, x: 280, y: 232, e: .32 },
+    A('M194,350 Q262,308 330,336 T436,326 V416 H194 Z', '#A6DD8C'),
+    A('M194,384 Q300,356 436,374 V416 H194 Z', '#8FD072'),
+    P('M384,336 v-30', null, 0), T('M384,350 v-34', '#8A5A3A', 8), P(ci(384, 302, 26), '#6CC46A', 4),
+    T('M315,164 V416 M194,290 H436', '#C98B55', 12), T('M315,164 V416 M194,290 H436', N, 2, .35),
+    P(rr(156, 432, 318, 26, 10), bois(432, 458), 5),
+    // un petit pot de fleurs sur l'appui
+    P('M196,432 l6,-40 h44 l6,40 Z', GV(392, 432, '#FF9C7A', '#E86A4A'), 4), P(ci(212, 372, 14), '#FF8FB1', 3), P(ci(236, 366, 14), '#FFC93D', 3), T('M224,392 v-22', '#4FA65A', 5),
+    // en haut à droite : le tableau du papillon, puis l'étagère de l'explorateur
+    A(rr(1234, 146, 150, 124, 12), '#000000', .08),
+    P(rr(1224, 136, 150, 124, 12), bois(136, 260), 5), P(rr(1240, 152, 118, 92, 6), '#FFF8EC', 3),
+    { x: 1299, y: 198, e: .8, formes: [P('M0,0 C-30,-40 -56,-20 -40,4 C-56,24 -24,40 0,10 Z', GV(-40, 40, '#FFB3D1', '#F07AA0'), 4), P('M0,0 C30,-40 56,-20 40,4 C56,24 24,40 0,10 Z', GV(-40, 40, '#B3D9FF', '#6FB2F0'), 4), P(el(0, 4, 6, 24), N, 0), T('M-2,-18 q-8,-16 -16,-18 M2,-18 q8,-16 16,-18', N, 3)] },
+    T('M1100,452 l26,30 M1440,452 l-26,30', '#9C6A3E', 8),
+    P(rr(1090, 432, 370, 24, 8), bois(432, 456), 5),
+    // le globe
+    P('M1168,432 l12,-20 h32 l12,20 Z', '#9C6A3E', 4), T('M1196,412 v-14', N, 5),
+    P(ci(1196, 344, 56), GR(1180, 326, 70, [0, '#BFE9FF'], [1, '#5DB6F0']), 5),
+    A('M1164,322 q18,-16 34,-6 q8,14 -8,22 q-10,14 -26,4 q-10,-10 0,-20 Z', '#7ED87A'), A('M1206,352 q20,-10 32,6 q-4,22 -22,24 q-16,-8 -10,-30 Z', '#7ED87A'),
+    T(el(1196, 344, 70, 70), '#C98B55', 5, .0), T('M1132,344 a64,64 0 0 1 128,0', '#D4A24C', 6),
+    // la loupe, posée de biais
+    { x: 1318, y: 372, r: -28, formes: [P(rr(-10, 34, 20, 72, 8), GV(34, 106, '#B3734A', '#8A5230'), 4), P(ci(0, 0, 42), GR(-12, -12, 50, [0, '#FFFFFF', .9], [1, '#D6F0FF', .6]), 9, '#E2A93A'), T('M-20,-14 q8,-14 22,-18', '#FFFFFF', 6, .9)] },
+    // deux livres
+    P(rr(1372, 370, 34, 62, 5), GV(370, 432, '#7FB8F0', '#4F8ED6'), 4), P(rr(1408, 382, 30, 50, 5), GV(382, 432, '#FFB070', '#E8834A'), 4),
+    T('M1380,390 h18 M1414,400 h16', '#FFFFFF', 3, .7),
+    // la grande table, où les cartes se posent
+    P('M-20,640 H1620 V920 H-20 Z', GV(640, 920, '#E4AA70', '#C88A50'), 6),
+    A('M-20,640 H1620 V662 H-20 Z', '#F2C48C', .8),
+    [...Array(5)].map((_, k) => T(`M-20,${700 + k * 44} C400,${690 + k * 44} 900,${712 + k * 44} 1620,${698 + k * 44}`, '#B7773F', 3, .22)),
+  ],
+};
+
+// ═════════════ Les ombres : le petit théâtre d'ombres ═════════════
+// L'écran lumineux est dans le jeu lui-même (l'ombre s'y pose) ; ici la salle : rideaux, lambrequin, scène.
+DECORS['theatre-ombres'] = {
+  ciel: ['#2E2758', '#1C1736'],
+  elements: [
+    [...Array(12)].map((_, i) => A(`M${i * 140 - 20},0 h70 V820 h-70 Z`, '#3A3168', .45)),
+    // la lueur chaude de l'écran, derrière
+    A(el(800, 340, 620, 420), GR(800, 340, 620, [0, '#FFD98A', .38], [.55, '#FFB867', .12], [1, '#FFB867', 0])),
+    // de petites étoiles peintes sur le mur du fond
+    ...[[300, 150], [1290, 170], [380, 560], [1230, 600], [250, 360], [1350, 400]].map(([x, y], i) => P(`M${x},${y - 14} Q${x + 2},${y - 2} ${x + 14},${y} Q${x + 2},${y + 2} ${x},${y + 14} Q${x - 2},${y + 2} ${x - 14},${y} Q${x - 2},${y - 2} ${x},${y - 14} Z`, '#FFE7A0', 0, N, .5 + .1 * (i % 3))),
+    rideau('g', '#C2304A', '#7A1430'), rideau('d', '#C2304A', '#7A1430'),
+    [...Array(9)].map((_, i) => P(`M${i * 200 - 120},-20 h200 v66 q-100,52 -200,0 Z`, GV(-20, 104, '#C8304A', '#8C1A32'), 6)),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 112},52 q92,46 184,0`, '#F2C14E', 6)),
+    // la scène en bois et ses petites lumières
+    P('M-20,800 H1620 V920 H-20 Z', GV(800, 920, '#9A6640', '#6E4329'), 6),
+    A('M-20,800 H1620 V818 H-20 Z', '#C08458', .8),
+    ...[...Array(15)].map((_, i) => [A(ci(i * 110 + 30, 846, 18), GR(i * 110 + 30, 846, 18, [0, '#FFE680', .7], [1, '#FFE680', 0])), P(ci(i * 110 + 30, 846, 5), '#FFF3A0', 3)]),
+  ],
+};
+
+// ═════════════ Le puzzle : la salle de jeux ═════════════
+// Le plateau et les pièces tiennent le milieu : les jouets sont sur les côtés, à mi-hauteur, et sur le tapis.
+const nounours = (x, y, e) => ({ x, y, e, formes: [
+  P(ci(-46, -96, 22), '#C98B55', 5), P(ci(46, -96, 22), '#C98B55', 5), A(ci(-46, -96, 11), '#F2C9A0'), A(ci(46, -96, 11), '#F2C9A0'),
+  P(el(0, 10, 64, 70), GV(-60, 80, '#D9A06A', '#B97A42'), 6), A(el(0, 22, 36, 42), '#F2D2AE'),
+  P(el(-58, 66, 26, 20), '#C98B55', 5), P(el(58, 66, 26, 20), '#C98B55', 5),
+  P(ci(0, -64, 58), GV(-122, -6, '#DDA46E', '#C08046'), 6), P(el(0, -44, 26, 20), '#F2D2AE', 4),
+  A(ci(-20, -74, 6), N), A(ci(20, -74, 6), N), A(el(0, -52, 9, 6), N), T('M-8,-36 q8,8 16,0', N, 3),
+  P('M-16,-8 l16,10 l16,-10 l-4,20 l-12,-8 l-12,8 Z', '#FF6B8B', 3),
+] });
+DECORS['salle-puzzle'] = {
+  ciel: ['#E4F0FF', '#D6E7FB'],
+  elements: [
+    [...Array(12)].map((_, i) => [...Array(6)].map((_, j) => A(ci(i * 140 + (j % 2) * 70 + 10, 50 + j * 120, 7), '#C6DCF5', .8))),
+    // à gauche : l'étagère, le nounours et deux cubes
+    T('M168,470 l22,28 M362,470 l-22,28', '#9C6A3E', 8),
+    P(rr(140, 450, 250, 22, 8), bois(450, 472), 5),
+    nounours(212, 446, .62),
+    ...cube(290, 384, 66, '#4DB8FF', '1'), ...cube(312, 318, 66, '#FFC93D', '2'),
+    // à droite : la fenêtre et son arc-en-ciel
+    A(rr(1232, 196, 236, 250, 24), '#000000', .08),
+    P(rr(1220, 184, 236, 250, 24), '#FFFFFF', 6), P(rr(1238, 202, 200, 214, 14), GV(202, 416, '#A9DCFF', '#E6F6FF'), 4),
+    ...[['#FF6B6B', 88], ['#FFC93D', 74], ['#7ED87A', 60], ['#6FB2F0', 46]].map(([c, r]) => T(`M${1338 - r},404 a${r},${r} 0 0 1 ${2 * r},0`, c, 13)),
+    { formes: S.nuage, x: 1400, y: 380, e: .22 }, { formes: S.nuage, x: 1272, y: 386, e: .18 },
+    T('M1338,202 V416 M1238,306 H1438', '#FFFFFF', 10),
+    P('M1206,170 q40,140 4,280 h-26 V170 Z', GV(170, 450, '#FFB3C6', '#F58AAE'), 5), P('M1470,170 q-40,140 -4,280 h26 V170 Z', GV(170, 450, '#FFB3C6', '#F58AAE'), 5),
+    P(rr(1180, 160, 316, 18, 9), '#C98B55', 4),
+    // le parquet et le grand tapis
+    P('M-20,720 H1620 V920 H-20 Z', GV(720, 920, '#F3D3A6', '#E0B47E'), 6),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 20},722 L${i * 200 - 60},920`, '#C99A62', 3, .4)),
+    P(el(800, 830, 660, 74), GV(756, 904, '#A9D8F8', '#86C2EE'), 6), T(el(800, 830, 616, 56), '#FFFFFF', 6, .75),
+    // sur le tapis : un ballon et une pyramide d'anneaux
+    P(ci(226, 772, 52), GR(206, 752, 64, [0, '#FFFFFF'], [.3, '#FF6B8B'], [1, '#E8344E']), 5), T('M182,750 q44,30 90,0 M200,812 q30,-60 50,-90', '#FFFFFF', 7, .85),
+    T('M1392,690 v120', '#9C6A3E', 10),
+    ...[['#7ED87A', 64, 806], ['#4DB8FF', 54, 776], ['#FFC93D', 44, 748], ['#FF6B8B', 34, 722]].map(([c, l, y]) => P(el(1392, y, l, 16), c, 5)),
+    P(ci(1392, 700, 14), '#B987FF', 4),
+  ],
+};
+
+// ═════════════ Cherche et trouve : le jardin ═════════════
+// Une grande prairie très calme : les personnages s'y posent, chacun sur sa petite ombre.
+DECORS['jardin-cherche'] = {
+  ciel: ['#A9DCFF', '#E6F6FF'],
+  elements: [
+    { formes: S.lueur, x: 1360, y: 120, e: .55 }, { formes: S.rayons, x: 1360, y: 120, e: .7 }, { formes: S.soleil, x: 1360, y: 120, e: .7 },
+    { formes: S.nuage, x: 470, y: 104, e: .55 }, { formes: S.nuage, x: 980, y: 70, e: .4 },
+    A('M-20,250 Q200,170 420,226 T860,212 T1300,200 T1620,226 V420 H-20 Z', '#C7EBB2'),
+    A('M-20,290 Q300,230 640,272 T1240,258 T1620,270 V440 H-20 Z', '#B2E29A'),
+    A('M-20,318 Q400,282 800,304 T1620,296 V920 H-20 Z', GV(300, 920, '#A2DB86', '#82C866')),
+    // l'allée de sable qui serpente
+    T('M760,930 C800,760 980,700 1020,560 S960,400 1120,330', '#F2E2B0', 64, .55),
+    // des touffes d'herbe et de petites fleurs, légères
+    ...[...Array(26)].map((_, i) => { const x = r1(60 + alea(i * 3) * 1480), y = r1(360 + alea(i * 5 + 1) * 520);
+      return T(`M${x - 10},${y} l4,-16 M${x},${y} l0,-20 M${x + 10},${y} l-4,-16`, '#5FA84A', 4, .55); }),
+    ...[...Array(14)].map((_, i) => { const x = r1(80 + alea(i * 7 + 2) * 1440), y = r1(380 + alea(i * 11 + 3) * 480), c = ['#FFFFFF', '#FFD34D', '#FF9FBF'][i % 3];
+      return [A(ci(x, y, 9), c, .95), A(ci(x, y, 4), '#F2A93A')]; }),
+    // à gauche, l'arbre ; en bas à gauche, la petite mare ; à droite, un buisson
+    T('M64,520 V300', '#8A5A3A', 34), P(ci(60, 250, 120), GR(30, 210, 150, [0, '#8EDB7A'], [1, '#55AA4E']), 6), P(ci(150, 330, 70), GR(130, 310, 90, [0, '#8EDB7A'], [1, '#55AA4E']), 6),
+    P(el(200, 846, 170, 46), GV(800, 892, '#8FD3FF', '#5DB6F0'), 5), T('M120,840 q40,-10 80,0', '#FFFFFF', 5, .8),
+    P('M1440,800 a70,60 0 0 1 120,-40 a60,60 0 0 1 80,40 Z', GR(1500, 760, 120, [0, '#8EDB7A'], [1, '#55AA4E']), 6),
+  ],
+};
+
 module.exports = { DECORS };

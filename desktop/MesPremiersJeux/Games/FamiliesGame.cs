@@ -9,9 +9,29 @@ using MesPremiersJeux.Lib;
 
 namespace MesPremiersJeux.Games
 {
-    /// <summary>Range par famille : sélectionne toutes les cartes cartoon de la bonne catégorie.</summary>
+    /// <summary>
+    /// Les familles : six cartes sur la table ; trouver toutes celles d'une même
+    /// famille (les animaux, le ciel, les contes). Chaque carte trouvée prend un
+    /// bord vert et une coche. Les cartes qui pourraient prêter à confusion
+    /// (l'oiseau « dans le ciel », l'étoile « des contes »…) ne sont jamais
+    /// proposées à côté de la famille qui les rendrait ambiguës.
+    /// Cartes plates (plus de 3D) : bien plus légères pour la tablette.
+    /// </summary>
     public sealed class FamiliesGame : GameControl
     {
+        private sealed class Famille
+        {
+            public string Cat, Trouve, Bravo;
+            public string[] Jamais;   // ni dans la famille, ni proposées à côté
+        }
+
+        private static readonly Famille[] Familles =
+        {
+            new Famille { Cat = "les animaux", Trouve = "Trouve tous les animaux !", Bravo = "Tu as trouvé tous les animaux !", Jamais = new string[0] },
+            new Famille { Cat = "le ciel", Trouve = "Trouve tout ce qui est dans le ciel !", Bravo = "Tu as trouvé tout ce qui est dans le ciel !", Jamais = new[] { "oiseau", "papillon" } },
+            new Famille { Cat = "les contes", Trouve = "Trouve tout ce qui vient des contes de fées !", Bravo = "Tu as trouvé tout ce qui vient des contes !", Jamais = new[] { "etoile", "arcenciel", "coeur" } },
+        };
+
         private int _need;
         private readonly HashSet<Button> _found = new HashSet<Button>();
 
@@ -22,10 +42,9 @@ namespace MesPremiersJeux.Games
             Locked = false;
             _found.Clear();
 
-            var cats = CartoonArt.Items.Select(i => i.Cat).Distinct().ToList();
-            var targetCat = GameKit.Rand(cats);
-            var targetPool = CartoonArt.Items.Where(i => i.Cat == targetCat).ToList();
-            var others = CartoonArt.Items.Where(i => i.Cat != targetCat).ToList();
+            var fam = GameKit.Rand(Familles.Where(f => CartoonArt.Items.Count(i => i.Cat == f.Cat) >= 3).ToList());
+            var targetPool = CartoonArt.Items.Where(i => i.Cat == fam.Cat).ToList();
+            var others = CartoonArt.Items.Where(i => i.Cat != fam.Cat && !fam.Jamais.Contains(i.Name)).ToList();
 
             var targetItems = GameKit.Shuffle(targetPool).Take(3).ToList();
             var distractors = GameKit.Shuffle(others).Take(3).ToList();
@@ -35,68 +54,49 @@ namespace MesPremiersJeux.Games
                 targetItems.Select(it => (item: it, isTarget: true))
                     .Concat(distractors.Select(it => (item: it, isTarget: false))));
 
-            Question.Text = $"Regarde tous {targetCat} !";
-            SetConsigne(null, () => $"Regarde tous {targetCat} ! Il y en a plusieurs à trouver !");
+            Question.Text = fam.Trouve;
+            SetConsigne(null, () => fam.Trouve + " Il y en a trois à trouver.");
 
-            var grid = new UniformGrid { Columns = 3 }; // 2 lignes de 3, grandes cartes
+            var grid = new UniformGrid { Columns = 3 }; // 2 rangées de 3, grandes cartes
             foreach (var entry in items)
             {
-                var card = new Card3D(entry.item.Build(), entry.item.Name);
-                card.ShowFront();
+                var coche = CarteKit.Coche(70);
+                coche.HorizontalAlignment = HorizontalAlignment.Right;
+                coche.VerticalAlignment = VerticalAlignment.Top;
+                coche.Margin = new Thickness(0, -30, -30, 0);
+                coche.Visibility = Visibility.Collapsed;
 
-                var check = new TextBlock
-                {
-                    Text = "✓",
-                    FontSize = 70,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Visibility = Visibility.Collapsed,
-                };
-                var overlay = new Border
-                {
-                    Background = new SolidColorBrush(Color.FromArgb(0x66, 0x8A, 0xE6, 0x8A)),
-                    CornerRadius = new CornerRadius(20),
-                    Visibility = Visibility.Collapsed,
-                };
-
-                var btn = new Button
-                {
-                    Style = (Style)Application.Current.Resources["BalloonButton"],
-                    Width = 440,
-                    Height = 440,
-                    Margin = new Thickness(6),
-                    Content = new Grid { Children = { card.Viewport, overlay, check } },
-                };
+                var dessin = new Viewbox { Child = entry.item.Build(), Width = 236, Height = 236 };
+                var btn = CarteKit.Carte(new Grid { Children = { dessin, coche } }, 300, 300);
                 bool isTarget = entry.isTarget;
-                btn.Click += (s, e) => Pick(btn, isTarget, targetCat, overlay, check);
+                btn.Click += (s, e) => Pick(btn, isTarget, fam, coche);
                 grid.Children.Add(btn);
             }
 
             SetBody(grid);
-            Schedule(350, () => Speak($"Regarde tous {targetCat} !"));
+            Schedule(350, () => Speak(fam.Trouve));
         }
 
-        private void Pick(Button btn, bool isTarget, string familyName, UIElement overlay, UIElement check)
+        private void Pick(Button btn, bool isTarget, Famille fam, FrameworkElement coche)
         {
             if (Locked || _found.Contains(btn)) return;
             if (isTarget)
             {
                 GameKit.Success();
                 _found.Add(btn);
-                overlay.Visibility = Visibility.Visible;
-                check.Visibility = Visibility.Visible;
+                CarteKit.Marquer(btn, CarteKit.Vert);
+                coche.Visibility = Visibility.Visible;
+                CarteKit.Pop(coche);
                 if (_found.Count >= _need)
                 {
                     Locked = true;
                     Celebrate();
-                    Speak($"Bravo ! Tu as trouvé tous {familyName} !");
+                    Speak("Bravo ! " + fam.Bravo);
                     ScheduleNext(3000);
                 }
                 else
                 {
-                    Speak(GameKit.Praise());
+                    Speak(GameKit.Praise() + (_need - _found.Count == 1 ? " Encore une !" : " Encore deux !"));
                 }
             }
             else

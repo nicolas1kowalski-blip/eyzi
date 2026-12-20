@@ -3,19 +3,50 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using MesPremiersJeux.Lib;
 
 namespace MesPremiersJeux.Games
 {
     /// <summary>
-    /// Cherche et trouve : plusieurs personnages sont éparpillés sur la scène,
-    /// l'enfant doit trouver celui qui est demandé (« Où est le chat ? »).
+    /// Cherche et trouve : dans le jardin, plusieurs personnages sont posés dans
+    /// l'herbe, chacun sur sa petite ombre ; l'enfant doit trouver celui qui est
+    /// demandé (« Où est le chat ? »). Ceux du fond sont un peu plus petits.
     /// </summary>
     public sealed class SeekFindGame : GameControl
     {
-        private const double SceneW = 1300, SceneH = 640, ItemSize = 190;
+        private const double SceneW = 1300, SceneH = 640;
 
         public SeekFindGame(Action celebrate) : base(celebrate) { }
+
+        private static Button Personnage(CartoonItem it, double taille)
+        {
+            var g = new Grid { Width = taille, Height = taille + 16 };
+            // L'ombre au sol, sous les pieds.
+            g.Children.Add(new Ellipse
+            {
+                Width = taille * 0.66,
+                Height = taille * 0.13,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Fill = new SolidColorBrush(Color.FromArgb(0x3A, 0x2A, 0x4A, 0x20)),
+                IsHitTestVisible = false,
+            });
+            g.Children.Add(new Viewbox
+            {
+                Child = it.Build(),
+                Width = taille,
+                Height = taille,
+                VerticalAlignment = VerticalAlignment.Top,
+            });
+            return new Button
+            {
+                Style = (Style)Application.Current.Resources["BalloonButton"],
+                Width = taille,
+                Height = taille + 16,
+                Content = g,
+            };
+        }
 
         protected override void NewRound()
         {
@@ -29,27 +60,21 @@ namespace MesPremiersJeux.Games
 
             var canvas = new Canvas { Width = SceneW, Height = SceneH };
 
-            // Positions éparpillées mais sans chevauchement (grille + hasard).
-            var cells = new List<(double X, double Y)>();
-            for (int r = 0; r < 2; r++)
-                for (int c = 0; c < 3; c++)
-                    cells.Add((c * (SceneW / 3), r * (SceneH / 2)));
+            // Deux rangées de trois dans l'herbe : le fond (un peu plus petits),
+            // puis le devant ; un peu de hasard, jamais de chevauchement.
+            var cells = new List<(double X, double Y, double Taille)>();
+            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 70 + GameKit.RandInt(50), 176));
+            for (int c = 0; c < 3; c++) cells.Add((c * (SceneW / 3), 360 + GameKit.RandInt(50), 212));
             cells = GameKit.Shuffle(cells);
 
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
-                double cw = SceneW / 3, ch = SceneH / 2;
-                double x = cells[i].X + 30 + GameKit.RandInt((int)(cw - ItemSize - 60));
-                double y = cells[i].Y + 20 + GameKit.RandInt((int)(ch - ItemSize - 40));
+                var (cx, y, taille) = cells[i];
+                double cw = SceneW / 3;
+                double x = cx + 30 + GameKit.RandInt((int)(cw - taille - 60));
 
-                var btn = new Button
-                {
-                    Style = (Style)Application.Current.Resources["BalloonButton"],
-                    Width = ItemSize,
-                    Height = ItemSize,
-                    Content = new Viewbox { Child = it.Build() },
-                };
+                var btn = Personnage(it, taille);
                 var chosen = it;
                 btn.Click += (s, e) => Answer(chosen, target, btn);
                 Canvas.SetLeft(btn, x);
@@ -67,6 +92,7 @@ namespace MesPremiersJeux.Games
             if (chosen.Name == target.Name)
             {
                 Locked = true;
+                Highlight(btn);
                 GameKit.Success();
                 Celebrate();
                 Speak($"Bravo ! Tu as trouvé {target.Fr} !");
