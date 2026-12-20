@@ -82,7 +82,7 @@ aller accueil
 attends 2
 essai games "Le loto"
 attends 3
-vise .50 .55 3
+vise .20 .55 3
 joue-bien 4 1.6 0
 attends 1
 photo 36-loto-deux-depart

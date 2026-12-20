@@ -24,8 +24,8 @@ namespace MesPremiersJeux.Games
     /// Six lotos : la ferme, le zoo, la mer, les fruits, les véhicules, les jouets (les images de la banque).
     ///
     /// Le niveau (Adaptive « loto ») : au niveau 0 le jeu sait à qui est le jeton, l'enfant n'a qu'à trouver la case,
-    /// et le sac penche un peu en sa faveur ; à partir du niveau 1, elle dit aussi « je ne l'ai pas » quand l'image
-    /// n'est pas sur son carton, et le tirage devient plus juste. Rien ne bouge tant que personne n'agit.
+    /// et le sac penche en sa faveur ; à partir du niveau 1, elle dit aussi « je ne l'ai pas » quand l'image
+    /// n'est pas sur son carton, et le sac penche moins. Rien ne bouge tant que personne n'agit.
     /// </summary>
     public sealed class LotoGame : GameControl
     {
@@ -149,10 +149,12 @@ namespace MesPremiersJeux.Games
             _cartes.Clear();
 
             var nounours = new Func<double, FrameworkElement>[] { t => Cadre("lot_ours", t, t / 215, t / 2, t * 0.97) };
+            // Nounours au milieu : c'est le choix le plus courant, et la carte du loto choisi ensuite (la ferme, en haut
+            // à gauche) n'est pas au même endroit — le regard doit bouger entre deux choix pour pouvoir re-cliquer.
             _cartes.Add(SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(nounours, "Contre Nounours", "Nounours a son carton, lui aussi", 380, 330,
-                Color.FromRgb(0xFF, 0xC9, 0x8A), () => { _mode = Mode.Nounours; ShowThemeSetup(); }), 60, 170));
+                Color.FromRgb(0xFF, 0xC9, 0x8A), () => { _mode = Mode.Nounours; ShowThemeSetup(); }), 530, 170));
             _cartes.Add(SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte("👥", "À deux", "un proche a son carton et touche l'écran", 380, 330,
-                Color.FromRgb(0xFF, 0x9E, 0xB5), () => { _mode = Mode.Duo; ShowThemeSetup(); }), 530, 170));
+                Color.FromRgb(0xFF, 0x9E, 0xB5), () => { _mode = Mode.Duo; ShowThemeSetup(); }), 60, 170));
             var carton = new Func<double, FrameworkElement>[] { t => MiniCarton(t) };
             _cartes.Add(SalleDeJeux.Poser(_canvas, SalleDeJeux.Carte(carton, "Rien que moi", "un seul carton à remplir", 380, 330,
                 Color.FromRgb(0x7F, 0xC8, 0xF8), () => { _mode = Mode.Solo; ShowThemeSetup(); }), 1000, 170));
@@ -406,10 +408,10 @@ namespace MesPremiersJeux.Games
             _tirages++;
             _erreursTirage = 0;
 
-            // le sac penche du côté de l'enfant au début (niveau 0), puis le tirage devient juste
+            // le sac penche du côté de l'enfant (beaucoup au niveau 0, un peu ensuite : Nounours gagne parfois, pas trop souvent)
             var a = _sac.Where(i => _proprio[i] == 0).ToList();
             var b = _sac.Where(i => _proprio[i] != 0).ToList();
-            double p = _mode == Mode.Solo ? (_niveau == 0 ? 0.75 : 0.65) : (_niveau == 0 ? 0.68 : _niveau == 1 ? 0.58 : 0.5);
+            double p = _mode == Mode.Solo ? (_niveau == 0 ? 0.75 : 0.65) : (_niveau == 0 ? 0.7 : _niveau == 1 ? 0.62 : 0.55);
             _tire = a.Count > 0 && (b.Count == 0 || _rng.NextDouble() < p) ? a[_rng.Next(a.Count)] : b[_rng.Next(b.Count)];
             _sac.Remove(_tire);
 
