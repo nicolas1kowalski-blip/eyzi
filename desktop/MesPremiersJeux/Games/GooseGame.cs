@@ -14,7 +14,8 @@ namespace MesPremiersJeux.Games
     /// Le vrai jeu de l'oie (règles traditionnelles, sans la mise) : plateau en
     /// spirale de 63 cases, DEUX dés, deux joueurs (l'enfant et un parent). On lance
     /// les dés au regard. Cases spéciales authentiques : le pont (6→12), l'auberge
-    /// (19, passe un tour), le puits (31) et la prison (52, on attend d'être libéré),
+    /// (19, passe un tour), le puits (31) et la prison (52 : on en sort avec un double,
+    /// ou au bout de trois essais, ou quand l'autre joueur vient prendre la place),
     /// le labyrinthe (42, recule de 3), le fantôme (58, recule de 10 — version
     /// adoucie de la « mort »), les oies
     /// (cases dont la somme des chiffres fait 5 ou 9 → on rejoue du même nombre).
@@ -68,6 +69,8 @@ namespace MesPremiersJeux.Games
         private readonly bool[] _skip = new bool[2];       // auberge : passe un tour
         private readonly bool[] _stuck = new bool[2];      // puits / prison
         private readonly int[] _stuckAt = { -1, -1 };
+        private readonly int[] _essais = new int[2];      // lancers ratés pour sortir du puits / de la prison
+        private const int EssaisMax = 3;                   // au 3e lancer sans double, on sort quand même
         private readonly bool[] _firstRoll = new bool[2];  // ouverture à deux dés
         private int _current, _lastD1, _lastD2, _lastTotal, _gchain;
         private bool _win, _gazePaused;
@@ -164,6 +167,7 @@ namespace MesPremiersJeux.Games
                 _skip[p] = false;
                 _stuck[p] = false;
                 _stuckAt[p] = -1;
+                _essais[p] = 0;
                 _firstRoll[p] = true;
             }
             Question.Text = "🪿  Le jeu de l'oie";
@@ -585,25 +589,10 @@ namespace MesPremiersJeux.Games
         {
             if (_win) return;
             SetGazeForPlayer(_current);
-            int other = 1 - _current;
 
-            // Coincé au puits / en prison : on attend d'être libéré.
-            if (_stuck[_current])
-            {
-                if (_stuck[other]) // les deux coincés : on libère d'office pour ne pas bloquer
-                {
-                    _stuck[_current] = false;
-                    _stuckAt[_current] = -1;
-                    Speak(PlayerName[_current] + " est libéré !");
-                }
-                else
-                {
-                    UpdateBanner(PlayerName[_current] + " est coincé…\nil attend d'être libéré", _current);
-                    Speak(PlayerName[_current] + " est coincé, il attend d'être libéré.");
-                    Schedule(1700, () => { _current = 1 - _current; StartTurn(); });
-                    return;
-                }
-            }
+            // Coincé au puits / en prison : on lance quand même les dés, un double fait sortir (voir AfterRoll).
+            // Personne ne reste coincé jusqu'à la fin de la partie.
+            string coince = _stuck[_current] ? (_stuckAt[_current] == 30 ? "le puits" : "la prison") : null;
 
             // Auberge : passe un tour.
             if (_skip[_current])
@@ -620,7 +609,7 @@ namespace MesPremiersJeux.Games
             {
                 Locked = true;
                 _dieBtn.IsEnabled = false;
-                UpdateBanner("🤖 " + PlayerName[1] + " (ordinateur)\njoue…", 1);
+                UpdateBanner("🤖 " + PlayerName[1] + (coince != null ? " est dans " + coince + "\nil cherche un double…" : " (ordinateur)\njoue…"), 1);
                 Schedule(1100, () =>
                 {
                     if (_win) return;
@@ -640,7 +629,12 @@ namespace MesPremiersJeux.Games
             Locked = false;
             _dieBtn.IsEnabled = true;
             string how = _current == 0 ? "Regarde les dés 🎲" : "Touche les dés ✋";
-            UpdateBanner("C'est à toi, " + PlayerName[_current] + " !\n" + how, _current);
+            if (coince != null)
+            {
+                UpdateBanner(PlayerName[_current] + " est dans " + coince + " !\nUn double pour sortir 🎲🎲", _current);
+                Speak(PlayerName[_current] + ", tu es dans " + coince + ". Lance les dés : avec un double, tu sors !");
+            }
+            else UpdateBanner("C'est à toi, " + PlayerName[_current] + " !\n" + how, _current);
             PulseDie();
         }
 
@@ -684,6 +678,28 @@ namespace MesPremiersJeux.Games
             // un évènement spécial au moment où le pion se pose).
             _recapEmoji = "🎲";
             _recapMsg = PlayerName[p] + "\n" + _lastD1 + " + " + _lastD2 + " = " + _lastTotal;
+
+            // Au puits / en prison : un double fait sortir (et on avance du total). Sans double, on retente au
+            // prochain tour ; au troisième essai raté, on sort quand même : on ne reste jamais bloqué.
+            if (_stuck[p])
+            {
+                string ou = _stuckAt[p] == 30 ? "du puits" : "de la prison";
+                bool dbl = _lastD1 == _lastD2;
+                if (!dbl && ++_essais[p] < EssaisMax)
+                {
+                    _recapEmoji = _stuckAt[p] == 30 ? "🕳️" : "🔒";
+                    _recapMsg = "Pas de double…\n" + PlayerName[p] + " réessaiera au prochain tour.";
+                    Speak("Pas de double. Tu réessaieras au prochain tour !");
+                    EndTurn();
+                    return;
+                }
+                _stuck[p] = false;
+                _stuckAt[p] = -1;
+                _essais[p] = 0;
+                Speak(dbl ? "Un double ! Tu sors " + ou + " !" : "Allez, tu sors " + ou + " !");
+                Schedule(1300, () => MoveBy(p, _lastTotal, () => ResolveLanding(p)));
+                return;
+            }
 
             // Ouverture au tout premier lancer : 3+6 → 26, 4+5 → 53.
             if (_firstRoll[p])
@@ -796,8 +812,8 @@ namespace MesPremiersJeux.Games
             EndTurn();
         }
 
-        // Puits / prison : on reste coincé jusqu'à ce que l'autre joueur arrive sur
-        // la même case (il prend alors notre place et nous libère).
+        // Puits / prison : on est coincé ; on en sort avec un double (ou au 3e essai), ou quand
+        // l'autre joueur arrive sur la même case (il prend alors notre place et nous libère).
         private void TrapPlayer(int p, int idx, string name)
         {
             int other = 1 - p;
@@ -807,8 +823,10 @@ namespace MesPremiersJeux.Games
             {
                 _stuck[other] = false;
                 _stuckAt[other] = -1;
+                _essais[other] = 0;
                 _stuck[p] = true;
                 _stuckAt[p] = idx;
+                _essais[p] = 0;
                 _recapEmoji = "🤝"; _recapMsg = PlayerName[p] + " libère " + PlayerName[other] + " !\nMais il prend sa place.";
                 Speak("Tu libères " + PlayerName[other] + " ! Mais tu prends sa place à " + name + ".");
             }
@@ -816,8 +834,9 @@ namespace MesPremiersJeux.Games
             {
                 _stuck[p] = true;
                 _stuckAt[p] = idx;
-                _recapEmoji = ic; _recapMsg = PlayerName[p] + " est coincé à " + name + " !\nIl attend d'être libéré.";
-                Speak("Aïe, " + name + " ! Tu es coincé, il faudra qu'on te libère.");
+                _essais[p] = 0;
+                _recapEmoji = ic; _recapMsg = PlayerName[p] + " tombe dans " + name + " !\nUn double pour sortir.";
+                Speak("Aïe, " + name + " ! Au prochain tour, fais un double pour sortir.");
             }
             EndTurn();
         }
