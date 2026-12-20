@@ -296,4 +296,81 @@ DECORS.londres = {
   ],
 };
 
+// ═════════════ Les bons plats : la cuisine du chef (le bas reste uni : le jeu y pose sa nappe) ═════════════
+const casserole = (x, y, l, c) => [P(rr(x - l / 2, y, l, l * .62, 12), GV(y, y + l * .62, c, c), 5), P(rr(x - l / 2 - 10, y - 8, l + 20, 16, 8), '#C8C8D2', 4), T(`M${x + l / 2 + 10},${y + 10} h${l * .5}`, N, 12), T(`M${x + l / 2 + 10},${y + 10} h${l * .5}`, '#8A8A96', 6)];
+const bocal = (x, y, h, c) => [P(rr(x - 26, y - h, 52, h, 12), GV(y - h, y, '#FFFFFF', '#E6F2FA'), 4), A(rr(x - 20, y - h * .7, 40, h * .66, 8), c, .85), P(rr(x - 30, y - h - 14, 60, 18, 6), '#E8344E', 4)];
+DECORS.cuisine = {
+  ciel: ['#FFF7E8', '#FFF0DC'],
+  elements: [
+    // le carrelage du mur (petits carreaux crème)
+    [...Array(17)].map((_, i) => T(`M${i * 100},0 V560`, '#F3DDBF', 3)),
+    [...Array(6)].map((_, j) => T(`M-20,${j * 100 + 40} H1620`, '#F3DDBF', 3)),
+    // une frise de carreaux bleus
+    [...Array(33)].map((_, i) => P(`M${i * 50 - 10},520 l25,-25 l25,25 l-25,25 Z`, i % 2 ? '#7FC8F8' : '#FFFFFF', 3)),
+    // la barre aux ustensiles, en haut au milieu
+    T('M560,70 H1040', '#8A8A96', 10),
+    ...[620, 700, 780, 860, 940].map((x, i) => [T(`M${x},70 v26`, N, 4), i % 2
+      ? [P(`M${x - 22},96 h44 v70 q-22,30 -44,0 Z`, GV(96, 180, '#F6C27A', '#C9864E'), 4)]
+      : [T(`M${x},96 v90`, N, 9), T(`M${x},96 v90`, '#C8C8D2', 5), P(el(x, 196, 22, 16), '#C8C8D2', 4)]]).flat(),
+    // à gauche : l'étagère des bocaux
+    P('M120,300 H420 V322 H120 Z', GV(300, 322, '#D99A62', '#A8693A'), 5),
+    ...bocal(170, 300, 90, '#FFC93D'), ...bocal(240, 300, 70, '#FF8C1A'), ...bocal(310, 300, 100, '#7ED87A'), ...bocal(380, 300, 64, '#FF6B8B'),
+    // à droite : l'étagère des casseroles
+    P('M1180,300 H1480 V322 H1180 Z', GV(300, 322, '#D99A62', '#A8693A'), 5),
+    ...casserole(1250, 236, 90, '#FF6B6B'), ...casserole(1380, 250, 70, '#4DB8FF'),
+    // le plan de travail (le jeu pose sa nappe juste en dessous)
+    P('M-20,560 H1620 V920 H-20 Z', GV(560, 920, '#FFF2DC', '#FFE2C8'), 0),
+  ],
+};
+
+// ═════════════ Couleurs magiques : l'atelier de la petite sorcière ═════════════
+const fiole = (x, y, h, c, ronde) => ronde
+  ? [P(ci(x, y - h / 2, h / 2), GR(x - 8, y - h / 2 - 8, h / 2, [0, '#FFFFFF'], [.4, c], [1, c]), 5), P(rr(x - 10, y - h - 20, 20, 26, 5), '#E6D6FF', 4), P(rr(x - 13, y - h - 28, 26, 12, 4), '#A8693A', 4)]
+  : [P(`M${x - 18},${y} L${x - 26},${y - h * .5} L${x - 10},${y - h} H${x + 10} L${x + 26},${y - h * .5} L${x + 18},${y} Z`, GV(y - h, y, '#FFFFFF', c), 5), P(rr(x - 12, y - h - 12, 24, 14, 4), '#A8693A', 4)];
+DECORS['atelier-sorciere'] = {
+  ciel: ['#4A3380', '#7A55B0'],
+  elements: [
+    // les pierres du mur
+    [...Array(9)].map((_, j) => [...Array(9)].map((_, i) => A(rr(i * 200 - (j % 2) * 100 - 20, j * 100 + 6, 188, 88, 22), '#5A3F94', .55))),
+    // la fenêtre ronde, la lune et des étoiles
+    P(ci(800, 150, 118), GV(30, 270, '#A8693A', '#7A451E'), 6), P(ci(800, 150, 96), GV(54, 246, '#1E1650', '#3B2A7A'), 5),
+    P('M824,98 A54,54 0 1 0 824,202 A62,62 0 0 1 824,98 Z', '#FFF3B0', 4), T('M800,54 V246 M704,150 H896', '#7A451E', 10),
+    ...[[200, 90], [420, 60], [1180, 80], [1390, 130], [560, 210], [1050, 220]].map(([x, y], i) => P(`M${x},${y - 16} Q${x + 3},${y - 3} ${x + 16},${y} Q${x + 3},${y + 3} ${x},${y + 16} Q${x - 3},${y + 3} ${x - 16},${y} Q${x - 3},${y - 3} ${x},${y - 16} Z`, i % 2 ? '#FFE07A' : '#FFFFFF', 3)),
+    // les étagères de fioles, à gauche et à droite
+    P('M110,420 H420 V442 H110 Z', GV(420, 442, '#C98B55', '#8A5226'), 5), P('M110,620 H420 V642 H110 Z', GV(620, 642, '#C98B55', '#8A5226'), 5),
+    ...fiole(160, 420, 90, '#FF6B8B', true), ...fiole(240, 420, 110, '#7ED87A'), ...fiole(320, 420, 80, '#4DB8FF', true), ...fiole(390, 420, 100, '#FFC93D'),
+    ...fiole(170, 620, 100, '#B987FF'), ...fiole(260, 620, 76, '#FF8C1A', true), ...fiole(350, 620, 96, '#1FD5C4'),
+    P('M1180,420 H1490 V442 H1180 Z', GV(420, 442, '#C98B55', '#8A5226'), 5), P('M1180,620 H1490 V642 H1180 Z', GV(620, 642, '#C98B55', '#8A5226'), 5),
+    ...fiole(1230, 420, 104, '#FFC93D'), ...fiole(1310, 420, 84, '#FF6B8B', true), ...fiole(1390, 420, 110, '#4DB8FF'), ...fiole(1460, 420, 70, '#7ED87A', true),
+    // le grimoire ouvert et le chapeau pointu
+    P('M1210,620 l70,-30 l70,30 l-70,10 Z', '#FFF8E8', 4), T('M1280,590 v40', '#C8B8A0', 3), P('M1210,620 l70,10 l70,-10 v8 l-70,12 l-70,-12 Z', '#8A3A9A', 4),
+    P('M1400,616 h96 l-30,-16 l-14,-90 q-8,-20 -20,4 l-12,86 Z', GV(500, 620, '#6A3AB0', '#3B1E78'), 5), A(rr(1426, 594, 44, 12, 5), '#FFC93D'),
+    // le plancher
+    P('M-20,800 H1620 V920 H-20 Z', GV(800, 920, '#8A5A3A', '#5E3A22'), 5),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 40},802 L${i * 200 - 90},920`, '#4A2A14', 3, .5)),
+  ],
+};
+
+// ═════════════ Le tour du monde : la carte, les océans et les continents ═════════════
+DECORS['carte-monde'] = {
+  ciel: ['#8FD3F8', '#5FB6EE'],
+  elements: [
+    // des vaguelettes
+    [...Array(8)].map((_, j) => [...Array(7)].map((_, i) => T(`M${i * 240 + (j % 2) * 120},${j * 120 + 60} q20,-14 40,0 q20,14 40,0`, '#FFFFFF', 4, .35))),
+    // les continents (formes douces, pas une carte exacte)
+    ...[
+      ['M150,170 C230,110 400,120 470,170 C520,210 470,280 420,300 C380,320 360,380 320,400 C280,420 250,360 230,330 C190,300 120,260 150,170 Z', '#9BE07A'],
+      ['M380,470 C430,450 470,480 480,540 C490,620 450,700 420,770 C400,810 370,790 370,740 C360,660 330,560 380,470 Z', '#9BE07A'],
+      ['M720,160 C780,130 860,140 880,190 C890,230 840,250 800,250 C760,250 700,220 720,160 Z', '#C8E87A'],
+      ['M740,300 C820,280 900,320 910,400 C920,500 860,600 810,640 C780,660 760,600 750,540 C740,470 690,340 740,300 Z', '#FFD37A'],
+      ['M920,140 C1040,100 1240,110 1330,170 C1400,220 1360,300 1280,330 C1200,360 1120,340 1060,370 C1000,400 940,330 940,280 C940,230 880,170 920,140 Z', '#B8E07A'],
+      ['M1220,560 C1290,530 1380,550 1400,600 C1420,650 1360,690 1300,690 C1240,690 1190,620 1220,560 Z', '#FFB86B'],
+    ].map(([d, c]) => [A(d, '#2A6FA8', .18), P(d, c, 5)]),
+    // les pointillés du voyage et la rose des vents
+    T('M300,260 Q560,120 800,210 Q1000,280 1150,240', '#FFFFFF', 6, .9),
+    { x: 1460, y: 760, formes: [P(ci(0, 0, 70), GV(-70, 70, '#FFF8E8', '#F2DFC0'), 5), P('M0,-62 L12,0 L0,62 L-12,0 Z', '#E8344E', 4), P('M-62,0 L0,-12 L62,0 L0,12 Z', '#3B2A5A', 4), P(ci(0, 0, 8), '#FFC93D', 3)] },
+    { texte: 'N', x: 1460, y: 670, taille: 34, couleur: '#3B2A5A' },
+  ],
+};
+
 module.exports = { DECORS };

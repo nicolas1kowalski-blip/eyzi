@@ -1,0 +1,38 @@
+# Lot 5 : la cuisine du chef, l'atelier de la petite sorcière, le miroir du corps, la carte du monde.
+attends 10
+essai edu "Les bons plats"
+attends 3.5
+photo 01-bons-plats-a
+joue 2 2
+attends 1
+photo 01-bons-plats-b
+aller accueil
+attends 1
+essai edu "Couleurs magiques"
+attends 3.5
+photo 02-couleurs-magiques-a
+joue 3 2
+attends 1
+photo 02-couleurs-magiques-b
+aller accueil
+attends 1
+essai edu "Le corps"
+attends 3.5
+photo 03-corps-a
+joue-bien 4 2.2 0.1
+attends 1.5
+photo 03-corps-b
+joue-bien 4 2.2 0.1
+attends 1.5
+photo 03-corps-c
+aller accueil
+attends 1
+essai edu "Le tour du monde"
+attends 3.5
+photo 04-tour-du-monde-a
+joue 2 2
+attends 1
+photo 04-tour-du-monde-b
+aller accueil
+attends 1
+fin

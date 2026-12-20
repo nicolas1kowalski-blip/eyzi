@@ -23,7 +23,7 @@ namespace MesPremiersJeux.Games
         private const double LW = 3.2;   // épaisseur du trait
 
         private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
-        private static readonly Brush White = Brushes.White;
+        private static readonly Brush White = Brushes.White;   // le reflet des yeux
 
         private readonly Random _rng = new Random();
         private readonly List<(Rect r, string id)> _zones = new List<(Rect, string)>();
@@ -47,6 +47,33 @@ namespace MesPremiersJeux.Games
             ("jambes",   "les jambes"),
             ("pieds",    "les pieds"),
         };
+
+        // LE COLORIAGE : chaque partie a son propre pinceau, blanc au départ ;
+        // quand l'enfant la trouve, elle se colorie doucement (et le reste).
+        private static readonly Dictionary<string, Color> Teintes = new Dictionary<string, Color>
+        {
+            { "tete", Color.FromRgb(0xFF, 0xD9, 0xB8) }, { "cheveux", Color.FromRgb(0xA8, 0x6A, 0x3A) },
+            { "bouche", Color.FromRgb(0xFF, 0x7B, 0x8A) }, { "oreilles", Color.FromRgb(0xFF, 0xCF, 0xAA) },
+            { "ventre", Color.FromRgb(0xFF, 0xD9, 0xB8) }, { "bras", Color.FromRgb(0xFF, 0xD3, 0xB0) },
+            { "mains", Color.FromRgb(0xFF, 0xCF, 0xAA) }, { "jambes", Color.FromRgb(0xFF, 0xD3, 0xB0) },
+            { "pieds", Color.FromRgb(0xFF, 0xCF, 0xAA) },
+        };
+        private static readonly Color Short = Color.FromRgb(0x5B, 0xA8, 0xF0);
+        private readonly Dictionary<string, SolidColorBrush> _pinceaux = new Dictionary<string, SolidColorBrush>();
+
+        private Brush Pinceau(string part)
+        {
+            if (!_pinceaux.TryGetValue(part, out var b)) _pinceaux[part] = b = new SolidColorBrush(Colors.White);
+            return b;
+        }
+
+        private void Colorier(string part)
+        {
+            var parts = part == "tete" ? new[] { "tete" } : new[] { part };
+            foreach (var p in parts)
+                if (Teintes.TryGetValue(p, out var c) && _pinceaux.TryGetValue(p, out var b) && b.Color != c)
+                    b.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(c, TimeSpan.FromMilliseconds(700)));
+        }
 
         private static readonly HashSet<string> HeadParts =
             new HashSet<string> { "tete", "cheveux", "yeux", "nez", "bouche", "oreilles" };
@@ -87,6 +114,7 @@ namespace MesPremiersJeux.Games
             {
                 Locked = true;
                 ShowHalo();
+                Colorier(_target);
                 Speak("Bravo ! C'est " + Fr(_target) + " !");
                 Celebrate();
                 ScheduleNext(2000);
@@ -126,7 +154,22 @@ namespace MesPremiersJeux.Games
             var grid = new Grid { Width = W, Height = H };
             grid.Children.Add(_figure);
             grid.Children.Add(_overlay);
-            SetBody(grid);
+
+            // L'enfant se regarde dans un grand miroir ovale à cadre doré.
+            var scene = new Grid { Width = W + 90, Height = H + 50 };
+            var verre = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            verre.GradientStops.Add(new GradientStop(Color.FromRgb(0xEE, 0xF8, 0xFF), 0));
+            verre.GradientStops.Add(new GradientStop(Color.FromRgb(0xCF, 0xE8, 0xF8), 1));
+            scene.Children.Add(new Ellipse { Fill = verre, Stroke = new LinearGradientBrush(Color.FromRgb(0xFF, 0xE2, 0x7A), Color.FromRgb(0xD9, 0x96, 0x1C), 90), StrokeThickness = 11, IsHitTestVisible = false });
+            scene.Children.Add(new Ellipse { Margin = new Thickness(5), Stroke = new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x14)), StrokeThickness = 1.5, IsHitTestVisible = false });
+            scene.Children.Add(new Path
+            {
+                Data = Geometry.Parse("M60,70 Q90,40 130,34 L120,48 Q90,56 70,84 Z M52,104 Q60,92 72,86 L66,100 Z"),
+                Fill = new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)),
+                IsHitTestVisible = false,
+            });
+            scene.Children.Add(grid);
+            SetBody(scene);
         }
 
         private void AddZone(double x, double y, double w, double h, string id)
@@ -189,50 +232,50 @@ namespace MesPremiersJeux.Games
         }
 
         // ------------------------------------------------------------------ dessin (trait « coloriage »)
-        private static FrameworkElement BuildFigure()
+        private FrameworkElement BuildFigure()
         {
             var c = new Canvas { Width = W, Height = H };
 
             // Bras (derrière le torse), mains ouvertes vers le bas.
-            c.Children.Add(Pa(Capsule(72, 134, 40, 212, 26), White, Ink, LW));
-            c.Children.Add(Pa(Capsule(128, 134, 160, 212, 26), White, Ink, LW));
+            c.Children.Add(Pa(Capsule(72, 134, 40, 212, 26), Pinceau("bras"), Ink, LW));
+            c.Children.Add(Pa(Capsule(128, 134, 160, 212, 26), Pinceau("bras"), Ink, LW));
 
             // Jambes (derrière le short).
-            c.Children.Add(Pa(Capsule(86, 210, 84, 300, 32), White, Ink, LW));
-            c.Children.Add(Pa(Capsule(114, 210, 116, 300, 32), White, Ink, LW));
+            c.Children.Add(Pa(Capsule(86, 210, 84, 300, 32), Pinceau("jambes"), Ink, LW));
+            c.Children.Add(Pa(Capsule(114, 210, 116, 300, 32), Pinceau("jambes"), Ink, LW));
 
             // Pieds nus (contour + orteils).
-            Foot(c, 84, 302);
-            Foot(c, 116, 302);
+            Foot(c, 84, 302, Pinceau("pieds"));
+            Foot(c, 116, 302, Pinceau("pieds"));
 
             // Torse (buste nu : le ventre se montre facilement).
             c.Children.Add(Pa("M72,130 C60,152 66,198 76,210 Q100,220 124,210 " +
-                              "C134,198 140,152 128,130 Q100,120 72,130 Z", White, Ink, LW));
+                              "C134,198 140,152 128,130 Q100,120 72,130 Z", Pinceau("ventre"), Ink, LW));
             // Short.
-            c.Children.Add(Pa("M74,200 Q100,210 126,200 L130,240 L104,246 L100,232 L96,246 L70,240 Z", White, Ink, LW));
+            c.Children.Add(Pa("M74,200 Q100,210 126,200 L130,240 L104,246 L100,232 L96,246 L70,240 Z", new SolidColorBrush(Short), Ink, LW));
             // Nombril.
             c.Children.Add(Pa("M98,178 Q100,182 102,178", null, Ink, 2));
 
             // Mains ouvertes (doigts écartés).
-            Hand(c, 40, 214, -1);
-            Hand(c, 160, 214, +1);
+            Hand(c, 40, 214, -1, Pinceau("mains"));
+            Hand(c, 160, 214, +1, Pinceau("mains"));
 
             // Cou (derrière la tête).
-            c.Children.Add(Pa("M88,116 L88,130 Q100,136 112,130 L112,116 Z", White, Ink, LW));
+            c.Children.Add(Pa("M88,116 L88,130 Q100,136 112,130 L112,116 Z", Pinceau("tete"), Ink, LW));
 
             // Oreilles (avant la tête, la tête recouvre l'attache).
-            c.Children.Add(Oval(56, 70, 8, 11, White, Ink, LW));
-            c.Children.Add(Oval(144, 70, 8, 11, White, Ink, LW));
+            c.Children.Add(Oval(56, 70, 8, 11, Pinceau("oreilles"), Ink, LW));
+            c.Children.Add(Oval(144, 70, 8, 11, Pinceau("oreilles"), Ink, LW));
             c.Children.Add(Pa("M56,64 Q60,70 56,76", null, Ink, 2));
             c.Children.Add(Pa("M144,64 Q140,70 144,76", null, Ink, 2));
 
             // Tête.
-            c.Children.Add(Oval(100, 66, 42, 46, White, Ink, LW));
+            c.Children.Add(Oval(100, 66, 42, 46, Pinceau("tete"), Ink, LW));
 
             // Cheveux courts en épis.
             c.Children.Add(Pa("M60,66 C54,38 68,24 84,24 C90,14 110,14 116,26 C134,24 146,40 140,66 " +
                               "C132,52 126,56 120,46 C116,58 106,54 104,44 C100,56 92,56 88,46 " +
-                              "C84,58 74,56 72,50 C68,62 62,56 60,66 Z", White, Ink, LW));
+                              "C84,58 74,56 72,50 C68,62 62,56 60,66 Z", Pinceau("cheveux"), Ink, LW));
 
             // Sourcils.
             c.Children.Add(Pa("M74,54 Q84,49 94,54", null, Ink, 2.6));
@@ -248,31 +291,31 @@ namespace MesPremiersJeux.Games
             c.Children.Add(Pa("M99,68 C104,73 104,79 98,79", null, Ink, 2.4));
 
             // Bouche (sourire ouvert).
-            c.Children.Add(Pa("M84,86 Q100,93 116,86 Q109,103 100,103 Q91,103 84,86 Z", White, Ink, LW));
+            c.Children.Add(Pa("M84,86 Q100,93 116,86 Q109,103 100,103 Q91,103 84,86 Z", Pinceau("bouche"), Ink, LW));
 
             return new Viewbox { Child = c, Stretch = Stretch.Uniform, IsHitTestVisible = false };
         }
 
-        private static void Hand(Canvas c, double cx, double cy, int dir)
+        private static void Hand(Canvas c, double cx, double cy, int dir, Brush peau)
         {
             // Doigts écartés (pointant vers le bas).
             for (int i = 0; i < 4; i++)
             {
                 double sx = cx - 8 + i * 5.5, sy = cy + 6;
                 double ex = cx - 13 + i * 8.5, ey = cy + 24;
-                c.Children.Add(Pa(Capsule(sx, sy, ex, ey, 6), White, Ink, 2.4));
+                c.Children.Add(Pa(Capsule(sx, sy, ex, ey, 6), peau, Ink, 2.4));
             }
             // Pouce.
-            c.Children.Add(Pa(Capsule(cx + dir * 6, cy + 2, cx + dir * 15, cy + 14, 6.5), White, Ink, 2.4));
+            c.Children.Add(Pa(Capsule(cx + dir * 6, cy + 2, cx + dir * 15, cy + 14, 6.5), peau, Ink, 2.4));
             // Paume (par-dessus l'attache des doigts).
-            c.Children.Add(Oval(cx, cy, 13, 12, White, Ink, LW));
+            c.Children.Add(Oval(cx, cy, 13, 12, peau, Ink, LW));
         }
 
-        private static void Foot(Canvas c, double cx, double cy)
+        private static void Foot(Canvas c, double cx, double cy, Brush peau)
         {
-            c.Children.Add(Oval(cx, cy, 16, 10, White, Ink, LW));
+            c.Children.Add(Oval(cx, cy, 16, 10, peau, Ink, LW));
             for (int i = 0; i < 5; i++)
-                c.Children.Add(Oval(cx - 11 + i * 5.5, cy + 8, 3, 2.6, White, Ink, 2));
+                c.Children.Add(Oval(cx - 11 + i * 5.5, cy + 8, 3, 2.6, peau, Ink, 2));
         }
 
         // ------------------------------------------------------------------ fabriques

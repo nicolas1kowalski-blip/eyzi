@@ -132,11 +132,13 @@ namespace MesPremiersJeux.Games
             Canvas.SetLeft(food, 30);
             Canvas.SetTop(food, 0);
             host.Children.Add(food);
+            // Il se dandine un instant en arrivant, puis se tient tranquille (rien
+            // ne bouge sans être regardé).
             var rock = new DoubleAnimation(-5, 5, TimeSpan.FromSeconds(1.3 + _rng.NextDouble()))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            { AutoReverse = true, RepeatBehavior = new RepeatBehavior(1), FillBehavior = FillBehavior.Stop, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
             sway.BeginAnimation(RotateTransform.AngleProperty, rock);
 
-            // La vapeur : trois volutes qui montent en boucle.
+            // La vapeur : trois volutes qui montent deux fois, à l'arrivée du plat.
             for (int i = 0; i < 3; i++)
             {
                 var steam = new Ellipse { Width = 16, Height = 26, Fill = new SolidColorBrush(Color.FromArgb(120, 255, 255, 255)), Opacity = 0 };
@@ -148,8 +150,8 @@ namespace MesPremiersJeux.Games
                 steam.RenderTransform = tt;
                 double dur = 1.6 + i * 0.3;
                 var up = new DoubleAnimation(0, -70, TimeSpan.FromSeconds(dur))
-                { RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(i * 0.5) };
-                var fade = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(dur), RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(i * 0.5) };
+                { RepeatBehavior = new RepeatBehavior(2), BeginTime = TimeSpan.FromSeconds(i * 0.5) };
+                var fade = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(dur), RepeatBehavior = new RepeatBehavior(2), BeginTime = TimeSpan.FromSeconds(i * 0.5) };
                 fade.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, KeyTime.FromPercent(0.2)));
                 fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)));
                 tt.BeginAnimation(TranslateTransform.YProperty, up);

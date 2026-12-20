@@ -488,7 +488,7 @@ namespace MesPremiersJeux.Games
             pop.Completed += (s, e) =>
             {
                 var breathe = new DoubleAnimation(1, 1.09, TimeSpan.FromMilliseconds(650))
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() };
+                { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new SineEase() };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
                 sc.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
             };

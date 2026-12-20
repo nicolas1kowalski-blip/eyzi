@@ -163,8 +163,9 @@ namespace MesPremiersJeux.Games
             plane.HorizontalAlignment = HorizontalAlignment.Center;
             var tt = new TranslateTransform();
             plane.RenderTransform = tt;
-            tt.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-60, 60, TimeSpan.FromSeconds(2.4))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            // L'avion arrive en volant, puis se pose (rien ne bouge tout seul ensuite).
+            tt.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-260, 0, TimeSpan.FromSeconds(1.6))
+            { EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } });
 
             var seen = new bool[3];
             void Saw(int i, Button b)
