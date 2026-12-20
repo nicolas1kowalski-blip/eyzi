@@ -1,0 +1,51 @@
+# Lot 6 : oiseaux chanteurs (la campagne), dos des cartes mémoire, l'atelier des jouets (suites, modèle), le petit théâtre (émotions) ; petits chevaux en partie.
+attends 10
+essai games "Oiseaux chanteurs"
+attends 4
+photo 01-oiseaux-a
+regarde-jeu 2 2.5
+attends 1
+photo 01-oiseaux-b
+aller accueil
+attends 1
+essai games "Les paires"
+attends 4
+photo 02-paires
+joue 2 2
+attends 1
+photo 02-paires-b
+aller accueil
+attends 1
+essai games "Les paires à deux"
+attends 4
+photo 03-paires-a-deux
+aller accueil
+attends 1
+essai edu "Les suites"
+attends 4
+photo 04-suites-a
+joue 1 2
+attends 2
+photo 04-suites-b
+aller accueil
+attends 1
+essai edu "Reproduis le modèle"
+attends 4
+photo 05-modele
+aller accueil
+attends 1
+essai edu "Les émotions"
+attends 4
+photo 06-emotions
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 5
+regarde-jeu 1 3.5
+attends 2.5
+regarde-jeu 1 3.5
+attends 4
+photo 07-chevaux-jeu
+aller accueil
+attends 1
+fin

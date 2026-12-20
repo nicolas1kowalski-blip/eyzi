@@ -804,11 +804,12 @@ namespace MesPremiersJeux.Games
             { "NecklaceGame", ("decor-bonbons", 0x50) },
             { "NumberPartyGame", ("decor-montgolfieres", 0x20) },
             { "NumberFormsGame", ("decor-jungle", 0x60) },
-            { "PatternGame", ("decor-robots", 0x70) },
+            { "PatternGame", ("decor-atelier-jouets", 0) },
             { "ShapesGame", ("decor-robots", 0x70) },
-            { "ModelCopyGame", ("decor-robots", 0x70) },
+            { "ModelCopyGame", ("decor-atelier-jouets", 0) },
             { "SeekFindGame", ("decor-ocean-epave", 0x30) },
             { "CupsGame", ("decor-ocean-epave", 0x30) },
+            { "EmotionsGame", ("decor-theatre-doux", 0) },
         };
 
         private Brush _decorBrush;

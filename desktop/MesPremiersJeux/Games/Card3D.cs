@@ -34,7 +34,7 @@ namespace MesPremiersJeux.Games
         private Card3D(UIElement frontArt, Color bg)
         {
             var front = Face(frontArt, bg);
-            var back = Face(GlyphElement("⭐"), Color.FromRgb(0x9A, 0x6C, 0xE0));
+            var back = DosDeCarte;
 
             var model = new GeometryModel3D(Quad(), new DiffuseMaterial(new ImageBrush(front)))
             {
@@ -106,6 +106,67 @@ namespace MesPremiersJeux.Games
         private static Color Darken(Color c, double a) => Mix(c, Colors.Black, a);
         private static Color Mix(Color c, Color t, double a) => Color.FromRgb(
             (byte)(c.R + (t.R - c.R) * a), (byte)(c.G + (t.G - c.G) * a), (byte)(c.B + (t.B - c.B) * a));
+
+        // Le dos de toutes les cartes (dessiné une seule fois) : un dégradé violet-rose,
+        // un semis de petites étoiles, un liseré blanc et, au milieu, un médaillon
+        // crème avec une grande étoile dorée.
+        private static BitmapSource _dos;
+        private static BitmapSource DosDeCarte => _dos ?? (_dos = Dos());
+
+        private static BitmapSource Dos()
+        {
+            const int w = 460, h = 460;
+            var root = new Grid { Width = w, Height = h };
+            var fond = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x8E, 0x6C, 0xF0), 0));
+            fond.GradientStops.Add(new GradientStop(Color.FromRgb(0xC8, 0x6B, 0xE8), 1));
+            root.Children.Add(new Border
+            {
+                Background = fond,
+                CornerRadius = new CornerRadius(44),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x5B, 0x3F, 0xB8)),
+                BorderThickness = new Thickness(10),
+            });
+            // Le semis : de petites étoiles à quatre branches, en quinconce.
+            var semis = new Canvas { Width = w, Height = h, ClipToBounds = true };
+            var etoile = Geometry.Parse("M0,-11 Q2,-2 11,0 Q2,2 0,11 Q-2,2 -11,0 Q-2,-2 0,-11 Z");
+            for (int j = 0; j < 6; j++)
+                for (int i = 0; i < 6; i++)
+                {
+                    double x = 40 + i * 76 + (j % 2) * 38, y = 40 + j * 76;
+                    var e = new System.Windows.Shapes.Path { Data = etoile, Fill = new SolidColorBrush(Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF)) };
+                    Canvas.SetLeft(e, x); Canvas.SetTop(e, y);
+                    semis.Children.Add(e);
+                }
+            root.Children.Add(semis);
+            root.Children.Add(new Border
+            {
+                Margin = new Thickness(26),
+                CornerRadius = new CornerRadius(32),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0xB0, 0xFF, 0xFF, 0xFF)),
+                BorderThickness = new Thickness(5),
+            });
+            // Le médaillon et son étoile.
+            root.Children.Add(new System.Windows.Shapes.Ellipse
+            {
+                Width = 236, Height = 236,
+                Fill = new RadialGradientBrush(Color.FromRgb(0xFF, 0xFB, 0xEE), Color.FromRgb(0xFF, 0xEC, 0xC4)),
+                Stroke = new SolidColorBrush(Color.FromRgb(0xFF, 0xC9, 0x3D)), StrokeThickness = 9,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            });
+            var star = Lib.Art.Visual("etoile", "⭐", 168);
+            star.HorizontalAlignment = HorizontalAlignment.Center;
+            star.VerticalAlignment = VerticalAlignment.Center;
+            root.Children.Add(star);
+
+            root.Measure(new Size(w, h));
+            root.Arrange(new Rect(0, 0, w, h));
+            root.UpdateLayout();
+            var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(root);
+            rtb.Freeze();
+            return rtb;
+        }
 
         // Jolie face de carte (fond pastel dégradé, cadre, panneau doux, paillettes)
         // avec le dessin mis à l'échelle pour occuper une grande part de la carte.

@@ -364,4 +364,102 @@ DECORS['carte-monde'] = {
   ],
 };
 
+
+// ═════════════ Les oiseaux chanteurs : la campagne et ses deux fils ═════════════
+// (image calée par BirdSongGame : les fils DOIVENT passer là où le jeu pose les pattes —
+//  fil du haut : 436 aux bords, 460 au milieu ; fil du bas : 756 aux bords, 780 au milieu)
+const filY = (bord, milieu, x) => { const u = (x - 800) / 800; return bord + (milieu - bord) * (1 - u * u); };
+const fleur = (x, y, c, e) => ({ x, y, e: e || 1, formes: [
+  ...[0, 72, 144, 216, 288].map(a => P(el(Math.cos(a * Math.PI / 180) * 11, Math.sin(a * Math.PI / 180) * 11, 9, 9), c, 3)),
+  P(ci(0, 0, 7), '#FFD23D', 3)] });
+DECORS.oiseaux = {
+  ciel: ['#88D7F8', '#E2F6FF'],
+  elements: [
+    // le soleil et ses rayons doux
+    A(ci(1330, 120, 120), '#FFF7C8', .35),
+    [...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return T(`M${r1(1330 + Math.cos(a) * 78)},${r1(120 + Math.sin(a) * 78)} L${r1(1330 + Math.cos(a) * 104)},${r1(120 + Math.sin(a) * 104)}`, '#FFC83D', 8); }),
+    P(ci(1330, 120, 62), GR(1310, 100, 70, [0, '#FFF3A0'], [1, '#FFC83D']), 6),
+    // des nuages
+    ...[[230, 70, 1.1], [700, 40, .8], [980, 150, .9], [1500, 260, .6]].map(([x, y, e]) => ({ x, y, e, formes: [P('M0,60 a40,40 0 0 1 46,-42 a54,54 0 0 1 98,-8 a42,42 0 0 1 66,50 Z', '#FFFFFF', 5)] })),
+    // les collines au loin, et une petite ferme entre les oiseaux du bas
+    A('M-20,690 C200,610 420,630 620,680 C820,730 1000,620 1240,640 C1420,655 1540,690 1620,680 V920 H-20 Z', '#B9E6A0'),
+    A('M-20,740 C300,700 560,720 800,744 C1060,770 1320,708 1620,728 V920 H-20 Z', '#A4DD88'),
+    { x: 686, y: 0, formes: [P('M-46,712 V668 H46 V712 Z', '#FFF3E0', 4), P('M-56,672 L0,628 L56,672 Z', '#E8344E', 4), P(rr(-12, 686, 24, 26, 4), '#A8693A', 3), P(rr(20, 680, 16, 14, 3), '#BFE6FF', 3)] },
+    // l'herbe de devant (sous la barrière, sans trait : rien qui ressemble à un fil)
+    A('M-20,812 C400,800 1200,800 1620,812 V920 H-20 Z', GV(800, 900, '#8CD670', '#6CC255')),
+    // les poteaux en bois, avec leurs traverses à la hauteur des fils
+    ...[60, 1540].map(x => [P(rr(x - 12, 380, 24, 520, 8), GH(x - 12, x + 12, '#C08A56', '#8A5A32'), 5),
+      ...[filY(436.4, 459.6, x), filY(756.4, 779.6, x)].map(y => [P(rr(x - 34, r1(y - 7), 68, 14, 6), '#A8693A', 4), P(ci(x - 26, r1(y - 12), 6), '#BFE6FF', 3), P(ci(x + 26, r1(y - 12), 6), '#BFE6FF', 3)])]),
+    // les deux fils (une courbe qui pend un peu au milieu)
+    ...[[436.4, 459.6], [756.4, 779.6]].map(([b, m]) => [T(`M0,${b} Q800,${r1(2 * m - b)} 1600,${b}`, '#3A2E4A', 6), T(`M0,${b - 2} Q800,${r1(2 * m - b - 2)} 1600,${b - 2}`, '#8A7E9A', 2, .5)]),
+    // la barrière blanche et les fleurs, devant
+    ...[...Array(21)].map((_, i) => P(`M${i * 80 - 10},880 V836 l12,-14 l12,14 V880 Z`, '#FFFFFF', 4)),
+    P('M-20,846 H1620 V858 H-20 Z', '#FFFFFF', 4),
+    ...[[90, 872, '#FF6B8B'], [250, 884, '#B987FF'], [430, 870, '#FFFFFF'], [610, 886, '#FF8C1A'], [800, 874, '#FF6B8B'], [980, 884, '#4DB8FF'], [1160, 870, '#FFFFFF'], [1340, 886, '#B987FF'], [1500, 872, '#FF6B8B']]
+      .map(([x, y, c]) => fleur(x, y, c, 1.1)),
+  ],
+};
+
+
+// ═════════════ Les suites, Reproduis le modèle : l'atelier des jouets (calme au milieu) ═════════════
+const robot = (x, y, e) => ({ x, y, e, formes: [
+  // les jambes et les pieds
+  P(rr(-34, 70, 22, 50, 8), '#B8C4D6', 5), P(rr(12, 70, 22, 50, 8), '#B8C4D6', 5),
+  P(rr(-46, 112, 44, 20, 9), '#7FA8D8', 5), P(rr(2, 112, 44, 20, 9), '#7FA8D8', 5),
+  // le corps, son écran et ses boutons
+  P(rr(-64, -40, 128, 116, 26), GV(-40, 76, '#9FD3FF', '#5FA8E8'), 6),
+  P(rr(-40, -16, 80, 52, 12), '#E8F8FF', 4), T('M-26,10 q13,-16 26,0 t26,0', '#4DB8FF', 5),
+  A(ci(-26, 54, 8), '#FF6B8B'), A(ci(0, 54, 8), '#FFC93D'), A(ci(26, 54, 8), '#7ED87A'),
+  // les bras
+  T('M-64,0 q-34,20 -30,56', N, 16), T('M-64,0 q-34,20 -30,56', '#B8C4D6', 9), P(ci(-94, 60, 12), '#7FA8D8', 4),
+  T('M64,0 q36,-14 44,-52', N, 16), T('M64,0 q36,-14 44,-52', '#B8C4D6', 9), P(ci(108, -56, 12), '#7FA8D8', 4),
+  // la tête, les yeux, l'antenne
+  P(rr(-50, -126, 100, 80, 24), GV(-126, -46, '#C8E6FF', '#8FC4F0'), 6),
+  P(ci(-20, -88, 15), '#FFFFFF', 4), P(ci(20, -88, 15), '#FFFFFF', 4), A(ci(-17, -86, 8), N), A(ci(23, -86, 8), N),
+  A(ci(-14, -90, 3), '#FFFFFF'), A(ci(26, -90, 3), '#FFFFFF'),
+  T('M-12,-62 q12,10 24,0', N, 5), A(el(-38, -66, 9, 5), '#FF8FB1', .6), A(el(38, -66, 9, 5), '#FF8FB1', .6),
+  T('M0,-126 v-24', N, 6), P(ci(0, -156, 11), '#FFC93D', 4),
+] });
+const cube = (x, y, l, c, lettre) => [P(rr(x, y, l, l, 12), GV(y, y + l, c, c), 5), A(rr(x + 8, y + 8, l - 16, l - 16, 8), '#FFFFFF', .22),
+  { texte: lettre, x: x + l / 2, y: y + l / 2 + 2, taille: l * .55, couleur: '#FFFFFF', contour: N, epais: 6 }];
+const dessinPunaise = (x, y, r, formes) => [{ x, y, r, formes: [A(rr(-70, -54, 150, 118, 8), '#000000', .08), P(rr(-76, -60, 150, 118, 8), '#FFFFFF', 4), ...formes] },
+  P(ci(x + r1(Math.sin(r * Math.PI / 180) * 60) - 2, y - 58, 9), '#FF6B8B', 3)];
+DECORS['atelier-jouets'] = {
+  ciel: ['#EAF8F6', '#D8F0EE'],
+  elements: [
+    // un papier peint quadrillé très léger (comme un cahier de plans)
+    [...Array(33)].map((_, i) => T(`M${i * 50},0 V820`, '#C8E8E4', 2, .7)),
+    [...Array(17)].map((_, j) => T(`M0,${j * 50} H1600`, '#C8E8E4', 2, .7)),
+    // en haut : deux dessins d'enfant punaisés au mur
+    ...dessinPunaise(400, 120, -6, [P('M-20,40 L0,-34 L20,40 Z', '#FF6B8B', 4), P(rr(-14, -6, 28, 30, 6), '#FFFFFF', 3), P('M-20,40 l-14,10 l14,-24 Z M20,40 l14,10 l-14,-24 Z', '#4DB8FF', 3), T('M-6,46 l6,12 l6,-12', '#FFC93D', 5)]),
+    ...dessinPunaise(1200, 120, 5, [P(rr(-26, -24, 52, 40, 10), '#7ED87A', 4), P(rr(-18, 16, 36, 30, 8), '#7ED87A', 4), A(ci(-10, -6, 6), N), A(ci(10, -6, 6), N), T('M0,-24 v-12', N, 4), A(ci(0, -40, 5), '#FFC93D')]),
+    // le sol de l'atelier
+    P('M-20,820 H1620 V920 H-20 Z', GV(820, 920, '#F2C48C', '#D99A62'), 5),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 40},822 L${i * 200 - 90},920`, '#B97B45', 3, .45)),
+    // en bas à gauche : le petit robot qui salue
+    robot(214, 718, .85),
+    // en bas à droite : des cubes de couleurs
+    ...cube(1300, 744, 80, '#FF6B8B', 'A'), ...cube(1384, 744, 80, '#4DB8FF', 'B'), ...cube(1342, 664, 80, '#FFC93D', 'C'),
+  ],
+};
+
+// ═════════════ Les émotions : le petit théâtre doux ═════════════
+DECORS['theatre-doux'] = {
+  ciel: ['#F3E8FF', '#E6D6FB'],
+  elements: [
+    // le fond de scène, à plis légers
+    [...Array(12)].map((_, i) => A(`M${i * 140 - 20},0 h70 V840 h-70 Z`, '#D9C4F6', .45)),
+    // les rideaux roses, retenus sur les côtés
+    rideau('g', '#FFB3C6', '#F07AA0'), rideau('d', '#FFB3C6', '#F07AA0'),
+    // le lambrequin festonné et sa frange dorée
+    [...Array(9)].map((_, i) => P(`M${i * 200 - 120},-20 h200 v70 q-100,56 -200,0 Z`, GV(-20, 110, '#FFC4D4', '#F58AAE'), 6)),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 112},56 q92,48 184,0`, '#FFD23D', 6)),
+    // des petits cœurs accrochés
+    ...[[420, 150, '#FF8FB1'], [1180, 150, '#B987FF']].map(([x, y, c]) => [T(`M${x},60 V${y - 20}`, '#C8A8E8', 3), P(`M${x},${y + 22} C${x - 40},${y - 6} ${x - 24},${y - 38} ${x},${y - 18} C${x + 24},${y - 38} ${x + 40},${y - 6} ${x},${y + 22} Z`, c, 4)]),
+    // la scène en bois clair et ses petites lumières
+    P('M-20,840 H1620 V920 H-20 Z', GV(840, 920, '#F2C48C', '#D99A62'), 6),
+    ...[...Array(15)].map((_, i) => [A(ci(i * 110 + 30, 858, 16), GR(i * 110 + 30, 858, 16, [0, '#FFE680', .8], [1, '#FFE680', 0])), P(ci(i * 110 + 30, 858, 5), '#FFF3A0', 3)]),
+  ],
+};
+
 module.exports = { DECORS };
