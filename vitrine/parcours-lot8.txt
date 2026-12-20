@@ -1,0 +1,89 @@
+# Lot 8 : la course de voitures et la cuisine (crêpes, gâteau, pizza), jouées « comme un enfant qui a compris » (joue-bien suit la cible du jeu).
+attends 10
+essai games "La course"
+attends 4
+photo 01-course-choix
+joue-bien 5 1.3 0
+photo 02-course-feu
+joue-bien 6 0.45 0
+photo 03-course-1
+joue-bien 6 0.45 0
+photo 04-course-2
+joue-bien 6 0.45 0
+photo 05-course-3
+joue-bien 6 0.45 0
+photo 06-course-4
+joue-bien 6 0.45 0
+photo 07-course-5
+joue-bien 6 0.45 0
+photo 08-course-6
+attends 3
+photo 09-course-coupe
+aller accueil
+attends 1
+essai games "La cuisine"
+attends 4
+photo 10-cuisine-choix
+joue-bien 6 0.45 0
+photo 11-cuisine-01
+joue-bien 6 0.45 0
+photo 12-cuisine-02
+joue-bien 6 0.45 0
+photo 13-cuisine-03
+joue-bien 6 0.45 0
+photo 14-cuisine-04
+joue-bien 6 0.45 0
+photo 15-cuisine-05
+joue-bien 6 0.45 0
+photo 16-cuisine-06
+joue-bien 6 0.45 0
+photo 17-cuisine-07
+joue-bien 6 0.45 0
+photo 18-cuisine-08
+joue-bien 6 0.45 0
+photo 19-cuisine-09
+joue-bien 6 0.45 0
+photo 20-cuisine-10
+joue-bien 6 0.45 0
+photo 21-cuisine-11
+joue-bien 6 0.45 0
+photo 22-cuisine-12
+joue-bien 6 0.45 0
+photo 23-cuisine-13
+joue-bien 6 0.45 0
+photo 24-cuisine-14
+joue-bien 6 0.45 0
+photo 25-cuisine-15
+joue-bien 6 0.45 0
+photo 26-cuisine-16
+joue-bien 6 0.45 0
+photo 27-cuisine-17
+joue-bien 6 0.45 0
+photo 28-cuisine-18
+joue-bien 6 0.45 0
+photo 29-cuisine-19
+joue-bien 6 0.45 0
+photo 30-cuisine-20
+joue-bien 6 0.45 0
+photo 31-cuisine-21
+joue-bien 6 0.45 0
+photo 32-cuisine-22
+joue-bien 6 0.45 0
+photo 33-cuisine-23
+joue-bien 6 0.45 0
+photo 34-cuisine-24
+joue-bien 6 0.45 0
+photo 35-cuisine-25
+joue-bien 6 0.45 0
+photo 36-cuisine-26
+joue-bien 6 0.45 0
+photo 37-cuisine-27
+joue-bien 6 0.45 0
+photo 38-cuisine-28
+joue-bien 6 0.45 0
+photo 39-cuisine-29
+joue-bien 6 0.45 0
+photo 40-cuisine-30
+aller accueil
+attends 1
+fin

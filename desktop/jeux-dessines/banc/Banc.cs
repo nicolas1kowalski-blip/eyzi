@@ -35,10 +35,11 @@ static class Banc
         bool ordre = scene == "ordre";
         bool formes = scene == "formes";   // Gloup, le monstre des formes
         bool cameleon = scene == "cameleon";   // Caméo, le caméléon des couleurs
+        bool cuisine = scene.StartsWith("cuisine");   // La cuisine : « cuisine » (les crêpes), « cuisine1 » (le gâteau), « cuisine2 » (la pizza) ; EYZI_NIVEAU : 0 recettes courtes, 1 complètes
         bool course = scene.StartsWith("course");   // La course : « course » (la campagne), « course1 » (la plage), « course2 » (la ville) ; EYZI_NIVEAU : la longueur
         bool avent = scene == "avent";      // EYZI_JOUR : le jour du calendrier (24 par défaut) ; EYZI_OUVERTES : les cases déjà ouvertes (« 1,2,3 »)
         bool lettre = scene == "lettre";    // le décor de la lettre au Père Noël : la lettre part à 2 s, le traîneau repasse à 9 s
-        VecMoteur m = course ? new CourseMoteur(graine) { Niveau = int.Parse(Environment.GetEnvironmentVariable("EYZI_NIVEAU") ?? "0") } : cameleon ? new CameleonMoteur(graine) : formes ? new FormesMoteur(graine) : lettre ? new LettreMoteur(graine) : avent ? new AventMoteur(graine) : ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
+        VecMoteur m = cuisine ? new CuisineMoteur(graine) { Niveau = int.Parse(Environment.GetEnvironmentVariable("EYZI_NIVEAU") ?? "0") } : course ? new CourseMoteur(graine) { Niveau = int.Parse(Environment.GetEnvironmentVariable("EYZI_NIVEAU") ?? "0") } : cameleon ? new CameleonMoteur(graine) : formes ? new FormesMoteur(graine) : lettre ? new LettreMoteur(graine) : avent ? new AventMoteur(graine) : ordre ? new OrdreMoteur(graine) : lit ? new LitMoteur(graine) : valise ? new ValiseMoteur(graine) : maison ? new MaisonMoteur(graine, scene == "habitats") : gouter ? new GouterMoteur(graine) : train ? new TrainMoteur(graine) : fil ? new FilMoteur(graine) : panier ? new PanierMoteur(graine) : chamboule ? new ChambouleMoteur(graine) : corps ? new CorpsMoteur(graine) : patate ? new PatateMoteur(graine) { Prenom = "Laura" } : peche ? (VecMoteur)new PecheMoteur(graine) : new JetMoteur(graine);
         // Patatou : ce que l'enfant choisit, écrit à l'avance (l'instant, la zone)
         var choix = new List<KeyValuePair<double, string>>();
         if (patate) foreach (var c in "1.6 c:0|4.0 c:1|6.4 c:0|11.0 f:3|12.2 c:3|14.5 f:4|15.6 c:7|18.0 f:5|19.0 c:0|21.5 f:6|22.5 c:0|25.0 photo|28.0 surprise|33.5 photo|36.5 f:3|37.5 c:10|40 f:0|41 c:4|43 nu".Split('|'))
@@ -47,7 +48,7 @@ static class Banc
         var journal = new StringBuilder();
         double t = 0;
         m.Dit = s => { journal.AppendLine(t.ToString("0.00", Inv) + "  VOIX  " + s); voixJusqua = t + 0.5 + s.Length * 0.055; };
-        if (patate || corps || panier || fil || gouter || train || maison || valise || lit || ordre || avent || formes || cameleon || course) m.VoixOccupee = () => t < voixJusqua;
+        if (patate || corps || panier || fil || gouter || train || maison || valise || lit || ordre || avent || formes || cameleon || course || cuisine) m.VoixOccupee = () => t < voixJusqua;
         if (m is AventMoteur am)
         {
             var deja = new List<int>(); foreach (var v in (Environment.GetEnvironmentVariable("EYZI_OUVERTES") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) deja.Add(int.Parse(v));
@@ -212,7 +213,7 @@ static class Banc
         }
         m.Son = (s, i) => journal.AppendLine(t.ToString("0.00", Inv) + "  SON   " + s + (i != 0 ? " " + i : ""));
         m.Bravo = () => journal.AppendLine(t.ToString("0.00", Inv) + "  BRAVO");
-        m.Demarre(course ? (scene.Length > 6 ? int.Parse(scene.Substring(6)) : 0) : chamboule ? (scene.Length > 9 ? int.Parse(scene.Substring(9)) : 0) : corps ? (scene.Length > 5 ? int.Parse(scene.Substring(5)) : 0) : peche ? (scene.Length > 5 ? int.Parse(scene.Substring(5)) : 0) : Math.Max(0, Array.IndexOf(scenesDuJet, scene)));
+        m.Demarre(cuisine ? (scene.Length > 7 ? int.Parse(scene.Substring(7)) : 0) : course ? (scene.Length > 6 ? int.Parse(scene.Substring(6)) : 0) : chamboule ? (scene.Length > 9 ? int.Parse(scene.Substring(9)) : 0) : corps ? (scene.Length > 5 ? int.Parse(scene.Substring(5)) : 0) : peche ? (scene.Length > 5 ? int.Parse(scene.Substring(5)) : 0) : Math.Max(0, Array.IndexOf(scenesDuJet, scene)));
         // Le regard automatique : il va vers ce qu'il reste à arroser, y reste, et regarde parfois ailleurs une seconde.
         double gx = 800, gy = 420, ailleurs = 0; var alea = new Random(3);
         int image = 0;
@@ -228,7 +229,7 @@ static class Banc
                 gx += (vx - gx) * 0.2; gy += (vy - gy) * 0.2;
                 m.Regard(gx, gy);
             }
-            else if (course)
+            else if (course || cuisine)
             {
                 // le regard va sur la voiture (ou la choisit) ; de temps en temps il regarde ailleurs deux secondes et demie
                 if (ailleurs > 0) { ailleurs -= 1 / 30.0; gx += (1250 - gx) * 0.1; gy += (180 - gy) * 0.1; }

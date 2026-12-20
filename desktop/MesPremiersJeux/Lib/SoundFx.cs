@@ -430,6 +430,38 @@ namespace MesPremiersJeux.Lib
             return path;
         }
 
+        /// <summary>Le grésillement de la poêle (et du four qui chauffe) : un souffle aigu plein de petits crépitements, en boucle de deux secondes.</summary>
+        public static string SizzleLoopFile()
+        {
+            Directory.CreateDirectory(FileCacheDir);
+            var path = Path.Combine(FileCacheDir, "cuisine-gresille-v1.wav");
+            if (!File.Exists(path))
+            {
+                var rng = new Random(7);
+                int n = Rate * 2, fondu = Rate / 4;
+                var brut = new float[n + fondu];
+                double hp = 0, prec = 0, lp = 0, crepite = 0, env = 0.8;
+                for (int i = 0; i < brut.Length; i++)
+                {
+                    double b = rng.NextDouble() * 2 - 1;
+                    hp = 0.9 * (hp + b - prec); prec = b;                                  // on ne garde que l'aigu : le souffle
+                    lp += 0.55 * (hp - lp);                                                 // un peu adouci
+                    env += 0.0004 * ((0.6 + 0.4 * rng.NextDouble()) - env);                 // le souffle respire
+                    if (rng.NextDouble() < 0.0016) crepite = 0.9 + 0.6 * rng.NextDouble();  // un petit crépitement
+                    crepite *= 0.993;
+                    brut[i] = (float)(Math.Tanh(lp * (0.22 * env + 0.5 * crepite)) * 0.6);
+                }
+                var s = new float[n];
+                for (int i = 0; i < n; i++)
+                {
+                    if (i < fondu) { double u = i / (double)fondu; s[i] = (float)(brut[i] * u + brut[n + i] * (1 - u)); }
+                    else s[i] = brut[i];
+                }
+                File.WriteAllBytes(path, ToWav(s));
+            }
+            return path;
+        }
+
         /// <summary>« Tut tut ! » : le klaxon de la voiture toute propre.</summary>
         public static void Honk()
         {

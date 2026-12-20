@@ -67,6 +67,7 @@ namespace MesPremiersJeux.Games
             new Jeu(nameof(ShapesGame), "Les formes", "Gloup, le monstre des formes", "jeu-de-formes", c => new ShapesGame(c)),
             new Jeu(nameof(PotatoGame), "Patatou", "Patatou", "pomme-de-terre", c => new PotatoGame(c)),
             new Jeu(nameof(RaceGame), "La course", "la course de voitures", "voiture-de-course", c => new RaceGame(c)),
+            new Jeu(nameof(CookingGame), "La cuisine", "la cuisine avec Nounours", "plat-crepe", c => new CookingGame(c)),
         };
 
         public static Jeu JeuDu(DateTime d) => Jeux[Rang(d, Jeux.Count)];
