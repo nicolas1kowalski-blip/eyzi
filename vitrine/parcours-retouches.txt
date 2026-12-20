@@ -1,0 +1,86 @@
+# Retouches après photos : oie (Menu), petits chevaux en jeu, lettres (décor calme), guitare (cordes), cuisine, sorcière, corps.
+attends 10
+essai games "Le jeu de l'oie"
+attends 3.5
+regarde-jeu 1 2.5
+attends 2.5
+photo 01-oie-jeu
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 3.5
+joue 1 2.5
+attends 2
+joue 1 2.5
+attends 3
+photo 02-chevaux-jeu
+aller accueil
+attends 1
+essai games "Morpion"
+attends 3.5
+regarde-jeu 1 2.5
+attends 1.5
+joue 2 2.5
+attends 1
+photo 03-morpion
+aller accueil
+attends 1
+essai edu "Mon prénom"
+attends 3.5
+photo 10-mon-prenom
+aller accueil
+attends 1
+essai edu "Les lettres"
+attends 3.5
+photo 11-lettres
+aller accueil
+attends 1
+essai edu "L'abécédaire"
+attends 3.5
+photo 12-abecedaire
+aller accueil
+attends 1
+essai edu "J'écris !"
+attends 3.5
+photo 13-j-ecris
+aller accueil
+attends 1
+essai edu "Le mot et l'image"
+attends 3.5
+photo 16-mot-image
+aller accueil
+attends 1
+essai edu "Les lettres mobiles"
+attends 3.5
+photo 17-lettres-mobiles
+aller accueil
+attends 1
+essai edu "La guitare et ses chansons"
+attends 3.5
+photo 23-guitare-a
+joue 2 1.5
+photo 23-guitare-b
+aller accueil
+attends 1
+essai edu "Les bons plats"
+attends 3.5
+photo 30-bons-plats-a
+joue 2 2
+attends 1.5
+photo 30-bons-plats-b
+aller accueil
+attends 1
+essai edu "Couleurs magiques"
+attends 3.5
+photo 31-couleurs-magiques-a
+joue 6 2
+attends 3
+photo 31-couleurs-magiques-b
+aller accueil
+attends 1
+essai edu "Le corps"
+attends 3.5
+photo 32-corps
+aller accueil
+attends 1
+fin

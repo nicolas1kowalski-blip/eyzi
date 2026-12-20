@@ -169,9 +169,9 @@ DECORS['salle-jeux'] = {
     ...de(1530, 410, 72, -22, 3, '#FFF1E0'),
     // en bas à gauche : des pions
     [...pionTable(84, 780, '#FF5C7A'), ...pionTable(164, 820, '#4DB8FF'), ...pionTable(110, 860, '#FFC93D'), ...pionTable(220, 760, '#5ED67A')],
-    // en bas à droite : un petit paquet de cartes en éventail
+    // à droite, à mi-hauteur : un petit paquet de cartes en éventail (le bouton Parler est en bas)
     ...[[-26, '#FFFFFF'], [-8, '#FFFFFF'], [10, '#FFFFFF']].map(([r, c], i) => ({ formes: [A(rr(-48, -70, 96, 140, 12), '#000000', .1), P(rr(-52, -76, 96, 140, 12), c, 5), P(rr(-40, -64, 72, 116, 8), null, 0),
-      ...(i === 2 ? [P('M-4,-24 C-30,-52 -54,-14 -4,16 C46,-14 22,-52 -4,-24 Z', '#FF5C7A', 4)] : [A(rr(-40, -64, 72, 116, 8), i ? '#7FC8F8' : '#FFB3C6', .9)])], x: 1460 + i * 34, y: 770, r })),
+      ...(i === 2 ? [P('M-4,-24 C-30,-52 -54,-14 -4,16 C46,-14 22,-52 -4,-24 Z', '#FF5C7A', 4)] : [A(rr(-40, -64, 72, 116, 8), i ? '#7FC8F8' : '#FFB3C6', .9)])], x: 1466 + i * 30, y: 600, r })),
   ],
 };
 
@@ -202,29 +202,30 @@ DECORS['atelier-lettres'] = {
   elements: [
     // un papier peint très doux, à petits pois
     [...Array(17)].map((_, i) => [...Array(9)].map((_, j) => A(ci(i * 100 + (j % 2) * 50, j * 100 + 20, 6), '#F7D9A8', .55))),
-    // la guirlande de l'alphabet (entre la chouette et le chevalet : visible même sur un écran 3:2)
-    T('M330,46 Q910,150 1500,46', '#8A5A3A', 4),
+    // le bas du mur : un lambris clair (une bande plate, rien qui dépasse derrière les lettres)
+    A('M-20,610 H1620 V830 H-20 Z', GV(610, 830, '#FFE6BF', '#F8D6A4'), 1),
+    [...Array(9)].map((_, i) => T(rr(i * 200 - 70, 640, 160, 160, 16), '#E8BC84', 4, .55)),
+    P('M-20,596 H1620 V614 H-20 Z', GV(596, 614, '#F2C48C', '#D99A62'), 4),
+    // la guirlande de l'alphabet, tout en haut
+    T('M330,40 Q910,128 1500,40', '#8A5A3A', 4),
     ...'ABCDEFGHIJKL'.split('').map((l, i) => {
-      const t = (i + .5) / 12, x = 330 + t * 1170, y = (1 - t) * (1 - t) * 46 + 2 * (1 - t) * t * 150 + t * t * 46, c = ['#FF6B8B', '#FFC93D', '#4DB8FF', '#7ED87A', '#B987FF'][i % 5];
-      return [{ formes: [P('M-34,0 L34,0 L34,58 L0,78 L-34,58 Z', GV(0, 78, '#FFFFFF', c), 4)], x: r1(x), y: r1(y) },
-        { texte: l, x: r1(x), y: r1(y + 34), taille: 40, couleur: '#3B2A5A' }];
+      const t = (i + .5) / 12, x = 330 + t * 1170, y = (1 - t) * (1 - t) * 40 + 2 * (1 - t) * t * 128 + t * t * 40, c = ['#FF6B8B', '#FFC93D', '#4DB8FF', '#7ED87A', '#B987FF'][i % 5];
+      return [{ formes: [P('M-30,0 L30,0 L30,50 L0,68 L-30,50 Z', GV(0, 68, '#FFFFFF', c), 4)], x: r1(x), y: r1(y) },
+        { texte: l, x: r1(x), y: r1(y + 30), taille: 34, couleur: '#3B2A5A' }];
     }).flat(),
-    // à gauche : la bibliothèque et la chouette qui veille dessus
-    P('M80,330 H340 V830 H80 Z', GV(330, 830, '#E7AE74', '#C98B55'), 6),
-    A('M98,350 H322 V812 H98 Z', '#B9783F', .35),
-    ...etagere(80, 340, 500), ...etagere(80, 340, 680), ...etagere(80, 340, 820),
-    ...[[124, 500, 40, 140, '#FF6B8B'], [166, 500, 34, 120, '#4DB8FF'], [206, 500, 44, 150, '#FFC93D'], [252, 500, 30, 110, '#7ED87A'], [298, 500, 40, 130, '#B987FF', -10],
-        [126, 680, 44, 130, '#7ED87A'], [172, 680, 36, 150, '#FF8C1A'], [214, 680, 40, 120, '#FF6B8B'], [262, 680, 34, 140, '#4DB8FF'], [304, 680, 38, 110, '#FFC93D']]
-      .map(([x, y, l, h, c, r]) => livre(x, y, l, h, c, r)),
-    P('M130,820 h150 v-80 q-75,-34 -150,0 Z', GV(740, 820, '#FFD7E4', '#FF9EB5'), 5), { texte: 'ABC', x: 205, y: 786, taille: 34, couleur: '#3B2A5A' },
-    chouette(212, 236, .85),
-    // à droite : le chevalet et son ardoise
-    T('M1300,880 L1360,350 M1460,880 L1400,350 M1380,880 L1380,580', '#8A5A3A', 14),
-    P(rr(1240, 350, 280, 220, 16), GV(350, 570, '#E0A46B', '#A8693A'), 6),
-    A(rr(1258, 368, 244, 184, 10), '#2F4A3E'),
-    { texte: 'a b c', x: 1380, y: 430, taille: 46, couleur: '#FFFFFF', o: .85 },
-    { texte: '1 2 3', x: 1380, y: 500, taille: 40, couleur: '#FFE07A', o: .8 },
-    P(rr(1250, 580, 260, 14, 7), '#A8693A', 4), A(rr(1280, 568, 40, 12, 6), '#FFFFFF'), A(rr(1330, 568, 30, 12, 6), '#FF8FB1'),
+    // en haut à gauche, sous le bouton Menu : la chouette sur sa petite étagère
+    P('M150,232 H350 V250 H150 Z', GV(232, 250, '#D99A62', '#A8693A'), 5),
+    T('M176,250 l14,22 M324,250 l-14,22', '#A8693A', 6),
+    chouette(252, 160, .55),
+    // en bas à gauche, par terre : le pot à crayons
+    ...[[-30, '#FF6B8B', -8], [-10, '#FFC93D', -3], [10, '#4DB8FF', 4], [30, '#7ED87A', 9]].map(([dx, c, r]) => ({ x: 196 + dx, y: 790, r, formes: [
+      P('M-9,0 V-120 L0,-142 L9,-120 V0 Z', c, 4), P('M-9,-120 L0,-142 L9,-120 Z', '#F6D7A8', 3), A('M-3,-134 L0,-142 L3,-134 Z', N)] })),
+    P('M146,770 H246 L238,860 H154 Z', GV(770, 860, '#B987FF', '#8A5AD8'), 5), T('M152,800 H240', '#FFFFFF', 4, .5),
+    // en bas à droite, par terre : une pile de livres
+    P(rr(1360, 822, 120, 34, 8), GH(1360, 1480, '#4DB8FF', '#2E86D0'), 4),
+    P(rr(1372, 790, 100, 32, 8), GH(1372, 1472, '#FF6B8B', '#D8436A'), 4),
+    P(rr(1364, 760, 112, 30, 8), GH(1364, 1476, '#FFC93D', '#E0A21A'), 4),
+    T('M1378,840 H1462 M1388,806 H1456 M1380,775 H1460', '#FFFFFF', 3, .55),
     // le parquet et un tapis rond
     P('M-20,830 H1620 V920 H-20 Z', GV(830, 920, '#E0A96E', '#B97B45'), 5),
     [...Array(9)].map((_, i) => T(`M${i * 200 - 40},832 L${i * 200 - 90},920`, '#A86A38', 3, .45)),
@@ -307,17 +308,16 @@ DECORS.cuisine = {
     [...Array(6)].map((_, j) => T(`M-20,${j * 100 + 40} H1620`, '#F3DDBF', 3)),
     // une frise de carreaux bleus
     [...Array(33)].map((_, i) => P(`M${i * 50 - 10},520 l25,-25 l25,25 l-25,25 Z`, i % 2 ? '#7FC8F8' : '#FFFFFF', 3)),
-    // la barre aux ustensiles, en haut au milieu
-    T('M560,70 H1040', '#8A8A96', 10),
-    ...[620, 700, 780, 860, 940].map((x, i) => [T(`M${x},70 v26`, N, 4), i % 2
-      ? [P(`M${x - 22},96 h44 v70 q-22,30 -44,0 Z`, GV(96, 180, '#F6C27A', '#C9864E'), 4)]
-      : [T(`M${x},96 v90`, N, 9), T(`M${x},96 v90`, '#C8C8D2', 5), P(el(x, 196, 22, 16), '#C8C8D2', 4)]]).flat(),
-    // à gauche : l'étagère des bocaux
-    P('M120,300 H420 V322 H120 Z', GV(300, 322, '#D99A62', '#A8693A'), 5),
-    ...bocal(170, 300, 90, '#FFC93D'), ...bocal(240, 300, 70, '#FF8C1A'), ...bocal(310, 300, 100, '#7ED87A'), ...bocal(380, 300, 64, '#FF6B8B'),
-    // à droite : l'étagère des casseroles
-    P('M1180,300 H1480 V322 H1180 Z', GV(300, 322, '#D99A62', '#A8693A'), 5),
-    ...casserole(1250, 236, 90, '#FF6B6B'), ...casserole(1380, 250, 70, '#4DB8FF'),
+    // tout en haut, de chaque côté du titre : les ustensiles accrochés à leur barre
+    // (rien ne descend sous y≈180 : les plats arrivent plus bas)
+    ...[[230, 560], [1060, 1370]].map(([x0, x1]) => [T(`M${x0},46 H${x1}`, N, 12), T(`M${x0},46 H${x1}`, '#C8C8D2', 6), P(ci(x0, 46, 10), '#8A8A96', 4), P(ci(x1, 46, 10), '#8A8A96', 4)]),
+    ...[[290, 'louche'], [370, 'poele', '#FF6B6B'], [460, 'fouet'], [520, 'spatule'], [1110, 'spatule'], [1180, 'poele', '#4DB8FF'], [1270, 'louche'], [1330, 'fouet']].map(([x, k, c]) => {
+      const croc = T(`M${x},46 v14`, N, 4);
+      if (k === 'louche') return [croc, T(`M${x},60 v84`, N, 10), T(`M${x},60 v84`, '#C8C8D2', 5), P(`M${x - 26},144 a26,22 0 0 0 52,0 Z`, '#C8C8D2', 4)];
+      if (k === 'fouet') return [croc, T(`M${x},60 v40`, N, 10), T(`M${x},60 v40`, '#F6C27A', 5), P(`M${x},100 C${x - 26},130 ${x - 18},168 ${x},170 C${x + 18},168 ${x + 26},130 ${x},100 Z`, null, 0), T(`M${x},100 C${x - 26},130 ${x - 18},168 ${x},170 C${x + 18},168 ${x + 26},130 ${x},100 M${x},100 V170`, '#8A8A96', 4)];
+      if (k === 'spatule') return [croc, T(`M${x},60 v60`, N, 10), T(`M${x},60 v60`, '#F6C27A', 5), P(rr(x - 18, 118, 36, 44, 8), '#F6C27A', 4)];
+      return [croc, T(`M${x},60 v36`, N, 12), T(`M${x},60 v36`, '#8A5A3A', 6), P(ci(x, 134, 40), GR(x - 10, 120, 46, [0, '#FFFFFF'], [.35, c], [1, c]), 5), A(ci(x, 134, 24), '#FFFFFF', .25)];
+    }).flat(),
     // le plan de travail (le jeu pose sa nappe juste en dessous)
     P('M-20,560 H1620 V920 H-20 Z', GV(560, 920, '#FFF2DC', '#FFE2C8'), 0),
   ],
@@ -332,19 +332,25 @@ DECORS['atelier-sorciere'] = {
   elements: [
     // les pierres du mur
     [...Array(9)].map((_, j) => [...Array(9)].map((_, i) => A(rr(i * 200 - (j % 2) * 100 - 20, j * 100 + 6, 188, 88, 22), '#5A3F94', .55))),
-    // la fenêtre ronde, la lune et des étoiles
-    P(ci(800, 150, 118), GV(30, 270, '#A8693A', '#7A451E'), 6), P(ci(800, 150, 96), GV(54, 246, '#1E1650', '#3B2A7A'), 5),
-    P('M824,98 A54,54 0 1 0 824,202 A62,62 0 0 1 824,98 Z', '#FFF3B0', 4), T('M800,54 V246 M704,150 H896', '#7A451E', 10),
-    ...[[200, 90], [420, 60], [1180, 80], [1390, 130], [560, 210], [1050, 220]].map(([x, y], i) => P(`M${x},${y - 16} Q${x + 3},${y - 3} ${x + 16},${y} Q${x + 3},${y + 3} ${x},${y + 16} Q${x - 3},${y + 3} ${x - 16},${y} Q${x - 3},${y - 3} ${x},${y - 16} Z`, i % 2 ? '#FFE07A' : '#FFFFFF', 3)),
-    // les étagères de fioles, à gauche et à droite
-    P('M110,420 H420 V442 H110 Z', GV(420, 442, '#C98B55', '#8A5226'), 5), P('M110,620 H420 V642 H110 Z', GV(620, 642, '#C98B55', '#8A5226'), 5),
-    ...fiole(160, 420, 90, '#FF6B8B', true), ...fiole(240, 420, 110, '#7ED87A'), ...fiole(320, 420, 80, '#4DB8FF', true), ...fiole(390, 420, 100, '#FFC93D'),
-    ...fiole(170, 620, 100, '#B987FF'), ...fiole(260, 620, 76, '#FF8C1A', true), ...fiole(350, 620, 96, '#1FD5C4'),
-    P('M1180,420 H1490 V442 H1180 Z', GV(420, 442, '#C98B55', '#8A5226'), 5), P('M1180,620 H1490 V642 H1180 Z', GV(620, 642, '#C98B55', '#8A5226'), 5),
-    ...fiole(1230, 420, 104, '#FFC93D'), ...fiole(1310, 420, 84, '#FF6B8B', true), ...fiole(1390, 420, 110, '#4DB8FF'), ...fiole(1460, 420, 70, '#7ED87A', true),
-    // le grimoire ouvert et le chapeau pointu
-    P('M1210,620 l70,-30 l70,30 l-70,10 Z', '#FFF8E8', 4), T('M1280,590 v40', '#C8B8A0', 3), P('M1210,620 l70,10 l70,-10 v8 l-70,12 l-70,-12 Z', '#8A3A9A', 4),
-    P('M1400,616 h96 l-30,-16 l-14,-90 q-8,-20 -20,4 l-12,86 Z', GV(500, 620, '#6A3AB0', '#3B1E78'), 5), A(rr(1426, 594, 44, 12, 5), '#FFC93D'),
+    // une guirlande de petites étoiles, tout en haut
+    T('M330,34 Q800,110 1270,34', '#E6D6FF', 3, .7),
+    ...[...Array(9)].map((_, i) => { const t = (i + .5) / 9, x = 330 + t * 940, y = (1 - t) * (1 - t) * 34 + 2 * (1 - t) * t * 110 + t * t * 34 + 22;
+      return P(`M${r1(x)},${r1(y - 16)} Q${r1(x + 3)},${r1(y - 3)} ${r1(x + 16)},${r1(y)} Q${r1(x + 3)},${r1(y + 3)} ${r1(x)},${r1(y + 16)} Q${r1(x - 3)},${r1(y + 3)} ${r1(x - 16)},${r1(y)} Q${r1(x - 3)},${r1(y - 3)} ${r1(x)},${r1(y - 16)} Z`, i % 2 ? '#FFE07A' : '#FFFFFF', 3); }),
+    // à gauche, sous le bouton Menu : la fenêtre ronde et la lune
+    P(ci(250, 240, 104), GV(136, 344, '#A8693A', '#7A451E'), 6), P(ci(250, 240, 84), GV(156, 324, '#1E1650', '#3B2A7A'), 5),
+    P('M270,196 A46,46 0 1 0 270,284 A54,54 0 0 1 270,196 Z', '#FFF3B0', 4), T('M250,156 V324 M166,240 H334', '#7A451E', 9),
+    A(ci(212, 196, 4), '#FFFFFF'), A(ci(300, 280, 3), '#FFFFFF'),
+    // à gauche en bas : une petite étagère et deux fioles
+    P('M126,660 H276 V680 H126 Z', GV(660, 680, '#C98B55', '#8A5226'), 5),
+    ...fiole(166, 660, 88, '#FF6B8B', true), ...fiole(236, 660, 104, '#7ED87A'),
+    // à droite : l'étagère des fioles, puis le grimoire et le chapeau pointu
+    P('M1330,450 H1480 V470 H1330 Z', GV(450, 470, '#C98B55', '#8A5226'), 5),
+    ...fiole(1366, 450, 96, '#4DB8FF', true), ...fiole(1442, 450, 108, '#FFC93D'),
+    P('M1330,690 H1480 V710 H1330 Z', GV(690, 710, '#C98B55', '#8A5226'), 5),
+    P('M1336,690 l44,-20 l44,20 l-44,8 Z', '#FFF8E8', 4), P('M1336,690 l44,8 l44,-8 v7 l-44,10 l-44,-10 Z', '#8A3A9A', 4),
+    P('M1424,688 h56 l-18,-12 l-8,-70 q-6,-16 -14,2 l-8,68 Z', GV(600, 690, '#6A3AB0', '#3B1E78'), 5), A(rr(1438, 670, 30, 9, 4), '#FFC93D'),
+    // quelques étoiles sur les côtés
+    ...[[1420, 330], [420, 380], [1220, 560], [140, 470]].map(([x, y], i) => P(`M${x},${y - 14} Q${x + 3},${y - 3} ${x + 14},${y} Q${x + 3},${y + 3} ${x},${y + 14} Q${x - 3},${y + 3} ${x - 14},${y} Q${x - 3},${y - 3} ${x},${y - 14} Z`, i % 2 ? '#FFE07A' : '#FFFFFF', 3, N, .8)),
     // le plancher
     P('M-20,800 H1620 V920 H-20 Z', GV(800, 920, '#8A5A3A', '#5E3A22'), 5),
     [...Array(9)].map((_, i) => T(`M${i * 200 - 40},802 L${i * 200 - 90},920`, '#4A2A14', 3, .5)),

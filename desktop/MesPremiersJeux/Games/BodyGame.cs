@@ -169,7 +169,9 @@ namespace MesPremiersJeux.Games
                 IsHitTestVisible = false,
             });
             scene.Children.Add(grid);
-            SetBody(scene);
+            // Un peu d'air autour du miroir : il ne touche plus le bord de l'écran
+            // et le haut-parleur (en haut au milieu) ne cache plus la tête.
+            SetBody(new Border { Padding = new Thickness(0, 56, 0, 14), Child = scene });
         }
 
         private void AddZone(double x, double y, double w, double h, string id)

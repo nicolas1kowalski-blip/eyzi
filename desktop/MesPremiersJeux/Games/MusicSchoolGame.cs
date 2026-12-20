@@ -1093,23 +1093,32 @@ namespace MesPremiersJeux.Games
                 Canvas.SetLeft(meca, 4); Canvas.SetTop(meca, y - 17);
                 _canvas.Children.Add(meca);
 
-                var grid = new Grid();
+                // Le bouton centre son contenu : la grille a donc une taille fixe,
+                // sinon la corde se réduit à rien. Elle va du sillet (x≈154) au
+                // chevalet (x≈1190) ; le nom de la note est posé sur la tête.
+                var grid = new Grid { Width = 1164, Height = 64 };
                 var corde = new Border
                 {
                     Height = 13 - i * 1.2, CornerRadius = new CornerRadius(7), VerticalAlignment = VerticalAlignment.Center,
-                    Background = new LinearGradientBrush(Lighten(col), col, 0), Margin = new Thickness(60, 0, 20, 0),
+                    Background = new LinearGradientBrush(Lighten(col), col, 0), Margin = new Thickness(101, 0, 27, 0),
                     BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5),
                 };
                 grid.Children.Add(corde);
-                grid.Children.Add(new TextBlock
+                grid.Children.Add(new Border
                 {
-                    Text = name, FontSize = 36, FontWeight = FontWeights.ExtraBold, Foreground = new SolidColorBrush(col),
-                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(44, 0, 0, 0),
+                    Width = 84, Height = 46, CornerRadius = new CornerRadius(23), Margin = new Thickness(6, 0, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+                    Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xF8, 0xE8)), BorderBrush = encre, BorderThickness = new Thickness(3),
+                    Child = new TextBlock
+                    {
+                        Text = name, FontSize = 28, FontWeight = FontWeights.ExtraBold, Foreground = new SolidColorBrush(col),
+                        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                    },
                 });
                 var btn = new Button
                 {
                     Style = (Style)Application.Current.Resources["AnswerButton"],
-                    Width = 1125, Height = 80, Padding = new Thickness(0),
+                    Width = 1180, Height = 80, Padding = new Thickness(0),
                     Background = Brushes.Transparent, Content = grid,
                 };
                 int idx = i;

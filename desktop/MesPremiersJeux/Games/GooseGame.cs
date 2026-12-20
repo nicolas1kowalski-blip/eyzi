@@ -154,7 +154,8 @@ namespace MesPremiersJeux.Games
             DrawBoard();
             DrawControls();
             DrawTokens();
-            SetBody(_canvas);
+            // Une marge en haut : le bouton Menu ne cache plus la case 1.
+            SetBody(new Border { Padding = new Thickness(0, 84, 0, 0), Child = _canvas });
 
             Schedule(500, () =>
             {
@@ -394,10 +395,11 @@ namespace MesPremiersJeux.Games
                 Width = 560,
                 Height = 620,
                 CornerRadius = new CornerRadius(34),
-                Background = new SolidColorBrush(Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)),
+                Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFB, 0xF4)),
                 BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0xE6, 0xD8, 0xFF)),
                 BorderThickness = new Thickness(3),
             };
+            SalleDeJeux.Ombre(_canvas, 852, 40, 560, 620, 34);
             Canvas.SetLeft(panel, 852);
             Canvas.SetTop(panel, 40);
             _canvas.Children.Add(panel);
