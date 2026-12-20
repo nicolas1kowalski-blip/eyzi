@@ -1,0 +1,21 @@
+# Le film d'une partie de petits chevaux, pour le plan « Jouer » de la vidéo du site (avec parcours-film-jouer.txt).
+# Les choix de départ par leur texte : 2 joueurs, partie rapide, « C'est parti ! » ; puis le regard joue (le dé, les chevaux).
+attends 10
+filme
+marque Debut
+essai games "Petits chevaux"
+attends 4
+regarde "2 joueurs" 3
+attends 1.5
+regarde "Partie rapide" 3
+attends 1.5
+regarde "C'est parti" 3
+attends 2.5
+marque Plateau
+joue 30 1.6
+attends 1
+coupe
+photo 30-chevaux
+aller accueil
+attends 1
+fin
