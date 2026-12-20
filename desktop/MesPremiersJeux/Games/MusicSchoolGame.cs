@@ -471,10 +471,25 @@ namespace MesPremiersJeux.Games
             double barW = Math.Min(190, (W - 80 - (n - 1) * gap) / n);
             double baseH = 520;
             double x0 = (W - n * barW - (n - 1) * gap) / 2;
+            double pas = n > 5 ? 40 : 62;
+            // Le cadre du xylophone : deux traverses de bois sous les lames (celle
+            // du haut descend avec les lames, de plus en plus courtes).
+            double xg = x0 - 34, xd = x0 + n * barW + (n - 1) * gap + 34, bas = H - 40 - 16;
+            var encreX = new SolidColorBrush(Color.FromRgb(0x2A, 0x1C, 0x4E));
+            var boisX = new LinearGradientBrush(Color.FromRgb(0xC9, 0x86, 0x4E), Color.FromRgb(0x8A, 0x52, 0x26), 90);
+            string Poly(double ya, double yb) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "M{0},{2} L{1},{3} L{1},{4} L{0},{5} Z", xg, xd, ya, yb, yb + 30, ya + 30);
+            double hautG = bas - baseH + 70, hautD = bas - (baseH - (n - 1) * pas) + 70;
+            foreach (var d in new[] { Poly(hautG, hautD), Poly(bas - 160, bas - 160) })
+            {
+                var traverse = new System.Windows.Shapes.Path { Data = Geometry.Parse(d), Fill = boisX, Stroke = encreX, StrokeThickness = 5, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                _canvas.Children.Add(traverse);
+            }
+            var clous = new List<UIElement>();
             for (int i = 0; i < n; i++)
             {
                 var (name, col) = Notes[i];
-                double h = baseH - i * (n > 5 ? 40 : 62); // plus court vers l'aigu
+                double h = baseH - i * pas; // plus court vers l'aigu
                 var label = new TextBlock
                 {
                     Text = name, FontSize = n > 5 ? 44 : 56, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White,
@@ -485,9 +500,20 @@ namespace MesPremiersJeux.Games
                 {
                     Width = barW, Height = h, CornerRadius = new CornerRadius(Math.Min(40, barW / 3)),
                     Background = new LinearGradientBrush(Lighten(col), col, 90),
-                    BorderBrush = Brushes.White, BorderThickness = new Thickness(5),
+                    BorderBrush = encreX, BorderThickness = new Thickness(5),
                     Child = label, RenderTransformOrigin = new Point(0.5, 1),
                 };
+                // Deux clous dorés tiennent la lame sur les traverses.
+                double cx = x0 + i * (barW + gap) + 8 + barW / 2;
+                double yHaut = hautG + (hautD - hautG) * (n > 1 ? (double)i / (n - 1) : 0) + 15, yBas = bas - 160 + 15;
+                foreach (var cy in new[] { yHaut, yBas })
+                {
+                    var clou = new System.Windows.Shapes.Ellipse { Width = 18, Height = 18, Fill = new RadialGradientBrush(Color.FromRgb(0xFF, 0xF3, 0xB0), Color.FromRgb(0xE0, 0xA2, 0x1C)), Stroke = encreX, StrokeThickness = 3, IsHitTestVisible = false };
+                    Canvas.SetLeft(clou, cx - 9);
+                    Canvas.SetTop(clou, cy - 9);
+                    clou.SetValue(Panel.ZIndexProperty, 5);
+                    clous.Add(clou);
+                }
                 var btn = new Button
                 {
                     Style = (Style)Application.Current.Resources["AnswerButton"],
@@ -502,6 +528,7 @@ namespace MesPremiersJeux.Games
                 _bars.Add(bar);
                 pads.Add(btn);
             }
+            foreach (var c in clous) _canvas.Children.Add(c);
             _barButtons = pads.Cast<Button>().ToList();
             _marker = null;
             _gazeBar = -1;
@@ -1016,51 +1043,54 @@ namespace MesPremiersJeux.Games
             _timbre = "guitare";
             var pads = new List<FrameworkElement>();
 
-            var bois = new LinearGradientBrush(Color.FromRgb(0xF0, 0xB4, 0x6A), Color.FromRgb(0xC9, 0x7B, 0x2E), 90);
-            var boisSombre = new SolidColorBrush(Color.FromRgb(0x5A, 0x36, 0x1C));
-            var bord = new SolidColorBrush(Color.FromRgb(0x8A, 0x4B, 0x14));
+            var encre = new SolidColorBrush(Color.FromRgb(0x2A, 0x1C, 0x4E));
             var creme = new SolidColorBrush(Color.FromRgb(0xF3, 0xD9, 0xA6));
+            void Poser(UIElement e, double x, double y) { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); _canvas.Children.Add(e); }
+            System.Windows.Shapes.Path Forme(string d, Brush fill, Brush trait, double ep) =>
+                new System.Windows.Shapes.Path { Data = Geometry.Parse(d), Fill = fill, Stroke = trait, StrokeThickness = ep, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
 
-            // La caisse : deux rondeurs (petite à gauche, grande à droite).
-            void Rond(double left, double top, double w, double h, bool trait)
-            {
-                var e = new System.Windows.Shapes.Ellipse { Width = w, Height = h, Fill = bois, Stroke = trait ? bord : null, StrokeThickness = 7 };
-                Canvas.SetLeft(e, left); Canvas.SetTop(e, top);
-                _canvas.Children.Add(e);
-            }
-            Rond(560, 115, 470, 470, true);
-            Rond(780, 70, 600, 560, true);
-            Rond(560, 115, 470, 470, false); // recouvre les traits intérieurs
-            Rond(780, 70, 600, 560, false);
+            // La caisse en « 8 » : petite rondeur près du manche, grande rondeur à
+            // droite, la taille fine entre les deux ; un liseré crème tout autour.
+            const string caisse = "M600,360 C600,170 700,70 820,72 C900,74 930,150 960,152 C995,154 1020,40 1150,40 "
+                + "C1310,40 1395,190 1395,360 C1395,530 1310,680 1150,680 C1020,680 995,566 960,568 C930,570 900,646 820,648 C700,650 600,550 600,360 Z";
+            var boisCaisse = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            boisCaisse.GradientStops.Add(new GradientStop(Color.FromRgb(0xF6, 0xC2, 0x7A), 0));
+            boisCaisse.GradientStops.Add(new GradientStop(Color.FromRgb(0xE3, 0x98, 0x48), 0.6));
+            boisCaisse.GradientStops.Add(new GradientStop(Color.FromRgb(0xC2, 0x72, 0x2C), 1));
+            Poser(Forme(caisse, boisCaisse, encre, 8), 0, 0);
+            var lisere = Forme(caisse, null, creme, 5);
+            lisere.RenderTransform = new ScaleTransform(0.965, 0.95, 997, 360);
+            Poser(lisere, 0, 0);
+            // Un reflet doux sur la grande rondeur.
+            Poser(Forme("M1090,90 C1220,96 1330,170 1360,290 C1300,200 1210,130 1090,120 Z", new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)), null, 0), 0, 0);
 
-            // Le manche et la tête.
-            var manche = new System.Windows.Shapes.Rectangle { Width = 580, Height = 500, Fill = boisSombre, RadiusX = 14, RadiusY = 14 };
-            Canvas.SetLeft(manche, 110); Canvas.SetTop(manche, 110);
-            _canvas.Children.Add(manche);
-            var tete = new System.Windows.Shapes.Rectangle { Width = 130, Height = 540, Fill = new SolidColorBrush(Color.FromRgb(0x3B, 0x23, 0x14)), RadiusX = 30, RadiusY = 30 };
-            Canvas.SetLeft(tete, 24); Canvas.SetTop(tete, 90);
-            _canvas.Children.Add(tete);
+            // La rosace : le trou sombre et ses anneaux.
+            Poser(new System.Windows.Shapes.Ellipse { Width = 230, Height = 230, Fill = new SolidColorBrush(Color.FromRgb(0xA8, 0x60, 0x24)), Stroke = encre, StrokeThickness = 5, IsHitTestVisible = false }, 785, 245);
+            Poser(new System.Windows.Shapes.Ellipse { Width = 206, Height = 206, Stroke = creme, StrokeThickness = 6, IsHitTestVisible = false }, 797, 257);
+            Poser(new System.Windows.Shapes.Ellipse { Width = 170, Height = 170, Fill = new RadialGradientBrush(Color.FromRgb(0x3A, 0x22, 0x10), Color.FromRgb(0x1E, 0x10, 0x06)), Stroke = encre, StrokeThickness = 5, IsHitTestVisible = false }, 815, 275);
+
+            // Le chevalet, avec son sillet crème.
+            Poser(new System.Windows.Shapes.Rectangle { Width = 60, Height = 500, RadiusX = 22, RadiusY = 22, Fill = new LinearGradientBrush(Color.FromRgb(0x6A, 0x3E, 0x1E), Color.FromRgb(0x3B, 0x23, 0x14), 0), Stroke = encre, StrokeThickness = 5, IsHitTestVisible = false }, 1170, 110);
+            Poser(new System.Windows.Shapes.Rectangle { Width = 10, Height = 470, RadiusX = 5, RadiusY = 5, Fill = creme, IsHitTestVisible = false }, 1185, 125);
+
+            // Le manche : bois sombre, frettes argentées, petits ronds de nacre.
+            Poser(new System.Windows.Shapes.Rectangle { Width = 520, Height = 490, RadiusX = 16, RadiusY = 16, Fill = new LinearGradientBrush(Color.FromRgb(0x6A, 0x40, 0x22), Color.FromRgb(0x4A, 0x2A, 0x14), 90), Stroke = encre, StrokeThickness = 6, IsHitTestVisible = false }, 150, 115);
             for (int f = 0; f < 6; f++)
-            {
-                var frette = new System.Windows.Shapes.Rectangle { Width = 7, Height = 500, Fill = creme, Opacity = 0.8 };
-                Canvas.SetLeft(frette, 200 + f * 82); Canvas.SetTop(frette, 110);
-                _canvas.Children.Add(frette);
-            }
-            // La rosace et le chevalet.
-            var rosace = new System.Windows.Shapes.Ellipse { Width = 180, Height = 180, Fill = new SolidColorBrush(Color.FromRgb(0x2B, 0x18, 0x0C)), Stroke = creme, StrokeThickness = 9 };
-            Canvas.SetLeft(rosace, 800); Canvas.SetTop(rosace, 270);
-            _canvas.Children.Add(rosace);
-            var chevalet = new System.Windows.Shapes.Rectangle { Width = 36, Height = 470, Fill = new SolidColorBrush(Color.FromRgb(0x3B, 0x23, 0x14)), RadiusX = 12, RadiusY = 12 };
-            Canvas.SetLeft(chevalet, 1125); Canvas.SetTop(chevalet, 125);
-            _canvas.Children.Add(chevalet);
+                Poser(new System.Windows.Shapes.Rectangle { Width = 8, Height = 478, RadiusX = 4, RadiusY = 4, Fill = new LinearGradientBrush(Color.FromRgb(0xF2, 0xF2, 0xF6), Color.FromRgb(0xA8, 0xA8, 0xB4), 0), IsHitTestVisible = false }, 240 + f * 76, 121);
+            foreach (var fx in new[] { 316.0, 468, 620 })
+                Poser(new System.Windows.Shapes.Ellipse { Width = 30, Height = 30, Fill = new RadialGradientBrush(Colors.White, Color.FromRgb(0xE6, 0xDD, 0xF2)), Stroke = encre, StrokeThickness = 3, IsHitTestVisible = false }, fx - 15, 345);
+            // Le sillet, puis la tête en forme de pelle.
+            Poser(new System.Windows.Shapes.Rectangle { Width = 16, Height = 490, RadiusX = 6, RadiusY = 6, Fill = creme, Stroke = encre, StrokeThickness = 4, IsHitTestVisible = false }, 146, 115);
+            Poser(Forme("M150,100 L60,70 C34,62 20,80 20,104 L20,616 C20,640 34,658 60,650 L150,620 Z",
+                new LinearGradientBrush(Color.FromRgb(0x5A, 0x34, 0x1A), Color.FromRgb(0x3B, 0x23, 0x14), 90), encre, 6), 0, 0);
 
             for (int i = 0; i < StringY.Length; i++)
             {
                 var (name, col) = Notes[i];
                 double y = StringY[i];
                 // La mécanique (le bouton d'accord) sur la tête.
-                var meca = new System.Windows.Shapes.Ellipse { Width = 30, Height = 30, Fill = creme, Stroke = bord, StrokeThickness = 3 };
-                Canvas.SetLeft(meca, 8); Canvas.SetTop(meca, y - 15);
+                var meca = new System.Windows.Shapes.Ellipse { Width = 34, Height = 34, Fill = new RadialGradientBrush(Colors.White, Color.FromRgb(0xF3, 0xD9, 0xA6)), Stroke = encre, StrokeThickness = 4 };
+                Canvas.SetLeft(meca, 4); Canvas.SetTop(meca, y - 17);
                 _canvas.Children.Add(meca);
 
                 var grid = new Grid();

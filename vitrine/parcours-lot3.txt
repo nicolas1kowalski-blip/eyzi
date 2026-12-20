@@ -1,0 +1,126 @@
+# Lots 2 à 4 : les plateaux sur la table, l'atelier des lettres, la scène de concert, la rue de Londres.
+attends 10
+essai games "Morpion"
+attends 3.5
+photo 01-morpion-a
+regarde-jeu 1 2.5
+attends 1.5
+joue 2 2.5
+attends 1
+photo 01-morpion-b
+aller accueil
+attends 1
+essai games "Le jeu de l'oie"
+attends 3.5
+photo 02-oie-a
+regarde-jeu 1 2.5
+attends 2
+photo 02-oie-b
+aller accueil
+attends 1
+essai games "Petits chevaux"
+attends 3.5
+photo 03-chevaux-a
+regarde-jeu 1 2.5
+attends 1.5
+regarde-jeu 1 2.5
+attends 1.5
+photo 03-chevaux-b
+joue 1 2.5
+attends 2
+photo 03-chevaux-c
+aller accueil
+attends 1
+essai edu "Mon prénom"
+attends 3.5
+photo 10-mon-prenom-a
+aller accueil
+attends 1
+essai edu "Les lettres"
+attends 3.5
+photo 11-lettres-a
+aller accueil
+attends 1
+essai edu "L'abécédaire"
+attends 3.5
+photo 12-abecedaire-a
+aller accueil
+attends 1
+essai edu "J'écris !"
+attends 3.5
+photo 13-j-ecris-a
+joue 2 1.5
+photo 13-j-ecris-b
+aller accueil
+attends 1
+essai edu "Le son de la fin"
+attends 3.5
+photo 14-son-fin-a
+aller accueil
+attends 1
+essai edu "Mon prénom écrit"
+attends 3.5
+photo 15-prenom-ecrit-a
+aller accueil
+attends 1
+essai edu "Le mot et l'image"
+attends 3.5
+photo 16-mot-image-a
+aller accueil
+attends 1
+essai edu "Les lettres mobiles"
+attends 3.5
+photo 17-lettres-mobiles-a
+aller accueil
+attends 1
+essai edu "Le petit orchestre"
+attends 3.5
+photo 20-orchestre-a
+attends 4
+photo 20-orchestre-b
+aller accueil
+attends 1
+essai edu "Le xylophone et la chanson"
+attends 3.5
+photo 21-xylophone-a
+attends 4
+photo 21-xylophone-b
+aller accueil
+attends 1
+essai edu "Je joue d'un instrument"
+attends 3.5
+photo 22-instrument-a
+attends 4
+photo 22-instrument-b
+aller accueil
+attends 1
+essai edu "La guitare et ses chansons"
+attends 3.5
+photo 23-guitare-a
+attends 4
+photo 23-guitare-b
+aller accueil
+attends 1
+essai edu "Le piano et ses chansons"
+attends 3.5
+photo 24-piano-a
+attends 4
+photo 24-piano-b
+aller accueil
+attends 1
+essai edu "Hello ! Les petits mots"
+attends 3.5
+photo 30-hello-a
+aller accueil
+attends 1
+essai edu "The animals"
+attends 3.5
+photo 31-animals-a
+aller accueil
+attends 1
+essai edu "Colours and numbers"
+attends 3.5
+photo 32-colours-a
+aller accueil
+attends 1
+fin

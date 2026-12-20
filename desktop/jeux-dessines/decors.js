@@ -161,17 +161,138 @@ DECORS['salle-jeux'] = {
       return [A(`M-20,${y} H1620 V${y + 140} H-20 Z`, c), ...v, ...noeud, T(`M-20,${y + 140} H1620`, '#9C5F2C', 4, .55)];
     }),
     // sur le bord gauche : un bol de chocolat chaud
-    [T('M192,446 q46,6 44,34 q-2,30 -42,26', N, 26), T('M192,446 q46,6 44,34 q-2,30 -42,26', '#FFD7E4', 15)],
-    [A(el(118, 486, 92, 88), '#000000', .12), P(ci(108, 474, 88), GR(90, 450, 100, [0, '#FFFFFF'], [1, '#FFD7E4']), 6), P(ci(108, 474, 64), GR(100, 466, 70, [0, '#B4703F'], [1, '#7A4320']), 5),
-      A(el(92, 458, 20, 10), '#FFFFFF', .35)],
+    { x: -70, y: 0, formes: [T('M192,446 q46,6 44,34 q-2,30 -42,26', N, 26), T('M192,446 q46,6 44,34 q-2,30 -42,26', '#FFD7E4', 15)] },
+    { x: -70, y: 0, formes: [A(el(118, 486, 92, 88), '#000000', .12), P(ci(108, 474, 88), GR(90, 450, 100, [0, '#FFFFFF'], [1, '#FFD7E4']), 6), P(ci(108, 474, 64), GR(100, 466, 70, [0, '#B4703F'], [1, '#7A4320']), 5),
+      A(el(92, 458, 20, 10), '#FFFFFF', .35)] },
     // sur le bord droit : deux dés
-    ...de(1506, 330, 92, 14, 5, '#FFF1E0'),
-    ...de(1436, 432, 80, -22, 3, '#FFF1E0'),
+    ...de(1556, 300, 84, 14, 5, '#FFF1E0'),
+    ...de(1530, 410, 72, -22, 3, '#FFF1E0'),
     // en bas à gauche : des pions
     [...pionTable(84, 780, '#FF5C7A'), ...pionTable(164, 820, '#4DB8FF'), ...pionTable(110, 860, '#FFC93D'), ...pionTable(220, 760, '#5ED67A')],
     // en bas à droite : un petit paquet de cartes en éventail
     ...[[-26, '#FFFFFF'], [-8, '#FFFFFF'], [10, '#FFFFFF']].map(([r, c], i) => ({ formes: [A(rr(-48, -70, 96, 140, 12), '#000000', .1), P(rr(-52, -76, 96, 140, 12), c, 5), P(rr(-40, -64, 72, 116, 8), null, 0),
-      ...(i === 2 ? [P('M-4,-24 C-30,-52 -54,-14 -4,16 C46,-14 22,-52 -4,-24 Z', '#FF5C7A', 4)] : [A(rr(-40, -64, 72, 116, 8), i ? '#7FC8F8' : '#FFB3C6', .9)])], x: 1360 + i * 34, y: 760, r })),
+      ...(i === 2 ? [P('M-4,-24 C-30,-52 -54,-14 -4,16 C46,-14 22,-52 -4,-24 Z', '#FF5C7A', 4)] : [A(rr(-40, -64, 72, 116, 8), i ? '#7FC8F8' : '#FFB3C6', .9)])], x: 1460 + i * 34, y: 770, r })),
+  ],
+};
+
+// ═════════════ L'atelier des lettres : la bibliothèque de la classe, avec sa chouette ═════════════
+const livre = (x, y, l, h, c, penche) => ({ formes: [P(rr(-l / 2, -h, l, h, 5), GH(-l / 2, l / 2, c, c), 4), T(`M${-l / 2 + 6},${-h + 16} h${l - 12} M${-l / 2 + 6},-16 h${l - 12}`, '#FFFFFF', 4, .6)], x, y, r: penche || 0 });
+const etagere = (x0, x1, y) => [P(`M${x0},${y} H${x1} V${y + 22} H${x0} Z`, GV(y, y + 22, '#D99A62', '#A8693A'), 5)];
+const chouette = (x, y, e) => ({ x, y, e, formes: [
+  // les pattes, le corps, le ventre
+  P('M-30,92 l-10,22 M-30,92 l0,24 M-30,92 l10,22 M30,92 l-10,22 M30,92 l0,24 M30,92 l10,22', null, 0),
+  P(el(0, 30, 86, 96), GR(-20, 0, 120, [0, '#C8946A'], [1, '#8A5A3A']), 6),
+  P(el(0, 52, 54, 60), GR(0, 40, 70, [0, '#FFF3DF'], [1, '#F1D2A8']), 4),
+  ...[[-18, 36], [0, 46], [18, 36], [-10, 66], [10, 66]].map(([a, b]) => T(`M${a - 7},${b} q7,8 14,0`, '#C8946A', 4)),
+  // les ailes
+  P('M-80,10 C-110,50 -100,100 -62,110 C-72,80 -72,40 -80,10 Z', GV(10, 110, '#A8714A', '#7A4A2A'), 5),
+  P('M80,10 C110,50 100,100 62,110 C72,80 72,40 80,10 Z', GV(10, 110, '#A8714A', '#7A4A2A'), 5),
+  // la tête : aigrettes, gros yeux, bec
+  P('M-70,-40 L-78,-104 L-34,-66 Z', '#8A5A3A', 5), P('M70,-40 L78,-104 L34,-66 Z', '#8A5A3A', 5),
+  P(el(0, -44, 82, 66), GR(-20, -70, 110, [0, '#D6A47A'], [1, '#9A6A44']), 6),
+  P(ci(-32, -44, 30), '#FFFFFF', 5), P(ci(32, -44, 30), '#FFFFFF', 5),
+  A(ci(-28, -42, 16), N), A(ci(36, -42, 16), N), A(ci(-23, -48, 6), '#FFFFFF'), A(ci(41, -48, 6), '#FFFFFF'),
+  P('M-10,-18 L10,-18 L0,0 Z', '#FFB43D', 4),
+  A(el(-58, -20, 12, 7), '#FF8FB1', .55), A(el(58, -20, 12, 7), '#FF8FB1', .55),
+  // le petit chapeau d'écolier
+  P('M-46,-104 L0,-126 L46,-104 L0,-84 Z', '#3B2A5A', 5), P('M-26,-100 v18 q26,14 52,0 v-18', '#3B2A5A', 5), T('M40,-104 v28', '#FFC93D', 5), A(ci(40, -72, 7), '#FFC93D'),
+] });
+DECORS['atelier-lettres'] = {
+  ciel: ['#FFF6DE', '#FFEBC8'],
+  elements: [
+    // un papier peint très doux, à petits pois
+    [...Array(17)].map((_, i) => [...Array(9)].map((_, j) => A(ci(i * 100 + (j % 2) * 50, j * 100 + 20, 6), '#F7D9A8', .55))),
+    // la guirlande de l'alphabet (entre la chouette et le chevalet : visible même sur un écran 3:2)
+    T('M330,46 Q910,150 1500,46', '#8A5A3A', 4),
+    ...'ABCDEFGHIJKL'.split('').map((l, i) => {
+      const t = (i + .5) / 12, x = 330 + t * 1170, y = (1 - t) * (1 - t) * 46 + 2 * (1 - t) * t * 150 + t * t * 46, c = ['#FF6B8B', '#FFC93D', '#4DB8FF', '#7ED87A', '#B987FF'][i % 5];
+      return [{ formes: [P('M-34,0 L34,0 L34,58 L0,78 L-34,58 Z', GV(0, 78, '#FFFFFF', c), 4)], x: r1(x), y: r1(y) },
+        { texte: l, x: r1(x), y: r1(y + 34), taille: 40, couleur: '#3B2A5A' }];
+    }).flat(),
+    // à gauche : la bibliothèque et la chouette qui veille dessus
+    P('M80,330 H340 V830 H80 Z', GV(330, 830, '#E7AE74', '#C98B55'), 6),
+    A('M98,350 H322 V812 H98 Z', '#B9783F', .35),
+    ...etagere(80, 340, 500), ...etagere(80, 340, 680), ...etagere(80, 340, 820),
+    ...[[124, 500, 40, 140, '#FF6B8B'], [166, 500, 34, 120, '#4DB8FF'], [206, 500, 44, 150, '#FFC93D'], [252, 500, 30, 110, '#7ED87A'], [298, 500, 40, 130, '#B987FF', -10],
+        [126, 680, 44, 130, '#7ED87A'], [172, 680, 36, 150, '#FF8C1A'], [214, 680, 40, 120, '#FF6B8B'], [262, 680, 34, 140, '#4DB8FF'], [304, 680, 38, 110, '#FFC93D']]
+      .map(([x, y, l, h, c, r]) => livre(x, y, l, h, c, r)),
+    P('M130,820 h150 v-80 q-75,-34 -150,0 Z', GV(740, 820, '#FFD7E4', '#FF9EB5'), 5), { texte: 'ABC', x: 205, y: 786, taille: 34, couleur: '#3B2A5A' },
+    chouette(212, 236, .85),
+    // à droite : le chevalet et son ardoise
+    T('M1300,880 L1360,350 M1460,880 L1400,350 M1380,880 L1380,580', '#8A5A3A', 14),
+    P(rr(1240, 350, 280, 220, 16), GV(350, 570, '#E0A46B', '#A8693A'), 6),
+    A(rr(1258, 368, 244, 184, 10), '#2F4A3E'),
+    { texte: 'a b c', x: 1380, y: 430, taille: 46, couleur: '#FFFFFF', o: .85 },
+    { texte: '1 2 3', x: 1380, y: 500, taille: 40, couleur: '#FFE07A', o: .8 },
+    P(rr(1250, 580, 260, 14, 7), '#A8693A', 4), A(rr(1280, 568, 40, 12, 6), '#FFFFFF'), A(rr(1330, 568, 30, 12, 6), '#FF8FB1'),
+    // le parquet et un tapis rond
+    P('M-20,830 H1620 V920 H-20 Z', GV(830, 920, '#E0A96E', '#B97B45'), 5),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 40},832 L${i * 200 - 90},920`, '#A86A38', 3, .45)),
+    P(el(800, 900, 520, 60), GV(840, 960, '#FFB3C6', '#FF8FB1'), 5), T('M330,898 Q800,820 1270,898', '#FFFFFF', 6, .5),
+  ],
+};
+
+// ═════════════ La musique : la scène de concert ═════════════
+const note = (x, y, e, c, r) => ({ formes: [P('M10,-60 L44,-70 L44,-8 M10,-60 L10,0', null, 0), T('M12,-62 L44,-72 L44,-10 M12,-62 L12,-2', N, 14), T('M12,-62 L44,-72 L44,-10 M12,-62 L12,-2', c, 7),
+  P(el(0, 0, 16, 12), c, 5), P(el(32, -8, 16, 12), c, 5)], x, y, e, r });
+DECORS.concert = {
+  ciel: ['#2B1F5C', '#5B3A8C'],
+  elements: [
+    // le fond de scène : un velours sombre à larges plis
+    [...Array(12)].map((_, i) => A(`M${i * 140 - 20},0 h70 V820 h-70 Z`, '#24184E', .45)),
+    // les faisceaux des projecteurs
+    ...[[300, '#FFF3A0'], [800, '#FFB3E6'], [1300, '#A8E6FF']].map(([x, c]) => [A(`M${x - 30},60 L${x + 30},60 L${x + 220},820 L${x - 220},820 Z`, GV(60, 820, c, c), .16)]),
+    // des notes de musique au fond
+    note(420, 360, 1.1, '#FFD23D', -10), note(1180, 320, 1.2, '#7FE3FF', 8), note(620, 520, .8, '#FF8FB1', 6), note(1020, 540, .9, '#9BE87A', -6),
+    // la rampe et ses projecteurs
+    P('M-20,0 H1620 V40 H-20 Z', GV(0, 40, '#4A4A5A', '#2A2A36'), 5),
+    ...[300, 800, 1300].map(x => [P(rr(x - 34, 28, 68, 48, 12), GV(28, 76, '#5A5A6A', '#2A2A36'), 5), P(el(x, 76, 30, 10), '#FFF8D0', 4)]),
+    // les rideaux rouges et le lambrequin à franges d'or
+    rideau('g', '#E8344E', '#A81636'), rideau('d', '#E8344E', '#A81636'),
+    [...Array(9)].map((_, i) => P(`M${i * 200 - 120},-20 h200 v80 q-100,60 -200,0 Z`, GV(-20, 120, '#F0405A', '#B01A3A'), 6)),
+    [...Array(9)].map((_, i) => T(`M${i * 200 - 112},66 q92,52 184,0`, '#FFD23D', 7)),
+    // la scène en bois et ses petites lumières
+    P('M-20,800 H1620 V920 H-20 Z', GV(800, 920, '#D99A62', '#9A5F32'), 6),
+    T('M-20,840 H1620', '#7A451E', 4, .5),
+    ...[...Array(15)].map((_, i) => [A(ci(i * 110 + 30, 820, 18), GR(i * 110 + 30, 820, 18, [0, '#FFE680', .8], [1, '#FFE680', 0])), P(ci(i * 110 + 30, 820, 6), '#FFF3A0', 3)]),
+  ],
+};
+
+// ═════════════ L'anglais : une rue de Londres ═════════════
+const maisonLondres = (x, l, h, mur, porte) => [
+  P(`M${x},780 V${780 - h} H${x + l} V780 Z`, GV(780 - h, 780, mur, mur), 5),
+  P(`M${x - 6},${780 - h} H${x + l + 6} V${780 - h + 18} H${x - 6} Z`, '#FFFFFF', 4),
+  ...[0, 1].map(k => [P(rr(x + 22 + k * (l / 2), 780 - h + 50, l / 2 - 44, 70, 6), GV(0, 1, '#BFE6FF', '#8CCBF0'), 4), T(`M${x + 22 + k * (l / 2) + (l / 2 - 44) / 2},${780 - h + 50} v70`, '#FFFFFF', 4)]).flat(),
+  P(rr(x + l / 2 - 26, 780 - 120, 52, 120, 26), porte, 5), A(ci(x + l / 2 + 14, 780 - 60, 4), '#FFD23D'),
+];
+DECORS.londres = {
+  ciel: ['#9ED8FF', '#E6F6FF'],
+  elements: [
+    // des nuages tout doux
+    ...[[420, 120, 1], [1150, 90, .8]].map(([x, y, e]) => ({ formes: [P('M0,50 a34,34 0 0 1 40,-36 a46,46 0 0 1 84,-6 a36,36 0 0 1 56,42 Z', '#FFFFFF', 4)], x, y, e })),
+    // Big Ben, au loin à gauche
+    { x: 0, y: 0, formes: [
+      P('M180,780 V300 H270 V780 Z', GV(300, 780, '#E9C98A', '#C9A15E'), 5),
+      P('M170,300 H280 V250 H170 Z', '#D8B270', 5), P(ci(225, 210, 40), '#FFFDF0', 5), T('M225,210 V184 M225,210 H244', N, 5),
+      P('M172,170 H278 V250 H172 Z', null, 0), P('M170,170 L225,60 L280,170 Z', GV(60, 170, '#5A7A8A', '#3A5A6A'), 5), T('M225,60 V30', N, 5),
+      ...[360, 440, 520, 600, 680].map(y => T(`M190,${y} H260`, '#B48A4E', 3, .6)),
+    ] },
+    // une rangée de maisons de toutes les couleurs
+    ...[[330, 190, 300, '#FFD3DF', '#E8344E'], [520, 170, 260, '#FFF0B8', '#2E7FE8'], [690, 210, 320, '#CDEFD9', '#FF8C1A'], [900, 180, 280, '#D9E6FF', '#E8344E'], [1080, 200, 310, '#FFE0C8', '#2FA34D'], [1280, 190, 270, '#EADCFF', '#E8344E']]
+      .map(([x, l, h, mur, porte]) => maisonLondres(x, l, h, mur, porte)),
+    // le trottoir et la rue
+    P('M-20,780 H1620 V820 H-20 Z', GV(780, 820, '#E4E0DA', '#C8C2BA'), 5),
+    P('M-20,820 H1620 V920 H-20 Z', GV(820, 920, '#7A7A86', '#5E5E6A'), 5),
+    ...[...Array(8)].map((_, i) => A(rr(i * 220 + 40, 862, 110, 12, 6), '#FFFFFF', .8)),
+    // la cabine téléphonique rouge
+    P(rr(132, 560, 96, 230, 14), GV(560, 790, '#FF4D4D', '#C81E2A'), 6), P('M126,560 Q180,520 234,560 Z', '#C81E2A', 5),
+    P(rr(148, 600, 64, 120, 6), '#BFE6FF', 4), T('M180,600 v120 M148,640 h64 M148,680 h64', '#C81E2A', 4),
+    // le bus rouge à deux étages
+    P(rr(1180, 600, 330, 210, 26), GV(600, 810, '#FF4D4D', '#C81E2A'), 6),
+    ...[0, 1, 2, 3].map(k => P(rr(1200 + k * 74, 620, 60, 52, 10), '#BFE6FF', 4)),
+    ...[0, 1, 2].map(k => P(rr(1200 + k * 74, 700, 60, 50, 10), '#BFE6FF', 4)), P(rr(1430, 700, 60, 96, 8), '#9FD3F0', 4),
+    T('M1180,688 H1510', '#FFD23D', 6),
+    ...[1250, 1440].map(x => [P(ci(x, 812, 32), '#3B3B48', 6), P(ci(x, 812, 12), '#C8C8D2', 4)]),
   ],
 };
 

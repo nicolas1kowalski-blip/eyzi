@@ -30,6 +30,11 @@ function svg(decor) {
   corps.push('<rect x="-200" y="-200" width="2000" height="1300" fill="url(#ciel)"/>');
   for (const el of decor.elements) {
     if (Array.isArray(el)) { for (const f of el.flat(9)) corps.push(forme(f, defs)); continue; }
+    if (el.texte) {   // un mot écrit (lettres de l'alphabet, craie…)
+      const tr = el.contour ? ` stroke="${el.contour}" stroke-width="${el.epais || 6}" paint-order="stroke" stroke-linejoin="round"` : '';
+      corps.push(`<text x="${el.x}" y="${el.y}" transform="rotate(${el.r || 0} ${el.x} ${el.y})" font-family="${el.police || 'Arial Rounded MT Bold, Nunito, Verdana, sans-serif'}" font-weight="900" font-size="${el.taille}" fill="${el.couleur}" text-anchor="middle" dominant-baseline="central" opacity="${el.o ?? 1}"${tr}>${el.texte}</text>`);
+      continue;
+    }
     if (!el.formes) { corps.push(forme(el, defs)); continue; }   // une forme seule
     const t = `translate(${el.x || 0},${el.y || 0}) rotate(${el.r || 0}) scale(${(el.miroir ? -1 : 1) * (el.e || 1)},${el.e || 1})`;
     corps.push(`<g transform="${t}">${el.formes.map(f => forme(f, defs)).join('')}</g>`);

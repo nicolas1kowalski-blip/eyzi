@@ -120,6 +120,8 @@ namespace MesPremiersJeux.Games
         }
 
         private Color Ink => InkColors[_item % InkColors.Length];
+        // La craie sur l'ardoise : la couleur du modèle, éclaircie.
+        private Color Craie => Color.FromRgb((byte)(Ink.R + (255 - Ink.R) * 0.45), (byte)(Ink.G + (255 - Ink.G) * 0.45), (byte)(Ink.B + (255 - Ink.B) * 0.45));
 
         private static Point Px(double x, double y) =>
             new Point(BoxX + x * Box, BoxY + y * Box);
@@ -160,15 +162,15 @@ namespace MesPremiersJeux.Games
             Question.Text = "✍️ On écrit " + name + " !";
             _canvas = new Canvas { Width = W, Height = H };
 
-            // La zone d'écriture (une belle ardoise).
+            // La zone d'écriture : une vraie ardoise d'écolier, cadre de bois.
             var slate = new Border
             {
                 Width = Box + 60,
                 Height = Box + 60,
-                CornerRadius = new CornerRadius(30),
-                Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xFD, 0xF4)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0xA8, 0x7A)),
-                BorderThickness = new Thickness(6),
+                CornerRadius = new CornerRadius(26),
+                Background = new LinearGradientBrush(Color.FromRgb(0x3A, 0x5A, 0x4C), Color.FromRgb(0x2A, 0x45, 0x3A), 90),
+                BorderBrush = new LinearGradientBrush(Color.FromRgb(0xE0, 0xA4, 0x6B), Color.FromRgb(0xA8, 0x69, 0x3A), 90),
+                BorderThickness = new Thickness(16),
             };
             Canvas.SetLeft(slate, BoxX - 30);
             Canvas.SetTop(slate, BoxY - 30);
@@ -182,7 +184,7 @@ namespace MesPremiersJeux.Games
                     Text = label,
                     FontSize = Box * 0.96,
                     FontWeight = FontWeights.ExtraBold,
-                    Foreground = new SolidColorBrush(Color.FromArgb(0x22, 0x3B, 0x2A, 0x5A)),
+                    Foreground = new SolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)),
                     Width = Box,
                     TextAlignment = TextAlignment.Center,
                     IsHitTestVisible = false,
@@ -200,7 +202,7 @@ namespace MesPremiersJeux.Games
                     {
                         Width = 16,
                         Height = 16,
-                        Fill = new SolidColorBrush(Color.FromArgb(0x55, Ink.R, Ink.G, Ink.B)),
+                        Fill = new SolidColorBrush(Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF)),
                         IsHitTestVisible = false,
                     };
                     Canvas.SetLeft(dot, p.X - 8);
@@ -280,7 +282,7 @@ namespace MesPremiersJeux.Games
             _inkPts = new List<Point>();
             _inkPath = new Path
             {
-                Stroke = new SolidColorBrush(Ink),
+                Stroke = new SolidColorBrush(Craie),
                 StrokeThickness = 18,
                 StrokeLineJoin = PenLineJoin.Round,
                 StrokeStartLineCap = PenLineCap.Round,

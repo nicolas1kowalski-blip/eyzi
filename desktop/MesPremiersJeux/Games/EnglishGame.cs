@@ -144,7 +144,11 @@ namespace MesPremiersJeux.Games
                 var w = Social[i];
                 int idx = i;
                 var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                content.Children.Add(new TextBlock { Text = w.Emoji, FontSize = 80, HorizontalAlignment = HorizontalAlignment.Center });
+                // Le dessin en IMAGE (un emoji écrit en texte chevauchait le mot).
+                var dessin = Art.Visual(w.Img, w.Emoji, 96);
+                dessin.HorizontalAlignment = HorizontalAlignment.Center;
+                dessin.Margin = new Thickness(0, 0, 0, 10);
+                content.Children.Add(dessin);
                 content.Children.Add(WordVisual(w.En, 62));
                 content.Children.Add(Label(w.Fr, 26, false));
                 var btn = AnswerButton(new Viewbox { Child = content, Margin = new Thickness(16) }, cw);
