@@ -19,5 +19,9 @@ Montage de la vidéo du site (site/video/eyzi-visite.mp4) à partir des films de
 5. plan.json est le montage actuel (décembre 2026), avec des chemins relatifs aux dossiers des passages :
    passage15 (accueil, Gloup), passage15b (le même film, notes de piano parasites ôtées de son.txt : l'humeur),
    passage6 (l'histoire lue mot à mot), passage16 (parcours complements.txt : apprendre, peindre, statue, potier),
-   passage18 (le quiz de l'histoire, jouer, parler, le tableau). Éviter les instants des « photo » du parcours :
+   passage18 (le quiz de l'histoire, parler, le tableau), et pour le plan « Jouer » (refait le 20 décembre 2026, avec
+   les jeux refaits) : passageJ (parcours-film-jouer.txt : le monde Jouer, les paires, les oiseaux chanteurs) et
+   passageC (parcours-film-chevaux.txt : les petits chevaux). Les autres films ne sont plus là : ce plan a été refait
+   seul, avec « python3 monter.py plan.json eyzi-visite.mp4 --musique --refaire 7 », les autres plans repris de
+   segments/. Éviter les instants des « photo » du parcours :
    pendant chaque photo l'image du film se fige une demi-seconde (le journal du passage les donne).

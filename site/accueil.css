@@ -137,3 +137,13 @@ body.accueil{background:var(--bg)}
 
 /* Créer : deux captures côte à côte, au-dessus de la planche */
 .paire{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.paire .cap img{border-radius:12px}.paire figcaption{font-size:13px;margin-top:6px}
+
+/* Jouer et Apprendre : une rangée de captures des jeux (3 ou 4 côte à côte ; sur téléphone, on les fait glisser) */
+.galerie{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:14px;margin-top:26px}
+.galerie .cap img{border-radius:14px;aspect-ratio:16/9;object-fit:cover}
+.galerie figcaption{font-size:13.5px;margin-top:7px}.galerie figcaption b{color:var(--ink);font-weight:600}
+@media(max-width:760px){
+  .galerie{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px -16px 0;padding:4px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .galerie::-webkit-scrollbar{display:none}
+  .galerie .cap{scroll-snap-align:center}
+}
