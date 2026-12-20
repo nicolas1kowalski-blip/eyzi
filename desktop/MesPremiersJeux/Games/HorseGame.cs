@@ -621,16 +621,28 @@ namespace MesPremiersJeux.Games
             Canvas.SetTop(_dieBtn, 230);
             _canvas.Children.Add(_dieBtn);
 
-            var rules = new TextBlock
+            // la règle, sur trois lignes dans une petite étiquette crème (une seule ligne était coupée,
+            // et passait sur les cartes dessinées de la table)
+            var rules = new Border
             {
-                Text = "6 = un cheval sort (et on rejoue) · pile sur la dernière case ·\nescalier : 1, 2, 3, 4, 5, 6 exacts",
-                FontSize = 18,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
                 Width = 470,
-                TextAlignment = TextAlignment.Center,
+                Padding = new Thickness(14, 8, 14, 10),
+                CornerRadius = new CornerRadius(18),
+                Background = new SolidColorBrush(Color.FromArgb(0xEE, 0xFF, 0xFB, 0xF4)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xC9, 0xA6)),
+                BorderThickness = new Thickness(2),
+                Child = new TextBlock
+                {
+                    Text = "6 = un cheval sort (et on rejoue)\npile sur la dernière case\nescalier : 1, 2, 3, 4, 5, 6 exacts",
+                    FontSize = 19,
+                    LineHeight = 26,
+                    Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x5A, 0x8A)),
+                    TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap,
+                },
             };
             Canvas.SetLeft(rules, 940);
-            Canvas.SetTop(rules, 470);
+            Canvas.SetTop(rules, 462);
             _canvas.Children.Add(rules);
 
             SetBody(_canvas);
