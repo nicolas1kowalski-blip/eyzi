@@ -8,17 +8,6 @@ const S = {}; require('./communs.js')(S);
 const DECORS = {};
 
 // ───────────── Petites briques ─────────────
-/** Une guirlande d'ampoules qui pend en arc de (x1, y1) à (x2, y2), creusée de « creux ». */
-const guirlande = (x1, y1, x2, y2, creux, n, couleurs) => {
-  const fil = `M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 + creux * 2} ${x2},${y2}`;
-  const out = [T(fil, '#3B2A4A', 4)];
-  for (let i = 1; i < n; i++) {
-    const t = i / n, x = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * (x1 + x2) / 2 + t * t * x2, y = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * ((y1 + y2) / 2 + creux * 2) + t * t * y2;
-    const c = couleurs[i % couleurs.length];
-    out.push(A(ci(x, y + 14, 26), GR(x, y + 14, 26, [0, c, .55], [1, c, 0])), P(el(x, y + 14, 9, 12), GR(x - 3, y + 10, 14, [0, '#FFFFFF'], [1, c]), 3), A(rr(x - 6, y - 2, 12, 8, 2), '#5A4A66'));
-  }
-  return out;
-};
 /** Une rangée de fanions de (x1, y1) à (x2, y2). */
 const fanions = (x1, y1, x2, y2, creux, n, couleurs) => {
   const out = [T(`M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 + creux * 2} ${x2},${y2}`, '#5A3E2B', 4)];
@@ -175,9 +164,7 @@ DECORS['salle-jeux'] = {
   ],
 };
 
-// ═════════════ L'atelier des lettres : la bibliothèque de la classe, avec sa chouette ═════════════
-const livre = (x, y, l, h, c, penche) => ({ formes: [P(rr(-l / 2, -h, l, h, 5), GH(-l / 2, l / 2, c, c), 4), T(`M${-l / 2 + 6},${-h + 16} h${l - 12} M${-l / 2 + 6},-16 h${l - 12}`, '#FFFFFF', 4, .6)], x, y, r: penche || 0 });
-const etagere = (x0, x1, y) => [P(`M${x0},${y} H${x1} V${y + 22} H${x0} Z`, GV(y, y + 22, '#D99A62', '#A8693A'), 5)];
+// ═════════════ L'atelier des lettres : un mur calme, la guirlande de l'alphabet et la chouette ═════════════
 const chouette = (x, y, e) => ({ x, y, e, formes: [
   // les pattes, le corps, le ventre
   P('M-30,92 l-10,22 M-30,92 l0,24 M-30,92 l10,22 M30,92 l-10,22 M30,92 l0,24 M30,92 l10,22', null, 0),
@@ -298,8 +285,6 @@ DECORS.londres = {
 };
 
 // ═════════════ Les bons plats : la cuisine du chef (le bas reste uni : le jeu y pose sa nappe) ═════════════
-const casserole = (x, y, l, c) => [P(rr(x - l / 2, y, l, l * .62, 12), GV(y, y + l * .62, c, c), 5), P(rr(x - l / 2 - 10, y - 8, l + 20, 16, 8), '#C8C8D2', 4), T(`M${x + l / 2 + 10},${y + 10} h${l * .5}`, N, 12), T(`M${x + l / 2 + 10},${y + 10} h${l * .5}`, '#8A8A96', 6)];
-const bocal = (x, y, h, c) => [P(rr(x - 26, y - h, 52, h, 12), GV(y - h, y, '#FFFFFF', '#E6F2FA'), 4), A(rr(x - 20, y - h * .7, 40, h * .66, 8), c, .85), P(rr(x - 30, y - h - 14, 60, 18, 6), '#E8344E', 4)];
 DECORS.cuisine = {
   ciel: ['#FFF7E8', '#FFF0DC'],
   elements: [
