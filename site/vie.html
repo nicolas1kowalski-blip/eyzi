@@ -113,6 +113,17 @@ textarea:focus,input:focus{border-color:var(--violet)}
     </div>
   </section>
 
+  <!-- Accord IA, une seule fois -->
+  <section class="ecran" id="e-accord">
+    <div class="card">
+      <div class="gros">🤝</div>
+      <h2>Ton accord pour l'IA</h2>
+      <p class="muted">Pour écrire l'histoire du souvenir, Eyzi montre tes photos à une intelligence artificielle, via le serveur eyzi.fr. Une version réduite de chaque photo y passe, le temps d'écrire le texte. Elle n'est pas gardée.</p>
+      <p class="muted">Une photo d'enfant peut être une donnée personnelle, parfois une donnée de santé. En continuant, tu donnes ton accord explicite pour cet envoi. Tu peux arrêter quand tu veux.</p>
+      <p class="muted" style="font-size:14px">Détails : <a href="/confidentialite.html">confidentialité</a> · <a href="/conditions.html">conditions</a></p>
+    </div>
+  </section>
+
   <!-- Accueil -->
   <section class="ecran" id="e-accueil">
     <div class="alerte" id="ios-astuce" hidden>📲 Pour retrouver cette page en un geste : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.</div>
@@ -578,6 +589,15 @@ async function photosPartagees() {
   } catch (e) { return false; }
 }
 
+// Accord IA : une seule fois, gardé sur ce téléphone.
+function aDonneAccord() { try { return !!localStorage.getItem('eyzi-vie-accord'); } catch (e) { return false; } }
+function ecranAccord() {
+  montrer('e-accord', [bouton("J'accepte et je continue", 'jaune', () => {
+    try { localStorage.setItem('eyzi-vie-accord', new Date().toISOString()); } catch (e) {}
+    ecranAccueil();
+  })]);
+}
+
 $('choisir').addEventListener('change', (e) => { const f = e.target.files; ajouter(f).finally(() => { e.target.value = ''; }); });
 
 (async () => {
@@ -588,7 +608,7 @@ $('choisir').addEventListener('change', (e) => { const f = e.target.files; ajout
   }
   if (!config) { montrer('e-relier'); return; }
   fetch('/api/vie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"ping":true}' }).catch(() => {});
-  if (!(await photosPartagees())) ecranAccueil();
+  if (!(await photosPartagees())) { if (aDonneAccord()) ecranAccueil(); else ecranAccord(); }
 })();
 </script>
 </body>

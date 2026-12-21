@@ -29,6 +29,9 @@ namespace MesPremiersJeux.Lib
             public bool EnLigne;
             public string Erreur;           // pourquoi le serveur n'a pas répondu (affiché dans le bandeau)
             public string Chrono;           // « IA 1,2 s · serveur 1,9 s · total 3,4 s » : pour savoir d'où vient la lenteur
+            public int Reste = -1;          // questions restantes ce mois-ci pour la licence (-1 : inconnu)
+            public int Quota = -1;          // le quota mensuel annoncé par le serveur (-1 : inconnu)
+            public bool QuotaPlein;         // le quota du mois est atteint : la tablette garde sa grille devinée
         }
         public sealed class Echange
         {
@@ -168,9 +171,11 @@ namespace MesPremiersJeux.Lib
                     var json = await resp.Content.ReadAsStringAsync();
                     Log.Write("ecoute", "Réponses : HTTP " + (int)resp.StatusCode + " " + json);
                     var msg = Cloud.JsonGet(json, "message");
+                    bool quota = string.Equals(Cloud.JsonGet(json, "quota"), "true", StringComparison.OrdinalIgnoreCase);
                     if (string.IsNullOrEmpty(msg)) msg = Regex.Replace(json ?? "", "<[^>]+>", " ").Trim();
                     if (msg.Length > 160) msg = msg.Substring(0, 160) + "…";
-                    res.Erreur = "HTTP " + (int)resp.StatusCode + " " + msg;
+                    res.QuotaPlein = quota;
+                    res.Erreur = quota ? msg : "HTTP " + (int)resp.StatusCode + " " + msg;
                     return res;
                 }
                 var fin = new Resultat { Simple = question, Type = res.Type };
@@ -196,6 +201,8 @@ namespace MesPremiersJeux.Lib
                         {
                             double.TryParse(Cloud.JsonGet(line, "ia") ?? "", System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out msIa);
                             double.TryParse(Cloud.JsonGet(line, "total") ?? "", System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out msSrv);
+                            if (int.TryParse(Cloud.JsonGet(line, "reste") ?? "", out int reste)) fin.Reste = reste;
+                            if (int.TryParse(Cloud.JsonGet(line, "quota") ?? "", out int quotaN)) fin.Quota = quotaN;
                         }
                         else if (line.Contains("\"type\""))
                         {

@@ -567,7 +567,9 @@ namespace MesPremiersJeux
             // L'écoute (Parler). La case d'abord : choisir le mode dans la liste déclenche Listen_Changed, qui
             // relit la case ; avant, la case encore vide était enregistrée à chaque démarrage (IA décochée).
             _remplissage = true;
-            ListenAnswersCheck.IsChecked = _settings.ListenAnswers;
+            // La case n'est montrée cochée que si l'accord IA a bien été donné : une famille qui vient
+            // d'une version sans ce choix doit recocher pour voir l'explication et donner son accord.
+            ListenAnswersCheck.IsChecked = _settings.ListenAnswers && _settings.IaConsent;
             CameraCheck.IsChecked = _settings.CameraParler;
             FatigueCheck.IsChecked = _settings.VeilleFatigue;
             ConversationCheck.IsChecked = _settings.EcouteConversation;
@@ -2572,7 +2574,37 @@ namespace MesPremiersJeux
         {
             if (_settings == null || ListenModeCombo == null || _remplissage) return;
             if (ListenModeCombo.SelectedItem is ComboBoxItem it) _settings.ListenMode = (string)it.Tag;
-            _settings.ListenAnswers = ListenAnswersCheck.IsChecked == true;
+
+            bool veutIa = ListenAnswersCheck.IsChecked == true;
+            // On coche « Proposer des réponses » et l'accord IA n'a pas encore été donné : on demande.
+            if (veutIa && !_settings.IaConsent)
+            {
+                var rep = MessageBox.Show(this,
+                    "L'application peut demander des idées de réponses à une intelligence artificielle.\n\n"
+                    + "Ce qui part vers eyzi.fr : seulement le texte de la phrase entendue, pour obtenir des propositions. "
+                    + "Rien d'autre (pas de nom, pas de voix, pas d'enregistrement).\n\n"
+                    + "La phrase entendue peut contenir une donnée de santé ou une information personnelle. "
+                    + "En acceptant, tu donnes ton accord explicite pour cet envoi.\n\n"
+                    + "Tu peux revenir sur ce choix à tout moment en décochant la case. "
+                    + "Détails : eyzi.fr/confidentialite et eyzi.fr/conditions\n\n"
+                    + "Acceptes-tu d'activer l'IA ?",
+                    "Activer l'IA", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (rep == MessageBoxResult.Yes)
+                {
+                    _settings.IaConsent = true;
+                    _settings.IaConsentDate = DateTime.Now.ToString("yyyy-MM-dd");
+                }
+                else
+                {
+                    // Refus : on remet la case comme avant, sans IA.
+                    _remplissage = true;
+                    ListenAnswersCheck.IsChecked = false;
+                    _remplissage = false;
+                    veutIa = false;
+                }
+            }
+
+            _settings.ListenAnswers = veutIa;
             _settings.Save();
             Listening.Start(_settings);
             RefreshEarButton();

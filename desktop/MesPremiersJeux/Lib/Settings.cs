@@ -55,6 +55,8 @@ namespace MesPremiersJeux.Lib
         public string ListenMode = "off";     // écoute (Parler) : off | bouton | motcle
         public bool MotCleAuto = false;       // le passage automatique au mode mot-clé (fichier eyzi.table livré) a déjà été fait
         public bool ListenAnswers = true;     // réponses proposées en ligne (eyzi.fr → Claude)
+        public bool IaConsent = false;        // la famille a accepté, en connaissance de ce qui part, que l'IA reçoive les demandes (RGPD : données pouvant toucher à la santé)
+        public string IaConsentDate = "";     // quand ce consentement a été donné (AAAA-MM-JJ)
         public string ParlerLieu = "maison";  // où est l'enfant (maison | ecole | dehors | voiture) : contexte des réponses
         public bool LieuAuto = true;          // le lieu se règle d'après le Wi-Fi (réseaux appris dans lieux.ini)
         public bool CameraParler = false;     // 📷 « Dis Eyzi, regarde » : une photo (caméra arrière : la scène ; avant : l'enfant) part avec la question
@@ -157,6 +159,8 @@ namespace MesPremiersJeux.Lib
                         case "ListenMode": if (val.Length > 0) s.ListenMode = val.Trim().ToLowerInvariant(); break;
                         case "MotCleAuto": s.MotCleAuto = val != "0"; break;
                         case "ListenAnswers": s.ListenAnswers = val != "0"; break;
+                        case "IaConsent": s.IaConsent = val == "1"; break;
+                        case "IaConsentDate": s.IaConsentDate = val.Trim(); break;
                         case "CameraParler": s.CameraParler = val == "1"; break;
                         case "VeilleFatigue": s.VeilleFatigue = val != "0"; break;
                         case "EcouteConversation": s.EcouteConversation = val != "0"; break;
@@ -251,6 +255,8 @@ namespace MesPremiersJeux.Lib
                     "ListenMode=" + (ListenMode ?? "off"),
                     "MotCleAuto=" + (MotCleAuto ? "1" : "0"),
                     "ListenAnswers=" + (ListenAnswers ? "1" : "0"),
+                    "IaConsent=" + (IaConsent ? "1" : "0"),
+                    "IaConsentDate=" + (IaConsentDate ?? ""),
                     "CameraParler=" + (CameraParler ? "1" : "0"),
                     "VeilleFatigue=" + (VeilleFatigue ? "1" : "0"),
                     "EcouteConversation=" + (EcouteConversation ? "1" : "0"),

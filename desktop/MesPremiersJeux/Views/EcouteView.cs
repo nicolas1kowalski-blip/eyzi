@@ -361,6 +361,12 @@ namespace MesPremiersJeux.Views
             MontrerStatus();
         }
 
+        // Petit texte « reste N ce mois-ci · » pour le statut IA (vide si inconnu).
+        private static string ResteTexte(Suggest.Resultat res)
+        {
+            return (res != null && res.Reste >= 0) ? "reste " + res.Reste + " ce mois-ci · " : "";
+        }
+
         // ------------------------------------------------------------------
         //  Une phrase entendue → la grille
         // ------------------------------------------------------------------
@@ -518,7 +524,7 @@ namespace MesPremiersJeux.Views
             Montrer("grille");
             _question.Text = suite ? Titre(precedent.Question, precedent) + "\n+ « " + text + " »" : Titre(text, null);
             MettreFil();
-            bool enLigne = _settings.ListenAnswers && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
+            bool enLigne = _settings.ListenAnswers && _settings.IaConsent && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
             if (!enLigne)
             {
                 PreparerGrille(secours.Type, secours.Reponses.Count + 1);
@@ -526,7 +532,7 @@ namespace MesPremiersJeux.Views
                 AjouterPasCa();
                 FinDeFlux();
                 Conversation.Sauver();
-                Ia("⚠️ Réponses devinées, sans IA : " + (!_settings.ListenAnswers ? "la case « Proposer des réponses » est décochée (⚙ → Parler & IA → Écoute)." : "pas de licence en ligne."));
+                Ia("⚠️ Réponses devinées, sans IA : " + (!_settings.ListenAnswers ? "la case « Proposer des réponses » est décochée (⚙ → Parler & IA → Écoute)." : !_settings.IaConsent ? "l'accord pour l'IA n'a pas encore été donné (⚙ → Parler & IA → Écoute)." : "pas de licence en ligne."));
                 if (!speculatif) Speech.SayAlways(text);
                 return;
             }
@@ -564,14 +570,15 @@ namespace MesPremiersJeux.Views
             try { Usage.Count(res.EnLigne ? "ecoute:ia" : "ecoute:devine"); } catch { }
             if (res.EnLigne)
             {
-                Ia("IA · " + (res.Chrono ?? ""), ok: true);
+                Ia("IA · " + ResteTexte(res) + (res.Chrono ?? ""), ok: true);
                 if (!speculatif && res.Simple != null && res.Simple != text) Speech.SayAlways(res.Simple);
             }
             else
             {
                 PreparerGrille(secours.Type, secours.Reponses.Count + 1);
                 foreach (var r in secours.Reponses) AjouterCase(r, secours.Type);
-                Ia("⚠️ Réponses devinées : l'IA n'a pas répondu" + (string.IsNullOrEmpty(res.Erreur) ? "." : " (" + res.Erreur + ")."));
+                if (res.QuotaPlein) Ia("⚠️ Réponses devinées : " + res.Erreur);
+                else Ia("⚠️ Réponses devinées : l'IA n'a pas répondu" + (string.IsNullOrEmpty(res.Erreur) ? "." : " (" + res.Erreur + ")."));
             }
             if (_etat == "grille") AjouterPasCa();
             FinDeFlux();
@@ -745,7 +752,7 @@ namespace MesPremiersJeux.Views
             var question = _enCours?.Question ?? "";
             // Après deux rebonds à la suite, on ne relance plus : l'enfant rend la parole (« À toi »), change de sujet ou finit.
             if (_chaine >= RebondsDeSuite) { PreparerGrille("rebond", 3); FinRebonds(); return; }
-            bool enLigne = _settings.ListenAnswers && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
+            bool enLigne = _settings.ListenAnswers && _settings.IaConsent && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
             if (!enLigne)
             {
                 foreach (var x in Suggest.DefaultsRebond(question, r.Texte).Reponses) AjouterCase(x, "rebond");
@@ -767,7 +774,7 @@ namespace MesPremiersJeux.Views
             if (_enCours != monEchange || _etat != "rebond") return;
             _wait.Visibility = Visibility.Collapsed;
             try { Usage.Count(res.EnLigne ? "ecoute:ia" : "ecoute:devine"); } catch { }
-            if (res.EnLigne) Ia("IA · " + (res.Chrono ?? ""), ok: true);
+            if (res.EnLigne) Ia("IA · " + ResteTexte(res) + (res.Chrono ?? ""), ok: true);
             else { foreach (var x in Suggest.DefaultsRebond(question, r.Texte).Reponses) AjouterCase(x, "rebond"); Ia("⚠️ Rebonds devinés : l'IA n'a pas répondu" + (string.IsNullOrEmpty(res.Erreur) ? "." : " (" + res.Erreur + ").")); }
             FinRebonds();
         }
