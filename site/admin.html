@@ -208,7 +208,7 @@
     var min30 = 0; j.trente.forEach(function(r){ min30 += +r.minutes||0; });
     var famActives30 = {}; j.trente.forEach(function(r){ famActives30[r.famille] = true; });
     var q30 = 0; fam.forEach(function(f){ if (f.ecoute) q30 += (f.ecoute.trente||{}).question||0; });
-    var ia30 = 0, iaRefus30 = 0, iaTotal = 0; fam.forEach(function(f){ if (!f.ia) return; var t = f.ia.trente||{}; ia30 += (t.question||0)+(t.photo||0)+(t.spontane||0); iaRefus30 += t.refus||0; var a = f.ia.total||{}; iaTotal += (a.question||0)+(a.photo||0)+(a.spontane||0); });
+    var ia30 = 0, iaRefus30 = 0, iaTotal = 0; fam.forEach(function(f){ if (!f.ia) return; var t = f.ia.trente||{}; ia30 += (t.question||0)+(t.photo||0)+(t.spontane||0); iaRefus30 += (t.refus||0)+(t.quota||0); var a = f.ia.total||{}; iaTotal += (a.question||0)+(a.photo||0)+(a.spontane||0); });
     $('places').textContent = fam.length + ' licence' + (fam.length>1?'s':'') + ' · ' + inst.length + ' installée' + (inst.length>1?'s':'');
     var list = $('list'); list.innerHTML = '';
 

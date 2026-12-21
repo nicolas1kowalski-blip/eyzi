@@ -3,8 +3,8 @@
 // reformulation très simple et trois à six réponses courtes à la première
 // personne de l'enfant, que la tablette affiche en tuiles à regarder.
 //
-// Garde-fous : licence et tablette connues (table activations), 300 phrases par
-// tablette et par jour (compteur en mémoire : par instance, indicatif), phrase
+// Garde-fous : licence et tablette connues (table activations), 100 questions
+// par licence et par mois (voir plus bas), 300 phrases par tablette et par jour (compteur en mémoire : par instance, indicatif), phrase
 // limitée à 300 caractères. La clé Anthropic reste ici (ANTHROPIC_API_KEY).
 //
 // Trois demandes en plus de la question :
@@ -20,10 +20,15 @@
 //    conversation se poursuit : le fil de la journée (dix échanges au moins,
 //    avec qui parlait) est joint à chaque demande.
 //
-// RÉSERVÉ À L'ÉDITEUR pour l'instant : seules les licences du canal « test »
+// OUVERT À TOUTES LES FAMILLES, avec un quota : 100 questions par mois et par
+// licence (PARLER_QUOTA_MOIS dans Vercel pour changer ce nombre), toutes tablettes
+// de la licence confondues. Comptent : les questions, les photos et « Je veux
+// dire… » ; les rebonds (ce que l'enfant dit ensuite) ont leur propre plafond,
+// le double. Le compte est fait dans la table usage (activités « ia:… »), remis
+// à zéro le 1er de chaque mois. Quota atteint : un refus poli (429), et la
+// tablette garde sa grille devinée, sans réseau. Les licences du canal « test »
 // (celles de l'éditeur) et les numéros listés dans PARLER_LICENCES (séparés par
-// des virgules) obtiennent des réponses de Claude. Les familles (canal « prod »)
-// reçoivent un refus poli et la tablette garde sa grille devinée, sans réseau.
+// des virgules) n'ont pas de quota mensuel.
 import Anthropic from '@anthropic-ai/sdk';
 import { supabaseAdmin } from '../lib/licences.js';
 
@@ -32,6 +37,9 @@ export const maxDuration = 30;
 export const config = { supportsResponseStreaming: true };
 
 const MAX_PER_DAY = 300;
+const QUOTA_MOIS = Math.max(0, parseInt(process.env.PARLER_QUOTA_MOIS || '100', 10) || 0);
+const QUESTIONS = ['ia:question', 'ia:photo', 'ia:spontane'];
+const sansQuota = new Map(); // key|machine → true : licence de test ou listée (pas de quota mensuel)
 const counters = new Map(); // machine → { day, n }
 const checked = new Map();  // key|machine → instant de la dernière vérification réussie (10 min)
 const canal = new Map();    // key|machine → canal de la licence (pour le journal : qui consomme l'IA)
@@ -42,7 +50,7 @@ function clean(v, max) {
 
 // Le compteur d'IA par licence et par tablette, dans la table usage (activités « ia:… »), pour le tableau
 // de bord de l'administration : qui consomme l'IA, combien, et qui a été refusé. Jamais le contenu.
-const IA_LABELS = { 'ia:question': 'IA · questions', 'ia:photo': 'IA · photos', 'ia:spontane': 'IA · je veux dire', 'ia:rebond': 'IA · rebonds', 'ia:refus': 'IA · refus (licence prod)' };
+const IA_LABELS = { 'ia:question': 'IA · questions', 'ia:photo': 'IA · photos', 'ia:spontane': 'IA · je veux dire', 'ia:rebond': 'IA · rebonds', 'ia:refus': 'IA · refus', 'ia:quota': 'IA · quota du mois atteint' };
 async function compterIa(supabase, key, machine, activity, ms) {
   try {
     const day = new Date().toISOString().slice(0, 10);
@@ -52,6 +60,25 @@ async function compterIa(supabase, key, machine, activity, ms) {
       launches: (cur?.launches || 0) + 1, seconds: (cur?.seconds || 0) + Math.round((ms || 0) / 1000), successes: 0, updated_at: new Date().toISOString(),
     }, { onConflict: 'licence_key,machine,day,activity' });
   } catch (e) { console.warn('parler compteur', String(e?.message || e).slice(0, 120)); }
+}
+
+// Ce que la licence a déjà demandé à l'IA ce mois-ci (toutes ses tablettes) : questions d'un côté, rebonds de l'autre.
+async function duMois(supabase, key) {
+  const debut = new Date().toISOString().slice(0, 7) + '-01';
+  const { data, error } = await supabase.from('usage').select('activity, launches').eq('licence_key', key).gte('day', debut).like('activity', 'ia:%');
+  if (error) throw error;
+  let questions = 0, rebonds = 0;
+  (data || []).forEach((u) => {
+    if (QUESTIONS.includes(u.activity)) questions += u.launches || 0;
+    else if (u.activity === 'ia:rebond') rebonds += u.launches || 0;
+  });
+  return { questions, rebonds };
+}
+
+function moisProchain() {
+  const d = new Date();
+  const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  return '1er ' + mois[(d.getUTCMonth() + 1) % 12];
 }
 
 function tooMany(machine) {
@@ -167,17 +194,25 @@ export default async function handler(req, res) {
       if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) { res.status(403).json({ ok: false, message: 'Licence inconnue ou terminée.' }); return; }
       if (lic.modules && !String(lic.modules).split(',').map((m) => m.trim()).includes('parler')) { res.status(403).json({ ok: false, message: 'Le monde Parler ne fait pas partie de cette licence.' }); return; }
       const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
-      if (lic.channel !== 'test' && !allowed.includes(key)) {
-        console.log('parler refus', 'canal', lic.channel, 'licence …' + key.slice(-6), 'tablette', machine);
-        await compterIa(supabase, key, machine, 'ia:refus', 0);
-        res.status(403).json({ ok: false, message: "Les réponses proposées sont réservées à l'éditeur pendant la bêta." }); return;
-      }
+      sansQuota.set(ck, lic.channel === 'test' || allowed.includes(key));
       canal.set(ck, lic.channel + (allowed.includes(key) ? '+liste' : ''));
       const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
       if (!act || act.enabled === false) { res.status(403).json({ ok: false, message: 'Tablette inconnue pour cette licence.' }); return; }
       checked.set(ck, Date.now());
     }
     if (tooMany(machine)) { res.status(429).json({ ok: false, message: 'Trop de demandes aujourd\'hui.' }); return; }
+    // Le quota du mois (familles) : vérifié à chaque demande, sur toutes les tablettes de la licence.
+    let reste = null;
+    if (!sansQuota.get(ck)) {
+      const m = await duMois(supabase, key);
+      const plein = rebond ? m.rebonds >= 2 * QUOTA_MOIS : m.questions >= QUOTA_MOIS;
+      if (plein) {
+        console.log('parler quota', m.questions, 'questions', m.rebonds, 'rebonds', 'licence …' + key.slice(-6), 'tablette', machine);
+        await compterIa(supabase, key, machine, 'ia:quota', 0);
+        res.status(429).json({ ok: false, quota: true, message: `Les ${QUOTA_MOIS} questions du mois sont utilisées. Elles reviennent le ${moisProchain()}.` }); return;
+      }
+      reste = Math.max(0, QUOTA_MOIS - m.questions - (rebond ? 0 : 1));
+    }
 
     // Une clé « toute organisation » doit nommer son espace de travail (ANTHROPIC_WORKSPACE_ID, wrkspc_…) ;
     // une clé créée dans un espace de travail n'en a pas besoin.
@@ -253,7 +288,7 @@ export default async function handler(req, res) {
     console.log('parler', spontane ? 'spontane' : rebond ? 'rebond' : photo ? 'photo-' + vue : 'question', msIa, 'ms', final.stop_reason, text.length, nb, 'réponses', 'canal', canal.get(ck) || '?', 'licence …' + key.slice(-6));
     if (!headerSent) emit({ type: spontane ? 'spontane' : rebond ? 'rebond' : vue === 'enfant' ? 'humeur' : 'autre', simple: spontane ? 'Je veux dire…' : rebond ? reponse : question });
     await compterIa(supabase, key, machine, spontane ? 'ia:spontane' : rebond ? 'ia:rebond' : photo ? 'ia:photo' : 'ia:question', msIa);
-    emit({ fin: true, ms: { ia: msIa, total: Date.now() - tStart }, stop: final.stop_reason, n: nb });
+    emit({ fin: true, ms: { ia: msIa, total: Date.now() - tStart }, stop: final.stop_reason, n: nb, ...(reste !== null ? { reste, quota: QUOTA_MOIS } : {}) });
     res.end();
     return;
   } catch (e) {
