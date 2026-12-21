@@ -1,0 +1,51 @@
+# Copie des versions déjà publiées vers le dépôt PUBLIC des versions (installeurs seulement,
+# sans le code). Les tablettes et le bouton « Télécharger » d'eyzi.fr y trouvent les mises à
+# jour, ce qui permet de garder le dépôt du code privé.
+#   GitHub → Actions → « Copier des versions » → Run workflow.
+# Sans liste : la version prod et les trois versions test les plus récentes.
+# Il faut le secret VERSIONS_TOKEN : un jeton limité au dépôt des versions (« Contents » en écriture).
+name: Copier des versions
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Versions à copier, séparées par des espaces (ex. v2026.12.20.322). Vide = la prod et les 3 versions test les plus récentes."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # Le dépôt public des versions. Quand il aura pris le nom « eyzi », mettre nicolas1kowalski-blip/eyzi.
+  DEPOT_VERSIONS: nicolas1kowalski-blip/eyzi-versions
+
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Copie
+        env:
+          CODE_TOKEN: ${{ github.token }}
+          VERSIONS_TOKEN: ${{ secrets.VERSIONS_TOKEN }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          set -euo pipefail
+          [ -n "$VERSIONS_TOKEN" ] || { echo "::error::Il manque le secret VERSIONS_TOKEN."; exit 1; }
+          if [ -z "$TAGS" ]; then
+            TAGS=$(GH_TOKEN="$CODE_TOKEN" gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease,isDraft \
+              --jq '[.[] | select((.isDraft|not) and (.tagName|test("^v[0-9]")))] | sort_by(.tagName | ltrimstr("v") | split(".") | map(tonumber))
+                    | (map(select(.isPrerelease|not)) | .[-1:]) + (map(select(.isPrerelease)) | .[-3:]) | .[].tagName')
+          fi
+          echo "Versions à copier : $TAGS"
+          for TAG in $TAGS; do bash .github/scripts/copie-version.sh "$TAG"; done
+          {
+            echo "## Dépôt public des versions"
+            echo
+            GH_TOKEN="$VERSIONS_TOKEN" gh release list --repo "$DEPOT_VERSIONS" --limit 20
+          } >> "$GITHUB_STEP_SUMMARY"

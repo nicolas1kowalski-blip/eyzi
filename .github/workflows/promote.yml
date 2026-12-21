@@ -23,12 +23,22 @@ on:
 permissions:
   contents: write
 
+env:
+  # Le dépôt PUBLIC des versions (installeurs seulement, sans le code), où la promotion est
+  # reportée. Quand il aura pris le nom « eyzi », mettre nicolas1kowalski-blip/eyzi.
+  DEPOT_VERSIONS: nicolas1kowalski-blip/eyzi-versions
+
 jobs:
   promote:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.promo.outputs.tag }}
     steps:
+      # En premier : la branche « prod-v… » qui a pu déclencher la promotion est supprimée ensuite.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Promotion
         id: promo
         env:
@@ -59,6 +69,24 @@ jobs:
           done
           # La branche qui a servi de déclencheur (« prod-v… ») ne sert plus : on la supprime.
           case "$GITHUB_REF" in refs/heads/prod-*) gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$GITHUB_REF" || true;; esac
+
+      # La même promotion dans le dépôt PUBLIC des versions (copiée d'abord si elle n'y est pas),
+      # là aussi une seule prod à la fois. Il faut le secret VERSIONS_TOKEN ; sans lui, rien.
+      - name: La même promotion dans le dépôt public des versions
+        env:
+          CODE_TOKEN: ${{ github.token }}
+          VERSIONS_TOKEN: ${{ secrets.VERSIONS_TOKEN }}
+          TAG: ${{ steps.promo.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERSIONS_TOKEN" ]; then echo "::notice::Pas de secret VERSIONS_TOKEN : le dépôt public des versions n'est pas mis à jour."; exit 0; fi
+          bash .github/scripts/copie-version.sh "$TAG"
+          GH_TOKEN="$VERSIONS_TOKEN" gh release list --repo "$DEPOT_VERSIONS" --limit 100 --json tagName,isPrerelease,isDraft \
+            --jq '.[] | select((.isPrerelease|not) and (.isDraft|not)) | .tagName' | while read -r t; do
+            [ "$t" = "$TAG" ] && continue
+            echo "Ancienne prod $t → test (dépôt public)"
+            GH_TOKEN="$VERSIONS_TOKEN" gh release edit "$t" --repo "$DEPOT_VERSIONS" --prerelease=true || true
+          done
 
       # Le pense-bête de chaque promotion : le paquet à déposer à la main dans l'espace partenaires
       # Microsoft (le compte développeur individuel ne permet pas l'envoi automatique). Il s'affiche

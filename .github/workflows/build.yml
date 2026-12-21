@@ -25,6 +25,10 @@ env:
   # Identifiant du lot de pictogrammes ARASAAC livré (toute la banque). À changer pour
   # reconstituer le lot : les tablettes reprennent alors une fois l'installeur complet.
   PICTOS_ID: arasaac-2026.10.31-complet
+  # Le dépôt PUBLIC des versions (installeurs seulement, sans le code) : chaque version y est
+  # copiée, pour que le dépôt du code puisse rester privé. Quand il aura pris le nom « eyzi »,
+  # mettre nicolas1kowalski-blip/eyzi.
+  DEPOT_VERSIONS: nicolas1kowalski-blip/eyzi-versions
 
 jobs:
   windows:
@@ -245,3 +249,29 @@ jobs:
             Pour la promouvoir en **prod** : Edit → décocher « Set as a pre-release » → cocher « Set as the latest release ».
           files: |
             desktop/installer/Output/*
+
+      # La même version, copiée dans le dépôt PUBLIC des versions : c'est là que les tablettes et le
+      # bouton « Télécharger » d'eyzi.fr la trouveront quand le code sera privé. Le paquet du Store
+      # n'y est pas copié. Il faut le secret VERSIONS_TOKEN ; sans lui, l'étape ne fait rien.
+      - name: Copie dans le dépôt public des versions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.VERSIONS_TOKEN }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::notice::Pas de secret VERSIONS_TOKEN : pas de copie dans $DEPOT_VERSIONS."; exit 0; fi
+          cd desktop/installer/Output
+          FILES=$(ls | grep -v '\.msix$')
+          NOTES="Version **test** ${TAG#v} d'Eyzi.
+
+          - \`Eyzi-Setup-*.exe\` : l'installeur complet, avec la voix naturelle hors ligne (par utilisateur, sans droits administrateur).
+          - \`Eyzi-Leger-*.exe\` : l'installeur léger, sans la voix : celui que l'application télécharge pour se mettre à jour quand la voix installée est déjà la bonne.
+          - \`Eyzi-*.zip\` : la version portable.
+          - \`*.sha256\` : empreintes de contrôle, vérifiées par l'appli avant toute mise à jour."
+          if gh release view "$TAG" --repo "$DEPOT_VERSIONS" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --repo "$DEPOT_VERSIONS" --clobber
+          else
+            gh release create "$TAG" $FILES --repo "$DEPOT_VERSIONS" --prerelease --title "Eyzi ${TAG#v}" --notes "$NOTES"
+          fi
+          echo "$TAG copiée dans $DEPOT_VERSIONS"
