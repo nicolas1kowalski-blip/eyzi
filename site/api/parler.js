@@ -3,7 +3,7 @@
 // reformulation très simple et trois à six réponses courtes à la première
 // personne de l'enfant, que la tablette affiche en tuiles à regarder.
 //
-// Garde-fous : licence et tablette connues (table activations), 100 questions
+// Garde-fous : licence et tablette connues (table activations), 200 questions
 // par licence et par mois (voir plus bas), 300 phrases par tablette et par jour (compteur en mémoire : par instance, indicatif), phrase
 // limitée à 300 caractères. La clé Anthropic reste ici (ANTHROPIC_API_KEY).
 //
@@ -20,7 +20,7 @@
 //    conversation se poursuit : le fil de la journée (dix échanges au moins,
 //    avec qui parlait) est joint à chaque demande.
 //
-// OUVERT À TOUTES LES FAMILLES, avec un quota : 100 questions par mois et par
+// OUVERT À TOUTES LES FAMILLES, avec un quota : 200 questions par mois et par
 // licence (PARLER_QUOTA_MOIS dans Vercel pour changer ce nombre), toutes tablettes
 // de la licence confondues. Comptent : les questions, les photos et « Je veux
 // dire… » ; les rebonds (ce que l'enfant dit ensuite) ont leur propre plafond,
@@ -37,7 +37,7 @@ export const maxDuration = 30;
 export const config = { supportsResponseStreaming: true };
 
 const MAX_PER_DAY = 300;
-const QUOTA_MOIS = Math.max(0, parseInt(process.env.PARLER_QUOTA_MOIS || '100', 10) || 0);
+const QUOTA_MOIS = Math.max(0, parseInt(process.env.PARLER_QUOTA_MOIS || '200', 10) || 0);
 const QUESTIONS = ['ia:question', 'ia:photo', 'ia:spontane'];
 const sansQuota = new Map(); // key|machine → true : licence de test ou listée (pas de quota mensuel)
 const counters = new Map(); // machine → { day, n }
