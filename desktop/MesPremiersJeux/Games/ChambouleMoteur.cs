@@ -407,6 +407,8 @@ namespace MesPremiersJeux.Games
             return cible;
         }
 
+        public override bool ChoisitEnFixant => true;
+
         /// <summary>Au doigt ou à la souris, on n'attend pas : toucher une boîte lance la balle tout de suite.</summary>
         public override void Touche(double x, double y)
         {

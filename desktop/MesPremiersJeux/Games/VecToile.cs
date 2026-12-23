@@ -221,7 +221,7 @@ namespace MesPremiersJeux.Games
                 try { var m = System.Windows.Input.Mouse.GetPosition(_monde); if (Math.Abs(m.X - _doigt.X) + Math.Abs(m.Y - _doigt.Y) > 30) _doigtJusqua = -1; } catch { }
             }
             if (DoigtPose) _moteur.Regard(_doigt.X, _doigt.Y);
-            else if (_racine.IsMouseOver)
+            else if (_racine.IsMouseOver && !(_moteur.ChoisitEnFixant && Lib.Settings.Load().AuDoigt))
             {
                 try
                 {

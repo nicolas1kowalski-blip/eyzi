@@ -595,6 +595,8 @@ namespace MesPremiersJeux.Games
         // ------------------------------------------------------------------
         //  Les poissons
         // ------------------------------------------------------------------
+        public override bool ChoisitEnFixant => true;
+
         private void AvancePoissons(double dt, bool regarde)
         {
             double eb = Taille(_by), lx = _bx, ly = _by + 50 * eb;

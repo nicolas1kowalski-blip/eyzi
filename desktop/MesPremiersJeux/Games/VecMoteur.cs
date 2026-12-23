@@ -85,6 +85,8 @@ namespace MesPremiersJeux.Games
 
         /// <summary>Le temps de fixation réglé pour l'enfant, en secondes : un jeu qui fait attendre le regard (le poisson qui mord) attend ce temps-là.</summary>
         public double Fixation = 0.9;
+        /// <summary>Rester sur une cible la choisit (la balle part, le poisson mord) : au doigt ou à la souris, un pointeur immobile ne doit alors rien faire.</summary>
+        public virtual bool ChoisitEnFixant => false;
 
         public int Reussites { get; protected set; }
         /// <summary>La force du bruit de fond, de 0 à 1 (l'eau qui coule…).</summary>
