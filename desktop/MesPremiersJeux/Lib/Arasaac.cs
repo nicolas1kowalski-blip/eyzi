@@ -127,6 +127,40 @@ namespace MesPremiersJeux.Lib
             return host;
         }
 
+        /// <summary>L'image d'une réponse dans sa grille (voir RecherchePicto.FindCase) : ce qui fait la différence en grand, ce dont on parle dans le coin.</summary>
+        public static FrameworkElement PictureCase(string texte, string mot, string emoji, string question, double size, FrameworkElement secours, Dictionary<string, KeyValuePair<string[], string>> pris, out bool dejaVu)
+        {
+            dejaVu = false;
+            if (!Available) return null;
+            int id, coin; bool barre;
+            try { Load(); id = RecherchePicto.FindCase(_index, texte, mot, emoji, question, pris, out barre, out coin); } catch { return null; }
+            if (id == 0) { dejaVu = pris != null && RecherchePicto.FindCase(_index, texte, mot, emoji, question, null, out _, out _) != 0; return null; }
+            if (coin == 0) return string.IsNullOrWhiteSpace(mot) ? null : ParId(id, size, secours, barre);
+            var host = new Grid { Width = size, Height = size };
+            var grand = ParId(id, size * 0.82, secours, false);
+            grand.HorizontalAlignment = HorizontalAlignment.Left; grand.VerticalAlignment = VerticalAlignment.Top;
+            host.Children.Add(grand);
+            host.Children.Add(new Border
+            {
+                Width = size * 0.44, Height = size * 0.44, CornerRadius = new CornerRadius(size * 0.1), Background = Brushes.White, Padding = new Thickness(size * 0.02),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xE3, 0xDD, 0xF3)), BorderThickness = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+                Child = new Viewbox { Child = ParId(coin, size * 0.4, null, false) },
+            });
+            return host;
+        }
+
+        private static FrameworkElement ParId(int id, double size, FrameworkElement secours, bool barre)
+        {
+            var img = new Image { Width = size, Height = size, Stretch = Stretch.Uniform };
+            var host = new Grid { Width = size, Height = size };
+            if (secours != null) host.Children.Add(new Viewbox { Child = secours, Stretch = Stretch.Uniform });
+            host.Children.Add(img);
+            var src = Source(id, s => img.Dispatcher.BeginInvoke(new Action(() => { img.Source = s; if (secours != null) secours.Visibility = Visibility.Collapsed; })));
+            if (src != null) { img.Source = src; if (secours != null) secours.Visibility = Visibility.Collapsed; }
+            if (barre) host.Children.Add(Croix(size));
+            return host;
+        }
+
         /// <summary>La croix rouge de la négation, comme sur les pictogrammes barrés des classeurs de communication.</summary>
         private static FrameworkElement Croix(double size)
         {

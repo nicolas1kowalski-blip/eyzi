@@ -150,6 +150,50 @@ export function trouver(texte) {
   return rien;
 }
 
+// « nature », pour un yaourt, veut dire « sans rien » : le pot tout seul, pas un paysage.
+const NEUTRES = new Set('nature naturel normal normale simple classique ordinaire'.split(' '));
+const GENERIQUES = new Set('parfum parfums gout gouts couleur couleurs sorte sortes genre genres type marque prefere preferes preferer aimes voudrais mange manger quel quelle quels quelles lequel laquelle comment combien quand pourquoi'.split(' '));
+const LIENS = /(?: au| aux| a la| a| de la| de| du| des| en| avec| d'| l')+$/;
+const sansArticle = (s) => { let t = norm(s); for (let i = 0; i < 3; i++) { const m = t.match(ARTICLE); if (!m) break; const u = t.slice(m[0].length).trim(); if (!u) break; t = u; } return t; };
+
+// les pictos qui disent déjà « non » ou « ne … pas » : on ne les barre pas une deuxième fois
+let NEGATIFS = null;
+function negatifs() {
+  if (!NEGATIFS) { NEGATIFS = new Set(); for (const k in MOTS) if (/(^| )(pas|ne|jamais|non)( |$)|(^| )n'/.test(k)) MOTS[k].forEach((id) => NEGATIFS.add(id)); }
+  return NEGATIFS;
+}
+function motDansPhrase(mot, phrase) {
+  const m = norm(mot).replace(/'/g, ' '), p = ` ${norm(phrase).replace(/'/g, ' ')} `;
+  return m.length >= 3 && ['', 's', 'e', 'es'].some((f) => p.includes(` ${m}${f} `));
+}
+
+/**
+ * L'image d'UNE CASE parmi d'autres : deux cases d'une même grille ne doivent pas porter la même image, sinon l'enfant ne
+ * peut pas choisir. La banque n'a qu'un seul « yaourt » : pour « Vanille » (mot : « yaourt vanille »), on dessine la
+ * vanille, avec le petit pot dans le coin (« coin »). « pris » : ce que montrent déjà les cases de cette grille.
+ */
+export function trouverCase(c, question, pris) {
+  const { texte = '', mot = '', emoji = '' } = c, rep = sansArticle(texte), m = sansArticle(mot);
+  let r = mot ? trouver(mot) : trouverEnContexte(texte, question);
+  let coin = 0;
+  if (r.id && !r.barre && rep && m.length > rep.length && !exact(m) && /[ ']$/.test(m.slice(0, -rep.length)) && m.endsWith(rep)) {
+    const tete = trouver(m.slice(0, -rep.length).trim().replace(LIENS, '')).id || r.id, propre = NEUTRES.has(rep) ? 0 : trouver(rep).id;
+    if (propre && propre !== tete) { r = { id: propre, barre: false }; coin = tete; }
+    else r = { id: tete, barre: false };
+  }
+  // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
+  if (mot && r.id && !coin && !r.barre && !negatifs().has(r.id) && estNegatif(texte) && motDansPhrase(mot, texte)) r = { id: r.id, barre: true };
+  if (!pris || !r.id) return { ...r, coin };
+  const cle = () => `${r.id}/${coin}/${r.barre}`, mots = (m || rep).split(' '), deja = pris.get(cle());
+  if (deja) {   // la même image est déjà là : on ajoute dans le coin ce qui fait la différence, sinon l'emoji de cette case
+    const diff = mots.filter((w) => !deja.mots.includes(w)).join(' '), d = diff && !NEUTRES.has(diff) ? trouver(diff).id : 0;
+    if (!coin && d && d !== r.id) coin = d;
+    else if (emoji && emoji !== deja.emoji) return { id: 0, barre: false, coin: 0 };
+  }
+  if (!pris.has(cle())) pris.set(cle(), { mots, emoji });
+  return { ...r, coin };
+}
+
 /** Le picto d'une réponse courte dans le contexte de la question : « Nature » après « quel yaourt ? » → yaourt nature. */
 export function trouverEnContexte(texte, question) {
   if (!MOTS) return { id: 0, barre: false };
@@ -159,6 +203,7 @@ export function trouverEnContexte(texte, question) {
   const noms = [...new Set(norm(question).split(' ').filter((w) => w.length >= 4 && MOTS[w] && !vide(w)))];
   for (const n of noms) {
     if (n === rep) continue;
+    if (NEUTRES.has(rep)) { if (GENERIQUES.has(n)) continue; const id = exact(n); if (id) return { id, barre: false }; }
     for (const c of [`${n} ${rep}`, `${n} au ${rep}`, `${n} a la ${rep}`, `${n} a l'${rep}`, `${n} aux ${rep}`, `${n} de ${rep}`, `${n} d'${rep}`, `${rep} ${n}`, `${rep} de ${n}`])
       if (MOTS[c] && MOTS[c].length) return { id: MOTS[c][0], barre: false };
   }

@@ -676,6 +676,8 @@ namespace MesPremiersJeux.Views
             return b;
         }
 
+        private readonly Dictionary<string, KeyValuePair<string[], string>> _pris = new Dictionary<string, KeyValuePair<string[], string>>(); // les images déjà posées dans la grille
+
         /// <summary>Une case proposée (IA ou secours). <paramref name="noter"/> : elle compte parmi les propositions de l'échange.</summary>
         private void AjouterCase(Suggest.Reponse r, string type, bool noter = true)
         {
@@ -685,7 +687,8 @@ namespace MesPremiersJeux.Views
             Agrandir();
             var cap = r;
             var mot = CommBoard.Trouver(r.Cle);
-            Tuile(Visuel(r, mot, _enCours?.Question), r.Texte, () => Choisir(cap, mot, type));
+            if (_answers.Children.Count == 0) _pris.Clear();
+            Tuile(Visuel(r, mot, _enCours?.Question, _pris), r.Texte, () => Choisir(cap, mot, type));
         }
 
         /// <summary>Une case fixe (Pas ça, Autre chose, Fini, un thème, une page) : pas une proposition de l'IA.</summary>
@@ -968,7 +971,7 @@ namespace MesPremiersJeux.Views
         };
 
         /// <summary>Le visuel d'une réponse : la photo d'un proche d'abord, puis le picto ARASAAC du mot français, puis le secours (image du tableau, Mulberry, emoji).</summary>
-        public static FrameworkElement Visuel(Suggest.Reponse r, CommBoard.Mot mot, string question = null)
+        public static FrameworkElement Visuel(Suggest.Reponse r, CommBoard.Mot mot, string question = null, Dictionary<string, KeyValuePair<string[], string>> pris = null)
         {
             try
             {
@@ -984,6 +987,10 @@ namespace MesPremiersJeux.Views
                 if (secours == null && mot != null) { var src = Art.Find(mot.Img); if (src != null) secours = new Image { Source = src, Stretch = Stretch.Uniform }; }
                 if (secours == null) secours = Pictos.Picture(r.Picto, 200) ?? Pictos.Picture(r.Texte, 200);
                 if (secours == null && !string.IsNullOrWhiteSpace(r.Emoji)) secours = Art.Visual("", r.Emoji.Trim(), 200);
+                // Dans une grille, chaque case a SON image : cinq yaourts, cinq images différentes.
+                var ici = Arasaac.PictureCase(r.Texte, r.Mot, r.Emoji, question, 200, secours, pris, out bool dejaVu);
+                if (ici != null) return ici;
+                if (dejaVu && !string.IsNullOrWhiteSpace(r.Emoji)) return Art.Visual("", r.Emoji.Trim(), 200);
                 // Le mot français complet donné par l'IA (« yaourt nature ») d'abord, sinon la réponse lue dans le contexte de la question.
                 var a = string.IsNullOrWhiteSpace(r.Mot) ? null : Arasaac.Picture(r.Mot, 200, secours, null, r.Texte);      // « Je n'ai pas faim » dessiné par « faim » : barré
                 if (a == null) a = Arasaac.Picture(r.Texte, 200, secours, question);

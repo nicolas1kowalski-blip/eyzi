@@ -238,12 +238,13 @@ namespace MesPremiersJeux.Views
             Speech.SayAlways(q);
             _cases.Children.Clear();
             var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Autre chose" };
+            var pris = new Dictionary<string, KeyValuePair<string[], string>>();
             void Ajouter(Suggest.Reponse r)
             {
                 var texte = (r.Texte ?? "").Trim();
                 if (moi != _tour || texte.Length == 0 || _cases.Children.Count >= 5 || !vus.Add(texte)) return;
                 Button b = null;
-                b = Case(EcouteView.Visuel(r, CommBoard.Trouver(r.Cle), q), texte, () => Repondre(b, texte, q, texte), _cases);
+                b = Case(EcouteView.Visuel(r, CommBoard.Trouver(r.Cle), q, pris), texte, () => Repondre(b, texte, q, texte), _cases);
                 Eveiller();
             }
             Suggest.Resultat res = null;

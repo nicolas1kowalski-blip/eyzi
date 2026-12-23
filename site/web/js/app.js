@@ -1,6 +1,6 @@
 // EYZI, VERSION WEB : l'adulte pose une question (au clavier ou à la voix),
 // l'enfant répond en regardant ou en touchant une grande case. Même esprit que le monde Parler de l'application Windows.
-import { chargerPictos, trouver, trouverEnContexte, urlPicto, chercher } from './pictos.js';
+import { chargerPictos, trouver, trouverCase, urlPicto, chercher } from './pictos.js';
 import { reponsesDevinees, estSimple, reglerPrenom, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
@@ -30,7 +30,7 @@ function emojiEl(c) {
   return e;
 }
 
-async function remplirImage(span, c, question) {
+async function remplirImage(span, c, question, pris) {
   span.textContent = '';
   span.classList.remove('barre');
   if (c.photo) {
@@ -38,22 +38,27 @@ async function remplirImage(span, c, question) {
     if (u) { const im = new Image(); im.className = 'photo'; im.alt = ''; im.src = u; span.append(im); return; }
   }
   let id = typeof c.picto === 'number' ? c.picto : 0;
-  let barre = !!c.barre;
+  let barre = !!c.barre, coin = 0;
   if (!id && c.picto !== 'emoji' && c.texte !== 'Autre chose') {
-    const r = c.mot ? trouver(c.mot) : trouverEnContexte(c.texte, question);
-    id = r.id;
-    if (!c.mot) barre = barre || r.barre;
+    const r = trouverCase(c, question, pris);
+    id = r.id; coin = r.coin;
+    barre = barre || r.barre;
   }
   if (!id) { span.append(emojiEl(c)); return; }
   const im = new Image();
   im.alt = ''; im.decoding = 'async'; im.draggable = false;
   im.onerror = () => { span.textContent = ''; span.classList.remove('barre'); span.append(emojiEl(c)); };
   im.src = urlPicto(id);
-  span.append(im);
+  if (coin) {        // la chose qui fait la différence en grand, ce dont on parle en petit (la fraise, et le pot de yaourt)
+    const duo = document.createElement('span'), petit = new Image();
+    duo.className = 'duo'; petit.className = 'coin'; petit.alt = ''; petit.draggable = false; petit.src = urlPicto(coin);
+    petit.onerror = () => petit.remove();
+    duo.append(im, petit); span.append(duo);
+  } else span.append(im);
   if (barre) span.classList.add('barre');
 }
 
-function caseEl(c, { question = '', classe = '', regarde = true } = {}) {
+function caseEl(c, { question = '', classe = '', regarde = true, pris } = {}) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'case' + (classe ? ' ' + classe : '') + (c.texte === 'Autre chose' ? ' autre' : '');
@@ -61,7 +66,7 @@ function caseEl(c, { question = '', classe = '', regarde = true } = {}) {
   const img = document.createElement('span'); img.className = 'img';
   const mot = document.createElement('span'); mot.className = 'mot'; mot.textContent = acc(c.texte);
   b.append(img, mot);
-  remplirImage(img, c, question);
+  remplirImage(img, c, question, pris);
   return b;
 }
 
@@ -173,9 +178,9 @@ function montrerPage(d) {
   else {
     const g = document.createElement('div');
     g.className = 'grille';
-    const cases = d.cases.slice();
+    const cases = d.cases.slice(), pris = new Map();
     cases.forEach((c) => {
-      const b = caseEl(c, { question: d.question });
+      const b = caseEl(c, { question: d.question, pris });
       b.onclick = () => (edition ? modifier(d, c._i) : d.choisir(c, b));
       g.append(b);
     });
@@ -418,8 +423,9 @@ function questionEnDirect(q, k, avant = null, forcer = false) {
     noterFil(q, p.type, montrees, c.texte);
     pageReponse(c, q, { redessiner: () => (p.enCours ? montrerPage(d) : pageQuestion(k)) });
   };
+  const pris = new Map();
   const bouton1 = (c) => {
-    const b = caseEl(c, { question: q });
+    const b = caseEl(c, { question: q, pris });
     b.onclick = () => choisir(c, b);
     // avec les yeux, une case qui apparaît sous le regard ne se choisit pas aussitôt
     if (R().mode === 'regard') { b.classList.add('endormi'); lecture.then(() => setTimeout(() => { b.classList.remove('endormi'); regard.reprendre(); }, Math.min(1200, R().decouverte))); }
@@ -798,8 +804,9 @@ function pageAppel(p, c) {
   };
   const poserCases = (cases, question = '', page = null) => {
     grille.textContent = '';
+    const pris = new Map();
     cases.forEach((cas) => {
-      const b = caseEl(cas, { question });
+      const b = caseEl(cas, { question, pris });
       b.onclick = () => (cas.texte === 'Autre chose' && question ? (c.mot({ t: 'reponse', texte: 'Je veux dire autre chose.', q: question }), dire('Je veux dire autre chose.'), poserCases(M_APPEL)) : repondre(cas, b, question, page));
       grille.append(b);
     });

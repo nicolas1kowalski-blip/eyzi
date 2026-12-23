@@ -78,6 +78,10 @@ button { cursor: pointer; }
 }
 .case .img { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 .case .img img { max-width: 92%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+/* Deux pictos dans une case : la fraise en grand, le pot de yaourt dans le coin */
+.duo { position: relative; height: 100%; aspect-ratio: 1; max-width: 92%; }
+.case .duo img { position: absolute; left: 0; top: 0; width: 82%; height: 82%; max-width: none; max-height: none; }
+.case .duo .coin { left: auto; top: auto; right: 0; bottom: 0; width: 44%; height: 44%; padding: 3%; box-sizing: border-box; background: #fff; border-radius: 22%; box-shadow: 0 0 0 2px var(--trait, #E3DDF3); }
 .case .emoji { font-size: min(52cqh, 46cqw); line-height: 1; }
 .case .mot { flex: none; font-size: clamp(16px, min(13cqh, 11cqw), 40px); line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
 .case .photo { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }

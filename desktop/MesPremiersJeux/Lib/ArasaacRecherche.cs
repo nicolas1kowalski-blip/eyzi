@@ -236,10 +236,57 @@ namespace MesPremiersJeux.Lib
             foreach (var n in noms)
             {
                 if (n == rep) continue;
+                if (Neutres.Contains(rep)) { if (Generiques.Contains(n)) continue; int seul = Exact(ix, n); if (seul != 0) return seul; }
                 foreach (var cand in new[] { n + " " + rep, n + " au " + rep, n + " a la " + rep, n + " a l'" + rep, n + " aux " + rep, n + " de " + rep, n + " d'" + rep, rep + " " + n, rep + " de " + n })
                     if (ix.ParMot.TryGetValue(cand, out var l) && l.Count > 0) return l[0];
             }
             return Find(ix, texte, out barre);
+        }
+
+        // « nature », pour un yaourt, veut dire « sans rien » : le pot tout seul, pas un paysage.
+        private static readonly HashSet<string> Neutres = new HashSet<string>("nature naturel normal normale simple classique ordinaire".Split(' '));
+        private static readonly HashSet<string> Generiques = new HashSet<string>("parfum parfums gout gouts couleur couleurs sorte sortes genre genres type marque prefere preferes preferer aimes voudrais mange manger quel quelle quels quelles lequel laquelle comment combien quand pourquoi".Split(' '));
+        private static readonly Regex Liens = new Regex("(?: au| aux| a la| a| de la| de| du| des| en| avec| d'| l')+$", RegexOptions.Compiled);
+        private static string SansArticle(string s)
+        {
+            var t = Norm(s);
+            for (int i = 0; i < 3; i++) { var m = Article.Match(t); if (!m.Success) break; var u = t.Substring(m.Length).Trim(); if (u.Length == 0) break; t = u; }
+            return t;
+        }
+
+        /// <summary>
+        /// L'image d'UNE CASE parmi d'autres : deux cases d'une même grille ne doivent pas porter la même image, sinon
+        /// l'enfant ne peut pas choisir. La banque n'a qu'un seul « yaourt » : pour « Vanille » (mot : « yaourt vanille »),
+        /// on dessine la vanille, avec le petit pot dans le coin. <paramref name="pris"/> : ce que montrent déjà les cases
+        /// de cette grille. Mêmes règles que trouverCase dans site/web/js/pictos.js : les changer ensemble.
+        /// </summary>
+        public static int FindCase(IndexPictos ix, string texte, string mot, string emoji, string question, Dictionary<string, KeyValuePair<string[], string>> pris, out bool barre, out int coin)
+        {
+            coin = 0; barre = false;
+            if (ix == null) return 0;
+            string rep = SansArticle(texte), m = SansArticle(mot);
+            int id = string.IsNullOrWhiteSpace(mot) ? FindEnContexte(ix, texte, question, out barre) : Find(ix, mot, out barre);
+            if (id != 0 && !barre && rep.Length > 0 && m.Length > rep.Length && Exact(ix, m) == 0 && m.EndsWith(rep, StringComparison.Ordinal) && (m[m.Length - rep.Length - 1] == ' ' || m[m.Length - rep.Length - 1] == '\''))
+            {
+                int tete = Find(ix, Liens.Replace(m.Substring(0, m.Length - rep.Length).Trim(), ""), out _); if (tete == 0) tete = id;
+                int propre = Neutres.Contains(rep) ? 0 : Find(ix, rep, out _);
+                if (propre != 0 && propre != tete) { id = propre; coin = tete; } else id = tete;
+            }
+            // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
+            if (id != 0 && coin == 0 && !barre && m.Length > 0 && !ix.Negatifs.Contains(id) && EstNegatif(texte) && MotDansPhrase(mot, texte)) barre = true;
+            if (pris == null || id == 0) return id;
+            var mots = (m.Length > 0 ? m : rep).Split(' ');
+            string Cle(int c, bool b) => id + "/" + c + "/" + b;
+            if (pris.TryGetValue(Cle(coin, barre), out var deja))
+            {   // la même image est déjà là : on ajoute dans le coin ce qui fait la différence, sinon l'emoji de cette case
+                var diff = string.Join(" ", mots.Where(w => !deja.Key.Contains(w)));
+                int d = diff.Length > 0 && !Neutres.Contains(diff) ? Find(ix, diff, out _) : 0;
+                if (coin == 0 && d != 0 && d != id) coin = d;
+                else if (!string.IsNullOrWhiteSpace(emoji) && emoji.Trim() != deja.Value) { barre = false; return 0; }
+            }
+            var cle = Cle(coin, barre);
+            if (!pris.ContainsKey(cle)) pris[cle] = new KeyValuePair<string[], string>(mots, (emoji ?? "").Trim());
+            return id;
         }
 
         /// <summary>Le mot dessiné (« faim ») est-il dit tel quel dans la phrase (« je n'ai pas faim ») ? Alors c'est bien lui que la phrase nie.</summary>
