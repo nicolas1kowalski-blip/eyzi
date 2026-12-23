@@ -108,7 +108,7 @@ namespace MesPremiersJeux.Lib
             {
                 int left = TrialDaysLeft(s);
                 if (left > 0) return "essai · " + left + (left > 1 ? " jours restants" : " jour restant") + " · licence gratuite sur eyzi.fr";
-                if (left == 0) return "essai terminé · licence gratuite sur eyzi.fr";
+                if (left == 0) return "numéro de licence à demander (gratuit) sur eyzi.fr";
                 return "aucune licence";
             }
             var sb = new StringBuilder();

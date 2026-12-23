@@ -35,7 +35,7 @@ Trois mondes, dans une seule application :
 - Apprendre : des histoires illustrées, et des leçons qui suivent le programme de l'école maternelle (les nombres, les formes et les grandeurs), avec une explication animée avant chaque exercice.
 - Parler : un tableau de communication en pictogrammes ARASAAC, avec le code couleur des classeurs de communication, des pages de mots et de verbes, et seize thèmes.
 
-Eyzi est en version bêta, gratuite pendant la bêta (jusqu'au 30 juin 2027). L'application s'essaie 10 jours sans licence ; la licence se demande sur eyzi.fr.
+Eyzi est gratuite, et le restera : pas d'achat, pas d'abonnement, pas de publicité. L'application marche 10 jours sans numéro de licence ; le numéro, gratuit, se demande sur eyzi.fr. Deux fonctions facultatives utilisent des services d'autres sociétés : la voix en ligne et l'écoute (Azure, de Microsoft, avec la clé de la famille) et les réponses proposées par l'IA (Claude, d'Anthropic, en nombre limité). Tout le reste marche sans elles.
 
 Les pictogrammes sont ceux d'ARASAAC (auteur : Sergio Palao, origine : ARASAAC, https://arasaac.org, licence CC BY-NC-SA, propriété du Gouvernement d'Aragon).
 

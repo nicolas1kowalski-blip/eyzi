@@ -1,6 +1,6 @@
-# Étude de marché — jeux inclusifs et communication alternative à commande oculaire
+# Le paysage — jeux inclusifs et communication alternative à commande oculaire
 
-*Octobre 2026. Périmètre : logiciels pour enfants qui pilotent un écran avec les yeux (apprentissage de la commande oculaire, jeux, CAA), en France d'abord, puis Europe et monde anglophone. Sources en fin de document ; les prix sont ceux affichés publiquement par les revendeurs à la date de l'étude, convertis sans frais.*
+*Octobre 2026, mis à jour en décembre 2026 : **Eyzi est un logiciel gratuit, et le reste**. Ce document décrit ce qui existe déjà, pour savoir où Eyzi peut être utile. Périmètre : logiciels pour enfants qui pilotent un écran avec les yeux (apprentissage de la commande oculaire, jeux, CAA), en France d'abord, puis Europe et monde anglophone. Sources en fin de document ; les prix sont ceux affichés publiquement par les revendeurs à la date de l'étude, convertis sans frais.*
 
 ---
 
@@ -8,10 +8,10 @@
 
 - **Le marché existe, il est petit et il est cher.** Les logiciels de « premiers pas en commande oculaire » se vendent entre 400 et 1 200 € la licence, presque tous conçus au Royaume-Uni, en anglais d'abord, avec des interfaces vieillissantes.
 - **Trois familles de produits, et un trou entre elles.** D'un côté les logiciels d'apprentissage du regard (Look to Learn, Sensory Eye FX, Learning Curve, GazePlay). De l'autre les outils de communication (TD Snap, Grid 3, Mind Express, Proloquo2Go). Au milieu, des jeux grand public accessibles (SpecialEffect). **Aucun produit ne fait jeu + école + parler, en français, pour les 4-7 ans, à la maison.**
-- **Le concurrent le plus dangereux est gratuit et français** : GazePlay, logiciel libre de l'université de Grenoble, une soixantaine de mini-jeux. Il fait très bien la cause-à-effet, et ne fait pas le reste (voix, pédagogie par niveaux, CAA, suivi, famille).
+- **Un autre logiciel gratuit et français existe** : GazePlay, logiciel libre de l'université de Grenoble, une soixantaine de mini-jeux. Il fait très bien la cause-à-effet ; Eyzi le complète (voix, pédagogie par niveaux, CAA, suivi, famille).
 - **Le moment est bon en France.** L'instruction du 23 juin 2025 crée une mission d'expertise CAA dans chaque département, déployée par les ARS en 2026. Ce sont des prescripteurs qui n'existaient pas il y a un an.
 - **Le risque structurel est Apple.** Depuis iPadOS 18, l'iPad suit les yeux sans matériel. Le marché des enfants glisse vers l'iPad ; ton application est Windows et dépend d'un capteur Tobii.
-- **Taille réaliste de la cible** : quelques milliers d'enfants de 4 à 7 ans en France à un instant donné, dont une minorité déjà équipée en commande oculaire. C'est une niche : un produit rentable pour une petite structure, pas un marché de masse. La taille vient de l'international et des établissements.
+- **Taille réaliste de la cible** : quelques milliers d'enfants de 4 à 7 ans en France à un instant donné, dont une minorité déjà équipée en commande oculaire. C'est peu, et ces familles ont peu de choix : c'est pour elles qu'Eyzi existe.
 
 ## 2. Le marché
 
@@ -37,7 +37,7 @@ Les écarts viennent des périmètres (appareils seuls ou avec logiciels et serv
 
 En croisant ces chiffres, la cible « enfants de 4 à 7 ans qui ont besoin d'un accès par le regard » est de l'ordre de **4 000 à 6 000 enfants en France** à un instant donné, dont une minorité, peut-être 10 à 20 %, est déjà équipée d'un capteur. Soit **500 à 1 000 foyers équipés** aujourd'hui, et quelques centaines d'établissements (IME, IEM, EEAP, SESSAD, centres hospitaliers). Les autres pays européens multiplient par dix, le monde anglophone par vingt.
 
-### 2.3 Qui paie
+### 2.3 Qui finance l'équipement
 
 - **Les familles**, via la Prestation de compensation du handicap (PCH), versée par le département après instruction MDPH (4 à 12 mois). Tobii Dynavox France renvoie explicitement vers la PCH ; je n'ai trouvé **aucune ligne LPPR** (remboursement Sécurité sociale) pour les appareils de commande oculaire.
 - **Les établissements** médico-sociaux et les hôpitaux, sur budget d'équipement ; ils achètent des licences perpétuelles multi-postes.
@@ -46,11 +46,11 @@ En croisant ces chiffres, la cible « enfants de 4 à 7 ans qui ont besoin d'un 
 
 ### 2.4 Le contexte français : les missions CAA
 
-L'instruction DGCS/SD3B/2025/86 du 23 juin 2025 demande une **mission départementale d'expertise et d'information sur la CAA dans chaque département**, pour animer le réseau, informer et accompagner les familles et les professionnels. Les ARS ont lancé leurs appels à candidatures en 2026 : Nouvelle-Aquitaine (installation visée au 1er octobre 2026), Grand Est, Île-de-France (une mission régionale et huit départementales, dépôt fin septembre 2026), Auvergne-Rhône-Alpes (jusqu'au 31 octobre 2026), Occitanie. C'est une centaine de structures qui vont chercher des outils à recommander. **Être connu de ces missions dès 2027 est la première action commerciale à mener.**
+L'instruction DGCS/SD3B/2025/86 du 23 juin 2025 demande une **mission départementale d'expertise et d'information sur la CAA dans chaque département**, pour animer le réseau, informer et accompagner les familles et les professionnels. Les ARS ont lancé leurs appels à candidatures en 2026 : Nouvelle-Aquitaine (installation visée au 1er octobre 2026), Grand Est, Île-de-France (une mission régionale et huit départementales, dépôt fin septembre 2026), Auvergne-Rhône-Alpes (jusqu'au 31 octobre 2026), Occitanie. C'est une centaine de structures qui vont chercher des outils à recommander. **Se faire connaître de ces missions dès 2027 est la première démarche à faire.**
 
-## 3. Les concurrents
+## 3. Ce qui existe
 
-### 3.1 Logiciels d'apprentissage de la commande oculaire (concurrents directs)
+### 3.1 Logiciels d'apprentissage de la commande oculaire 
 
 | Produit | Éditeur, pays | Contenu | Plateforme | Prix public | Langue |
 |---|---|---|---|---|---|
@@ -64,7 +64,7 @@ L'instruction DGCS/SD3B/2025/86 du 23 juin 2025 demande une **mission départeme
 | Eye Gaze Games | SpecialEffect (association UK) | jeux classiques en ligne (puissance 4, échecs, golf), multijoueur | web | gratuit | EN |
 | Gaze Viewer | Tobii Dynavox | enregistrement du regard pour l'évaluation (outil pro) | Windows, Tobii | 349 $ ; 259 £ | EN, FR |
 
-### 3.2 Outils de communication (CAA), concurrents indirects
+### 3.2 Outils de communication (CAA)
 
 | Produit | Éditeur | Positionnement | Prix public |
 |---|---|---|---|
@@ -86,15 +86,15 @@ L'instruction DGCS/SD3B/2025/86 du 23 juin 2025 demande une **mission départeme
 
 ### 3.4 Ce que ça dit du paysage
 
-- **Prix** : les concurrents directs vendent une licence 400 à 1 200 €, par poste, sans mise à jour automatique, souvent « UK only » à l'achat. Les revendeurs français (Cimis, Cenomy, Proteor) prennent 30 à 40 % de marge.
+- **Prix** : une licence coûte 400 à 1 200 €, par poste. C'est beaucoup pour une famille.
 - **Contenu** : de la cause-à-effet et du choix, très bien faits, mais peu de pédagogie « école » (lettres, nombres, langue), pas de voix enregistrée de la famille, pas de niveau automatique, pas de carnet pour l'enfant.
 - **Langue** : tout est pensé en anglais ; le français est une traduction, quand elle existe.
 - **Modèle** : vente aux professionnels et aux établissements, via des catalogues et des salons. Les familles passent après.
 - **Distribution clé** : Tobii Dynavox liste Look to Learn comme « logiciel partenaire » sur son site. Ce programme partenaire est une porte d'entrée à viser.
 
-## 4. Ton application face à eux
+## 4. La place d'Eyzi
 
-| Critère | Concurrents directs | Ton application |
+| Critère | Les logiciels existants | Eyzi |
 |---|---|---|
 | Jeu d'abord, puis école, puis parler | non (une famille de produit à la fois) | oui, dans une seule application |
 | Français natif, voix naturelle, prénom de l'enfant | rare | oui |
@@ -105,49 +105,40 @@ L'instruction DGCS/SD3B/2025/86 du 23 juin 2025 demande une **mission départeme
 | Installation en un clic, mises à jour automatiques | non | oui |
 | Licence famille, plusieurs tablettes, contenu chiffré | non (licence par poste) | oui |
 | Usage par famille pour l'éditeur | non | oui |
-| Prix | 400 à 1 200 € | à fixer (voir 5) |
+| Prix | 400 à 1 200 €, sauf GazePlay | logiciel gratuit |
 | Plateforme | Windows | Windows seulement |
 | Capteurs | tous (souris) | Tobii surtout, « curseur » pour les autres |
 | Maturité, références cliniques | 10 à 15 ans, études publiées | une famille, aucune référence |
 | Mac, iPad | GazePlay oui ; les autres non | non |
 
-Ce qui te distingue vraiment : **la continuité** (le même produit de 4 à 7 ans, du premier regard aux premières phrases), **la maison** (famille, voix, photos, licence famille) et **le prix possible**. Ce qui te manque : des références professionnelles, l'anglais, et l'iPad.
+Ce qui distingue Eyzi : **la continuité** (le même produit de 4 à 7 ans, du premier regard aux premières phrases), **la maison** (famille, voix, photos, licence famille) et **la gratuité**. Ce qui lui manque : des références professionnelles, l'anglais, et l'iPad.
 
-## 5. Prix : ce que je recommande
+## 5. Le choix : un logiciel gratuit
 
-Les repères : 420 à 650 € pour une licence d'apprentissage, 250 à 300 € pour une application CAA iPad, gratuit pour GazePlay. La PCH finance des aides techniques de quelques centaines d'euros sans difficulté ; les établissements achètent au-dessus de 500 € sur devis.
+- **Le logiciel est gratuit et le reste** : pas d'achat, pas d'abonnement, pas de publicité, pour les familles, les établissements et les professionnels.
+- **Les services en ligne d'autres sociétés sont à part, et facultatifs** : la voix en ligne et l'écoute (Azure, de Microsoft), avec la clé de chaque famille ; les réponses proposées par l'IA (Claude, d'Anthropic), offertes aujourd'hui dans la limite de 200 questions par mois, demain peut-être avec la clé de la famille.
+- **Sans ces services, tout le reste marche** : les jeux, les leçons, les histoires, le tableau de communication, la voix hors ligne.
+- Les pictogrammes ARASAAC sont sous licence non commerciale : la gratuité est aussi ce qui permet de s'en servir.
 
-| Offre | Prix suggéré | Pourquoi |
-|---|---|---|
-| Essai | 30 jours gratuits, toutes fonctions | les familles doivent voir l'enfant réagir avant d'acheter |
-| Licence famille | 199 € une fois, 2 tablettes, mises à jour incluses | moitié du prix de Look to Learn, au-dessus du « gadget » ; finançable PCH |
-| Abonnement famille | 9,90 € par mois | pour ceux qui ne peuvent pas avancer 199 € ; arrêt libre |
-| Licence établissement | 590 € pour 5 postes, 990 € pour 15 | aligné sur Grid 3 et Mind Express, mais multi-postes |
-| Pro (thérapeutes) | inclus dans établissement : bilans, usage, export | argument de vente aux missions CAA |
+## 6. Faire connaître Eyzi
 
-Gratuit n'est pas une option : GazePlay occupe déjà cette place, et un prix zéro empêche de financer le support et les mises à jour.
-
-## 6. Comment vendre (12 premiers mois)
-
-1. **Preuve** : 5 à 10 familles pilotes et 2 ou 3 thérapeutes (orthophoniste, ergothérapeute) qui utilisent l'application trois mois, avec le bilan d'usage comme outil de suivi. Objectif : trois témoignages écrits et un cas documenté.
-2. **Fiche produit au Techlab APF France handicap**, comme GazePlay, et présence dans la communauté GazePlay (c'est le public exact).
-3. **Candidature au programme « logiciels partenaires » de Tobii Dynavox** : être listé à côté de Look to Learn, et testé sur I-13 et PCEye.
-4. **Les missions départementales CAA**, dès leur installation (fin 2026, 2027) : une démonstration, une licence d'essai par mission.
-5. **Revendeurs** : Cimis, Cenomy, Proteor, avec une marge revendeur de 30 %, puis Inclusive Technology et Link Assistive pour le monde anglophone, une fois la version anglaise prête.
-6. **Associations** : Rett France, Fondation Paralysie Cérébrale, groupes polyhandicap ; salons Autonomic et Handica.
+1. **Des familles et des professionnels** (orthophoniste, ergothérapeute) qui l'utilisent et disent ce qui aide et ce qui manque.
+2. **Le Techlab APF France handicap** et la communauté GazePlay, qui s'adressent aux mêmes enfants.
+3. **Les missions départementales CAA**, dès leur installation : une démonstration dans chacune.
+4. **Les associations** : Rett France, Fondation Paralysie Cérébrale, groupes polyhandicap ; salons Autonomic et Handica.
 
 ## 7. Les risques
 
-- **L'iPad.** Le suivi des yeux intégré d'iPadOS 18, sans matériel, va déplacer les enfants vers l'iPad. Tobii y répond avec le TD Pilot. Une version iPad de ton application est, à terme, la question stratégique numéro un. À court terme, le mode « curseur » et le Tobii Eye Tracker 5 à 250 € sont ta porte d'entrée à bas coût sous Windows.
-- **GazePlay.** Gratuit, français, soutenu par une université. Il ne faut pas le concurrencer sur la cause-à-effet, mais être le « cran d'après » : quand l'enfant sait viser, il vient chez toi pour apprendre et parler.
+- **L'iPad.** Le suivi des yeux intégré d'iPadOS 18, sans matériel, va déplacer les enfants vers l'iPad. Tobii y répond avec le TD Pilot. La version web d'Eyzi (eyzi.fr/web) est une première réponse. Sous Windows, le mode « curseur » et le Tobii Eye Tracker 5 à 250 € permettent de commencer à bas coût.
+- **GazePlay.** Gratuit, français, soutenu par une université. Les deux se complètent : GazePlay pour les premiers jeux de cause-à-effet, Eyzi ensuite, pour apprendre et parler.
 - **La réglementation.** Un logiciel de jeux éducatifs n'est pas un dispositif médical. Dès qu'on affiche une finalité médicale (rééducation, évaluation clinique), on entre dans le règlement 2017/745 (Tobii se classe en classe I). Rester sur « éducation et communication », sans promesse thérapeutique.
 - **Les données des enfants.** RGPD : le chiffrement de bout en bout du contenu et les compteurs d'usage sans prénom sont un argument, à écrire noir sur blanc dans une politique de confidentialité.
 - **La dépendance à Tobii.** Les SDK changent, les tablettes aussi. Le mode « curseur », compatible avec n'importe quel capteur qui déplace la souris, est l'assurance.
-- **La solitude.** Un éditeur seul, sans support, inquiète un établissement. Le programme partenaire Tobii et un revendeur établi rassurent.
+- **La solitude.** Un auteur seul inquiète un établissement. Une association et d'autres personnes qui connaissent le projet rassureraient.
 
 ## 8. Conclusion
 
-Il y a une place, étroite mais réelle : **l'application de la maison, en français, qui fait jouer, apprendre et parler le même enfant de 4 à 7 ans avec ses yeux, à un prix de famille.** Personne ne l'occupe. Les concurrents sont chers, anglais et fragmentés ; le gratuit (GazePlay) s'arrête à la cause-à-effet. Le calendrier français (missions CAA 2026-2027) est favorable. Les deux conditions pour que ça marche : des références professionnelles rapidement, et une réponse à l'iPad dans les deux ans.
+Il y a une place, étroite mais réelle : **l'application de la maison, en français et gratuite, qui fait jouer, apprendre et parler le même enfant de 4 à 7 ans avec ses yeux.** Les logiciels existants sont chers, pensés en anglais, et ne font chacun qu'une partie du chemin. Le calendrier français (missions CAA 2026-2027) est favorable. Les deux conditions pour que ça marche : des références professionnelles rapidement, et une réponse à l'iPad dans les deux ans.
 
 ---
 

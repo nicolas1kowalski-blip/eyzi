@@ -56,7 +56,7 @@ export async function notifyEditor(r) {
     rows.push(['Licence', r.licenceKey
       ? (r.resent ? `${r.licenceKey} (déjà attribuée à cette adresse, renvoyée)` : `${r.licenceKey} — créée et envoyée automatiquement`)
       : 'EN ATTENTE de votre validation']);
-    if (r.placesLeft != null) rows.push(['Places bêta restantes', String(r.placesLeft)]);
+    if (r.placesLeft != null) rows.push(['Places restantes', String(r.placesLeft)]);
   }
   const text = rows.map(([k, v]) => `${k} : ${v}`).join('\n') +
     (isLic && !r.licenceKey ? `\n\nValider ou refuser : ${admin}\n(« Valider » crée la licence et l'envoie à la famille.)\n` : '') +
@@ -82,7 +82,7 @@ export async function acknowledge(r) {
 
 Nous avons bien reçu votre demande de licence pour Eyzi${r.child ? ' (pour ' + r.child + ')' : ''}.
 
-Eyzi est en bêta gratuite et limitée : nous ouvrons les places par petits groupes pour accompagner chaque famille. Vous recevrez votre numéro de licence (EYZ-…) par e-mail, en général sous quelques jours. S'il n'y a plus de place pour le moment, nous vous le dirons et garderons votre demande pour la vague suivante.
+Eyzi est gratuite. Nous donnons les licences par petits groupes, pour pouvoir aider chaque famille. Vous recevrez votre numéro (EYZ-…) par e-mail, en général sous quelques jours. S'il n'y a plus de place pour le moment, nous vous le dirons et nous garderons votre demande.
 
 En attendant, vous pouvez déjà installer l'application et l'essayer 10 jours sans licence : https://eyzi.fr
 Le guide : https://eyzi.fr/guide.html
@@ -105,7 +105,7 @@ export function licenceMail(r) {
   const text =
 `Bonjour${first ? ' ' + first : ''},
 
-Bienvenue dans la bêta d'Eyzi ! Voici votre numéro de licence :
+Bienvenue dans Eyzi ! Voici votre numéro de licence :
 
     ${key}
 
@@ -114,11 +114,13 @@ Pour l'installer :
 2. Au premier démarrage, entrez ce numéro, puis choisissez un mot de passe famille : il protège vos photos et vos voix, et il doit être le même sur chaque tablette (${r.tablets > 1 ? r.tablets + ' tablettes' : '1 tablette'} avec cette licence).
 3. Le guide pas à pas : https://eyzi.fr/guide.html
 
-La licence est gratuite.
+L'application est gratuite, et elle le restera.
 
-Un mot sur l'écoute, la fonction où la tablette entend la question et propose des réponses à regarder : elle n'est pas encore ouverte aux familles. Capter la voix et faire interpréter la question par une intelligence artificielle a aujourd'hui un coût non négligeable, que nous ne pouvons pas encore assumer pour tout le monde. Nous étudions son ouverture dans les prochains jours, et nous vous préviendrons. Tout le reste est là dès maintenant : les jeux, les leçons, les histoires, et le tableau de communication avec les photos et les voix de la famille.
+Il y a aussi l'écoute : vous posez une question à voix haute, et la tablette propose des réponses que votre enfant regarde. Pour qu'elle entende votre voix, il faut une clé Azure, un service de Microsoft. Chaque famille crée la sienne en une dizaine de minutes. Le niveau gratuit suffit en général, mais Microsoft demande une carte bancaire pour vérifier votre identité. Tout est expliqué ici : https://eyzi.fr/guide.html#crer-sa-cl-azure-en-dix-minutes
 
-Pour être prêts le jour où l'écoute s'ouvre, une chose est indispensable et ne dépend que de vous : une clé Azure Speech, le service de Microsoft qui transforme la voix en texte. Elle est gratuite pour un usage familial et se crée en dix minutes ; la procédure pas à pas est dans le guide : https://eyzi.fr/guide.html#crer-sa-cl-azure-en-dix-minutes . Cette clé pourra déjà vous servir aujourd'hui pour la voix naturelle en ligne de l'application.
+Les réponses sont proposées par une intelligence artificielle, si vous l'activez dans les réglages. Nous vous offrons 200 questions par mois pour le moment. C'est un service qui nous coûte, donc cela pourra changer un jour ; nous vous préviendrons avant.
+
+Vous pouvez très bien vous passer des deux. Les jeux, les leçons, les histoires et le tableau de communication marchent sans elles.
 
 Un problème, une idée ? Répondez simplement à ce message, ou passez par https://eyzi.fr/retours.html. Vos retours font l'application.
 
@@ -142,10 +144,10 @@ export function refuseMail(r, note) {
   const text =
 `Bonjour${first ? ' ' + first : ''},
 
-Merci pour votre demande de licence Eyzi. Nous ne pouvons malheureusement pas vous attribuer de licence pour le moment : la bêta est limitée à un petit nombre de familles, pour pouvoir accompagner chacune.
+Merci pour votre demande de licence Eyzi. Nous ne pouvons malheureusement pas vous attribuer de licence pour le moment : nous avançons avec un petit nombre de familles, pour pouvoir aider chacune.
 ${note ? '\n' + note.trim() + '\n' : ''}
 Vous pouvez toujours installer l'application et l'essayer 10 jours sans licence : https://eyzi.fr
-Si une place se libère ou si la bêta s'élargit, nous vous recontacterons à cette adresse.
+Dès qu'une place se libère, nous vous recontacterons à cette adresse.
 
 L'équipe Eyzi
 contact@eyzi.fr`;

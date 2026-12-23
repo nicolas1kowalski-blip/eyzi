@@ -33,7 +33,7 @@ Le tableau, c'est bien pour dire ce qu'on veut. Mais la vie d'un enfant, c'est s
 
 Nous avons donc fait autrement. Dans Eyzi, **la tablette écoute la question** que l'adulte pose, et affiche aussitôt les réponses possibles en grandes cases avec pictos. « Tu veux du jus ou de l'eau ? » devient *Du jus*, *De l'eau*, *Les deux*, *Autre chose*. L'enfant regarde, la tablette dit. On peut dire « Dis Eyzi » avant la question, depuis n'importe quel écran, même au milieu d'un jeu. Les réponses tiennent compte de l'heure, du lieu, de ce que l'enfant aime, et de ce qu'il a déjà choisi d'autres fois : ses goûts remontent en premier.
 
-Pour être honnête : cette partie repose sur une intelligence artificielle en ligne et sur la reconnaissance vocale, qui ont un coût par question. Pendant la bêta, elle n'est ouverte qu'à quelques familles ; le reste de l'application est ouvert à tous. Nous cherchons le moyen de l'ouvrir plus largement.
+Pour être honnête : cette partie repose sur une intelligence artificielle en ligne et sur la reconnaissance vocale, deux services d'autres sociétés. Pour la voix, chaque famille crée sa clé chez Microsoft. Pour les réponses, Eyzi offre aujourd'hui 200 questions par mois à chaque famille. Le reste de l'application marche sans ces services.
 
 ## Les émotions
 

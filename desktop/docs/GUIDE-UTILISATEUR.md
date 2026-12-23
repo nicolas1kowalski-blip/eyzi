@@ -2,7 +2,7 @@
 
 *Une application Windows pour jouer, parler et apprendre avec les yeux, pour les enfants de 4 à 7 ans. Elle se pilote à la commande oculaire (Tobii), au doigt ou à la souris.*
 
-*Eyzi est en **version bêta** : elle marche, elle est utilisée tous les jours, et elle s'améliore avec les retours. La bêta est gratuite et limitée : 10 licences pour commencer, d'autres au fil des retours, jusqu'au 30 juin 2027. Vos remarques : **eyzi.fr/retours.html**, ou **contact@eyzi.fr**.*
+*L'application Eyzi est **gratuite, et le restera**. Elle est encore en version bêta : elle marche, elle est utilisée tous les jours, et elle s'améliore avec les retours. La voix en ligne, l'écoute et les réponses de l'IA, facultatives, passent par des services d'autres sociétés (voir « Créer sa clé Azure »). Vos remarques : **eyzi.fr/retours.html**, ou **contact@eyzi.fr**.*
 
 Ce guide s'adresse aux parents et aux accompagnants. La première partie explique l'installation et le premier démarrage, la deuxième ce que l'enfant voit, la troisième les réglages, la dernière ce qu'il faut savoir pour donner l'application à une autre famille.
 
@@ -31,7 +31,7 @@ Pour désinstaller : Paramètres Windows → Applications → Eyzi → Désinsta
 ## 2. Le premier démarrage
 
 ### L'essai de 10 jours
-Au tout premier lancement, vous pouvez choisir **« Essayer 10 jours sans licence »** : toutes les fonctions sont ouvertes pendant dix jours sur cette tablette. Les réglages affichent les jours restants. À la fin, l'application redemande un numéro de licence, que vous demandez sur **eyzi.fr/licence.html** (gratuite pendant la bêta ; réponse sous 48 heures en général). Pendant l'essai, le contenu reste sur la tablette : le nuage entre tablettes et les tableaux d'usage demandent une licence.
+Au tout premier lancement, vous pouvez choisir **« Essayer 10 jours sans licence »** : toutes les fonctions sont ouvertes pendant dix jours sur cette tablette. Les réglages affichent les jours restants. À la fin, l'application redemande un numéro de licence, que vous demandez sur **eyzi.fr/licence.html** (gratuite ; réponse sous 48 heures en général). Pendant l'essai, le contenu reste sur la tablette : le nuage entre tablettes et les tableaux d'usage demandent une licence.
 
 ### La licence
 L'application demande un **numéro de licence** de la forme `EYZ-XXXX-XXXX-XXXX-XXXX`. C'est le numéro que l'éditeur vous a donné. Il sert à trois choses :
@@ -44,7 +44,7 @@ Sur le même écran, choisissez un **mot de passe famille** (6 caractères au mo
 
 La licence est vérifiée en ligne à l'activation, puis au plus une fois par jour. Sans réseau, elle reste valable **30 jours**. Après 30 jours sans connexion (une tablette restée éteinte un mois, par exemple), Eyzi la revérifie tout seul au démarrage dès qu'il y a Internet ; s'il n'y en a pas, il affiche la fenêtre de licence avec votre numéro déjà rempli : connectez la tablette et appuyez sur « Activer ».
 
-Elle comprend un ou plusieurs **mondes** : Jouer, Apprendre, Parler. Les licences de la bêta comprennent les trois. Un monde qui n'est pas dans la licence n'apparaît pas (sa pastille n'est pas dans le menu du haut) ; les réglages indiquent les mondes compris. Si l'éditeur change les mondes d'une licence, l'application le voit à sa prochaine vérification en ligne (au plus tard le lendemain).
+Elle comprend un ou plusieurs **mondes** : Jouer, Apprendre, Parler. Les trois sont compris, sauf demande contraire. Un monde qui n'est pas dans la licence n'apparaît pas (sa pastille n'est pas dans le menu du haut) ; les réglages indiquent les mondes compris. Si l'éditeur change les mondes d'une licence, l'application le voit à sa prochaine vérification en ligne (au plus tard le lendemain).
 
 Elle est limitée à un **nombre de tablettes** (deux, en général). Quand elles sont toutes prises, une nouvelle tablette est refusée : sur l'ancienne, réglages → **🚫 Libérer cette tablette** rend la place. Les réglages affichent toujours « tablettes : 1/2 ».
 
@@ -69,7 +69,7 @@ Si le capteur envoie bien ses échantillons mais **ne voit aucun œil** pendant 
 Dans l'administration (appui long sur **⚙**, page « Regard »), « Source du regard » propose :
 
 - **Auto** : l'application choisit le meilleur pilote disponible (conseillé).
-- **Moteur Tobii direct** : le même moteur que Grid 3 ; c'est celui qui marche le mieux sur les tablettes TD I-13 et PCEye 5.
+- **Moteur Tobii direct** : Eyzi parle directement au capteur, sans autre logiciel ; c'est celui qui marche le mieux sur les tablettes TD I-13 et PCEye 5.
 - **Regard direct (Tobii Experience)** : pour les capteurs Tobii grand public.
 - **Curseur** : marche avec n'importe quelle commande oculaire qui déplace la souris (TD Control, etc.).
 
@@ -250,7 +250,7 @@ Les télés LG (webOS, 2014 et après) se pilotent par le réseau, comme avec le
 Pour que la touche **Allumer** marche quand la télé est éteinte, activez dans la télé : Réglages → Général → Appareils externes (ou Réseau) → **Allumage via mobile** (« Quick Start+ » sur certains modèles) ; Eyzi retient l'adresse matérielle de la télé à l'association. Sur les télés récentes, l'allumage par Wi-Fi peut prendre quelques secondes. Si la box change l'adresse de la télé, donnez-lui une adresse fixe dans la box, ou refaites « Chercher la télé ». Rien ne sort de la maison : la tablette parle directement à la télé.
 
 ### Créer sa clé Azure, en dix minutes
-La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** de Microsoft. Chaque famille crée sa propre clé, gratuite pour un usage familial, et la saisit dans l'application. L'éditeur ne la connaît jamais.
+La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** de Microsoft. Chaque famille crée sa propre clé et la saisit dans l'application ; le niveau gratuit de Microsoft suffit en général. L'éditeur ne la connaît jamais.
 
 1. Allez sur **portal.azure.com** et créez un compte Microsoft si vous n'en avez pas (une carte bancaire est demandée pour vérifier l'identité ; l'offre gratuite ne prélève rien).
 2. En haut, cherchez **Speech** (ou « Services de parole ») et cliquez **Créer**.
@@ -258,7 +258,9 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 4. Une fois la ressource créée, ouvrez-la et cliquez à gauche sur **Clés et point de terminaison**. Copiez la **CLÉ 1**. La région est écrite juste en dessous : `francecentral`.
 5. Dans Eyzi, ouvrez l'administration (⚙), page **Voix** : collez la clé dans **Clé Azure** et écrivez `francecentral` dans **Région**. Cliquez **🔑 Tester la clé Azure** : « ✅ la clé est bonne » ou « ❌ refusée (401) » avec la raison. Ne vous fiez pas à « Écouter un exemple » pour ça : si Azure refuse la clé, l'exemple joue la voix hors ligne sans le dire. L'écoute utilise la même clé.
 
-**Ce que ça coûte.** Le niveau Free donne chaque mois environ cinq heures de reconnaissance vocale et un demi-million de caractères de voix naturelle, sans frais. C'est largement assez pour une famille : l'écoute ne tourne que pendant la phrase posée, pas toute la journée, et le mot-clé « Dis Eyzi » est reconnu sur la tablette, sans Azure. Si vous dépassez, le service s'arrête jusqu'au mois suivant ; il ne facture rien tant que vous restez en Free F0. Vous pouvez passer en Standard S0 plus tard, à l'usage, si le besoin vient.
+**Ce que ça coûte.** Le niveau Free donne chaque mois environ cinq heures de reconnaissance vocale et un demi-million de caractères de voix naturelle, sans frais. C'est largement assez pour une famille : l'écoute ne tourne que pendant la phrase posée, pas toute la journée, et le mot-clé « Dis Eyzi » est reconnu sur la tablette, sans Azure. Si vous dépassez, le service s'arrête jusqu'au mois suivant ; il ne facture rien tant que vous restez en Free F0. Vous pouvez passer en Standard S0 plus tard, si le besoin vient : Microsoft vous facture alors ce que vous utilisez. Au bout de 30 jours, Microsoft demande de passer le compte en « paiement à l'utilisation » pour le garder : acceptez, le niveau Free F0 reste gratuit.
+
+**Et l'IA ?** Les réponses proposées viennent de Claude, un service d'Anthropic. Eyzi offre aujourd'hui 200 questions par mois à chaque famille. Cela pourra changer, et demander une clé à soi, payée directement à Anthropic. Sans l'IA, la tablette propose ses propres réponses.
 
 **Si ça ne marche pas** : vérifiez que la région saisie est bien celle de la ressource (une clé de France Central ne marche pas avec une autre région), que la clé est complète (32 caractères, sans espace) et que la tablette a Internet. Si l'écoute est allumée, la ligne grise en bas de l'écran d'écoute affiche l'erreur Azure en clair.
 

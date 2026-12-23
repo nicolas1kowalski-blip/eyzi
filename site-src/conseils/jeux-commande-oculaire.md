@@ -42,7 +42,7 @@ Dans Eyzi : **Je choisis**, deux à quatre images choisies par le parent, et les
 
 ## Et les applications du commerce ?
 
-Il existe de bons logiciels d'entraînement au regard, souvent vendus avec la tablette ou en option, parfois chers. Nous avons voulu qu'Eyzi reste gratuite pendant sa bêta, parce que les familles ont déjà assez de dossiers à monter. Elle se télécharge sur [eyzi.fr](../), s'installe sur n'importe quelle tablette Windows à commande oculaire Tobii, et les jeux de cette page y sont tous.
+Il existe de bons logiciels d'entraînement au regard, souvent vendus avec la tablette ou en option, parfois chers. Nous avons voulu qu'Eyzi soit gratuite, et elle le restera, parce que les familles ont déjà assez de dossiers à monter. Elle se télécharge sur [eyzi.fr](../), s'installe sur n'importe quelle tablette Windows à commande oculaire Tobii, et les jeux de cette page y sont tous.
 
 ## Pour aller plus loin
 

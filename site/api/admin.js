@@ -175,6 +175,13 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const id = parseInt(body.id, 10);
     const action = String(body.action || '');
+    if (action === 'sansfin') {
+      // Eyzi reste gratuite : les licences données avec une date de fin n'en ont plus. Celles déjà terminées ne sont pas rouvertes.
+      const { data: l, error: fErr } = await supabase.from('licences').update({ expires_at: null }).gte('expires_at', new Date().toISOString().slice(0, 10)).select('key');
+      if (fErr) throw fErr;
+      res.status(200).json({ ok: true, nombre: (l || []).length });
+      return;
+    }
     if (!id) { res.status(400).json({ ok: false, message: 'Demande inconnue.' }); return; }
     const { data: reqRow, error: rErr } = await supabase.from('licence_requests').select('*').eq('id', id).single();
     if (rErr || !reqRow) { res.status(404).json({ ok: false, message: 'Demande introuvable.' }); return; }

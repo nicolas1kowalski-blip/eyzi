@@ -3,8 +3,9 @@
 // (validation manuelle, le mode par défaut).
 //
 // Variables Vercel : BETA_PLACES (nombre total de licences prod, défaut 10),
-// BETA_UNTIL (fin de la bêta, défaut 2027-06-30), AUTO_LICENCE ('1' = le
-// formulaire attribue tout seul tant qu'il reste des places).
+// AUTO_LICENCE ('1' = le formulaire attribue tout seul tant qu'il reste des
+// places). Une licence n'a pas de date de fin : Eyzi est gratuite et le reste.
+// (L'ancienne variable BETA_UNTIL n'est plus lue.)
 import { createClient } from '@supabase/supabase-js';
 
 export function supabaseAdmin() {
@@ -15,7 +16,6 @@ export function supabaseAdmin() {
 }
 
 export const betaPlaces = () => Math.max(0, parseInt(process.env.BETA_PLACES || '10', 10) || 0);
-export const betaUntil = () => (process.env.BETA_UNTIL || '2027-06-30').trim();
 export const autoLicence = () => process.env.AUTO_LICENCE === '1';
 
 // Numéro de licence : EYZ-XXXX-XXXX-XXXX-XXXX (même alphabet que new_licence_key en SQL).
@@ -71,7 +71,7 @@ export async function issueLicence(supabase, r, requestId, opts = {}) {
     const { error } = await supabase.from('licences').insert({
       key: k, family: r.name, channel: 'prod', max_tablets: maxTablets, enabled: true,
       modules: modulesText(opts.modules),
-      expires_at: betaUntil() || null, note: (force ? 'validée depuis admin' : 'créée par le site (bêta)') + ' pour ' + (r.email || '?'),
+      expires_at: null, note: (force ? 'validée depuis admin' : 'créée par le site') + ' pour ' + (r.email || '?'),
     });
     if (!error) key = k; else if (error.code !== '23505') throw error;
   }

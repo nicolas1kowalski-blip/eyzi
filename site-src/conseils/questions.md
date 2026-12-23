@@ -13,7 +13,7 @@ faq: 1
 Une application Windows à commande oculaire pour les enfants qui ne peuvent ni parler ni utiliser leurs mains. Quatre mondes : jouer, apprendre avec un programme de maternelle adapté, créer (peindre, sculpter, composer une musique), et parler avec un tableau de pictogrammes et une écoute qui propose les réponses à la question posée.
 
 ### Combien ça coûte ?
-Rien. Eyzi est en version bêta gratuite. Vous demandez un numéro de licence sur le site, et en échange nous aimerions vos retours pour l'améliorer. L'écoute avec réponses proposées par l'IA, qui a un coût par question, n'est ouverte qu'à quelques familles pendant la bêta.
+L'application est gratuite, et elle le restera : pas d'achat, pas d'abonnement, pas de publicité. Vous demandez un numéro de licence sur le site, et en échange nous aimerions vos retours pour l'améliorer. Deux fonctions facultatives passent par des services d'autres sociétés. Pour la voix en ligne et l'écoute, chaque famille crée sa clé chez Microsoft (le niveau gratuit suffit en général). Pour les réponses proposées par l'IA, Eyzi offre aujourd'hui 200 questions par mois ; un jour, il faudra peut-être sa propre clé, payée à Anthropic. Sans elles, tout le reste marche.
 
 ### Qui l'a faite ?
 Un papa, pour sa fille Laura, qui a le syndrome de Rett. Le soir et les week-ends. Ce n'est pas une société, et l'application n'a pas de certification médicale : c'est un outil de jeu, d'apprentissage et de communication, pas un dispositif de soin.

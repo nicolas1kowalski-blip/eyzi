@@ -106,7 +106,7 @@
   function fmt(d){ try { return new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}); } catch(e){ return d; } }
   function kindName(k){ return {famille:'Famille',etablissement:'Établissement',professionnel:'Professionnel'}[k]||k; }
   function render(j){
-    $('places').textContent = 'Places bêta : '+j.places.used+' / '+j.places.total+' utilisées · '+j.places.left+' restante'+(j.places.left>1?'s':'')+(j.mail?'':' · ⚠ e-mails non configurés');
+    $('places').textContent = 'Places : '+j.places.used+' / '+j.places.total+' utilisées · '+j.places.left+' restante'+(j.places.left>1?'s':'')+(j.mail?'':' · ⚠ e-mails non configurés');
     var list = $('list'); list.innerHTML = '';
     if (!j.requests.length) { list.innerHTML = '<div class="empty">Rien ici pour le moment.</div>'; return; }
     j.requests.forEach(function(q){
@@ -226,6 +226,14 @@
       ['<b>'+es.length+'</b><span>tablettes en essai 10 jours</span>',''],
     ].map(function(t){ return '<div class="tile '+t[1]+'">'+t[0]+'</div>'; }).join('');
     list.appendChild(tiles);
+    var datees = fam.filter(function(f){ return f.active && f.expire && new Date(f.expire) >= new Date(); });
+    if (datees.length) {
+      var av = document.createElement('div'); av.className = 'empty';
+      av.innerHTML = '<p><b>'+datees.length+' licence'+(datees.length>1?'s':'')+' s\'arrête'+(datees.length>1?'nt':'')+' à une date fixe</b> (la première le '+new Date(datees.map(function(f){ return f.expire; }).sort()[0]).toLocaleDateString('fr-FR',{dateStyle:'long'})+'). Ce jour-là, l\'application se bloquerait chez ces familles.</p>';
+      var bt = document.createElement('button'); bt.textContent = 'Enlever la date de fin'; bt.className = 'btn';
+      bt.onclick = async function(){ bt.disabled = true; try { var x = await api('POST', { action: 'sansfin' }); av.innerHTML = '<p><b>C\'est fait : '+x.nombre+' licence'+(x.nombre>1?'s':'')+' sans date de fin.</b></p>'; } catch(e){ bt.disabled = false; alert(e.message); } };
+      av.appendChild(bt); list.appendChild(av);
+    }
 
     // 2. Les licences, en tableau.
     function etat(f){

@@ -11,7 +11,7 @@
 //
 // Garde-fous : licence active et tablette connue (table activations, comme
 // parler.js), réservé aux licences du canal « test » et aux numéros listés dans
-// PARLER_LICENCES pendant la bêta, 20 livres par licence et par jour (compteur en
+// PARLER_LICENCES, 20 livres par licence et par jour (compteur en
 // mémoire, indicatif), 10 photos au plus. La clé Anthropic reste ici.
 // Le modèle et l'effort se règlent dans Vercel : VIE_MODEL, VIE_EFFORT.
 import Anthropic from '@anthropic-ai/sdk';
@@ -166,7 +166,7 @@ export default async function handler(req, res) {
     const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
     if (lic.channel !== 'test' && !allowed.includes(key)) {
       await compter(supabase, key, machine, 'ia:refus', 'IA · refus (licence prod)', 0);
-      res.status(403).json({ ok: false, message: "Le livre de vie écrit par l'IA est réservé aux familles qui le testent pendant la bêta." }); return;
+      res.status(403).json({ ok: false, message: "L'aide de l'IA pour écrire le livre de vie n'est pas ouverte pour cette licence. Vous pouvez l'écrire vous-même : choisissez « Sans l'IA »." }); return;
     }
     const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
     if (!act || act.enabled === false) { res.status(403).json({ ok: false, message: 'Tablette inconnue pour cette licence : scanne à nouveau le QR code.' }); return; }

@@ -1045,7 +1045,7 @@ namespace MesPremiersJeux
 
         private static string Label(string k) =>
             k == "consumer" ? "SDK grand public (Tobii.Interaction)"
-            : k == "streamT" ? "Stream Engine de la tablette (comme Grid 3)"
+            : k == "streamT" ? "Moteur Tobii direct de la tablette"
             : k == "stream" ? "Stream Engine de l'application"
             : "Pro SDK (Tobii.Research)";
 
