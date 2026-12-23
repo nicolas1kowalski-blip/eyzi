@@ -624,6 +624,7 @@ namespace MesPremiersJeux
             // La case n'est montrée cochée que si l'accord IA a bien été donné : une famille qui vient
             // d'une version sans ce choix doit recocher pour voir l'explication et donner son accord.
             ListenAnswersCheck.IsChecked = _settings.ListenAnswers && _settings.IaConsent;
+            IaToujoursCheck.IsChecked = _settings.IaToujours;
             CameraCheck.IsChecked = _settings.CameraParler;
             FatigueCheck.IsChecked = _settings.VeilleFatigue;
             ConversationCheck.IsChecked = _settings.EcouteConversation;
@@ -2856,6 +2857,8 @@ namespace MesPremiersJeux
             catch (Exception ex) { Lib.Log.Write("nuage", "Envoi à la fermeture : " + ex.Message); }
         }
         private bool _remplissage; // vrai pendant que l'administration se remplit depuis les réglages : rien à enregistrer
+
+        private void IaToujours_Changed(object sender, RoutedEventArgs e) { if (_settings == null) return; _settings.IaToujours = IaToujoursCheck.IsChecked == true; _settings.Save(); }
 
         private void Listen_Changed(object sender, RoutedEventArgs e)
         {

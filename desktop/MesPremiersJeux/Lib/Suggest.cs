@@ -131,10 +131,24 @@ namespace MesPremiersJeux.Lib
         /// Comme PourFlux, mais l'enfant n'attend pas : si rien n'arrive pendant quatre secondes (douze avec une photo), on
         /// s'arrête là et on prend ce qui est déjà venu, ou les réponses devinées. Avant, sur un mauvais réseau, la tablette
         /// restait sur « Je réfléchis… » jusqu'à vingt-cinq secondes.
+        /// « forcer » (ou le réglage « Toujours l'IA ») fait l'inverse, pour montrer Eyzi : on attend l'IA, et si le réseau
+        /// lâche on redemande, jusqu'à trois fois.
         /// </summary>
         public static async Task<Resultat> PourFluxPatient(Settings s, string question, IList<Mot> vocabulaire, IList<Echange> historique, Contexte ctx,
-                                                           Action<Resultat> surTete, Action<Reponse> surReponse, bool suite = false, Options opt = null)
+                                                           Action<Resultat> surTete, Action<Reponse> surReponse, bool suite = false, Options opt = null, bool forcer = false)
         {
+            if (forcer || (s != null && s.IaToujours))
+            {
+                for (int essai = 1; ; essai++)
+                {
+                    int n = 0;
+                    var r = await PourFlux(s, question, vocabulaire, historique, ctx, surTete, x => { n++; surReponse?.Invoke(x); }, suite, opt);
+                    // une réponse, un quota atteint, un refus, ou des cases déjà à l'écran : on ne redemande pas
+                    if (r.EnLigne || r.QuotaPlein || n > 0 || essai >= 3 || string.IsNullOrEmpty(r.Erreur) || r.Erreur.StartsWith("HTTP 4")) return r;
+                    Log.Write("suggest", "Toujours l'IA : nouvel essai après « " + r.Erreur + " »");
+                    await Task.Delay(700);
+                }
+            }
             double patience = opt != null && !string.IsNullOrEmpty(opt.PhotoB64) ? 12 : 4;
             var verrou = new object();
             var signe = DateTime.Now;

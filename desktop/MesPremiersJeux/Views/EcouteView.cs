@@ -165,6 +165,11 @@ namespace MesPremiersJeux.Views
             sujet.Click += (s, e) => NouveauSujet();
             DockPanel.SetDock(sujet, Dock.Left);
             basGrid.Children.Add(sujet);
+            var redemander = PetitBouton("✨", "Demander à l'IA pour cette question, et l'attendre même si le réseau est lent");
+            redemander.Margin = new Thickness(6, 0, 0, 0);
+            redemander.Click += (s, e) => RedemanderALIa();
+            DockPanel.SetDock(redemander, Dock.Left);
+            basGrid.Children.Add(redemander);
             var micro = PetitBouton("👂", "Écouter une phrase");
             micro.Click += async (s, e) => { if (Listening.Enabled) await Listening.ListenOnce(); else _statusEcoute = "l'écoute n'est pas réglée (⚙ → Parler & IA → Écoute)"; MontrerStatus(); };
             DockPanel.SetDock(micro, Dock.Right);
@@ -487,6 +492,18 @@ namespace MesPremiersJeux.Views
             Conversation.Sauver();
         }
 
+        private bool _forcerIa;
+
+        /// <summary>✨ L'adulte veut la réponse de l'IA pour la question affichée, quitte à attendre.</summary>
+        private void RedemanderALIa()
+        {
+            var e = _enCours;
+            if (e == null || e.Qui == "enfant" || string.IsNullOrWhiteSpace(e.Question)) return;
+            if (string.IsNullOrEmpty(e.Reponse)) Conversation.Retirer(e); // sans réponse encore : la même question ne compte pas deux fois dans le fil
+            _forcerIa = true;
+            Lancer(e.Question, false, null);
+        }
+
         private async void Lancer(string text, bool speculatif, Suggest.Options opt)
         {
             if (!speculatif)
@@ -525,7 +542,8 @@ namespace MesPremiersJeux.Views
             _question.Text = suite ? Titre(precedent.Question, precedent) + "\n+ « " + text + " »" : Titre(text, null);
             MettreFil();
             // Oui ou non, « A ou B » : la tablette sait répondre toute seule, tout de suite (et la question n'est pas comptée).
-            bool simple = opt == null && !suite && Suggest.EstSimple(text);
+            bool forcer = _forcerIa || _settings.IaToujours; _forcerIa = false;
+            bool simple = !forcer && opt == null && !suite && Suggest.EstSimple(text);
             bool enLigne = !simple && _settings.ListenAnswers && _settings.IaConsent && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
             if (!enLigne)
             {
@@ -563,7 +581,7 @@ namespace MesPremiersJeux.Views
                         PreparerGrille(tete.Type, 0);
                         if (!suite && tete.Simple != null && tete.Simple != text) _question.Text = Titre(tete.Simple, null);
                     })),
-                    rep => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange) AjouterCase(rep, _grilleType); })), suite, opt);
+                    rep => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange) AjouterCase(rep, _grilleType); })), suite, opt, forcer);
             }
             catch (Exception ex) { res = secours; res.Erreur = ex.Message; }
             _photoB64 = null; // la photo ne sert qu'à cette question, et n'est gardée nulle part

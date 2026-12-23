@@ -34,6 +34,7 @@ namespace MesPremiersJeux.Lib
         public string SupabaseUrl = "";  // sauvegarde en ligne du contenu
         public string SupabaseKey = "";
         public string BiasMap = "";      // correction de précision (« étoile »)
+        public bool IaToujours;          // ✨ pour montrer Eyzi : toujours l'IA, même lente, même pour un oui ou non (réglage de CETTE tablette)
         public bool AuDoigt;             // l'enfant choisit au doigt ou à la souris : le regard ne choisit rien (réglage de CETTE tablette)
         public string ProfilWebEmpreinte = ""; // le dernier profil envoyé à la version web (pour ne le renvoyer que s'il change)
         public string DoudouAdresse = "", DoudouNom = "Doudou"; // 🧸 le capteur glissé dans la peluche (réglage de CETTE tablette)
@@ -145,6 +146,7 @@ namespace MesPremiersJeux.Lib
                         case "DoudouAdresse": s.DoudouAdresse = val; break;
                         case "DoudouNom": s.DoudouNom = val; break;
                         case "DoudouParle": s.DoudouParle = val == "1"; break;
+                        case "IaToujours": s.IaToujours = val == "1"; break;
                         case "AuDoigt": s.AuDoigt = val == "1"; break;
                         case "ProfilWebEmpreinte": s.ProfilWebEmpreinte = val; break;
                         case "PreferCursor": s.PreferCursor = val == "1" || val.ToLowerInvariant() == "true"; break;
@@ -249,6 +251,7 @@ namespace MesPremiersJeux.Lib
                     "DoudouAdresse=" + (DoudouAdresse ?? ""),
                     "DoudouNom=" + (DoudouNom ?? "").Replace("\r", " ").Replace("\n", " "),
                     "DoudouParle=" + (DoudouParle ? "1" : "0"),
+                    "IaToujours=" + (IaToujours ? "1" : "0"),
                     "AuDoigt=" + (AuDoigt ? "1" : "0"),
                     "ProfilWebEmpreinte=" + (ProfilWebEmpreinte ?? ""),
                     "PreferCursor=" + (PreferCursor ? "1" : "0"),

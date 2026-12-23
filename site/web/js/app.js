@@ -274,9 +274,10 @@ async function poserQuestion(q) {
   const vierge = !p || p.enCours || !Object.keys(p.choix || {}).length; // l'enfant n'y a encore rien choisi : on peut la refaire
   if (p && vierge && p.mieux) { p.cases = p.mieux; p.ia = true; delete p.mieux; }  // l'IA avait répondu trop tard la dernière fois
   // Oui ou non, « A ou B » : Eyzi sait faire, tout de suite et sans compter une question.
-  const simple = estSimple(q);
-  if (!p || p.enCours || (vierge && !p.ia && (simple ? etat.profil : iaPrete() || etat.profil))) {
-    if (!simple && iaPrete()) { questionEnDirect(q, k); return; }
+  // « Toujours l'IA » (pour montrer Eyzi) : elle répond à tout, et on l'attend.
+  const forcer = R().iaToujours && iaPrete(), simple = !forcer && estSimple(q);
+  if (!p || p.enCours || (forcer && !p.ia) || (vierge && !p.ia && (simple ? etat.profil : iaPrete() || etat.profil))) {
+    if (!simple && iaPrete()) { questionEnDirect(q, k, vierge ? null : p, forcer); return; }
     const d = avecHabitudes(q, reponsesDevinees(q));
     etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {} };
   }
@@ -357,6 +358,16 @@ function noterReste(reste, quota) {
   appliquerReglages();
 }
 
+/** encore : si l'adulte a demandé l'IA, une panne de réseau ne suffit pas à renoncer (trois essais, tant qu'il attend). */
+async function demanderIa(corps, quandCase, encore = null) {
+  for (let essai = 1; ; essai++) {
+    try { return await IA.demander(corps, quandCase); } catch (e) {
+      if (!encore || essai >= 3 || e.quota || (e.statut && e.statut < 500) || !encore()) throw e;
+      await new Promise((ok) => setTimeout(ok, 700));
+    }
+  }
+}
+
 const PREMIERE_MAX = 4000;  // sans aucune case de l'IA au bout de ce temps, Eyzi met les siennes
 const SUITE_MAX = 2500;     // et si elle s'arrête en route, il complète
 const AUTRE_CHOSE = { texte: 'Autre chose', mot: '', emoji: '💭' };
@@ -366,8 +377,10 @@ let derniereMesure = null;
  * Une question ouverte : la page s'affiche tout de suite, et chaque case apparaît à sa place définitive dès que l'IA l'a
  * écrite. Rien de ce qui est affiché ne bouge ni ne change ensuite. Si le réseau est mauvais, l'enfant n'attend pas :
  * Eyzi complète avec ses propres cases, et celles de l'IA, si elles arrivent plus tard, sont proposées à l'adulte.
+ * forcer : l'adulte veut l'IA (démonstration, « D'autres cases »). On l'attend, on redemande si le réseau lâche, et un
+ * bouton permet de ne plus attendre.
  */
-function questionEnDirect(q, k, avant = null) {
+function questionEnDirect(q, k, avant = null, forcer = false) {
   const moi = ++demande, debut = performance.now(), n = Math.max(2, Math.min(8, R().cases | 0 || 6));
   const secours = avant ? { type: avant.type, reponses: avant.cases } : avecHabitudes(q, reponsesDevinees(q));
   const p = etat.pages[k] = { q, type: secours.type, cases: [], choix: (avant && avant.choix) || {}, enCours: true, vu: Date.now() };
@@ -410,6 +423,7 @@ function questionEnDirect(q, k, avant = null) {
 
   const d = {
     titre: q, question: q, type: p.type, cases: montrees, rangee: baseSans([]),
+    boutons: forcer ? [['⏭ Ne plus attendre l’IA', () => finir()]] : [],
     corps(el2) {
       grille = el('div', { class: 'grille' });
       for (let i = 0; i < n - 1; i++) grille.append(montrees[i] ? bouton1(montrees[i]) : el('div', { class: 'place' }));
@@ -420,16 +434,16 @@ function questionEnDirect(q, k, avant = null) {
     redessiner: () => montrerPage(d),
   };
   montrerPage(d);
-  garde = setTimeout(finir, PREMIERE_MAX);
+  if (!forcer) garde = setTimeout(finir, PREMIERE_MAX);
 
-  IA.demander(corpsIa(q), (c, sortie) => {
+  demanderIa(corpsIa(q), (c, sortie) => {
     if (fini) return;
     if (sortie.type) p.type = d.type = sortie.type;
     if (!premiere) premiere = performance.now() - debut;
     if (placer(c)) parIa++;
     clearTimeout(garde);
-    garde = setTimeout(finir, SUITE_MAX);
-  }).then((r) => {
+    garde = setTimeout(finir, forcer ? 12000 : SUITE_MAX);
+  }, forcer && (() => !fini)).then((r) => {
     noterReste(r.reste, r.quota);
     derniereMesure = { premiere: premiere || performance.now() - debut, tout: performance.now() - debut, ms: r.ms };
     if (!fini) { finir(); return; }
@@ -460,19 +474,20 @@ function redemander(k) {
   const p = etat.pages[k];
   if (p.mieux) { p.cases = p.mieux; p.ia = true; delete p.mieux; D.ecrire(); pageQuestion(k); return; }
   if (!confirm("Demander d'autres cases à l'IA ? Les cases de cette page seront remplacées (cela compte une question du mois).")) return;
-  questionEnDirect(p.q, k, p);
+  questionEnDirect(p.q, k, p, true);
 }
 
 /** Les cases d'une question, sans changer d'écran (pendant un appel). */
 async function casesPour(q) {
   const k = D.cleQuestion(q);
-  if (!etat.pages[k] || etat.pages[k].enCours) {
+  const forcer = R().iaToujours && iaPrete();
+  if (!etat.pages[k] || etat.pages[k].enCours || (forcer && !etat.pages[k].ia)) {
     const recues = [];
     let type = '';
-    if (!estSimple(q) && iaPrete()) {
-      // quatre secondes au plus, puis on prend ce qui est arrivé
-      const ia = IA.demander(corpsIa(q), (c, s) => { recues.push(c); type = s.type; }).then((r) => noterReste(r.reste, r.quota)).catch((e) => console.warn('IA :', e.message));
-      await Promise.race([ia, new Promise((ok) => setTimeout(ok, PREMIERE_MAX))]);
+    if ((forcer || !estSimple(q)) && iaPrete()) {
+      // quatre secondes au plus (sauf « Toujours l'IA »), puis on prend ce qui est arrivé
+      const ia = demanderIa(corpsIa(q), (c, s) => { recues.push(c); type = s.type; }, forcer && (() => true)).then((r) => noterReste(r.reste, r.quota)).catch((e) => console.warn('IA :', e.message));
+      await Promise.race([ia, new Promise((ok) => setTimeout(ok, forcer ? 40000 : PREMIERE_MAX))]);
     }
     const devinees = avecHabitudes(q, reponsesDevinees(q)), vus = new Set(['autre chose']);
     const cases = [...recues, ...(recues.length >= 3 ? [] : devinees.reponses)].filter((c) => { const t = c.texte.toLowerCase(); return !vus.has(t) && vus.add(t); });
@@ -1281,6 +1296,7 @@ function sectionIa(sauver) {
     boite.append(
       el('p', { class: 'aide', textContent: `Licence ${r.famille ? 'de ' + r.famille + ' ' : ''}(${r.licence.slice(0, 8)}…) · cet appareil : ${r.machine}` }),
       el('details', {}, el('summary', { textContent: 'Ce qui est envoyé' }), ...texteAccord()), labelIa,
+      ...(r.iaModule ? [el('label', {}, (() => { const c = el('input', { type: 'checkbox', checked: !!r.iaToujours }); c.onchange = basculerIaToujours; return c; })(), " Toujours l'IA (pour montrer Eyzi) : elle répond à toutes les questions, et on l'attend même si le réseau est lent. Chaque question compte dans celles du mois.")] : []),
       ...(derniereMesure ? [el('p', { class: 'aide', textContent: mesureDite() })] : []),
       el('p', { class: 'aide', textContent: texteIa().replace('✨ IA : ', 'Ce mois-ci : ').replace('✨ IA prête', 'Le compteur s’affiche après la première question.') + " Une question déjà posée redonne les mêmes cases, sans compter. Le bouton « ✨ D'autres cases » redemande à l'IA." }),
       el('div', { class: 'boutons' }, liberer),
@@ -1309,6 +1325,16 @@ function appliquerReglages() {
   const ia = $('#etat-ia');
   ia.hidden = !(r.ia && r.licenceOk);
   ia.textContent = texteIa();
+  const t = $('#ia-toujours');
+  t.hidden = ia.hidden;
+  t.textContent = r.iaToujours ? '✨ Toujours l’IA : oui' : '✨ Toujours l’IA : non';
+  t.classList.toggle('actif', !!r.iaToujours);
+}
+
+/** Pour montrer Eyzi : toutes les questions passent par l'IA, et on l'attend même si le réseau est lent. */
+function basculerIaToujours() {
+  R().iaToujours = !R().iaToujours; D.ecrire(); appliquerReglages(); reveillerIa();
+  note(R().iaToujours ? "Toutes les questions passent par l'IA, et on l'attend." : "Eyzi répond tout de suite aux questions simples, et n'attend l'IA que 4 secondes.");
 }
 
 /** « ✨ IA : 87 questions ce mois-ci » (ce que le serveur a dit la dernière fois). */
@@ -1321,7 +1347,7 @@ function texteIa() {
 
 $('#poser').addEventListener('submit', (e) => { e.preventDefault(); poserQuestion($('#question').value); });
 document.querySelectorAll('#accueil [data-action]').forEach((b) => {
-  b.onclick = () => ({ reglages: () => ouvrirReglages(), mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
+  b.onclick = () => ({ ia: basculerIaToujours, reglages: () => ouvrirReglages(), mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
 });
 $('#feuille').addEventListener('click', (e) => { if (e.target.id === 'feuille') $('#panneau .fermer')?.click(); });
 

@@ -21,7 +21,7 @@ function vide() {
     reglages: {
       prenom: '', age: '', genre: 'fille', cases: 6, mode: 'toucher', modeChoisi: false, essaiSouris: false, fixation: 900, decouverte: 2000, rangee: true, lireQuestion: false, voix: '', lieu: 'maison',
       // l'IA (facultative) : la licence de la famille et ce navigateur, enregistré comme un appareil de la licence
-      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '', iaTexte: 0,
+      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '', iaTexte: 0, iaToujours: false,
     },
     lien: null,     // le nuage de la famille (QR code de la tablette, ou licence + mot de passe famille)
     profil: null,   // ce que la tablette a envoyé : { prenom, genre, age, profil, habitudes, mots, preferees, azure }
