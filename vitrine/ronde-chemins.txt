@@ -1,0 +1,54 @@
+# Ronde : les écrans ouverts par leur VRAI bouton (le programme du jour, les humeurs, chaque tuile de l'accueil, retour compris).
+# Aucun « ERREUR IMPRÉVUE » ne doit apparaître dans le journal de l'application.
+attends 12
+aller edu
+attends 1
+doigt "Mon parcours"
+attends 3
+photo c-parcours-1
+joue 25 1.3
+photo c-parcours-2
+aller accueil
+attends 1
+regarde #HumeursBtn 2
+attends 2
+photo c-humeurs
+joue 10 1.2
+aller accueil
+attends 1
+regarde "Le jeu du jour" 2
+attends 3
+photo c-jeu-du-jour
+joue 8 1.2
+doigt "Accueil"
+attends 1.5
+photo c-retour-jeu
+aller accueil
+attends 1
+regarde "Surprise" 2
+attends 4
+photo c-surprise
+aller accueil
+attends 1
+regarde "La chanson" 2
+attends 4
+photo c-chanson
+joue 6 1.2
+aller accueil
+attends 1
+regarde "L'histoire" 2
+attends 3
+photo c-histoire
+regarde "Suite" 1.8
+attends 2
+doigt "Accueil"
+attends 2
+photo c-retour-histoire
+regarde "Mon humeur" 2
+attends 2
+photo c-mon-humeur
+aller creer
+attends 1
+joue 25 1.3
+photo c-creer
+fin
