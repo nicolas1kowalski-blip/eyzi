@@ -1,0 +1,114 @@
+// ✨ L'IA D'EYZI, comme dans l'application Windows : la famille entre son numéro
+// de licence (EYZ-…), le navigateur s'enregistre comme un appareil de la licence,
+// puis chaque NOUVELLE question part sur eyzi.fr/api/parler, qui propose les
+// cases. 200 questions par mois et par licence (toutes les tablettes ensemble) ;
+// au-delà, ou sans réseau, Eyzi garde ses réponses devinées.
+// Ce qui part : la licence et le nom de cet appareil, la question, le prénom, l'âge,
+// le jour, l'heure, le lieu, les réponses souvent choisies et le fil des dernières
+// questions du jour. Ni photo, ni planning. (Les réglages le disent à la famille :
+// si cette liste change, changer aussi le texte de sectionIa dans app.js.)
+
+// Le serveur des licences (clé « publishable » : publique par conception).
+const SUPABASE = 'https://qtdyasvrvijesyfiktcc.supabase.co';
+const ANON = 'sb_publishable_M3IQlASfAbLHdRN2kbf7rA_1CEitiqv';
+// Sur eyzi.fr, la même adresse ; ailleurs (essais), le serveur d'eyzi.fr.
+export const API = /(^|\.)eyzi\.fr$/.test(location.hostname) ? '' : 'https://eyzi.fr';
+export const VERSION = 'web-1';
+const ATTENTE_MS = 12000;
+
+async function rpc(fonction, corps) {
+  const r = await fetch(`${SUPABASE}/rest/v1/rpc/${fonction}`, {
+    method: 'POST',
+    headers: { apikey: ANON, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corps),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`Le serveur des licences ne répond pas (${r.status}).`);
+  try { return JSON.parse(t); } catch { throw new Error('Réponse illisible du serveur des licences.'); }
+}
+
+/** Le nom de cet appareil dans la licence : « Web-iPad-7K3F ». Gardé dans les réglages. */
+export function nomAppareil() {
+  const ua = navigator.userAgent || '';
+  const quoi = /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'PC';
+  const lettres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const n = crypto.getRandomValues(new Uint8Array(4));
+  return `Web-${quoi}-${Array.from(n, (x) => lettres[x % lettres.length]).join('')}`;
+}
+
+export function normaliserCle(cle) {
+  return String(cle || '').toUpperCase().replace(/\s+/g, '').replace(/^MPJ-/, 'EYZ-');
+}
+
+/** Enregistre ce navigateur sur la licence. Renvoie { ok, message, famille, parler }. */
+export async function activer(cle, machine) {
+  cle = normaliserCle(cle);
+  if (!/^EYZ-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(cle)) return { ok: false, message: 'Le numéro ressemble à EYZ-XXXX-XXXX-XXXX-XXXX.' };
+  const j = await rpc('activate_licence', { p_key: cle, p_machine: machine, p_version: VERSION });
+  if (!j || j.ok !== true) return { ok: false, message: (j && j.message) || 'Licence refusée.' };
+  const modules = String(j.modules || '').toLowerCase().trim();
+  return { ok: true, cle, famille: j.family || '', message: j.message || 'Licence activée.', parler: !modules || modules.split(/[,; ]+/).includes('parler') };
+}
+
+/** Rend la place de ce navigateur sur la licence (une autre tablette pourra la prendre). */
+export async function liberer(cle, machine) {
+  const j = await rpc('release_activation', { p_key: normaliserCle(cle), p_machine: machine });
+  return { ok: !!(j && j.ok), message: (j && j.message) || '' };
+}
+
+/**
+ * Demande les cases à l'IA. Le serveur répond en flux (une ligne JSON par case) :
+ * {"type","simple"} puis {"reponse":{…}}… puis {"fin":true, "reste", "quota"}.
+ * Renvoie { type, reponses:[{texte, mot, emoji}], reste, quota } ou lève une erreur
+ * { message, quota } (quota : les questions du mois sont utilisées).
+ */
+export async function demander(corps) {
+  const ctrl = new AbortController();
+  const minuterie = setTimeout(() => ctrl.abort(), ATTENTE_MS);
+  try {
+    const r = await fetch(`${API}/api/parler`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+      signal: ctrl.signal,
+    });
+    if (!r.ok) {
+      let j = null;
+      try { j = await r.json(); } catch { /* pas de JSON */ }
+      const e = new Error((j && j.message) || `l'IA n'a pas répondu (${r.status}).`);
+      e.quota = !!(j && j.quota);
+      e.statut = r.status;
+      throw e;
+    }
+    const sortie = { type: '', reponses: [], reste: null, quota: null };
+    const lecteur = r.body.getReader();
+    const dec = new TextDecoder();
+    let tampon = '';
+    const ligne = (l) => {
+      if (!l.trim()) return;
+      let o;
+      try { o = JSON.parse(l); } catch { return; }
+      if (o.erreur) throw new Error(o.erreur);
+      if (o.type) sortie.type = o.type;
+      if (o.reponse && o.reponse.texte) sortie.reponses.push({ texte: o.reponse.texte, mot: o.reponse.mot || '', emoji: o.reponse.emoji || '' });
+      if (o.fin) { if (typeof o.reste === 'number') sortie.reste = o.reste; if (typeof o.quota === 'number') sortie.quota = o.quota; }
+    };
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      tampon += dec.decode(value, { stream: true });
+      let i;
+      while ((i = tampon.indexOf('\n')) >= 0) { ligne(tampon.slice(0, i)); tampon = tampon.slice(i + 1); }
+    }
+    ligne(tampon);
+    if (!sortie.reponses.length) throw new Error("l'IA n'a proposé aucune case.");
+    return sortie;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error("l'IA a mis trop de temps à répondre.");
+    if (e instanceof TypeError) throw new Error("l'IA n'est pas joignable (réseau).");
+    throw e;
+  } finally {
+    clearTimeout(minuterie);
+  }
+}

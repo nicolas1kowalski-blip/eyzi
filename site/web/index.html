@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- La page peut s'ouvrir par eyzi.fr/web ou eyzi.fr/web/ : les fichiers se cherchent toujours dans /web/, et l'adresse est
+     ramenée à la seconde (le mode sans réseau et l'installation ne valent que pour elle). -->
+<base href="/web/">
+<script>if (location.pathname === '/web') history.replaceState(null, '', '/web/' + location.search + location.hash);</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eyzi, version web</title>
+<meta name="description" content="Eyzi : l'enfant répond avec ses yeux ou son doigt, en grandes cases avec des pictogrammes.">
+<meta name="theme-color" content="#F5F8FC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eyzi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Parle-moi : l'adulte pose sa question ; l'enfant a ses trois portes à lui -->
+<section id="accueil" class="ecran accueil">
+  <header class="haut"><img class="logo" src="img/eyzi-logo.png" alt="Eyzi"><span class="prenom" id="prenom"></span></header>
+  <h1 class="parle-moi">Parle-moi</h1>
+  <div>
+    <form id="poser" class="poser" autocomplete="off">
+      <button type="button" class="rond" id="micro" aria-label="Dicter la question" title="Dicter la question">🎤</button>
+      <input id="question" type="text" enterkeyhint="go" maxlength="200" placeholder="Écris ou dis ta question…" aria-label="La question">
+      <button type="submit" class="go">Poser</button>
+    </form>
+    <div id="recentes" class="recentes"></div>
+  </div>
+  <div class="zone-enfant"><div id="portes" class="grille"></div></div>
+  <footer class="adulte">
+    <button data-action="reglages">⚙️ Réglages</button>
+    <button data-action="planning">📅 Planning</button>
+    <span class="espace"></span>
+    <span class="info" id="etat-ia" hidden></span>
+    <span class="info" id="etat-regard"></span>
+  </footer>
+</section>
+
+<!-- Une page de cases : la question, un thème, « Je veux dire… », « Mes mots », la réponse, Ma journée -->
+<section id="page" class="ecran" hidden>
+  <div>
+    <div class="jauge-decouverte" hidden></div>
+    <header class="entete">
+      <button class="lire" id="lire" aria-label="Lire à voix haute" title="Lire à voix haute">🔊</button>
+      <h2 id="titre"></h2>
+    </header>
+  </div>
+  <div id="corps" style="min-height:0"></div>
+  <div id="rangee" class="rangee"></div>
+  <footer class="adulte" id="ligne-adulte"></footer>
+</section>
+
+<div id="feuille" class="feuille" hidden><div class="panneau" id="panneau" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

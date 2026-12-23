@@ -1,0 +1,895 @@
+// EYZI, VERSION WEB : l'adulte pose une question (au clavier ou à la voix),
+// l'enfant répond en regardant ou en touchant une grande case. Tout reste sur
+// l'appareil. Même esprit que le monde Parler de l'application Windows.
+import { chargerPictos, trouver, trouverEnContexte, urlPicto, chercher } from './pictos.js';
+import { reponsesDevinees, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
+import { creerRegard } from './regard.js';
+import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
+import * as D from './donnees.js';
+import * as IA from './ia.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const etat = D.lire();
+const R = () => etat.reglages;
+const acc = (t) => accorder(t, R().genre);
+const regard = creerRegard({});
+let edition = false;
+let vue = null;           // la page affichée (pour la redessiner et la modifier)
+let demande = 0;          // la demande à l'IA en cours (une page quittée ignore sa réponse)
+const fil = [];           // le fil du jour envoyé à l'IA : les dernières questions et ce que l'enfant a répondu
+const dispositions = [];  // les grilles à recalculer quand l'écran change de taille
+
+// ---------------------------------------------------------------- les cases
+
+function emojiEl(c) {
+  const e = document.createElement('span');
+  e.className = 'emoji';
+  e.textContent = c.emoji || '💬';
+  return e;
+}
+
+async function remplirImage(span, c, question) {
+  span.textContent = '';
+  span.classList.remove('barre');
+  if (c.photo) {
+    const u = await D.urlPhoto(c.photo);
+    if (u) { const im = new Image(); im.className = 'photo'; im.alt = ''; im.src = u; span.append(im); return; }
+  }
+  let id = typeof c.picto === 'number' ? c.picto : 0;
+  let barre = !!c.barre;
+  if (!id && c.picto !== 'emoji' && c.texte !== 'Autre chose') {
+    const r = c.mot ? trouver(c.mot) : trouverEnContexte(c.texte, question);
+    id = r.id;
+    if (!c.mot) barre = barre || r.barre;
+  }
+  if (!id) { span.append(emojiEl(c)); return; }
+  const im = new Image();
+  im.alt = ''; im.decoding = 'async'; im.draggable = false;
+  im.onerror = () => { span.textContent = ''; span.classList.remove('barre'); span.append(emojiEl(c)); };
+  im.src = urlPicto(id);
+  span.append(im);
+  if (barre) span.classList.add('barre');
+}
+
+function caseEl(c, { question = '', classe = '', regarde = true } = {}) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'case' + (classe ? ' ' + classe : '') + (c.texte === 'Autre chose' ? ' autre' : '');
+  if (regarde) b.dataset.regard = '';
+  const img = document.createElement('span'); img.className = 'img';
+  const mot = document.createElement('span'); mot.className = 'mot'; mot.textContent = acc(c.texte);
+  b.append(img, mot);
+  remplirImage(img, c, question);
+  return b;
+}
+
+/** Le nombre de colonnes qui donne les plus grandes cases dans la place disponible. */
+function colonnes(n, w, h, max = 8) {
+  let mieux = 1, taille = 0;
+  for (let c = 1; c <= Math.min(n, max); c++) {
+    const r = Math.ceil(n / c);
+    const s = Math.min(w / c, (h / r) * 1.15);
+    if (s > taille + 0.5) { taille = s; mieux = c; }
+  }
+  return mieux;
+}
+
+function disposer(grille, n, { max = 8 } = {}) {
+  const faire = () => {
+    const r = grille.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const c = colonnes(n, r.width, r.height, max);
+    grille.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`;
+    grille.style.gridTemplateRows = `repeat(${Math.ceil(n / c)}, minmax(0, 1fr))`;
+  };
+  dispositions.push(faire);
+  requestAnimationFrame(faire);
+}
+
+window.addEventListener('resize', () => dispositions.forEach((f) => f()));
+
+// ---------------------------------------------------------------- les sources modifiables
+
+function sourceListe(s) {
+  if (s.genre === 'question') return etat.pages[s.k].cases;
+  if (s.genre === 'theme') return etat.themes[s.cle] || THEMES.find((t) => t.cle === s.cle).mots.map((x) => ({ ...x }));
+  if (s.genre === 'mesMots') return etat.mesMots || mesMotsDeDepart();
+  if (s.genre === 'jeVeux') return etat.jeVeux || jeVeuxDire(R().lieu, new Date().getHours());
+  if (s.genre === 'planning') return etat.planning[s.jour][s.moment];
+  return [];
+}
+
+function sourceEcrire(s, l) {
+  if (s.genre === 'question') etat.pages[s.k].cases = l;
+  else if (s.genre === 'theme') etat.themes[s.cle] = l;
+  else if (s.genre === 'mesMots') etat.mesMots = l;
+  else if (s.genre === 'jeVeux') etat.jeVeux = l;
+  else if (s.genre === 'planning') etat.planning[s.jour][s.moment] = l;
+  D.ecrire();
+}
+
+function sourceRemettre(s) {
+  if (s.genre === 'question') { const p = etat.pages[s.k]; p.cases = limiter(reponsesDevinees(p.q).reponses); p.choix = {}; }
+  else if (s.genre === 'theme') delete etat.themes[s.cle];
+  else if (s.genre === 'mesMots') etat.mesMots = null;
+  else if (s.genre === 'jeVeux') etat.jeVeux = null;
+  D.ecrire();
+}
+
+// ---------------------------------------------------------------- les écrans
+
+function montrerAccueil() {
+  demande++;
+  vue = { accueil: true };
+  dispositions.length = 0;
+  $('#page').hidden = true;
+  $('#accueil').hidden = false;
+  document.body.classList.toggle('edition', false);
+  edition = false;
+  appliquerReglages();
+  const rec = $('#recentes');
+  rec.textContent = '';
+  etat.recentes.forEach((q) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'puce'; b.textContent = q;
+    b.onclick = () => poserQuestion(q);
+    rec.append(b);
+  });
+  const portes = $('#portes');
+  portes.textContent = '';
+  const liste = [
+    [{ texte: 'Je veux dire…', emoji: '💬', picto: 3345 }, pageJeVeux],
+    [{ texte: 'Ma journée', emoji: '☀️', picto: 7022 }, () => pageJournee(0)],
+    [{ texte: 'Mes mots', emoji: '⭐', picto: 'emoji' }, () => pageMesMots(0)],
+    [{ texte: 'Autre chose', emoji: '💭', picto: 'emoji' }, () => pageThemes()],
+  ];
+  liste.forEach(([c, f]) => { const b = caseEl(c, { classe: 'porte' }); b.onclick = f; portes.append(b); });
+  disposer(portes, liste.length, { max: 4 });
+  regard.nouvellePage($('#accueil'));
+}
+
+/**
+ * Une page de cases. d : { titre, sous, cases, question, source, rangee, colonnesMax, choisir(c), apres }
+ * Les cases portent _i, leur place dans la liste d'origine (pour les modifier).
+ */
+function montrerPage(d) {
+  vue = d;
+  dispositions.length = 0;
+  $('#accueil').hidden = true;
+  const page = $('#page');
+  page.hidden = false;
+  $('#titre').innerHTML = '';
+  $('#titre').append(document.createTextNode(d.titre || ''));
+  if (d.sous) { const s = document.createElement('span'); s.className = 'sous'; s.textContent = d.sous; $('#titre').append(s); }
+  $('#lire').hidden = !d.titre;
+  $('#lire').onclick = () => dire(d.titreDit || d.titre);
+
+  const corps = $('#corps');
+  corps.textContent = '';
+  if (d.corps) d.corps(corps);
+  else {
+    const g = document.createElement('div');
+    g.className = 'grille';
+    const cases = d.cases.slice();
+    cases.forEach((c) => {
+      const b = caseEl(c, { question: d.question });
+      b.onclick = () => (edition ? modifier(d, c._i) : d.choisir(c, b));
+      g.append(b);
+    });
+    if (edition && d.source) {
+      const b = caseEl({ texte: 'Ajouter une case', emoji: '➕', picto: 'emoji' }, { classe: 'ajout', regarde: false });
+      b.onclick = () => modifier(d, -1);
+      g.append(b);
+    }
+    corps.append(g);
+    disposer(g, g.children.length, { max: d.colonnesMax || 8 });
+  }
+
+  const rangee = $('#rangee');
+  rangee.textContent = '';
+  rangee.className = 'rangee' + (d.rangeeClasse ? ' ' + d.rangeeClasse : '');
+  const ligne = d.rangee || [];
+  ligne.forEach((c) => {
+    const b = caseEl(c, { question: d.question });
+    b.onclick = () => { if (!edition) (c.action ? c.action(b) : choisirBase(c, d, b)); };
+    rangee.append(b);
+  });
+  rangee.style.gridTemplateColumns = `repeat(${d.rangeeColonnes || Math.max(1, ligne.length)}, minmax(0, 1fr))`;
+  rangee.hidden = !ligne.length;
+
+  ligneAdulte(d);
+  if (d.apres) d.apres();
+  if (d.lireAvant) {
+    page.querySelectorAll('[data-regard]').forEach((el) => el.classList.add('endormi'));
+    dire(d.lireAvant).then(() => regard.nouvellePage(page));
+  } else regard.nouvellePage(page);
+}
+
+function bouton(texte, f, actif = false) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = texte; b.onclick = f;
+  if (actif) b.className = 'actif';
+  return b;
+}
+
+function ligneAdulte(d) {
+  const l = $('#ligne-adulte');
+  l.textContent = '';
+  l.append(bouton('← Parle-moi', montrerAccueil));
+  (d.boutons || []).forEach(([t, f]) => l.append(bouton(t, f)));
+  const espace = document.createElement('span'); espace.className = 'espace'; l.append(espace);
+  if (d.source) {
+    if (edition) l.append(bouton('↺ Cases de départ', () => { if (confirm('Remettre les cases de départ sur cette page ?')) { sourceRemettre(d.source); d.redessiner(); } }));
+    l.append(bouton(edition ? '✓ Terminé' : '✏️ Modifier', () => {
+      edition = !edition;
+      document.body.classList.toggle('edition', edition);
+      appliquerReglages();
+      d.redessiner();
+    }, edition));
+  }
+}
+
+function choisirBase(c, d, b) {
+  b.classList.add('choisie');
+  if (d.question && d.cases) noterFil(d.question, d.type, d.cases, c.texte === 'Pas ça' ? '' : c.texte, c.texte === 'Pas ça' ? 'pasca' : '');
+  if (c.texte === 'Pas ça') { dire(acc(c.phrase)); pageThemes('Pas ça : je veux dire autre chose'); return; }
+  pageReponse(c, d.question, d);
+}
+
+function limiter(l) {
+  const n = Math.max(2, Math.min(8, R().cases | 0 || 6));
+  if (l.length <= n) return l;
+  const autre = l.find((c) => c.texte === 'Autre chose');
+  const reste = l.filter((c) => c !== autre).slice(0, autre ? n - 1 : n);
+  return autre ? [...reste, autre] : reste;
+}
+
+function avecPlace(l) { return l.map((c, i) => ({ ...c, _i: i })); }
+
+function baseSans(cases) {
+  if (!R().rangee) return [];
+  const deja = new Set(cases.map((c) => (c.texte || '').toLowerCase()));
+  return rangeeDeBase().filter((c) => !deja.has(c.texte.toLowerCase()));
+}
+
+// ---------- La question de l'adulte
+// Une question déjà posée redonne la même page (l'enfant retrouve ses cases au même endroit,
+// et l'IA n'est pas redemandée). Une nouvelle question part à l'IA si la famille l'a activée ;
+// sinon, ou si l'IA ne répond pas, Eyzi devine les réponses lui-même.
+async function poserQuestion(q) {
+  q = String(q || '').trim();
+  if (q.length < 2) return;
+  q = q[0].toUpperCase() + q.slice(1);
+  D.retenirQuestion(q);
+  const k = D.cleQuestion(q);
+  $('#question').value = '';
+  if (!etat.pages[k]) {
+    const ia = iaPrete() ? await casesDeLIa(q) : null;
+    if (ia === 'quitte') return;
+    const d = ia || reponsesDevinees(q);
+    etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {}, ...(ia ? { ia: true } : {}) };
+  }
+  etat.pages[k].vu = Date.now();
+  D.ecrire();
+  pageQuestion(k, true);
+}
+
+// ---------- ✨ L'IA
+function moisCourant() { return new Date().toISOString().slice(0, 7); }
+
+/** L'IA peut-elle répondre ? (activée, licence valide, réseau, et le quota du mois pas encore atteint) */
+function iaPrete() {
+  const r = R();
+  return !!(r.ia && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && r.iaPlein !== moisCourant());
+}
+
+const LIEUX = { maison: 'à la maison', ecole: "à l'école", dehors: 'dehors', voiture: 'en voiture' };
+const MOMENTS_DITS = { matin: 'le matin', midi: 'midi', 'apres-midi': "l'après-midi", soir: 'le soir' };
+
+function corpsIa(q) {
+  const r = R();
+  const maintenant = new Date();
+  const h = maintenant.getHours();
+  // ce que l'enfant choisit le plus, toutes questions confondues
+  const compte = {};
+  Object.values(etat.pages).forEach((p) => Object.entries(p.choix || {}).forEach(([t, n]) => { compte[t] = (compte[t] || 0) + n; }));
+  const preferees = Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([t]) => t);
+  const aujourdhui = maintenant.toDateString();
+  const historique = fil.filter((f) => new Date(f.quand).toDateString() === aujourdhui).slice(-12)
+    .map((f) => ({ qui: f.qui, t: f.t, q: f.q, p: f.p, r: f.r, ecart: f.ecart || '', il: Math.round((Date.now() - f.quand) / 60000) }));
+  return {
+    key: r.licence, machine: r.machine, question: q,
+    ...(r.prenom ? { child: r.prenom } : {}),
+    ...(+r.age ? { age: +r.age } : {}),
+    heure: h, moment: MOMENTS_DITS[momentDe(h)], lieu: LIEUX[r.lieu] || '',
+    jour: maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
+    preferees, historique,
+  };
+}
+
+function noterReste(reste, quota) {
+  const r = R();
+  if (typeof reste !== 'number') return;
+  Object.assign(r, { iaReste: reste, iaQuota: quota || r.iaQuota, iaMois: moisCourant() });
+  D.ecrire();
+  appliquerReglages();
+}
+
+/** Demande les cases à l'IA en montrant une page d'attente. Renvoie {type, reponses}, null (repli) ou 'quitte'. */
+async function casesDeLIa(q) {
+  const moi = ++demande;
+  montrerPage({ titre: q, question: q, corps(el) { el.append(el_attente()); } });
+  try {
+    const rep = await IA.demander(corpsIa(q));
+    if (moi !== demande) return 'quitte';
+    noterReste(rep.reste, rep.quota);
+    const reponses = rep.reponses.filter((c) => c.texte !== 'Autre chose');
+    // comme dans l'application : « Autre chose » est toujours la dernière case
+    reponses.push({ texte: 'Autre chose', mot: '', emoji: '💭' });
+    return { type: rep.type || 'autre', reponses };
+  } catch (e) {
+    if (moi !== demande) return 'quitte';
+    if (e.quota) { Object.assign(R(), { iaPlein: moisCourant(), iaReste: 0, iaMois: moisCourant() }); D.ecrire(); appliquerReglages(); }
+    if (e.statut === 403) { R().licenceOk = false; D.ecrire(); appliquerReglages(); }
+    note(e.quota ? `${e.message} En attendant, Eyzi devine les réponses.` : 'Réponses devinées : ' + (e.message || "l'IA n'a pas répondu."));
+    return null;
+  }
+}
+
+function el_attente() {
+  // rien ne bouge pendant l'attente : un simple message, sans animation
+  return el('div', { class: 'attente' },
+    el('span', { class: 'emoji', textContent: '✨' }),
+    el('p', { textContent: 'Eyzi prépare les cases…' }));
+}
+
+/** L'adulte redemande des cases à l'IA pour une question déjà posée (les choix de l'enfant restent). */
+async function redemander(k) {
+  const p = etat.pages[k];
+  if (!confirm("Demander d'autres cases à l'IA ? Les cases de cette page seront remplacées (cela compte une question du mois).")) return;
+  const ia = await casesDeLIa(p.q);
+  if (ia === 'quitte') return;
+  if (ia) { Object.assign(p, { type: ia.type, cases: limiter(ia.reponses), ia: true }); D.ecrire(); }
+  pageQuestion(k, true);
+}
+
+/** Le fil du jour : ce que l'adulte a demandé et ce que l'enfant a répondu (gardé en mémoire, pas enregistré). */
+function noterFil(question, type, cases, reponse, ecart = '') {
+  if (!question) return;
+  fil.push({ qui: 'adulte', t: type || '', q: question, p: cases.map((c) => c.texte).slice(0, 8), r: reponse || '', ecart, quand: Date.now() });
+  if (fil.length > 30) fil.shift();
+}
+
+function pageQuestion(k, premiere = false) {
+  const p = etat.pages[k];
+  // ce que l'enfant choisit le plus pour cette question vient en premier ; « Autre chose » reste à la fin
+  const cases = avecPlace(p.cases).map((c, ordre) => ({ c, ordre }))
+    .sort((a, b) => (a.c.texte === 'Autre chose') - (b.c.texte === 'Autre chose') || ((p.choix[b.c.texte] || 0) - (p.choix[a.c.texte] || 0)) || a.ordre - b.ordre)
+    .map((x) => x.c);
+  const d = {
+    titre: p.q, question: p.q, cases,
+    source: { genre: 'question', k },
+    rangee: baseSans(cases),
+    lireAvant: premiere && R().lireQuestion ? p.q : '',
+    type: p.type,
+    boutons: iaPrete() ? [["✨ D'autres cases", () => redemander(k)]] : [],
+    choisir(c, b) {
+      b.classList.add('choisie');
+      if (c.texte === 'Autre chose') { noterFil(p.q, p.type, cases, '', 'autre'); pageThemes(); return; }
+      p.choix[c.texte] = (p.choix[c.texte] || 0) + 1;
+      D.ecrire();
+      noterFil(p.q, p.type, cases, c.texte);
+      pageReponse(c, p.q, d);
+    },
+    redessiner: () => pageQuestion(k),
+  };
+  montrerPage(d);
+}
+
+// ---------- La réponse de l'enfant, en grand, dite à voix haute
+function pageReponse(c, question, retour) {
+  const phrase = acc(phraseDe(c, question));
+  const d = {
+    titre: question || '', sous: question ? '' : '', titreDit: question,
+    corps(el) {
+      const g = document.createElement('div');
+      g.className = 'reponse-grande';
+      const b = caseEl(c, { question, regarde: false });  // au doigt seulement : le regard ne la répète pas en boucle
+      b.onclick = () => dire(phrase);
+      const p = document.createElement('p'); p.className = 'phrase'; p.textContent = phrase;
+      g.append(b, p);
+      el.append(g);
+    },
+    rangee: rebonds().map((r) => ({ ...r, action: () => pageReponse(r, question, retour) })),
+    rangeeClasse: 'rebonds',
+    rangeeColonnes: 3,
+    boutons: retour && retour.redessiner ? [['↩ Les cases', () => retour.redessiner()]] : [],
+    apres: () => dire(phrase),
+  };
+  montrerPage(d);
+}
+
+// ---------- Les thèmes (« Autre chose », « Pas ça »)
+function pageThemes(titre = 'Autre chose') {
+  const d = {
+    titre,
+    cases: THEMES.map((t) => ({ texte: t.nom, mot: t.mot, emoji: t.emoji, cle: t.cle })),
+    colonnesMax: 6,
+    choisir: (c) => pageTheme(c.cle, 0),
+    redessiner: () => pageThemes(titre),
+  };
+  montrerPage(d);
+}
+
+const parPage = () => (innerWidth < 600 ? 6 : 12);
+
+function pagePaginee({ titre, liste, debut, source, choisir, redessiner, retour }) {
+  const n = parPage();
+  const tous = avecPlace(liste);
+  const cases = edition ? tous : tous.slice(debut, debut + n);
+  const rangee = [];
+  if (!edition && debut > 0) rangee.push({ texte: 'Avant', emoji: '◀️', picto: 'emoji', action: () => redessiner(Math.max(0, debut - n)) });
+  if (retour) rangee.push(retour);
+  if (!edition && debut + n < tous.length) rangee.push({ texte: 'Suite', emoji: '▶️', picto: 'emoji', action: () => redessiner(debut + n) });
+  montrerPage({ titre, cases, source, rangee, choisir, redessiner: () => redessiner(debut), sous: !edition && tous.length > n ? `${Math.floor(debut / n) + 1} / ${Math.ceil(tous.length / n)}` : '' });
+}
+
+function pageTheme(cle, debut = 0) {
+  const t = THEMES.find((x) => x.cle === cle);
+  const source = { genre: 'theme', cle };
+  pagePaginee({
+    titre: t.nom, liste: sourceListe(source), debut, source,
+    retour: { texte: 'Les thèmes', emoji: '↩️', picto: 'emoji', action: () => pageThemes() },
+    choisir: (c, b) => { b.classList.add('choisie'); pageReponse(c, '', { redessiner: () => pageTheme(cle, debut) }); },
+    redessiner: (x) => pageTheme(cle, x),
+  });
+}
+
+function pageMesMots(debut = 0) {
+  const source = { genre: 'mesMots' };
+  pagePaginee({
+    titre: 'Mes mots', liste: sourceListe(source), debut, source,
+    choisir: (c, b) => { b.classList.add('choisie'); pageReponse(c, '', { redessiner: () => pageMesMots(debut) }); },
+    redessiner: (x) => pageMesMots(x),
+  });
+}
+
+function pageJeVeux() {
+  carillon();
+  const source = { genre: 'jeVeux' };
+  const d = {
+    titre: 'Je veux dire…', cases: avecPlace(sourceListe(source)), source,
+    choisir(c, b) {
+      b.classList.add('choisie');
+      if (c.texte === 'Autre chose') { pageThemes(); return; }
+      pageReponse(c, '', { redessiner: () => pageJeVeux() });
+    },
+    redessiner: () => pageJeVeux(),
+  };
+  montrerPage(d);
+}
+
+// ---------- Ma journée
+function pageJournee(decalage = 0) {
+  const now = new Date();
+  const j = (now.getDay() + 6 + decalage) % 7;
+  const jour = D.JOURS[j];
+  const plan = etat.planning[jour] || {};
+  const actuel = decalage === 0 ? momentDe(now.getHours()) : '';
+  const vide = D.MOMENTS.every((m) => !(plan[m.cle] || []).length);
+  const d = {
+    titre: (decalage === 0 ? "Aujourd'hui, " : 'Demain, ') + jour,
+    corps(el) {
+      if (vide) {
+        const p = document.createElement('p'); p.className = 'vide-adulte';
+        p.textContent = `Rien de prévu ${decalage === 0 ? "aujourd'hui" : 'demain'} pour l'instant. L'adulte remplit la semaine avec 📅 Planning, sur l'écran Parle-moi.`;
+        el.append(p); return;
+      }
+      const box = document.createElement('div'); box.className = 'journee';
+      const portrait = innerHeight > innerWidth;
+      box.style.gridTemplateColumns = portrait ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
+      D.MOMENTS.forEach((m) => {
+        const bloc = document.createElement('div'); bloc.className = 'moment' + (m.cle === actuel ? ' maintenant' : '');
+        const h = document.createElement('h3'); h.textContent = `${m.emoji} ${m.nom}`;
+        const g = document.createElement('div'); g.className = 'grille';
+        const l = plan[m.cle] || [];
+        l.forEach((c) => {
+          const b = caseEl(c);
+          const dit = `${decalage === 0 ? m.dire : m.demain}, ${acc(c.phrase || c.texte).replace(/^./, (x) => x.toLowerCase())}`;
+          b.onclick = () => { bloc.parentElement.querySelectorAll('.choisie').forEach((x) => x.classList.remove('choisie')); b.classList.add('choisie'); dire(dit); };
+          g.append(b);
+        });
+        bloc.append(h, g); box.append(bloc);
+        if (l.length) disposer(g, l.length, { max: portrait ? 2 : 1 });
+      });
+      el.append(box);
+    },
+    rangee: [decalage === 0
+      ? { texte: 'Demain', emoji: '➡️', picto: 'emoji', action: () => pageJournee(1) }
+      : { texte: "Aujourd'hui", emoji: '⬅️', picto: 'emoji', action: () => pageJournee(0) }],
+    boutons: [['📅 Planning', () => ouvrirPlanning(j)]],
+    redessiner: () => pageJournee(decalage),
+  };
+  montrerPage(d);
+}
+
+// ---------------------------------------------------------------- les feuilles de l'adulte
+
+function feuille(titre, remplir, quandFerme) {
+  const f = $('#feuille'), p = $('#panneau');
+  p.textContent = '';
+  const h = document.createElement('h2');
+  h.textContent = titre;
+  const x = document.createElement('button'); x.className = 'btn fermer'; x.textContent = '✕'; x.setAttribute('aria-label', 'Fermer');
+  const fermer = () => { f.hidden = true; regard.regler({ mode: edition ? 'toucher' : R().mode }); if (quandFerme) quandFerme(); };
+  x.onclick = fermer;
+  h.append(x);
+  p.append(h);
+  remplir(p, fermer);
+  f.hidden = false;
+  regard.regler({ mode: 'toucher' });
+  p.scrollTop = 0;
+}
+
+function el(tag, props = {}, ...enfants) {
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); });
+  enfants.flat().forEach((x) => e.append(x));
+  return e;
+}
+
+function choixEl(options, valeur, quandChange) {
+  const box = el('div', { class: 'choix' });
+  options.forEach(([v, t]) => {
+    const b = el('button', { type: 'button', textContent: t, class: v === valeur ? 'oui' : '' });
+    b.onclick = () => { box.querySelectorAll('button').forEach((x) => x.classList.remove('oui')); b.classList.add('oui'); quandChange(v); };
+    box.append(b);
+  });
+  return box;
+}
+
+const secondes = (ms) => (ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' s';
+
+// ---------- Modifier une case
+function modifier(d, i) {
+  const source = d.source;
+  const liste = sourceListe(source).slice();
+  const c = i >= 0 ? { ...liste[i] } : { texte: '', emoji: '' };
+  ouvrirEditeur(c, i >= 0 ? i : liste.length, liste.length, {
+    question: d.question,
+    enregistrer(nc, place) {
+      const l = liste.slice();
+      if (i >= 0) l.splice(i, 1);
+      l.splice(Math.min(place, l.length), 0, nc);
+      sourceEcrire(source, l); d.redessiner();
+    },
+    supprimer: i >= 0 ? () => { const l = liste.slice(); l.splice(i, 1); sourceEcrire(source, l); d.redessiner(); } : null,
+  });
+}
+
+function ouvrirEditeur(c, place, total, { question = '', enregistrer, supprimer, quandFerme } = {}) {
+  delete c._i;
+  feuille(c.texte ? 'Modifier la case' : 'Nouvelle case', (p, fermer) => {
+    const apercu = el('div', { class: 'apercu' });
+    const majApercu = () => { apercu.textContent = ''; apercu.append(caseEl(c.texte ? c : { ...c, texte: '…' }, { question, regarde: false })); };
+    const texte = el('input', { type: 'text', value: c.texte || '', placeholder: 'Le mot sur la case', maxLength: 40 });
+    const phrase = el('input', { type: 'text', value: c.phrase || '', maxLength: 120 });
+    const majPhrase = () => { phrase.placeholder = c.texte ? 'Dit : « ' + phraseDe({ ...c, phrase: '' }, question) + ' »' : 'Ce qu’Eyzi dit quand l’enfant choisit la case'; };
+    texte.oninput = () => { c.texte = texte.value.trim(); majPhrase(); majApercu(); };
+    texte.onchange = () => { if (!recherche.value) { recherche.value = c.texte; chercherPictos(); } };
+    phrase.oninput = () => { c.phrase = phrase.value.trim(); };
+
+    // l'image : un picto ARASAAC, une photo de l'appareil, ou un emoji
+    const recherche = el('input', { type: 'search', value: c.mot || c.texte || '', placeholder: 'Chercher un picto : pomme, piscine, mamie…' });
+    const resultats = el('div', { class: 'resultats' });
+    const chercherPictos = () => {
+      resultats.textContent = '';
+      const ids = chercher(recherche.value);
+      if (!ids.length) { resultats.append(el('p', { class: 'aide', textContent: recherche.value ? 'Aucun picto pour ce mot. Essayez un mot plus simple.' : '' })); return; }
+      ids.forEach((id) => {
+        const b = el('button', { type: 'button', class: c.picto === id ? 'oui' : '' }, el('img', { src: urlPicto(id), alt: '', loading: 'lazy' }));
+        b.onclick = () => { c.picto = id; c.photo = null; resultats.querySelectorAll('.oui').forEach((x) => x.classList.remove('oui')); b.classList.add('oui'); majApercu(); };
+        resultats.append(b);
+      });
+    };
+    recherche.oninput = () => { clearTimeout(recherche._t); recherche._t = setTimeout(chercherPictos, 200); };
+
+    const photo = el('input', { type: 'file', accept: 'image/*' });
+    photo.onchange = async () => {
+      if (!photo.files[0]) return;
+      try { c.photo = await D.garderPhoto(photo.files[0]); majApercu(); } catch { alert("Cette photo n'a pas pu être lue."); }
+    };
+    const emoji = el('input', { type: 'text', value: c.picto === 'emoji' ? c.emoji || '' : '', placeholder: 'Un emoji : 🍎', maxLength: 8 });
+    emoji.oninput = () => { c.emoji = emoji.value.trim(); if (c.emoji) { c.picto = 'emoji'; c.photo = null; } majApercu(); };
+    const barre = el('input', { type: 'checkbox', checked: !!c.barre });
+    barre.onchange = () => { c.barre = barre.checked; majApercu(); };
+
+    p.append(
+      apercu,
+      el('label', { textContent: 'Le mot sur la case' }), texte,
+      el('label', { textContent: 'La phrase dite (facultatif)' }), phrase,
+      el('h3', { textContent: "L'image" }),
+      recherche, resultats,
+      el('label', { textContent: 'Ou une photo' }), el('p', { class: 'aide', textContent: "Une photo de l'appareil : maman, le doudou, la maîtresse… Elle reste sur cet appareil." }), photo,
+      el('label', { textContent: 'Ou un emoji' }), emoji,
+      el('label', {}, barre, ' Barrer l’image (pour « pas de… », « je ne veux pas… »)'),
+    );
+    if (c.photo || c.picto === 'emoji' || typeof c.picto === 'number') {
+      const auto = el('button', { type: 'button', class: 'btn', textContent: 'Image trouvée toute seule' });
+      auto.onclick = () => { delete c.picto; c.photo = null; emoji.value = ''; majApercu(); };
+      p.append(el('div', { class: 'boutons' }, auto));
+    }
+    const pos = el('span', { class: 'aide', textContent: '' });
+    const majPos = () => { pos.textContent = `Place : ${place + 1} / ${Math.max(total, place + 1)}`; };
+    const avant = el('button', { type: 'button', class: 'btn', textContent: '◀ Avant', onclick: () => { place = Math.max(0, place - 1); majPos(); } });
+    const apres = el('button', { type: 'button', class: 'btn', textContent: 'Après ▶', onclick: () => { place = Math.min(total, place + 1); majPos(); } });
+    const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'Enregistrer' });
+    ok.onclick = () => {
+      if (!c.texte) { texte.focus(); return; }
+      enregistrer({ ...c }, place); fermer();
+    };
+    const bas = el('div', { class: 'boutons' }, avant, apres, pos, el('span', { class: 'espace' }));
+    if (supprimer) bas.append(el('button', { type: 'button', class: 'btn danger', textContent: '🗑 Supprimer', onclick: () => { if (confirm('Supprimer cette case ?')) { supprimer(); fermer(); } } }));
+    bas.append(el('button', { type: 'button', class: 'btn', textContent: 'Annuler', onclick: fermer }), ok);
+    p.append(bas);
+    majPos(); majPhrase(); majApercu();
+    chargerPictos().then(chercherPictos);
+  }, quandFerme);
+}
+
+// ---------- Le planning de la semaine
+function ouvrirPlanning(jourIndex = (new Date().getDay() + 6) % 7) {
+  let j = jourIndex;
+  const redessiner = () => { if (vue && vue.redessiner) vue.redessiner(); };
+  feuille('📅 Le planning de la semaine', (p) => {
+    const jours = el('div', { class: 'jours' });
+    D.JOURS.forEach((nom, k) => {
+      const b = el('button', { type: 'button', class: 'btn' + (k === j ? ' principal' : ''), textContent: nom[0].toUpperCase() + nom.slice(1, 3) });
+      b.onclick = () => { $('#feuille').hidden = true; ouvrirPlanning(k); };
+      jours.append(b);
+    });
+    p.append(el('p', { class: 'aide', textContent: "Ce que l'enfant fait dans la journée, moment par moment. Il le voit dans « Ma journée » et peut le dire." }), jours);
+    const jour = D.JOURS[j];
+    D.MOMENTS.forEach((m) => {
+      const ligne = el('div', { class: 'ligne-moment' }, el('strong', { textContent: `${m.emoji} ${m.nom}` }));
+      const l = etat.planning[jour][m.cle];
+      l.forEach((c, i) => {
+        const r = trouver(c.mot || c.texte);
+        const id = typeof c.picto === 'number' ? c.picto : r.id;
+        const puce = el('span', { class: 'activite' }, id ? el('img', { src: urlPicto(id), alt: '' }) : (c.emoji || ''), c.texte,
+          el('button', { type: 'button', textContent: '✕', title: 'Retirer', onclick: () => { l.splice(i, 1); D.ecrire(); $('#feuille').hidden = true; ouvrirPlanning(j); redessiner(); } }));
+        ligne.append(puce);
+      });
+      const plus = el('button', { type: 'button', class: 'btn', textContent: '＋ Ajouter' });
+      plus.onclick = () => ouvrirEditeur({ texte: '' }, l.length, l.length, {
+        enregistrer: (nc) => { l.push(nc); D.ecrire(); redessiner(); },
+        quandFerme: () => ouvrirPlanning(j),
+      });
+      ligne.append(plus);
+      p.append(ligne);
+    });
+    const vers = el('select', {}, D.JOURS.map((nom, k) => el('option', { value: String(k), textContent: nom, disabled: k === j })));
+    vers.value = String((j + 1) % 7);
+    const copier = el('button', { type: 'button', class: 'btn', textContent: 'Copier' });
+    copier.onclick = () => {
+      const cible = D.JOURS[+vers.value];
+      etat.planning[cible] = JSON.parse(JSON.stringify(etat.planning[jour]));
+      D.ecrire(); note(`${jour} copié sur ${cible}.`); redessiner();
+    };
+    p.append(el('h3', { textContent: 'Copier ce jour' }), el('div', { class: 'boutons' }, el('span', { textContent: `Copier ${jour} sur ` }), vers, copier));
+  });
+}
+
+// ---------- Les réglages
+function ouvrirReglages() {
+  feuille('⚙️ Réglages', (p) => {
+    const r = R();
+    const sauver = (maj) => { Object.assign(r, maj); D.ecrire(); appliquerReglages(); };
+    const prenom = el('input', { type: 'text', value: r.prenom, maxLength: 30, placeholder: 'Le prénom de l’enfant' });
+    prenom.oninput = () => sauver({ prenom: prenom.value.trim() });
+
+    const age = el('input', { type: 'number', min: 1, max: 29, value: r.age, placeholder: 'ans', class: 'court' });
+    age.oninput = () => sauver({ age: age.value ? String(Math.max(1, Math.min(29, +age.value | 0))) : '' });
+
+    const cases = el('input', { type: 'range', min: 2, max: 8, step: 1, value: r.cases });
+    const casesTxt = el('span', { textContent: ` ${r.cases} cases au plus` });
+    cases.oninput = () => { sauver({ cases: +cases.value }); casesTxt.textContent = ` ${cases.value} cases au plus`; };
+
+    const fix = el('input', { type: 'range', min: 400, max: 3000, step: 100, value: r.fixation });
+    const fixTxt = el('span', { textContent: secondes(r.fixation) });
+    fix.oninput = () => { sauver({ fixation: +fix.value }); fixTxt.textContent = secondes(+fix.value); };
+    const dec = el('input', { type: 'range', min: 0, max: 5000, step: 250, value: r.decouverte });
+    const decTxt = el('span', { textContent: r.decouverte ? secondes(r.decouverte) : 'aucun' });
+    dec.oninput = () => { sauver({ decouverte: +dec.value }); decTxt.textContent = +dec.value ? secondes(+dec.value) : 'aucun'; };
+
+    const voix = voixDeFemme();
+    const choixVoix = el('select', {}, voix.map((v) => el('option', { value: v.name, textContent: `${v.name} (${v.lang})` })));
+    if (voixActuelle()) choixVoix.value = voixActuelle().name;
+    choixVoix.onchange = () => sauver({ voix: choixVoix.value });
+    const essai = el('button', { type: 'button', class: 'btn', textContent: '🔊 Essayer', onclick: () => dire(acc('Bonjour ! Je suis contente de te voir.')) });
+
+    const lire = el('input', { type: 'checkbox', checked: r.lireQuestion });
+    lire.onchange = () => sauver({ lireQuestion: lire.checked });
+    const rangee = el('input', { type: 'checkbox', checked: r.rangee });
+    rangee.onchange = () => sauver({ rangee: rangee.checked });
+
+    const fichier = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+    fichier.onchange = async () => {
+      try { await D.importer(fichier.files[0]); location.reload(); } catch (e) { alert(e.message || 'Fichier illisible.'); }
+    };
+
+    p.append(
+      el('h3', { textContent: "L'enfant" }),
+      el('label', { textContent: 'Son prénom' }), prenom,
+      el('p', { class: 'aide', textContent: "Il reste sur cet appareil, sauf si vous activez l'IA plus bas : il part alors avec chaque nouvelle question." }),
+      el('label', { textContent: 'Son âge' }), age,
+      el('label', { textContent: 'Les phrases au' }),
+      choixEl([['fille', 'féminin (je suis fatiguée)'], ['garcon', 'masculin (je suis fatigué)']], r.genre, (v) => sauver({ genre: v })),
+      el('label', { textContent: 'Où est l’enfant ?' }),
+      el('p', { class: 'aide', textContent: '« Je veux dire… » propose ce qui va avec le lieu et l’heure.' }),
+      choixEl([['maison', '🏠 Maison'], ['ecole', '🏫 École'], ['dehors', '🌳 Dehors'], ['voiture', '🚗 Voiture']], r.lieu, (v) => { sauver({ lieu: v }); }),
+      el('label', { textContent: 'Les cases pour une question' }), cases, casesTxt,
+
+      sectionIa(sauver),
+
+      el('h3', { textContent: 'Le regard' }),
+      el('p', { class: 'aide', textContent: "Avec une commande oculaire (tablette Windows, iPad), le curseur suit les yeux : Eyzi choisit la case quand le regard y reste. Le doigt marche toujours." }),
+      choixEl([['regard', '👁 Commande oculaire'], ['souris', '🖱 Souris (pour essayer)'], ['toucher', '👆 Doigt seulement']], r.mode, (v) => sauver({ mode: v })),
+      el('label', { textContent: 'Temps de fixation : ' }, fixTxt), fix,
+      el('p', { class: 'aide', textContent: 'Le temps que le regard reste sur une case pour la choisir. Après un choix, il faut regarder ailleurs avant de choisir à nouveau.' }),
+      el('label', { textContent: 'Temps de découverte : ' }, decTxt), dec,
+      el('p', { class: 'aide', textContent: 'Quand une page apparaît, les cases restent pâles ce temps-là : l’enfant les regarde toutes sans en choisir une par erreur.' }),
+
+      el('h3', { textContent: 'La voix' }),
+      voix.length ? el('div', { class: 'boutons' }, choixVoix, essai)
+        : el('p', { class: 'aide', textContent: "Aucune voix de femme en français sur cet appareil : Eyzi affiche les phrases sans les dire. Ajoutez-en une dans les réglages de l'appareil (sur iPad : Réglages → Accessibilité → Contenu énoncé → Voix → Français), puis rouvrez Eyzi." }),
+      el('label', {}, lire, ' Lire la question à voix haute avant les cases'),
+      el('label', {}, rangee, ' La rangée du bas : Oui, Non, Encore, Fini, Pas ça'),
+
+      el('h3', { textContent: 'Sauvegarde' }),
+      el('p', { class: 'aide', textContent: 'Les réglages, les cases modifiées, les photos et le planning sont gardés sur cet appareil. Le fichier de sauvegarde permet de les retrouver sur un autre appareil.' }),
+      el('div', { class: 'boutons' },
+        el('button', { type: 'button', class: 'btn', textContent: '⬇ Enregistrer une sauvegarde', onclick: async () => {
+          const blob = await D.exporter();
+          const a = el('a', { href: URL.createObjectURL(blob), download: `eyzi-sauvegarde-${new Date().toISOString().slice(0, 10)}.json` });
+          document.body.append(a); a.click(); a.remove();
+        } }),
+        el('button', { type: 'button', class: 'btn', textContent: '⬆ Reprendre une sauvegarde', onclick: () => fichier.click() }), fichier,
+        el('button', { type: 'button', class: 'btn danger', textContent: 'Tout effacer', onclick: async () => {
+          if (confirm('Effacer tous les réglages, les cases modifiées, les photos et le planning de cet appareil ?')) { await D.toutEffacer(); location.reload(); }
+        } })),
+
+      el('h3', { textContent: 'À propos' }),
+      el('p', { class: 'credit', innerHTML: 'Eyzi, version web · <a href="https://eyzi.fr" target="_blank" rel="noopener">eyzi.fr</a>' }),
+      el('p', { class: 'credit', textContent: "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne)." }),
+    );
+  });
+}
+
+/** Réglages : la licence de la famille et l'IA. */
+function sectionIa(sauver) {
+  const r = R();
+  const boite = el('div', { class: 'section-ia' });
+  const dessiner = () => {
+    boite.textContent = '';
+    boite.append(el('h3', { textContent: '✨ Les réponses proposées par l’IA' }));
+    const message = el('p', { class: 'aide message' });
+    if (!r.licenceOk) {
+      const cle = el('input', { type: 'text', value: r.licence, maxLength: 30, placeholder: 'EYZ-XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters', spellcheck: false });
+      const activer = el('button', { type: 'button', class: 'btn', textContent: 'Activer' });
+      activer.onclick = async () => {
+        activer.disabled = true; message.textContent = 'Vérification…';
+        try {
+          const machine = r.machine || IA.nomAppareil();
+          const j = await IA.activer(cle.value, machine);
+          if (!j.ok) { message.textContent = j.message; return; }
+          sauver({ licence: j.cle, licenceOk: true, famille: j.famille, machine, iaModule: j.parler, ia: false });
+          if (!j.parler) note("Le monde Parler ne fait pas partie de cette licence : l'IA n'est pas disponible.");
+          dessiner();
+        } catch (e) { message.textContent = e.message || 'Le serveur des licences ne répond pas.'; }
+        finally { activer.disabled = false; }
+      };
+      boite.append(
+        el('p', { class: 'aide', textContent: "Avec le numéro de licence d'Eyzi, une nouvelle question est envoyée à l'IA, qui propose des cases adaptées. 200 questions par mois pour la famille, toutes les tablettes ensemble. Sans licence, ou au-delà, Eyzi devine les réponses lui-même, sans réseau." }),
+        el('label', { textContent: 'Le numéro de licence' }),
+        el('div', { class: 'boutons' }, cle, activer),
+        message,
+        el('p', { class: 'aide', textContent: 'Ce navigateur compte comme une tablette de la licence.' }),
+      );
+      return;
+    }
+    const lien = (f, t) => el('a', { href: (IA.API || '') + f, target: '_blank', rel: 'noopener', textContent: t });
+    const infoPart = el('p', { class: 'aide', textContent: "Quand l'IA est activée, à chaque NOUVELLE question partent sur eyzi.fr, puis chez Anthropic (l'IA Claude, aux États-Unis) : la question, le prénom et l'âge de l'enfant, l'heure, le lieu, le jour, les réponses souvent choisies et les dernières questions du jour. Ni photo, ni planning. eyzi.fr reçoit aussi le numéro de licence et le nom de cet appareil. Ces éléments peuvent révéler des informations sur la santé de l'enfant. eyzi.fr ne les enregistre pas ; seul un compteur est tenu." });
+    const infoLiens = el('p', { class: 'aide' }, 'À lire avant : ', lien('/confidentialite.html', 'confidentialité'), ' · ', lien('/conditions.html', "conditions d'utilisation"), '.');
+    const caseIa = el('input', { type: 'checkbox', checked: r.ia, disabled: !r.iaModule });
+    caseIa.onchange = () => sauver({ ia: caseIa.checked });
+    const labelIa = r.iaModule
+      ? el('label', {}, caseIa, " J'active l'IA : j'ai lu ce qui est envoyé et je donne mon accord, comme parent ou représentant légal.")
+      : el('p', { class: 'aide', textContent: "Le monde Parler ne fait pas partie de cette licence : l'IA n'est pas disponible." });
+    const liberer = el('button', { type: 'button', class: 'btn', textContent: 'Retirer cet appareil de la licence' });
+    liberer.onclick = async () => {
+      if (!confirm('Retirer ce navigateur de la licence ? Sa place redeviendra libre pour une autre tablette.')) return;
+      liberer.disabled = true;
+      try { await IA.liberer(r.licence, r.machine); } catch { /* hors ligne : on l'oublie quand même ici */ }
+      sauver({ licenceOk: false, famille: '', iaReste: null, iaMois: '', iaPlein: '' });
+      dessiner();
+    };
+    boite.append(
+      el('p', { class: 'aide', textContent: `Licence ${r.famille ? 'de ' + r.famille + ' ' : ''}(${r.licence.slice(0, 8)}…) · cet appareil : ${r.machine}` }),
+      infoPart, infoLiens, labelIa,
+      el('p', { class: 'aide', textContent: texteIa().replace('✨ IA : ', 'Ce mois-ci : ').replace('✨ IA prête', 'Le compteur s’affiche après la première question.') + " Une question déjà posée redonne les mêmes cases, sans compter. Le bouton « ✨ D'autres cases » redemande à l'IA." }),
+      el('div', { class: 'boutons' }, liberer),
+    );
+  };
+  dessiner();
+  return boite;
+}
+
+function note(t) {
+  document.querySelectorAll('.note').forEach((x) => x.remove());
+  const n = el('div', { class: 'note', textContent: t });
+  document.body.append(n);
+  setTimeout(() => n.remove(), 2500);
+}
+
+// ---------------------------------------------------------------- démarrage
+
+function appliquerReglages() {
+  const r = R();
+  regard.regler({ mode: edition ? 'toucher' : r.mode, fixation: r.fixation, decouverte: r.decouverte });
+  reglerVoix(r.voix);
+  $('#prenom').textContent = r.prenom || '';
+  $('#etat-regard').textContent = r.mode === 'toucher' ? '👆 Doigt seulement' : `👁 Fixation ${secondes(r.fixation)}`;
+  const ia = $('#etat-ia');
+  ia.hidden = !(r.ia && r.licenceOk);
+  ia.textContent = texteIa();
+}
+
+/** « ✨ IA : 87 questions ce mois-ci » (ce que le serveur a dit la dernière fois). */
+function texteIa() {
+  const r = R();
+  if (r.iaPlein === moisCourant()) return '✨ IA : questions du mois utilisées';
+  if (r.iaMois === moisCourant() && typeof r.iaReste === 'number') return `✨ IA : ${r.iaReste} question${r.iaReste > 1 ? 's' : ''} ce mois-ci`;
+  return '✨ IA prête';
+}
+
+$('#poser').addEventListener('submit', (e) => { e.preventDefault(); poserQuestion($('#question').value); });
+document.querySelectorAll('#accueil [data-action]').forEach((b) => {
+  b.onclick = () => (b.dataset.action === 'reglages' ? ouvrirReglages() : ouvrirPlanning());
+});
+$('#feuille').addEventListener('click', (e) => { if (e.target.id === 'feuille') $('#panneau .fermer')?.click(); });
+
+// 🎤 La question dictée (reconnaissance vocale du navigateur, si elle existe)
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Reco) $('#micro').hidden = true;
+else {
+  let reco = null;
+  $('#micro').onclick = () => {
+    if (reco) { reco.stop(); return; }
+    // La voix ne reste pas sur l'appareil : on le dit une fois, avant la première dictée.
+    if (!R().dictee) {
+      if (!confirm("Pour écrire votre question, la dictée utilise le service de votre navigateur (Google, Apple ou Microsoft selon l'appareil), qui reçoit votre voix. Eyzi ne la reçoit pas.\n\nUtiliser la dictée ?")) return;
+      R().dictee = true; D.ecrire();
+    }
+    reco = new Reco();
+    reco.lang = 'fr-FR'; reco.interimResults = true; reco.maxAlternatives = 1;
+    $('#micro').classList.add('ecoute');
+    reco.onresult = (e) => {
+      const r = e.results[e.results.length - 1];
+      $('#question').value = r[0].transcript;
+      if (r.isFinal) { reco.stop(); poserQuestion(r[0].transcript); }
+    };
+    reco.onend = reco.onerror = () => { $('#micro').classList.remove('ecoute'); reco = null; };
+    reco.start();
+  };
+}
+
+chargerPictos().then(() => { if (vue && vue.redessiner) vue.redessiner(); else montrerAccueil(); });
+montrerAccueil();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// pour les essais automatiques
+window.eyzi = { regard, poserQuestion, etat };
