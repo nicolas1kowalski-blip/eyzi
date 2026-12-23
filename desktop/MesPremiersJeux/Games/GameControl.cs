@@ -39,8 +39,11 @@ namespace MesPremiersJeux.Games
 
         /// <summary>Le jeu n'accepte pas de sélection pour l'instant : tour
         /// verrouillé, ou consigne en train d'être dite (jusqu'au bout).</summary>
-        private bool InputBlocked()
-            => Locked || (GateVoice && Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds);
+        private bool InputBlocked() => Locked || ConsigneProtegee;
+
+        /// <summary>La consigne est en train d'être dite, et on la laisse finir. Pas quand l'enfant choisit au doigt : un
+        /// appui est voulu, il compte tout de suite et coupe la voix (un regard, lui, passe sur les réponses en écoutant).</summary>
+        private bool ConsigneProtegee => GateVoice && !Settings.Load().AuDoigt && Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds;
 
         // Le clic EN ATTENTE de la fin de la consigne (le dernier bouton visé).
         private Button _pendingClick;
@@ -134,7 +137,7 @@ namespace MesPremiersJeux.Games
             _earWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
             _earWatch.Tick += (s, e) =>
             {
-                bool listening = GateVoice && Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds;
+                bool listening = ConsigneProtegee;
                 var v = listening ? Visibility.Visible : Visibility.Collapsed;
                 if (_ear.Visibility != v) _ear.Visibility = v;
                 if (listening && _consigneBubble.Visibility != Visibility.Visible) _consigneBubble.Visibility = Visibility.Visible;
@@ -474,7 +477,7 @@ namespace MesPremiersJeux.Games
                 _pendingWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
                 _pendingWatch.Tick += (s, e) =>
                 {
-                    if (Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds) return;
+                    if (!Settings.Load().AuDoigt && Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds) return;
                     _pendingWatch.Stop();
                     var b = _pendingClick;
                     _pendingClick = null;

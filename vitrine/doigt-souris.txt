@@ -1,0 +1,28 @@
+# Le doigt, écran tactile branché après le démarrage (Windows en fait des clics de souris).
+attends 8
+ecran-tactile
+au-doigt oui
+messages
+essai games "Bulles magiques"
+attends 5
+messages
+touche-bulles 6 0.12
+messages
+touche-bulles 6 0.8
+messages
+photo bulles
+essai games "Le même"
+attends 2
+joue-doigt 6
+messages
+essai games "Le jet d'eau"
+attends 2
+joue-doigt 6
+messages
+photo jet
+au-doigt non
+essai games "Bulles magiques"
+attends 5
+joue 6 1
+touche-bulles 5 0.12
+fin

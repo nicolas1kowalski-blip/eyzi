@@ -232,7 +232,9 @@ namespace MesPremiersJeux.Lib
                         case "doigt": Doigt(mots.Count > 1 ? mots[1] : ""); await Task.Delay(500); break; // un bouton réservé à l'accompagnant
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
                         case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
-                        case "appui-long": MainWindow.VitrineAppuiLongDeWindows = mots.Count > 1 && mots[1] == "windows"; break; // comme avant la correction
+                        case "doudou": await SimulerDoudou(mots.Count > 1 ? mots[1] : "repos", Nombre(mots, 2, 6)); break; // des trames de K21 simulées
+                        case "ecran-tactile": Ecrire("   écrans tactiles vus par l'application : " + System.Windows.Input.Tablet.TabletDevices.Count); break;
+                        case "messages": CompterMessages(); break;
                         case "touche-bulles": await ToucherBulles((int)Nombre(mots, 1, 6), Nombre(mots, 2, 0.12)); break;
                         case "au-doigt": Appeler("VitrineAuDoigt", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(300); break;
                         case "admin": Appeler("OpenAdmin", null); Appeler("ShowAdminPage", mots.Count > 1 ? mots[1] : "regard"); await Task.Delay(500); break;
@@ -323,6 +325,56 @@ namespace MesPremiersJeux.Lib
             ok &= Doigt(ix, iy, 0x40000);                            // levé
             Ecrire("   doigt à " + ix + ";" + iy + " pendant " + secondes.ToString("0.00") + " s" + (ok ? "" : " (refusé : " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ")"));
             await Task.Delay(120);
+        }
+
+        /// <summary>Le témoin d'un banc au doigt : un parcours qui contient « # TEMOIN » laisse Windows garder les appuis longs.</summary>
+        public static bool SansReglageDuDoigt
+        {
+            get { try { var p = Environment.GetEnvironmentVariable("EYZI_VITRINE_PARCOURS"); return p != null && File.ReadAllText(p).Contains("# TEMOIN"); } catch { return false; } }
+        }
+
+        private static readonly SortedDictionary<string, int> _messages = new SortedDictionary<string, int>();
+        private static bool _compte;
+        /// <summary>Ce que Windows et WPF ont envoyé à la fenêtre depuis la dernière fois (pour comprendre un appui perdu).</summary>
+        private static void CompterMessages()
+        {
+            if (!_compte)
+            {
+                _compte = true;
+                void Un(string n) { _messages.TryGetValue(n, out int k); _messages[n] = k + 1; }
+                (PresentationSource.FromVisual(_w) as System.Windows.Interop.HwndSource)?.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool fait) =>
+                {
+                    if (msg == 0x201) Un("Windows : bouton gauche"); else if (msg == 0x204) Un("Windows : bouton droit"); else if (msg == 0x240) Un("Windows : tactile");
+                    else if (msg == 0x246) Un("Windows : pointeur posé"); else if (msg == 0x2CC) Un("Windows : question sur l'appui long");
+                    return IntPtr.Zero;
+                });
+                _w.AddHandler(UIElement.PreviewStylusDownEvent, new System.Windows.Input.StylusDownEventHandler((s, e) => Un("WPF : stylet")), true);
+                _w.AddHandler(UIElement.PreviewTouchDownEvent, new EventHandler<System.Windows.Input.TouchEventArgs>((s, e) => Un("WPF : doigt")), true);
+                _w.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent, new System.Windows.Input.MouseButtonEventHandler((s, e) => Un("WPF : souris")), true);
+            }
+            else Ecrire("   MESSAGES " + string.Join(" · ", _messages.Select(m => m.Key + " " + m.Value)));
+            _messages.Clear();
+        }
+
+        /// <summary>Un K21 qui n'existe pas : ses octets passent par le vrai décodeur, comme s'ils venaient du Bluetooth.</summary>
+        private static async Task SimulerDoudou(string scene, double secondes)
+        {
+            var debut = Stopwatch.StartNew();
+            var reglages = Settings.Load();
+            if (string.IsNullOrEmpty(reglages.DoudouAdresse)) { reglages.DoudouAdresse = "A1B2C3D4E5F6"; Capteurs.Doudou.Demarrer(reglages.DoudouAdresse); await Task.Delay(1500); Ecrire("   Bluetooth de cette machine : " + Capteurs.Doudou.Etat); debut.Restart(); }
+            while (debut.Elapsed.TotalSeconds < secondes)
+            {
+                Capteurs.Doudou.Etat = "ecoute"; // la machine de test n'a pas de Bluetooth
+                double t = debut.Elapsed.TotalSeconds, x = 0, y = 0, z = 1;
+                if (scene == "bouge") { x = 0.35 * Math.Sin(3 * t); y = 0.3 * Math.Cos(2.3 * t); }
+                else if (scene == "secoue") { x = 1.6 * Math.Sin(19 * t); z = 1 + 0.8 * Math.Cos(23 * t); }
+                else if (scene == "tombe") { if (t < 1) { } else if (t < 1.45) { z = 0.1; } else if (t < 1.75) { x = 1.5; y = 2.1; z = 1.8; } else { x = 0.98; z = 0.15; } }
+                byte[] o(double v) { int n = (int)(v * 1000 + _rng.Next(-12, 12)); return new[] { (byte)(n >> 8), (byte)n }; }
+                var trame = new byte[] { 0x24, 0x15, 0x0B, 0xA9, 22, 7, 4 }.Concat(o(x)).Concat(o(y)).Concat(o(z)).ToArray();
+                Capteurs.Doudou.Recevoir("A1B2C3D4E5F6", -48, Capteurs.TrameKkm.LireFabricant(trame));
+                await Task.Delay(100);
+            }
+            Ecrire("   doudou, scène « " + scene + " » : dernier geste " + Capteurs.Doudou.DernierGeste);
         }
 
         private static int _appuisRecus, _clicsRecus;

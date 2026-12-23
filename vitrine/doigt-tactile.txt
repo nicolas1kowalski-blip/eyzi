@@ -1,0 +1,44 @@
+# Le doigt, application prévenue de l'écran tactile dès le départ.
+attends 8
+au-doigt oui
+messages
+touche 0.5 0.02 0.05
+ecran-tactile
+essai games "Bulles magiques"
+attends 5
+messages
+touche-bulles 6 0.12
+messages
+touche-bulles 6 0.8
+messages
+photo bulles
+essai games "Le même"
+attends 2
+joue-doigt 6
+messages
+essai games "Le jet d'eau"
+attends 2
+joue-doigt 6
+messages
+photo jet
+au-doigt non
+aller accueil
+admin regard
+photo admin-yeux
+au-doigt oui
+photo admin-doigt
+admin parler
+photo admin-parler
+admin maison
+attends 1
+photo maison-1
+doudou repos 3
+photo doudou-repos
+doudou bouge 4
+photo doudou-bouge
+doudou secoue 5
+photo doudou-secoue
+doudou repos 10
+doudou tombe 5
+photo doudou-tombe
+fin

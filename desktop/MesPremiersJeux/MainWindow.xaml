@@ -595,6 +595,23 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <TextBlock Text="🧸 Le doudou connecté (à l'essai)" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0"
+                                               Text="Un petit capteur Bluetooth glissé dans une peluche dit à la tablette qu'elle bouge, qu'on la secoue ou qu'elle tombe. Prévu pour le K21 de KKM (avec accéléromètre), pas encore essayé avec un vrai capteur." />
+                                    <TextBlock x:Name="DoudouEtat" Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="16" FontWeight="Bold" Foreground="#FF0B1A33" />
+                                    <ProgressBar x:Name="DoudouForce" Height="12" Maximum="1" Margin="0,6,0,0" Foreground="#FF2E9E4F" Background="#FFE1E8F2" BorderThickness="0" Visibility="Collapsed" />
+                                    <Button x:Name="DoudouChercher" Content="🔍  Chercher le capteur" Style="{StaticResource AdminPrimary}" Click="DoudouChercher_Click" />
+                                    <StackPanel x:Name="DoudouListe" />
+                                    <StackPanel x:Name="DoudouReglages" Visibility="Collapsed">
+                                        <TextBlock Text="Son nom, comme on le dit" Style="{StaticResource Label}" />
+                                        <TextBox x:Name="DoudouNomBox" Style="{StaticResource Field}" MaxLength="24" LostFocus="Doudou_Changed" />
+                                        <CheckBox x:Name="DoudouParleCheck" Content="La tablette dit quand il tombe ou qu'on le secoue" Style="{StaticResource Check}" Click="Doudou_Changed" />
+                                        <Button Content="✕  Oublier ce capteur" Style="{StaticResource AdminBtn}" Click="DoudouOublier_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
                                     <TextBlock Text="🔌 Bientôt" Style="{StaticResource CardTitle}" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0"
                                                Text="Les prises et ampoules connectées Philips Hue (allumer le sapin de Noël, la lampe de la chambre, changer la couleur), et d'autres appareils de la maison. Dites-nous lesquels vous avez : contact@eyzi.fr." />

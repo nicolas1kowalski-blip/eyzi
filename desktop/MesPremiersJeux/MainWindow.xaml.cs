@@ -33,6 +33,21 @@ namespace MesPremiersJeux
         private Rect _prevRect;
         private bool _isFullscreen;
 
+        // ------------------------------------------------------------------
+        //  LE DOIGT. Windows garde pour lui un appui un peu long (il attend de voir si c'est un clic droit) et les petits
+        //  balayages : un enfant qui pose le doigt une demi-seconde ne déclenchait rien. On éteint ces deux gestes pour
+        //  tout ce qui s'affiche (WPF ne transmet pas ce réglage d'un parent à ses enfants, d'où la valeur par défaut).
+        // ------------------------------------------------------------------
+        static MainWindow()
+        {
+#if VITRINE
+            if (Lib.Vitrine.SansReglageDuDoigt) return; // le témoin : comme avant
+#endif
+            foreach (var p in new[] { System.Windows.Input.Stylus.IsPressAndHoldEnabledProperty, System.Windows.Input.Stylus.IsFlicksEnabledProperty })
+                try { p.OverrideMetadata(typeof(UIElement), new PropertyMetadata(false)); }
+                catch (Exception ex) { Lib.Log.Write("doigt", p.Name + " : " + ex.Message); }
+        }
+
         public MainWindow()
         {
             Views.Splash.Status("Préparation des activités…");
@@ -275,7 +290,6 @@ namespace MesPremiersJeux
         }
 
 #if VITRINE
-        public static bool VitrineAppuiLongDeWindows;
         private void VitrineAuDoigt(string oui) { if (oui == "oui") ModeDoigt.IsChecked = true; else ModeYeux.IsChecked = true; }
 #endif
 
@@ -470,6 +484,7 @@ namespace MesPremiersJeux
             else if (Listening.KeywordAvailable && !_settings.MotCleAuto) { _settings.MotCleAuto = true; _settings.Save(); }
             if (Licence.HasModule(_settings, "parler")) Listening.Start(_settings);
             if (Licence.HasModule(_settings, "parler") && _settings.LieuAuto) Lieux.Demarrer();
+            DemarrerDoudou();
             _ = Licence.RecheckAsync(_settings).ContinueWith(t => Dispatcher.Invoke(RefreshLicenceText));
             _ = Usage.SendDailyAsync(_settings).ContinueWith(t => { if (t.Result != null) Lib.Log.Write("usage", "Envoi : " + t.Result); });
             SuivreUsage();
@@ -1295,6 +1310,7 @@ namespace MesPremiersJeux
             if (key == "vie") RefreshVieAdmin();
             if (key == "nuage") RefreshMotDePasse();
             if (key == "parler") RefreshWeb();
+            SuivreDoudou(key == "maison");
             if (key == "enfant") LeconsDemoBtn.Content = Learning.Demonstration.Active ? "✅  Terminer la démonstration" : "👩‍🏫  Ouvrir toutes les leçons et y aller";
             foreach (var kv in pages)
                 kv.Value.Visibility = kv.Key == key ? Visibility.Visible : Visibility.Collapsed;
@@ -2030,28 +2046,6 @@ namespace MesPremiersJeux
         }
 
         // ------------------------------------------------------------------
-        //  LE DOIGT. Windows garde pour lui un appui un peu long (il attend de voir si c'est un clic droit) et les
-        //  petits balayages : un enfant qui pose le doigt une demi-seconde ne déclenchait rien. On lui répond que non,
-        //  pour toute la fenêtre : l'appui arrive tout de suite, quelle que soit sa durée.
-        // ------------------------------------------------------------------
-        protected override void OnSourceInitialized(EventArgs e)
-        {
-            base.OnSourceInitialized(e);
-            try { (PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(AppuiLong); } catch { }
-        }
-
-        private static IntPtr AppuiLong(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-        {
-            const int WM_TABLET_QUERYSYSTEMGESTURESTATUS = 0x02CC;
-            if (msg != WM_TABLET_QUERYSYSTEMGESTURESTATUS) return IntPtr.Zero;
-#if VITRINE
-            if (VitrineAppuiLongDeWindows) return IntPtr.Zero;
-#endif
-            handled = true;
-            return new IntPtr(0x00000001 | 0x00000008 | 0x00000010 | 0x00010000); // ni appui long, ni ses effets, ni balayages
-        }
-
-        // ------------------------------------------------------------------
         //  LE REGARD NE SORT PAS D'EYZI. Sans commande oculaire, c'est le curseur
         //  de la souris qui fait office de regard : posé un instant sur Word, sur
         //  le bureau ou sur une autre fenêtre, il y déclenchait un clic. Et posé
@@ -2675,6 +2669,91 @@ namespace MesPremiersJeux
                 Lib.Log.Write("vie", "QR code de liaison affiché");
             }
             catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Livre de vie"); }
+        }
+
+        // 🧸 Le doudou connecté : l'écoute, la carte de la page Maison, et ce que la tablette en dit
+        private System.Windows.Threading.DispatcherTimer _doudouVue;
+        private DateTime _doudouDit = DateTime.MinValue;
+        private bool _doudouCherche;
+
+        private void DemarrerDoudou()
+        {
+            Lib.Capteurs.Doudou.Arrive += g =>
+            {
+                if (!_settings.DoudouParle || Speech.IsBusy || AdminHost.Visibility == Visibility.Visible || (DateTime.Now - _doudouDit).TotalSeconds < 20) return;
+                string nom = string.IsNullOrWhiteSpace(_settings.DoudouNom) ? "Doudou" : _settings.DoudouNom.Trim();
+                string dit = g == Lib.Capteurs.Geste.Tombe ? "Oh ! " + nom + " est tombé !" : g == Lib.Capteurs.Geste.Secoue ? "Hihi ! " + nom + " danse !" : null;
+                if (dit == null) return;
+                _doudouDit = DateTime.Now;
+                Speech.Say(dit);
+            };
+            if (!string.IsNullOrEmpty(_settings.DoudouAdresse)) Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse);
+        }
+
+        /// <summary>La carte se met à jour pendant qu'on la regarde, et seulement là.</summary>
+        private void SuivreDoudou(bool visible)
+        {
+            _doudouVue?.Stop();
+            if (!visible) { _doudouCherche = false; if (string.IsNullOrEmpty(_settings.DoudouAdresse)) Lib.Capteurs.Doudou.Arreter(); return; }
+            DoudouNomBox.Text = _settings.DoudouNom;
+            DoudouParleCheck.IsChecked = _settings.DoudouParle;
+            if (_doudouVue == null) { _doudouVue = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; _doudouVue.Tick += (s, e) => { if (AdminHost.Visibility != Visibility.Visible) SuivreDoudou(false); else RefreshDoudou(); }; }
+            _doudouVue.Start();
+            RefreshDoudou();
+        }
+
+        private string _doudouListe = "";
+        private void RefreshDoudou()
+        {
+            bool choisi = !string.IsNullOrEmpty(_settings.DoudouAdresse);
+            bool sansBluetooth = Lib.Capteurs.Doudou.Etat == "bluetooth";
+            DoudouReglages.Visibility = choisi ? Visibility.Visible : Visibility.Collapsed;
+            DoudouChercher.Visibility = choisi || (_doudouCherche && !sansBluetooth) ? Visibility.Collapsed : Visibility.Visible;
+            DoudouForce.Visibility = choisi ? Visibility.Visible : Visibility.Collapsed;
+            if (sansBluetooth) DoudouEtat.Text = "Le Bluetooth de la tablette est éteint, ou elle n'en a pas.";
+            else if (choisi)
+            {
+                var v = Lib.Capteurs.Doudou.Celui(_settings.DoudouAdresse);
+                DoudouForce.Value = Lib.Capteurs.Doudou.Force;
+                if (v == null || (DateTime.Now - v.Quand).TotalSeconds > 90) DoudouEtat.Text = "Capteur choisi, mais pas entendu. Il est peut-être loin, ou il ne parle que quand il bouge.";
+                else
+                {
+                    var g = Lib.Capteurs.Doudou.DernierGeste;
+                    bool recent = (DateTime.Now - Lib.Capteurs.Doudou.DernierGesteA).TotalSeconds < 6;
+                    DoudouEtat.Text = (recent && g == Lib.Capteurs.Geste.Tombe ? "💥 Il est tombé" : recent && g == Lib.Capteurs.Geste.Secoue ? "🎉 On le secoue" : Lib.Capteurs.Doudou.EnMouvement ? "👋 Il bouge" : "😴 Il se repose")
+                        + (v.Derniere.PileMv.HasValue ? "   ·   pile " + (v.Derniere.PileMv.Value / 1000.0).ToString("0.0") + " V" : "") + "   ·   signal " + v.Force + " dBm";
+                }
+            }
+            else DoudouEtat.Text = _doudouCherche ? "J'écoute… Approchez le capteur de la tablette et bougez-le." : "Aucun capteur choisi.";
+
+            var l = !choisi && _doudouCherche ? Lib.Capteurs.Doudou.Entendus() : new System.Collections.Generic.List<Lib.Capteurs.Doudou.Vu>();
+            string empreinte = string.Join(",", l.Select(x => x.Adresse));
+            if (empreinte == _doudouListe) return;
+            _doudouListe = empreinte;
+            DoudouListe.Children.Clear();
+            foreach (var x in l)
+            {
+                var b = new Button { Content = "🧸  Choisir le capteur " + x.Adresse.Substring(6) + (x.Force > -60 ? " (tout près)" : ""), Style = (Style)FindResource("AdminBtn"), Tag = x.Adresse };
+                b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
+                DoudouListe.Children.Add(b);
+            }
+        }
+
+        private void DoudouChercher_Click(object sender, RoutedEventArgs e) { _doudouCherche = true; Lib.Capteurs.Doudou.Demarrer(""); RefreshDoudou(); }
+
+        private void Doudou_Changed(object sender, RoutedEventArgs e)
+        {
+            _settings.DoudouNom = DoudouNomBox.Text.Trim();
+            _settings.DoudouParle = DoudouParleCheck.IsChecked == true;
+            _settings.Save();
+        }
+
+        private void DoudouOublier_Click(object sender, RoutedEventArgs e)
+        {
+            _settings.DoudouAdresse = "";
+            _settings.Save();
+            Lib.Capteurs.Doudou.Arreter();
+            RefreshDoudou();
         }
 
         // 🌐 La version web : elle reprend le profil, les habitudes et la clé Azure de cette tablette

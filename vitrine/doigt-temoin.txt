@@ -1,0 +1,25 @@
+# Le doigt, sans le réglage de l'appui long (pour comparer).
+# TEMOIN
+attends 8
+au-doigt oui
+messages
+touche 0.5 0.02 0.05
+ecran-tactile
+essai games "Bulles magiques"
+attends 5
+messages
+touche-bulles 6 0.12
+messages
+touche-bulles 6 0.8
+messages
+photo bulles
+essai games "Le même"
+attends 2
+joue-doigt 6
+messages
+essai games "Le jet d'eau"
+attends 2
+joue-doigt 6
+messages
+photo jet
+fin

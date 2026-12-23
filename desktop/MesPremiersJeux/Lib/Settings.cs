@@ -36,6 +36,8 @@ namespace MesPremiersJeux.Lib
         public string BiasMap = "";      // correction de précision (« étoile »)
         public bool AuDoigt;             // l'enfant choisit au doigt ou à la souris : le regard ne choisit rien (réglage de CETTE tablette)
         public string ProfilWebEmpreinte = ""; // le dernier profil envoyé à la version web (pour ne le renvoyer que s'il change)
+        public string DoudouAdresse = "", DoudouNom = "Doudou"; // 🧸 le capteur glissé dans la peluche (réglage de CETTE tablette)
+        public bool DoudouParle = true;  // la tablette dit quand il tombe ou qu'on le secoue
         public bool PreferCursor;        // (hérité) pointer via le curseur TD Control
         public string GazeDriver = "";   // pilote du regard : auto | direct | pro | curseur
         public string QuickOffset = "";  // décalage du « réglage éclair » (x;y)
@@ -140,6 +142,9 @@ namespace MesPremiersJeux.Lib
                         case "SupabaseUrl": s.SupabaseUrl = val; break;
                         case "SupabaseKey": s.SupabaseKey = val; break;
                         case "BiasMap": s.BiasMap = val; break;
+                        case "DoudouAdresse": s.DoudouAdresse = val; break;
+                        case "DoudouNom": s.DoudouNom = val; break;
+                        case "DoudouParle": s.DoudouParle = val == "1"; break;
                         case "AuDoigt": s.AuDoigt = val == "1"; break;
                         case "ProfilWebEmpreinte": s.ProfilWebEmpreinte = val; break;
                         case "PreferCursor": s.PreferCursor = val == "1" || val.ToLowerInvariant() == "true"; break;
@@ -241,6 +246,9 @@ namespace MesPremiersJeux.Lib
                     "SpotifyClientId=" + (SpotifyClientId ?? ""),
                     "SpotifyRefreshToken=" + (SpotifyRefreshToken ?? ""),
                     "BiasMap=" + (BiasMap ?? ""),
+                    "DoudouAdresse=" + (DoudouAdresse ?? ""),
+                    "DoudouNom=" + (DoudouNom ?? "").Replace("\r", " ").Replace("\n", " "),
+                    "DoudouParle=" + (DoudouParle ? "1" : "0"),
                     "AuDoigt=" + (AuDoigt ? "1" : "0"),
                     "ProfilWebEmpreinte=" + (ProfilWebEmpreinte ?? ""),
                     "PreferCursor=" + (PreferCursor ? "1" : "0"),
