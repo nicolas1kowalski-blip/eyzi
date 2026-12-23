@@ -1241,6 +1241,7 @@ namespace MesPremiersJeux
             if (AdminHost == null || AdminHost.Visibility != Visibility.Visible) return;
             AdminHost.Visibility = Visibility.Collapsed;
             CacherQrVie();   // le QR code porte le mot de passe famille : il ne reste pas affiché
+            CacherMotDePasse();
             if (ReferenceEquals(GazeTargets.ModalRoot, AdminHost)) GazeTargets.ModalRoot = _modalBeforeAdmin;
             _modalBeforeAdmin = null;
             GazeGate.Pop();
@@ -1260,6 +1261,7 @@ namespace MesPremiersJeux
                 ["contenu"] = PageContenu, ["nuage"] = PageNuage, ["suivi"] = PageSuivi, ["avance"] = PageAvance, ["vie"] = PageVie,
             };
             if (key == "vie") RefreshVieAdmin();
+            if (key == "nuage") RefreshMotDePasse();
             foreach (var kv in pages)
                 kv.Value.Visibility = kv.Key == key ? Visibility.Visible : Visibility.Collapsed;
             // le bouton du menu sélectionné se distingue
@@ -2390,7 +2392,7 @@ namespace MesPremiersJeux
             CloseAdmin();
             if (!FamilyCloud.Available(_settings))
             {
-                MessageBox.Show(this, "Le nuage de la famille n'est pas prêt : il faut une licence activée en ligne et un mot de passe famille (bouton « Changer la licence »).", "Nuage");
+                MessageBox.Show(this, "Le nuage de la famille n'est pas prêt. " + TexteManque(), "Nuage");
                 return;
             }
             CloudUpBtn.IsEnabled = CloudDownBtn.IsEnabled = false;
@@ -2405,7 +2407,7 @@ namespace MesPremiersJeux
             CloseAdmin();
             if (!FamilyCloud.Available(_settings))
             {
-                MessageBox.Show(this, "Le nuage de la famille n'est pas prêt : il faut une licence activée en ligne et un mot de passe famille (bouton « Changer la licence »).", "Nuage");
+                MessageBox.Show(this, "Le nuage de la famille n'est pas prêt. " + TexteManque(), "Nuage");
                 return;
             }
             CloudUpBtn.IsEnabled = CloudDownBtn.IsEnabled = false;
@@ -2468,9 +2470,13 @@ namespace MesPremiersJeux
                 _remplissage = false;
                 bool ok = LivreDeVie.PeutRelier(_settings);
                 VieQrBtn.IsEnabled = ok;
+                VieQrBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed; // un bouton gris n'explique rien : on montre celui qui débloque
+                var manque = FamilyCloud.Manque(_settings);
+                VieManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
+                VieManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
                 VieRelierInfo.Text = ok
                     ? "Sur le téléphone d'un adulte de la famille : scanne ce QR code une fois. Ensuite, « Choisir des photos » (ou, sur Android, « Partager → Livre de vie »), une phrase si tu veux, et Envoyer."
-                    : "Il faut d'abord le nuage de la famille : une licence activée en ligne et un mot de passe famille (page « Licence & nuage », bouton « Changer la licence »).";
+                    : TexteManque();
                 VieStatusText.Text = string.IsNullOrEmpty(LivreDeVie.Statut) ? (ok ? "Boîte pas encore relevée." : "") : "Boîte : " + LivreDeVie.Statut;
                 VieListe.Children.Clear();
                 var tous = LivreDeVie.Tous();
@@ -2498,6 +2504,90 @@ namespace MesPremiersJeux
                 }
             }
             catch (Exception ex) { _remplissage = false; Lib.Log.Write("vie", "Page d'administration : " + ex.Message); }
+        }
+
+        /// <summary>Ce qui manque pour le nuage et le livre de vie, dit simplement.</summary>
+        private string TexteManque()
+        {
+            switch (FamilyCloud.Manque(_settings))
+            {
+                case "motdepasse": return "Il manque le mot de passe famille : il se crée dans « Licence & nuage ». Ensuite, le QR code du téléphone apparaît dans « Livre de vie ».";
+                case "licence": return "Il faut d'abord un numéro de licence activé (gratuit, sur eyzi.fr) : l'essai garde tout sur la tablette.";
+                case "maitre": return "Cette tablette a une licence de développement, qui n'a pas de nuage : il faut un numéro de licence de famille (EYZ-…).";
+                case "reseau": return "La licence n'est pas encore reliée au nuage : connecte la tablette à Internet, puis « Licence & nuage » → « Changer la licence… » → « Activer ».";
+                case "serveur": return "Le serveur n'est pas configuré dans cette version.";
+                default: return "";
+            }
+        }
+
+        private void VieManque_Click(object sender, RoutedEventArgs e)
+        {
+            if (FamilyCloud.Manque(_settings) != "motdepasse") { Licence_Click(sender, e); return; }
+            ShowAdminPage("nuage");
+            // Une fois la page affichée : le champ est sous les yeux, prêt à être rempli.
+            Dispatcher.BeginInvoke(new Action(() => { MdpCarte.BringIntoView(); MdpBox.Focus(); }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        // 🔐 Le mot de passe famille (page « Licence & nuage »)
+        private void RefreshMotDePasse()
+        {
+            var manque = FamilyCloud.Manque(_settings);
+            bool possible = manque == "" || manque == "motdepasse";
+            CacherMotDePasse();
+            MdpBox.Password = _settings?.FamilyPassphrase ?? "";
+            MdpZone.Visibility = possible ? Visibility.Visible : Visibility.Collapsed;
+            MdpInfo.Text = !possible ? TexteManque()
+                : manque == "" ? "Il est enregistré sur cette tablette. Il protège les photos et les voix de la famille, et relie le téléphone au livre de vie."
+                : "Pas encore de mot de passe. Invente-le ici : il protège les photos et les voix de la famille, et il est nécessaire pour le livre de vie. Si une autre tablette de la famille en a déjà un, tape le même.";
+            MdpStatut.Text = "";
+        }
+
+        private void MdpVoir_Click(object sender, RoutedEventArgs e)
+        {
+            if (MdpClair.Visibility == Visibility.Visible) { CacherMotDePasse(); return; }
+            MdpClair.Text = MdpBox.Password;
+            MdpClair.Visibility = Visibility.Visible;
+            MdpBox.Visibility = Visibility.Collapsed;
+            MdpVoirBtn.Content = "🙈  Cacher";
+        }
+
+        private void CacherMotDePasse()
+        {
+            if (MdpClair == null || MdpClair.Visibility != Visibility.Visible) return;
+            MdpBox.Password = MdpClair.Text;
+            MdpClair.Text = "";
+            MdpClair.Visibility = Visibility.Collapsed;
+            MdpBox.Visibility = Visibility.Visible;
+            MdpVoirBtn.Content = "👁  Voir";
+        }
+
+        private async void Mdp_Click(object sender, RoutedEventArgs e)
+        {
+            if (_settings == null) return;
+            // Les réglages sont relus sans les espaces du début et de la fin : on les enlève dès maintenant.
+            var mdp = ((MdpClair.Visibility == Visibility.Visible ? MdpClair.Text : MdpBox.Password) ?? "").Trim();
+            var ancien = _settings.FamilyPassphrase ?? "";
+            if (mdp.Length < 6) { MdpStatut.Text = "⚠ Il faut au moins 6 caractères."; return; }
+            if (mdp == ancien) { MdpStatut.Text = "✅ C'est déjà celui de cette tablette."; return; }
+            MdpEnregistrerBtn.IsEnabled = false;
+            MdpStatut.Text = "Vérification…";
+            try
+            {
+                var err = await FamilyCloud.VerifierMotDePasseAsync(_settings, mdp);
+                if (err != null) { MdpStatut.Text = "⚠ Pas enregistré : " + err; return; }
+                _settings.FamilyPassphrase = mdp;
+                _settings.CloudLastSync = ""; _settings.CloudLastFingerprint = "";
+                _settings.Save();
+                RefreshMotDePasse();
+                RefreshCloudStatus();
+                MdpStatut.Text = ancien.Length == 0
+                    ? "✅ Enregistré. Note-le bien. Le QR code du téléphone est maintenant dans « Livre de vie »."
+                    : "✅ Changé. Mets le même sur tes autres tablettes, et rescanne le QR code avec le téléphone.";
+                Lib.Log.Write("nuage", "Mot de passe famille " + (ancien.Length == 0 ? "créé" : "changé") + " depuis l'administration");
+                CloudSyncAtStartup(); // ce que les autres tablettes ont déjà mis dans le nuage arrive tout de suite
+            }
+            catch (Exception ex) { MdpStatut.Text = "⚠ Pas enregistré : " + ex.Message; }
+            finally { MdpEnregistrerBtn.IsEnabled = true; }
         }
 
         private void VieQr_Click(object sender, RoutedEventArgs e)

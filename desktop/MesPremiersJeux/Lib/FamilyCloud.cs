@@ -33,6 +33,50 @@ namespace MesPremiersJeux.Lib
 
         public static string Status = "";
 
+        /// <summary>Ce qui manque pour que le nuage (et le livre de vie) marche : « » si tout est prêt, sinon
+        /// « serveur », « licence » (essai ou licence non valide), « maitre » (licence de développement),
+        /// « reseau » (licence jamais reliée en ligne) ou « motdepasse ».</summary>
+        public static string Manque(Settings s) =>
+            !Cloud.Configured ? "serveur"
+            : s == null || !s.LicenceOk || string.IsNullOrWhiteSpace(s.LicenceKey) ? "licence"
+            : string.IsNullOrEmpty(s.CloudEmail) || string.IsNullOrEmpty(s.CloudSecret) ? (Licence.IsMaster(s.LicenceKey) ? "maitre" : "reseau")
+            : string.IsNullOrEmpty(s.FamilyPassphrase) ? "motdepasse" : "";
+
+        /// <summary>
+        /// Ce mot de passe est-il celui de la famille ? S'il y a déjà du contenu dans le nuage (envoyé par une
+        /// autre tablette), il doit savoir l'ouvrir : sinon cette tablette l'écraserait à la fermeture avec un
+        /// contenu que l'autre ne pourrait plus lire. Renvoie null si c'est bon (ou si le nuage est vide).
+        /// </summary>
+        public static async Task<string> VerifierMotDePasseAsync(Settings s, string motDePasse)
+        {
+            try
+            {
+                await SignInAsync(s);
+                byte[] enc;
+                using (var req = Req(HttpMethod.Get, "contenu.enc"))
+                using (var res = await Http.SendAsync(req))
+                {
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        var texte = await res.Content.ReadAsStringAsync();
+                        // Fichier absent : le serveur répond 404, ou 400 avec « not_found » dans le texte.
+                        if (res.StatusCode == System.Net.HttpStatusCode.NotFound || texte.IndexOf("not_found", StringComparison.OrdinalIgnoreCase) >= 0
+                            || texte.IndexOf("Object not found", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+                        return "le nuage ne répond pas comme prévu (" + (int)res.StatusCode + "). Réessaie dans un moment.";
+                    }
+                    enc = await res.Content.ReadAsByteArrayAsync();
+                }
+                CleDe(motDePasse, Licence.FamilyId(s), out var k1, out var k2);
+                return MacCorrect(enc, k2) ? null
+                    : "une autre tablette de la famille a déjà un mot de passe, et ce n'est pas celui-là. Tape le même (sur l'autre tablette : Licence & nuage, « 👁 Voir »).";
+            }
+            catch (Exception ex)
+            {
+                Log.Write("nuage", "Vérification du mot de passe : " + ex.Message);
+                return "impossible de joindre le nuage. La tablette a-t-elle Internet ?";
+            }
+        }
+
         // ------------------------------------------------------------------
         //  Connexion (identité de la famille, donnée par le serveur)
         // ------------------------------------------------------------------
@@ -127,12 +171,28 @@ namespace MesPremiersJeux.Lib
         //  Chiffrement : clé AES et clé HMAC dérivées du mot de passe famille
         // ------------------------------------------------------------------
         private static void Keys(Settings s, out byte[] aesKey, out byte[] macKey)
+            => CleDe(s.FamilyPassphrase, Licence.FamilyId(s), out aesKey, out macKey);
+
+        private static void CleDe(string motDePasse, string famille, out byte[] aesKey, out byte[] macKey)
         {
-            var salt = Encoding.UTF8.GetBytes("MPJ-famille:" + Licence.FamilyId(s));
-            using (var kdf = new Rfc2898DeriveBytes(s.FamilyPassphrase, salt, 150_000))
+            var salt = Encoding.UTF8.GetBytes("MPJ-famille:" + famille);
+            using (var kdf = new Rfc2898DeriveBytes(motDePasse, salt, 150_000))
             {
                 aesKey = kdf.GetBytes(32);
                 macKey = kdf.GetBytes(32);
+            }
+        }
+
+        /// <summary>La signature du fichier correspond-elle à ce mot de passe ? (sans rien déchiffrer)</summary>
+        private static bool MacCorrect(byte[] all, byte[] macKey)
+        {
+            if (all.Length < 4 + 16 + 32) return false;
+            using (var h = new HMACSHA256(macKey))
+            {
+                var mac = h.ComputeHash(all, 0, all.Length - 32);
+                bool same = true;
+                for (int i = 0; i < 32; i++) same &= mac[i] == all[all.Length - 32 + i];
+                return same;
             }
         }
 
