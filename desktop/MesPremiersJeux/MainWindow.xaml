@@ -556,7 +556,7 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock Text="🎧 Spotify (monde Jouer, tuile Musique)" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="🎧 Spotify (monde Créer, tuile Mes musiques)" Style="{StaticResource CardTitle}" />
                                     <TextBlock Text="Client ID de votre application Spotify" Style="{StaticResource Label}" />
                                     <TextBox x:Name="SpotifyIdBox" Style="{StaticResource Field}" LostFocus="Spotify_Changed" />
                                     <UniformGrid Columns="2">
@@ -565,7 +565,7 @@
                                     </UniformGrid>
                                     <TextBlock x:Name="SpotifyStatusText" Style="{StaticResource Hint}" Margin="0,6,0,0" FontSize="14" Foreground="#FF0B1A33" />
                                     <TextBlock Style="{StaticResource Hint}"
-                                               Text="Créez une application sur developer.spotify.com (gratuit, compte Spotify Premium conseillé), avec l'adresse de retour http://127.0.0.1:8888/callback, et collez ici son Client ID. Puis Connecter : le navigateur s'ouvre pour autoriser Eyzi. Les musiques elles-mêmes s'ajoutent dans le monde Jouer, tuile Musique, avec les outils d'édition." />
+                                               Text="Avec un compte Spotify Premium (obligatoire), créez une application sur developer.spotify.com/dashboard, avec l'adresse de retour http://127.0.0.1:8888/callback, et collez ici son Client ID (le même sur toutes vos tablettes). Puis Connecter : le navigateur s'ouvre pour autoriser Eyzi. Les musiques elles-mêmes s'ajoutent dans le monde Créer, tuile Mes musiques, avec les outils d'édition (page Contenu)." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">
