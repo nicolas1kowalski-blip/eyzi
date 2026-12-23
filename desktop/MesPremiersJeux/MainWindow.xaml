@@ -484,7 +484,7 @@
                                         <ComboBoxItem Content="Mot-clé « Dis Eyzi », partout : la tablette veille en local, puis écoute la phrase" Tag="motcle" />
                                     </ComboBox>
                                     <CheckBox x:Name="ListenAnswersCheck" FontSize="14" Margin="0,8,0,0" Click="Listen_Changed">
-                                        <TextBlock TextWrapping="Wrap" Text="Proposer des réponses avec l'IA. En cochant, tu donnes ton accord : seul le texte de la phrase entendue est envoyé à eyzi.fr pour obtenir des idées de réponses (rien d'autre, jamais enregistré). Détails sur eyzi.fr/confidentialite et eyzi.fr/conditions." />
+                                        <TextBlock TextWrapping="Wrap" Text="Proposer des réponses avec l'IA. La question part vers eyzi.fr avec le prénom, l'âge, le profil et les habitudes de l'enfant, pour qu'une intelligence artificielle propose des réponses. eyzi.fr n'enregistre pas ces échanges. Le détail est affiché avant de te demander ton accord." />
                                     </CheckBox>
                                     <TextBlock x:Name="ListenHint" Style="{StaticResource Hint}"
                                                Text="Utilise la clé Azure Speech ci-dessus (page Voix). La reconnaissance se fait en ligne et se facture à l'usage ; le mot-clé est détecté sur la tablette, rien ne part avant qu'il soit dit." />

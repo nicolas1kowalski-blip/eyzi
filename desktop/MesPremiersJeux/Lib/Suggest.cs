@@ -135,7 +135,8 @@ namespace MesPremiersJeux.Lib
                                                     Action<Resultat> surTete, Action<Reponse> surReponse, bool suite = false, Options opt = null)
         {
             var res = Defaults(question);
-            if (s == null || !s.ListenAnswers || string.IsNullOrWhiteSpace(s.LicenceKey)) return res;
+            // L'accord de la famille se vérifie ICI, là où tout part : aucun écran ne peut l'oublier.
+            if (s == null || !s.ListenAnswers || !s.IaConsent || string.IsNullOrWhiteSpace(s.LicenceKey)) return res;
             try
             {
                 ctx = ctx ?? ContexteActuel(s);

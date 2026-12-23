@@ -2675,13 +2675,18 @@ namespace MesPremiersJeux
             if (veutIa && !_settings.IaConsent)
             {
                 var rep = MessageBox.Show(this,
-                    "L'application peut demander des idées de réponses à une intelligence artificielle.\n\n"
-                    + "Ce qui part vers eyzi.fr : seulement le texte de la phrase entendue, pour obtenir des propositions. "
-                    + "Rien d'autre (pas de nom, pas de voix, pas d'enregistrement).\n\n"
-                    + "La phrase entendue peut contenir une donnée de santé ou une information personnelle. "
-                    + "En acceptant, tu donnes ton accord explicite pour cet envoi.\n\n"
-                    + "Tu peux revenir sur ce choix à tout moment en décochant la case. "
-                    + "Détails : eyzi.fr/confidentialite et eyzi.fr/conditions\n\n"
+                    "Pour proposer des réponses, Eyzi interroge une intelligence artificielle (Claude, de la société Anthropic), en passant par le serveur eyzi.fr.\n\n"
+                    + "Ce qui est envoyé :\n"
+                    + "•  la question, écrite, et les derniers échanges de la journée ;\n"
+                    + "•  le prénom, l'âge et le profil de l'enfant, tels que tu les as remplis ;\n"
+                    + "•  son vocabulaire, ses habitudes, ses réponses préférées et ses activités ;\n"
+                    + "•  le lieu, le jour et l'heure ;\n"
+                    + "•  une photo, seulement si tu autorises la caméra ;\n"
+                    + "•  le numéro de licence et le nom de la tablette.\n\n"
+                    + "eyzi.fr n'enregistre pas ces échanges. La voix ne passe jamais par eyzi.fr : c'est Microsoft (Azure) qui l'écrit.\n\n"
+                    + "Ces informations peuvent toucher à la santé de l'enfant. En répondant Oui, tu donnes ton accord, comme parent ou représentant légal, pour les tablettes de la famille. "
+                    + "Tu peux arrêter quand tu veux : décoche la case, sur chaque tablette.\n\n"
+                    + "Détails : eyzi.fr/confidentialite.html et eyzi.fr/conditions.html\n\n"
                     + "Acceptes-tu d'activer l'IA ?",
                     "Activer l'IA", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (rep == MessageBoxResult.Yes)
@@ -2691,12 +2696,20 @@ namespace MesPremiersJeux
                 }
                 else
                 {
+                    _settings.IaConsentDate = DateTime.Now.ToString("yyyy-MM-dd"); // un « non » est une réponse : une autre tablette ne la changera pas
                     // Refus : on remet la case comme avant, sans IA.
                     _remplissage = true;
                     ListenAnswersCheck.IsChecked = false;
                     _remplissage = false;
                     veutIa = false;
                 }
+            }
+
+            // Case décochée : l'accord est retiré sur cette tablette (il sera redemandé si on la recoche).
+            if (!veutIa && _settings.IaConsent)
+            {
+                _settings.IaConsent = false;
+                _settings.IaConsentDate = DateTime.Now.ToString("yyyy-MM-dd");
             }
 
             _settings.ListenAnswers = veutIa;
@@ -2716,7 +2729,7 @@ namespace MesPremiersJeux
                 AzureTts.Key = _settings.AzureKey; AzureTts.Region = _settings.AzureRegion; AzureTts.Voice = _settings.AzureVoice;
                 AzureAcces.Configurer(_settings.AzureKey, _settings.LicenceKey);
                 _remplissage = true;
-                ListenAnswersCheck.IsChecked = _settings.ListenAnswers;
+                ListenAnswersCheck.IsChecked = _settings.ListenAnswers && _settings.IaConsent;
                 foreach (ComboBoxItem it in ListenModeCombo.Items) if ((string)it.Tag == (_settings.ListenMode ?? "off")) { ListenModeCombo.SelectedItem = it; break; }
                 _remplissage = false;
                 ChildAgeBox.Text = _settings.ChildAge.ToString(); ChildProfileBox.Text = _settings.ChildProfile ?? "";

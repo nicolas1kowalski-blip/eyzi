@@ -41,6 +41,12 @@ namespace MesPremiersJeux.Lib
                 new KeyValuePair<string, string>("TvKey", s.TvKey ?? ""),
                 new KeyValuePair<string, string>("TvMac", s.TvMac ?? ""),
             };
+            // L'accord pour l'IA (seulement si la famille a répondu ici : une tablette qui n'a rien décidé ne dit rien aux autres).
+            if (!string.IsNullOrEmpty(s.IaConsentDate))
+            {
+                l.Add(new KeyValuePair<string, string>("IaAccord", s.IaConsent ? Settings.TexteAccordIa : "0"));
+                l.Add(new KeyValuePair<string, string>("IaAccordDate", s.IaConsentDate));
+            }
             foreach (var kv in Lieux.Associations()) l.Add(new KeyValuePair<string, string>("Lieu:" + kv.Key, kv.Value));
             return l;
         }
@@ -78,6 +84,18 @@ namespace MesPremiersJeux.Lib
         // Les réglages qu'une tablette prend aux autres dès qu'elle ne les a pas, quel que soit l'âge du fichier.
         private static bool Remplissable(string k) => k == "AzureKey" || k == "AzureRegion" || k == "AzureVoice" || k == "TvIp" || k == "TvKey" || k == "TvMac" || k == "ChildProfile";
 
+        /// <summary>Un « oui » donné sur une autre tablette vaut pour la famille ; mais une réponse donnée ICI (oui ou
+        /// non) n'est jamais changée à distance : décocher la case sur une tablette reste décoché.</summary>
+        private static bool PrendreAccord(Settings s, Dictionary<string, string> map)
+        {
+            if (!string.IsNullOrEmpty(s.IaConsentDate)) return false;
+            if (!map.TryGetValue("IaAccord", out var a) || a != Settings.TexteAccordIa) return false;
+            if (!map.TryGetValue("IaAccordDate", out var quand) || string.IsNullOrEmpty(quand)) return false;
+            s.IaConsent = true;
+            s.IaConsentDate = quand;
+            return true;
+        }
+
         private static Dictionary<string, string> Lire()
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -106,12 +124,13 @@ namespace MesPremiersJeux.Lib
                 var stamp = map.TryGetValue("Stamp", out var st) ? st : "";
                 if (stamp.Length == 0) return false;
                 string V(string k) => map.TryGetValue(k, out var v) ? v : null;
-                bool changed = false;
+                bool changed = PrendreAccord(s, map);
+                bool accordRecu = changed;
                 if (string.CompareOrdinal(stamp, s.PartageStamp ?? "") <= 0)
                 {
                     // Nos propres réglages sont plus récents : on garde les nôtres, mais on complète les trous.
                     void Prendre(ref string champ, string k) { var v = V(k); if (!string.IsNullOrEmpty(v) && string.IsNullOrEmpty(champ)) { champ = v; changed = true; } }
-                    if (string.IsNullOrEmpty(s.AzureKey)) { Prendre(ref s.AzureKey, "AzureKey"); if (changed) { Prendre(ref s.AzureRegion, "AzureRegion"); Prendre(ref s.AzureVoice, "AzureVoice"); } }
+                    if (string.IsNullOrEmpty(s.AzureKey)) { Prendre(ref s.AzureKey, "AzureKey"); if (!string.IsNullOrEmpty(s.AzureKey)) { Prendre(ref s.AzureRegion, "AzureRegion"); Prendre(ref s.AzureVoice, "AzureVoice"); } }
                     if (string.IsNullOrEmpty(s.TvIp)) { Prendre(ref s.TvIp, "TvIp"); Prendre(ref s.TvKey, "TvKey"); Prendre(ref s.TvMac, "TvMac"); }
                     Prendre(ref s.ChildProfile, "ChildProfile"); if (s.ChildProfile != null) s.ChildProfile = s.ChildProfile.Replace("\\n", "\n");
                     foreach (var kv in map) if (kv.Key.StartsWith("Lieu:") && Lieux.LieuDe(kv.Key.Substring(5)).Length == 0) { Lieux.Associer(kv.Key.Substring(5), kv.Value); changed = true; }
@@ -127,7 +146,7 @@ namespace MesPremiersJeux.Lib
                 Set(ref s.AzureKey, "AzureKey"); Set(ref s.AzureRegion, "AzureRegion"); Set(ref s.AzureVoice, "AzureVoice");
                 // L'écoute ne s'éteint jamais à distance : une tablette où elle est « off » ou sans réponses n'impose pas ça aux autres.
                 var mode = V("ListenMode"); if (mode != null && mode != "off" && mode != (s.ListenMode ?? "off")) { s.ListenMode = mode; changed = true; }
-                if (V("ListenAnswers") == "1" && !s.ListenAnswers) { s.ListenAnswers = true; changed = true; }
+                if (V("ListenAnswers") == "1" && !s.ListenAnswers && accordRecu) { s.ListenAnswers = true; changed = true; }
                 if (int.TryParse(V("ChildAge") ?? "", out var age) && age > 0 && age < 30 && age != s.ChildAge) { s.ChildAge = age; changed = true; }
                 var prof = V("ChildProfile"); if (prof != null) { prof = prof.Replace("\\n", "\n"); if (prof.Length > 0 || string.IsNullOrEmpty(s.ChildProfile)) if (prof != (s.ChildProfile ?? "")) { s.ChildProfile = prof; changed = true; } }
                 Set(ref s.TvIp, "TvIp"); Set(ref s.TvKey, "TvKey"); Set(ref s.TvMac, "TvMac");

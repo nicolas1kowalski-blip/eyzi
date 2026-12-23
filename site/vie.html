@@ -118,8 +118,8 @@ textarea:focus,input:focus{border-color:var(--violet)}
     <div class="card">
       <div class="gros">🤝</div>
       <h2>Ton accord pour l'IA</h2>
-      <p class="muted">Pour écrire l'histoire du souvenir, Eyzi montre tes photos à une intelligence artificielle, via le serveur eyzi.fr. Une version réduite de chaque photo y passe, le temps d'écrire le texte. Elle n'est pas gardée.</p>
-      <p class="muted">Une photo d'enfant peut être une donnée personnelle, parfois une donnée de santé. En continuant, tu donnes ton accord explicite pour cet envoi. Tu peux arrêter quand tu veux.</p>
+      <p class="muted">Pour écrire l'histoire, Eyzi envoie à une intelligence artificielle (Claude, de la société Anthropic), par le serveur eyzi.fr : une copie réduite de tes photos, leur date, la phrase que tu écris, le prénom et l'âge de l'enfant. eyzi.fr ne les garde pas.</p>
+      <p class="muted">Une photo d'enfant peut être une donnée personnelle, parfois une donnée de santé. En acceptant, tu donnes ton accord, comme parent ou représentant légal. Tu peux aussi faire le livre sans l'IA, en écrivant toi-même les phrases.</p>
       <p class="muted" style="font-size:14px">Détails : <a href="/confidentialite.html">confidentialité</a> · <a href="/conditions.html">conditions</a></p>
     </div>
   </section>
@@ -351,7 +351,11 @@ function enBase64(blob) {
   return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(blob); });
 }
 
-async function creer() {
+const livreVide = (phrase) => ({ titre: 'Mon souvenir', emoji: '📷', resume: phrase, pages: photos.map((p, i) => ({ photo: i, texte: i === 0 ? phrase : '', mot: '', je_dis: [] })), questions: [] });
+
+async function creer(sansIa) {
+  if (sansIa === true) { avecIa = false; livre = livreVide($('phrase').value.trim()); ecranApercu('Écris une petite phrase sous chaque photo.'); return; }
+  if (!aDonneAccord()) { ecranAccord((oui) => creer(!oui)); return; }
   montrer('e-travail');
   const etapes = ['Eyzi regarde tes photos…', "Eyzi écrit l'histoire…", 'Eyzi prépare les questions…', 'Encore un petit instant…'];
   let n = 0;
@@ -380,7 +384,7 @@ async function creer() {
   if (!livre || message) {
     // Sans IA : le livre se fait quand même, le parent écrit une phrase par photo.
     avecIa = false;
-    livre = { titre: 'Mon souvenir', emoji: '📷', resume: phrase, pages: photos.map((p, i) => ({ photo: i, texte: i === 0 ? phrase : '', mot: '', je_dis: [] })), questions: [] };
+    livre = livreVide(phrase);
   }
   ecranApercu(message ? `${message} Écris une petite phrase sous chaque photo, le livre partira quand même.` : '');
 }
@@ -589,13 +593,19 @@ async function photosPartagees() {
   } catch (e) { return false; }
 }
 
-// Accord IA : une seule fois, gardé sur ce téléphone.
-function aDonneAccord() { try { return !!localStorage.getItem('eyzi-vie-accord'); } catch (e) { return false; } }
-function ecranAccord() {
-  montrer('e-accord', [bouton("J'accepte et je continue", 'jaune', () => {
-    try { localStorage.setItem('eyzi-vie-accord', new Date().toISOString()); } catch (e) {}
-    ecranAccueil();
-  })]);
+// L'accord pour l'IA, gardé sur ce téléphone. Il se vérifie dans creer(), juste avant l'envoi : aucun chemin (photos
+// partagées depuis une autre application, retour en arrière…) ne peut l'oublier. Le « 2 » est celui du texte accepté.
+let accordDonne = false;
+function aDonneAccord() { if (accordDonne) return true; try { return !!localStorage.getItem('eyzi-vie-accord-2'); } catch (e) { return false; } }
+function ecranAccord(suite) {
+  montrer('e-accord', [
+    bouton("J'accepte et je continue", 'jaune', () => {
+      accordDonne = true;
+      try { localStorage.setItem('eyzi-vie-accord-2', new Date().toISOString()); } catch (e) {}
+      suite(true);
+    }),
+    bouton("Sans l'IA, j'écris moi-même", 'clair', () => suite(false)),
+  ]);
 }
 
 $('choisir').addEventListener('change', (e) => { const f = e.target.files; ajouter(f).finally(() => { e.target.value = ''; }); });
@@ -608,7 +618,7 @@ $('choisir').addEventListener('change', (e) => { const f = e.target.files; ajout
   }
   if (!config) { montrer('e-relier'); return; }
   fetch('/api/vie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"ping":true}' }).catch(() => {});
-  if (!(await photosPartagees())) { if (aDonneAccord()) ecranAccueil(); else ecranAccord(); }
+  if (!(await photosPartagees())) { if (aDonneAccord()) ecranAccueil(); else ecranAccord(() => ecranAccueil()); }
 })();
 </script>
 </body>
