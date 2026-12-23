@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - { role: enfant, os: windows-latest }
-          - { role: proche, os: macos-latest }
+          - { role: proche, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:

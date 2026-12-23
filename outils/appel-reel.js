@@ -6,6 +6,7 @@ const [, , role, secret] = process.argv;
   const b = await chromium.launch({ channel: 'chrome', args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   const p = await (await b.newContext({ permissions: ['camera', 'microphone'] })).newPage();
   p.on('console', (m) => { if (/visio/.test(m.text())) console.log('page :', m.text()); });
+  await p.goto('https://api.ipify.org').then(async () => console.log('adresse Internet, fin :', (await p.innerText('body')).slice(-6))).catch(() => {});
   await p.goto('https://eyzi.fr/visio.html');
   await p.evaluate(async ({ role, secret }) => {
     const V = await import('/web/js/visio.js');
