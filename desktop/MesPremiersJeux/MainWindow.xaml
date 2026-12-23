@@ -462,6 +462,14 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <TextBlock Text="🧭 Montrer les leçons" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0"
+                                               Text="D'habitude, une leçon s'ouvre quand le niveau d'avant est acquis. Pour les présenter à une orthophoniste, à l'école ou à une autre famille, ouvrez-les toutes d'un coup. Pendant ce temps, rien n'est compté dans les progrès ni dans les étoiles de l'enfant. Cela s'arrête tout seul au bout de deux heures." />
+                                    <Button x:Name="LeconsDemoBtn" Content="👩‍🏫  Ouvrir toutes les leçons et y aller" Style="{StaticResource AdminPrimary}" Click="LeconsDemo_Click" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
                                     <TextBlock Text="Histoires" Style="{StaticResource CardTitle}" />
                                     <CheckBox x:Name="StoryLittleCheck" Content="👶 Mode jeune enfant : le texte par morceaux, avec des pictos" Style="{StaticResource Check}"
                                               Checked="StoryLittle_Changed" Unchecked="StoryLittle_Changed" />

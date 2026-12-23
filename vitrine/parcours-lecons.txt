@@ -1,0 +1,183 @@
+# Vérification du mode « Montrer les leçons » : le bouton de l'administration, chaque leçon ouverte une par une, une leçon montrée
+# jusqu'au bout au doigt, puis la fin de la démonstration. Ensuite, l'histoire du soir et les pages de réglages récentes.
+attends 14
+marque Lecons
+admin enfant
+photo 01-admin-enfant
+doigt "Ouvrir toutes les leçons"
+attends 2
+cibles
+photo 02-chemin-demo
+lecon 1
+attends 0.4
+lecon 2
+attends 0.4
+lecon 3
+attends 0.4
+photo 03-lecon-03
+lecon 4
+attends 0.4
+lecon 5
+attends 0.4
+lecon 6
+attends 0.4
+lecon 7
+attends 0.4
+lecon 8
+attends 0.4
+lecon 9
+attends 0.4
+lecon 10
+attends 0.4
+lecon 11
+attends 0.4
+lecon 12
+attends 0.4
+photo 03-lecon-12
+lecon 13
+attends 0.4
+lecon 14
+attends 0.4
+lecon 15
+attends 0.4
+lecon 16
+attends 0.4
+lecon 17
+attends 0.4
+lecon 18
+attends 0.4
+lecon 19
+attends 0.4
+lecon 20
+attends 0.4
+lecon 21
+attends 0.4
+photo 03-lecon-21
+lecon 22
+attends 0.4
+lecon 23
+attends 0.4
+lecon 24
+attends 0.4
+lecon 25
+attends 0.4
+lecon 26
+attends 0.4
+lecon 27
+attends 0.4
+lecon 28
+attends 0.4
+lecon 29
+attends 0.4
+lecon 30
+attends 0.4
+photo 03-lecon-30
+lecon 31
+attends 0.4
+lecon 32
+attends 0.4
+lecon 33
+attends 0.4
+lecon 34
+attends 0.4
+lecon 35
+attends 0.4
+lecon 36
+attends 0.4
+lecon 37
+attends 0.4
+lecon 38
+attends 0.4
+lecon 39
+attends 0.4
+photo 03-lecon-39
+lecon 40
+attends 0.4
+lecon 41
+attends 0.4
+lecon 42
+attends 0.4
+lecon 43
+attends 0.4
+lecon 44
+attends 0.4
+lecon 45
+attends 0.4
+lecon 46
+attends 0.4
+lecon 47
+attends 0.4
+lecon 48
+attends 0.4
+doigt "Chemin"
+attends 1.5
+photo 04-chemin-apres
+regarde "Formes et grandeurs" 1.8
+attends 2
+cibles
+photo 05-chemin-formes
+lecon 3
+attends 3
+photo 06-explication
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+photo 07-exercice-0
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+photo 07-exercice-1
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+doigt "Passer"
+attends 1.2
+doigt "Exercice suivant"
+attends 1.2
+photo 08-fin-demo
+doigt "Leçon suivante"
+attends 2
+photo 09-lecon-suivante
+doigt "Chemin"
+attends 1
+doigt "Terminer"
+attends 1.5
+cibles
+photo 10-chemin-normal
+marque Soir
+aller stories
+attends 2
+regarde "Histoire du soir" 2.6
+attends 5
+photo 11-soir-debut
+attends 25
+photo 12-soir-plus-tard
+marque Reglages
+admin nuage
+photo 13-admin-nuage
+admin vie
+photo 14-admin-vie
+fin

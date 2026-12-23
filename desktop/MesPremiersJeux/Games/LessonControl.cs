@@ -53,14 +53,15 @@ namespace MesPremiersJeux.Games
             _erreurs = 0;
             _aideCible = null; _aideDit = null;
             Locked = false;
-            Question.Text = (_lecon.EstDefi ? "⚡ Défi  " : "🧭 Leçon  ") + Points();
+            Question.Text = (_lecon.EstDefi ? "⚡ Défi  " : _lecon.EstDemo ? "👩‍🏫 " + _lecon.Noeud.Titre + "  " : "🧭 Leçon  ") + Points();
             Emoji.Fix(Question);
 
             // AVANT L'EXERCICE, L'EXPLICATION : la notion est montrée par une petite animation,
             // tant que l'axe n'est pas validé — une fois par notion et par leçon, deux au plus.
             var fam = FamilleDuPas;
-            if (!_lecon.EstDefi && fam != null && Pas.Genre == Genre.Noeud && _demos < DemosMax
-                && !_expliquees.Contains(fam.Cle) && !Acquisition.AxeValide(Pas.Noeud, Pas.Axe))
+            // (Pendant une démonstration : toutes les explications de la leçon, même déjà maîtrisées.)
+            if (!_lecon.EstDefi && fam != null && Pas.Genre == Genre.Noeud && !_expliquees.Contains(fam.Cle)
+                && (_lecon.EstDemo || (_demos < DemosMax && !Acquisition.AxeValide(Pas.Noeud, Pas.Axe))))
             {
                 _expliquees.Add(fam.Cle);
                 _demos++;
@@ -69,6 +70,15 @@ namespace MesPremiersJeux.Games
                 return;
             }
             MontrerExercice();
+        }
+
+        /// <summary>Démonstration : l'accompagnant passe à l'exercice suivant sans répondre (pendant une explication, c'est « Passer »).</summary>
+        public void ExerciceSuivant()
+        {
+            if (Closed || Locked || Pas == null) return;
+            Locked = true;
+            Speech.ScreenChanged();
+            Suivant();
         }
 
         private void MontrerExercice()
@@ -110,7 +120,7 @@ namespace MesPremiersJeux.Games
             GameKit.Success();
             if (btn != null) Highlight(btn);
             Speak(bravo ?? GameKit.Praise());
-            RewardStar();
+            if (!_lecon.EstDemo) RewardStar(); // les étoiles sont celles de l'enfant
             Schedule(1600, Suivant);
         }
 
@@ -486,6 +496,7 @@ namespace MesPremiersJeux.Games
         {
             Locked = true;
             SetConsigne(null, null);
+            if (_lecon.EstDemo) { TerminerDemo(); return; }
             var noeud = _lecon.Noeud;
             var avant = Acquisition.EtatDe(noeud);
             var axesAvant = noeud.Def.Axes.Where(a => Acquisition.AxeValide(noeud, a.Id)).Select(a => a.Id).ToList();
@@ -541,6 +552,34 @@ namespace MesPremiersJeux.Games
 
             Speak(dit);
             if (!_lecon.EstDefi || defiOk) Celebrate();
+            Locked = false;
+        }
+
+        /// <summary>Fin d'une leçon montrée par l'accompagnant : rien n'est enregistré, et la leçon suivante est à portée.</summary>
+        private void TerminerDemo()
+        {
+            var root = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            root.Children.Add(new TextBlock { Text = _lecon.Noeud.Titre, FontSize = 60, FontWeight = FontWeights.ExtraBold, Foreground = Ink, HorizontalAlignment = HorizontalAlignment.Center });
+            root.Children.Add(new TextBlock
+            {
+                Text = "Démonstration terminée : rien n'a été compté dans les progrès.", FontSize = 30, Foreground = Ink, Opacity = 0.75,
+                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0),
+            });
+            var btns = Row();
+            btns.Margin = new Thickness(0, 30, 0, 0);
+            void Ajouter(string icone, string nom, Color c, string choix)
+            {
+                var b = GrosBouton(icone, nom, c);
+                b.Click += (s, e) => { if (!Closed) _onDone?.Invoke(choix); };
+                btns.Children.Add(b);
+            }
+            Ajouter("🔁", "Encore", Color.FromRgb(0x4C, 0xB8, 0x5E), "encore");
+            Ajouter("🧭", "Le chemin", Color.FromRgb(0x3B, 0x9B, 0xFF), "chemin");
+            Ajouter("▶", "Leçon suivante", Color.FromRgb(0xFF, 0x9F, 0x43), "suivante");
+            root.Children.Add(btns);
+            SetBody(root);
+            Question.Text = "👩‍🏫 Démonstration";
+            Emoji.Fix(Question);
             Locked = false;
         }
 

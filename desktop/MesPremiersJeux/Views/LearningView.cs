@@ -26,6 +26,7 @@ namespace MesPremiersJeux.Views
         private readonly TextBlock _titre = new TextBlock { FontSize = 34, FontWeight = FontWeights.Bold, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) };
         private Chemin _chemin;
         private Noeud _choisi;
+        private readonly Border _bandeau = new Border(); // « Démonstration : tout est ouvert, rien n'est compté »
 
         private static readonly Brush Dark = new SolidColorBrush(Color.FromRgb(0x1F, 0x3A, 0x5A));
         private static readonly Brush Gold = new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07));
@@ -75,13 +76,42 @@ namespace MesPremiersJeux.Views
             _pathRoot.Children.Add(header);
             Grid.SetRow(_nodes, 1);
             _pathRoot.Children.Add(_nodes);
+            _pathRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            ConstruireBandeau();
 
             Acquisition.Changed += OnChanged;
-            Unloaded += (s, e) => Acquisition.Changed -= OnChanged;
+            Demonstration.Changed += OnChanged;
+            Unloaded += (s, e) => { Acquisition.Changed -= OnChanged; Demonstration.Changed -= OnChanged; };
             Montrer(Catalogue.Chemins[0]);
         }
 
         private void OnChanged() { if (_pathRoot.Visibility == Visibility.Visible && _chemin != null) Remplir(); }
+
+        /// <summary>Pendant une démonstration, l'écran le dit, avec de quoi l'arrêter (au doigt ou à la souris seulement).</summary>
+        private void ConstruireBandeau()
+        {
+            var fin = new Button
+            {
+                Style = (Style)Application.Current.Resources["BackButton"], Content = "Terminer",
+                Margin = new Thickness(18, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+            };
+            MesPremiersJeux.Gaze.GazeTargets.SetParentOnly(fin, true);
+            fin.Click += (s, e) => Demonstration.Arreter();
+            var ligne = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            var texte = new TextBlock
+            {
+                Text = "👩‍🏫  Démonstration : toutes les leçons sont ouvertes, rien n'est compté dans les progrès.",
+                FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center,
+            };
+            Emoji.Fix(texte);
+            ligne.Children.Add(texte);
+            ligne.Children.Add(fin);
+            _bandeau.Child = ligne;
+            _bandeau.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xE9, 0xB8));
+            _bandeau.Padding = new Thickness(16, 6, 16, 6);
+            Grid.SetRow(_bandeau, 2);
+            _pathRoot.Children.Add(_bandeau);
+        }
 
         private void Montrer(Chemin ch)
         {
@@ -99,6 +129,7 @@ namespace MesPremiersJeux.Views
         private void Remplir()
         {
             _nodes.Children.Clear();
+            _bandeau.Visibility = Demonstration.Active ? Visibility.Visible : Visibility.Collapsed;
             int n = _chemin.Noeuds.Count;
             _nodes.Columns = n <= 12 ? 4 : n <= 15 ? 5 : 6;
             var courant = LessonBuilder.NoeudDuMoment(_chemin);
@@ -108,7 +139,7 @@ namespace MesPremiersJeux.Views
         private Button Tuile(Noeud nd, bool courant)
         {
             var etat = Acquisition.EtatDe(nd);
-            bool ouvert = Acquisition.Ouvert(nd);
+            bool ouvert = Demonstration.Active || Acquisition.Ouvert(nd);
             var st = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
             var top = new Grid();
             top.Children.Add(Art.ForEmoji(nd.Competence.Icone, 86));
@@ -154,6 +185,20 @@ namespace MesPremiersJeux.Views
             return btn;
         }
 
+#if VITRINE
+        /// <summary>Pour la vitrine : ouvre la n-ième leçon (tous chemins confondus) et dit combien d'exercices elle a.</summary>
+        public string OuvrePourEssai(int n)
+        {
+            var toutes = Catalogue.Chemins.SelectMany(c => c.Noeuds.Select(x => (Chemin: c, Noeud: x))).ToList();
+            if (n < 1 || n > toutes.Count) return "pas de leçon n° " + n + " (il y en a " + toutes.Count + ")";
+            var (ch, nd) = toutes[n - 1];
+            _chemin = ch;
+            Demarrer(nd);
+            bool ok = _lessonHost.Visibility == Visibility.Visible;
+            return "leçon " + n + "/" + toutes.Count + " " + nd.Titre + " : " + (ok ? "ouverte" : "REFUSÉE") + ", " + nd.Def.Axes.Count + " formes, exercices impossibles : " + nd.Def.Axes.Count(a => LessonBuilder.Fabriquer(nd, a) == null);
+        }
+#endif
+
         private void Demarrer(Noeud nd)
         {
             try { DemarrerLecon(nd); }
@@ -173,7 +218,13 @@ namespace MesPremiersJeux.Views
             _lessonHost.Children.Clear();
             var ctl = new LessonControl(_celebrate, lecon, choix =>
             {
-                if (choix == "encore")
+                if (choix == "suivante")
+                {
+                    int i = _chemin.Noeuds.FindIndex(x => x.Key == nd.Key);
+                    Demarrer(_chemin.Noeuds[(i + 1) % _chemin.Noeuds.Count]);
+                }
+                else if (choix == "encore" && lecon.EstDemo) Demarrer(nd);
+                else if (choix == "encore")
                 {
                     var suivant = Acquisition.EstAcquis(_choisi) ? LessonBuilder.NoeudDuMoment(_chemin) : _choisi;
                     Demarrer(suivant);
@@ -189,7 +240,20 @@ namespace MesPremiersJeux.Views
             };
             back.Click += (s, e) => Montrer(_chemin);
             Emoji.FixTree(back);
-            _lessonHost.Children.Add(back);
+            if (lecon.EstDemo)
+            {
+                // Pour montrer vite : passer à l'exercice suivant sans y répondre (accompagnant seulement).
+                var suite = new Button { Style = back.Style, Content = "⏭  Exercice suivant", Margin = new Thickness(0, 0, 12, 0) };
+                MesPremiersJeux.Gaze.GazeTargets.SetParentOnly(suite, true);
+                suite.Click += (s, e) => ctl.ExerciceSuivant();
+                Emoji.FixTree(suite);
+                var rang = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = back.HorizontalAlignment, VerticalAlignment = back.VerticalAlignment, Margin = back.Margin };
+                back.Margin = new Thickness(0);
+                rang.Children.Add(suite);
+                rang.Children.Add(back);
+                _lessonHost.Children.Add(rang);
+            }
+            else _lessonHost.Children.Add(back);
             _pathRoot.Visibility = Visibility.Collapsed;
             _lessonHost.Visibility = Visibility.Visible;
             Speech.ScreenChanged();

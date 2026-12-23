@@ -21,6 +21,7 @@ namespace MesPremiersJeux.Learning
     {
         public Noeud Noeud;
         public bool EstDefi;
+        public bool EstDemo;     // montrée par l'accompagnant : rien n'est enregistré
         public List<Pas> Pas = new List<Pas>();
     }
 
@@ -39,6 +40,15 @@ namespace MesPremiersJeux.Learning
         {
             var lecon = new Lecon { Noeud = noeud };
             var axes = noeud.Def.Axes;
+
+            if (Demonstration.Active)
+            {
+                // Pour montrer la leçon : une fois chaque forme d'exercice, dans l'ordre, sans révision d'autre chose.
+                lecon.EstDemo = true;
+                foreach (var a in axes)
+                { var ex = Fabriquer(noeud, a); if (ex != null) lecon.Pas.Add(new Pas { Exercice = ex, Noeud = noeud, Axe = a.Id, Genre = Genre.Noeud }); }
+                return lecon;
+            }
 
             if (Acquisition.PretPourDefi(noeud))
             {

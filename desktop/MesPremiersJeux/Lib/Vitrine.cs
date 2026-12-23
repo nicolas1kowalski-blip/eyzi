@@ -221,6 +221,16 @@ namespace MesPremiersJeux.Lib
                         case "aller": FermerSurcouches(); Appeler("Select", mots[1]); await Task.Delay(800); break;
                         case "essai": FermerSurcouches(); Appeler("OuvrirActivite", mots[1] + "|" + mots[2]); await Task.Delay(800); break;
                         case "monde": FermerSurcouches(); Appeler("SelectWorld", mots[1]); await Task.Delay(800); break;
+                        case "lecons": FermerSurcouches(); Appeler("MontrerLesLecons", null); await Task.Delay(800); break;
+                        case "lecon": // « lecon 12 » : la 12e leçon, tous chemins confondus (pour vérifier que chacune s'ouvre)
+                            {
+                                var v = Descendants(_w).OfType<Views.LearningView>().FirstOrDefault();
+                                Ecrire("   → " + (v == null ? "Mes leçons n'est pas ouvert" : v.OuvrePourEssai((int)Nombre(mots, 1, 1))));
+                                await Task.Delay(500);
+                                break;
+                            }
+                        case "doigt": Doigt(mots.Count > 1 ? mots[1] : ""); await Task.Delay(500); break; // un bouton réservé à l'accompagnant
+                        case "admin": Appeler("OpenAdmin", null); Appeler("ShowAdminPage", mots.Count > 1 ? mots[1] : "regard"); await Task.Delay(500); break;
                         case "ferme": FermerSurcouches(); await Task.Delay(500); break;
                         case "parler": if (!CommBoard.IsOpen) Appeler("OpenComm", null); await Task.Delay(800); break;
                         case "ailleurs": Sauter(-60, -60); break;
@@ -273,6 +283,34 @@ namespace MesPremiersJeux.Lib
             var m = typeof(MainWindow).GetMethod(methode, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             if (m == null) { Ecrire("   méthode introuvable : " + methode); return; }
             m.Invoke(_w, m.GetParameters().Length == 0 ? new object[0] : new object[] { arg });
+        }
+
+        private static IEnumerable<DependencyObject> Descendants(DependencyObject d)
+        {
+            int n = VisualTreeHelper.GetChildrenCount(d);
+            for (int i = 0; i < n; i++)
+            {
+                var c = VisualTreeHelper.GetChild(d, i);
+                yield return c;
+                foreach (var x in Descendants(c)) yield return x;
+            }
+        }
+
+        /// <summary>Appuie sur un bouton comme un doigt : ceux de l'accompagnant ne répondent pas au regard.</summary>
+        private static void Doigt(string texte)
+        {
+            var q = Normaliser(texte);
+            foreach (var b in Descendants(_w).OfType<System.Windows.Controls.Button>())
+            {
+                if (!b.IsVisible || !b.IsEnabled) continue;
+                var sb = new StringBuilder();
+                Textes(b, sb, 0);
+                if (Normaliser(sb.ToString()).IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Ecrire("   → doigt sur « " + Normaliser(sb.ToString()) + " »");
+                b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, b));
+                return;
+            }
+            Ecrire("   bouton introuvable : " + texte);
         }
 
         /// <summary>Referme le tableau de communication s'il est ouvert par-dessus (comme le bouton « Retour au jeu »).</summary>

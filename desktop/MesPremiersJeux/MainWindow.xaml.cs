@@ -260,6 +260,29 @@ namespace MesPremiersJeux
             MessageBox.Show(this, v.Length == 0 ? "Plus de code : l'appui long sur ⚙ suffit." : "Code enregistré : il sera demandé à la prochaine ouverture de l'administration.", "Code d'accès");
         }
 
+        private void LeconsDemo_Click(object sender, RoutedEventArgs e)
+        {
+            if (Learning.Demonstration.Active) { Learning.Demonstration.Arreter(); ShowAdminPage("enfant"); return; }
+            if (!Licence.HasModule(_settings, "apprendre"))
+            {
+                MessageBox.Show(this, "Le monde Apprendre ne fait pas partie de cette licence.", "Montrer les leçons");
+                return;
+            }
+            CloseAdmin();
+            MontrerLesLecons();
+        }
+
+        /// <summary>👩‍🏫 Toutes les leçons ouvertes, sans rien compter dans les progrès, et on y va.</summary>
+        private void MontrerLesLecons()
+        {
+            Learning.Demonstration.Demarrer();
+            var edu = _views["edu"] as EducationView;
+            edu?.ShowRoot();
+            Select("edu");
+            edu?.OuvreLecons();
+            Lib.Log.Write("lecons", "Démonstration : toutes les leçons ouvertes");
+        }
+
         private void StoryLittle_Changed(object sender, RoutedEventArgs e)
         {
             if (_settings == null) return;
@@ -1262,6 +1285,7 @@ namespace MesPremiersJeux
             };
             if (key == "vie") RefreshVieAdmin();
             if (key == "nuage") RefreshMotDePasse();
+            if (key == "enfant") LeconsDemoBtn.Content = Learning.Demonstration.Active ? "✅  Terminer la démonstration" : "👩‍🏫  Ouvrir toutes les leçons et y aller";
             foreach (var kv in pages)
                 kv.Value.Visibility = kv.Key == key ? Visibility.Visible : Visibility.Collapsed;
             // le bouton du menu sélectionné se distingue

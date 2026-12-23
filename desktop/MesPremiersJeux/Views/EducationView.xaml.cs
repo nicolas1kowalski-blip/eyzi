@@ -220,6 +220,13 @@ namespace MesPremiersJeux.Views
             return false;
         }
 
+        /// <summary>Ouvre « Mes leçons » tout droit (la démonstration lancée depuis l'administration).</summary>
+        public void OuvreLecons()
+        {
+            _fromRoot = true;
+            Play(c => new LearningView(c));
+        }
+
         /// <summary>Revient à la porte du monde : les thèmes.</summary>
         public void ShowRoot()
         {
