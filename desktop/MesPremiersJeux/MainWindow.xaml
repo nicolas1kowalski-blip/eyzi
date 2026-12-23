@@ -680,7 +680,7 @@
                                     <TextBlock Text="📬 Les souvenirs reçus" Style="{StaticResource CardTitle}" />
                                     <TextBlock x:Name="VieStatusText" Style="{StaticResource Hint}" Margin="0" FontWeight="Bold" Foreground="#FF13306B" />
                                     <Button Content="📥  Relever la boîte maintenant" Style="{StaticResource AdminBtn}" Click="VieReleve_Click" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="La tablette relève la boîte toute seule au démarrage, puis toutes les deux minutes." />
+                                    <TextBlock Style="{StaticResource Hint}" Text="La tablette relève la boîte toute seule au démarrage, puis toutes les deux minutes. Chaque souvenir arrive ainsi sur toutes les tablettes de la famille qui ont la même licence et le même mot de passe famille." />
                                     <StackPanel x:Name="VieListe" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>

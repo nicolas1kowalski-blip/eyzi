@@ -19,9 +19,11 @@ namespace MesPremiersJeux.Lib
     /// et écrit une phrase par page, ce que l'enfant pourra « dire » sur chaque
     /// page, et des questions de fin. Le téléphone chiffre le tout avec le mot de
     /// passe famille et le dépose dans la boîte aux lettres de la famille ; la
-    /// tablette relève la boîte (au démarrage, puis toutes les deux minutes) et
-    /// range chaque souvenir dans Contenu\Vie\&lt;id&gt;\ (souvenir.json + p1.jpg…),
-    /// qui voyage ensuite avec le reste du contenu dans le nuage famille.
+    /// tablette relève la boîte (au démarrage, puis toutes les deux minutes),
+    /// range chaque souvenir dans Contenu\Vie\&lt;id&gt;\ (souvenir.json + p1.jpg…)
+    /// et le pose sur l'étagère commune du nuage famille (toujours chiffré) : les
+    /// autres tablettes de la famille y prennent ce qui leur manque, dans les deux
+    /// minutes. Un souvenir supprimé sur une tablette l'est sur toutes.
     /// </summary>
     public static class LivreDeVie
     {
@@ -131,7 +133,7 @@ namespace MesPremiersJeux.Lib
             try
             {
                 if (!Directory.Exists(Dir)) return new List<Souvenir>();
-                return Directory.GetDirectories(Dir).Where(d => !d.EndsWith(".tmp")).Select(Charger).Where(s => s != null)
+                return Directory.GetDirectories(Dir).Where(d => !d.EndsWith(".tmp") && !Supprimes.Contains(Path.GetFileName(d))).Select(Charger).Where(s => s != null)
                     .OrderByDescending(s => s.Date).ThenByDescending(s => s.Id, StringComparer.Ordinal).ToList();
             }
             catch { return new List<Souvenir>(); }
@@ -144,10 +146,36 @@ namespace MesPremiersJeux.Lib
             try { File.WriteAllText(Path.Combine(s.Dossier, ".lu"), DateTime.Now.ToString("o")); } catch { }
         }
 
+        /// <summary>Supprime un souvenir ici, et le note : la prochaine relève le retire aussi du nuage et des autres tablettes.</summary>
         public static bool Supprimer(Souvenir s)
         {
-            try { if (s != null && Directory.Exists(s.Dossier)) Directory.Delete(s.Dossier, true); return true; }
+            if (s == null) return true;
+            NoterSupprime(s.Id);
+            try { if (Directory.Exists(s.Dossier)) Directory.Delete(s.Dossier, true); return true; }
             catch (Exception ex) { Log.Write("vie", "Suppression : " + ex.Message); return false; }
+        }
+
+        // Les souvenirs supprimés, notés HORS du dossier Contenu : une copie qui reviendrait avec le contenu d'une
+        // autre tablette reste supprimée.
+        private static string FichierSupprimes => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "vie-supprimes.txt");
+        private static HashSet<string> _supprimes;
+        private static HashSet<string> Supprimes
+        {
+            get
+            {
+                if (_supprimes != null) return _supprimes;
+                var l = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                try { if (File.Exists(FichierSupprimes)) foreach (var x in File.ReadAllLines(FichierSupprimes)) if (x.Trim().Length > 0) l.Add(x.Trim()); }
+                catch (Exception ex) { Log.Write("vie", "Souvenirs supprimés illisibles : " + ex.Message); }
+                return _supprimes = l;
+            }
+        }
+
+        private static void NoterSupprime(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || !Supprimes.Add(id)) return;
+            try { Directory.CreateDirectory(Path.GetDirectoryName(FichierSupprimes)); File.WriteAllLines(FichierSupprimes, Supprimes.OrderBy(x => x, StringComparer.Ordinal)); }
+            catch (Exception ex) { Log.Write("vie", "Noter une suppression : " + ex.Message); }
         }
 
         /// <summary>Une photo du livre, lue en mémoire (le fichier n'est pas verrouillé), réduite à « largeur » pixels.</summary>
@@ -199,53 +227,141 @@ namespace MesPremiersJeux.Lib
             Directory.Move(tmp, dossier);
         }
 
+        /// <summary>Refait le paquet d'un souvenir rangé sur la tablette (pour l'étagère commune).</summary>
+        public static byte[] Emballer(string dossier)
+        {
+            var json = File.ReadAllBytes(Path.Combine(dossier, "souvenir.json"));
+            var photos = new List<byte[]>();
+            for (int i = 1; i <= 20; i++)
+            {
+                var f = Path.Combine(dossier, "p" + i + ".jpg");
+                if (!File.Exists(f)) break;
+                photos.Add(File.ReadAllBytes(f));
+            }
+            if (photos.Count == 0) throw new Exception("souvenir sans photo");
+            using (var ms = new MemoryStream())
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(Encoding.ASCII.GetBytes("LDV1"));
+                w.Write(json.Length); w.Write(json);
+                w.Write(photos.Count);
+                foreach (var p in photos) { w.Write(p.Length); w.Write(p); }
+                w.Flush();
+                return ms.ToArray();
+            }
+        }
+
         // ------------------------------------------------------------------
-        //  Relever la boîte aux lettres
+        //  Relever la boîte aux lettres, et l'étagère commune
         // ------------------------------------------------------------------
         private static bool _enCours;
         private static readonly HashSet<string> Rates = new HashSet<string>(StringComparer.Ordinal); // indéchiffrables : on ne réessaie pas à chaque fois
         public static DateTime DerniereReleve { get; private set; } = DateTime.MinValue;
 
-        /// <summary>Range les souvenirs arrivés du téléphone ; renvoie combien sont nouveaux.</summary>
+        /// <summary>La dernière relève a-t-elle retiré un souvenir supprimé sur une autre tablette ?</summary>
+        public static bool Retires { get; private set; }
+
+        private static bool Ici(string id) => File.Exists(Path.Combine(Dir, id, "souvenir.json"));
+
+        /// <summary>Range les souvenirs arrivés du téléphone ou d'une autre tablette ; renvoie combien sont nouveaux.</summary>
         public static async Task<int> ReleverAsync(Settings s)
         {
             if (_enCours || !FamilyCloud.Available(s)) return 0;
             _enCours = true;
+            Retires = false;
             int nouveaux = 0;
             try
             {
-                var noms = await FamilyCloud.BoiteListeAsync(s);
-                DerniereReleve = DateTime.Now;
-                foreach (var nom in noms)
+                // 1) La boîte aux lettres : ce que le téléphone vient de déposer.
+                foreach (var nom in (await FamilyCloud.ListeAsync(s, "boite")).Where(n => n.EndsWith(".enc")))
                 {
-                    if (Rates.Contains(nom)) continue;
                     var id = Regex.Replace(Path.GetFileNameWithoutExtension(nom), "[^A-Za-z0-9-]", "");
                     if (id.Length == 0) continue;
-                    var dossier = Path.Combine(Dir, id);
-                    if (!File.Exists(Path.Combine(dossier, "souvenir.json")))
+                    if (!Supprimes.Contains(id))
                     {
-                        try
-                        {
-                            var clair = await FamilyCloud.BoiteLireAsync(s, nom);
-                            Directory.CreateDirectory(Dir);
-                            Deballer(clair, dossier);
-                            nouveaux++;
-                            Log.Write("vie", "Souvenir reçu : " + id);
-                        }
-                        catch (Exception ex)
-                        {
-                            Rates.Add(nom);
-                            Log.Write("vie", "Souvenir " + id + " illisible : " + ex.Message);
-                            continue; // on le laisse dans la boîte : une autre tablette (ou le bon mot de passe) saura peut-être le lire
-                        }
+                        if (!Ici(id)) { if (await PrendreAsync(s, "boite/" + nom, id)) nouveaux++; else continue; }
+                        // Sur l'étagère commune AVANT de vider la boîte : les autres tablettes doivent le trouver.
+                        try { await PartagerAsync(s, id); }
+                        catch (Exception ex) { Log.Write("vie", "Partage de " + id + " : " + ex.Message); continue; }
                     }
-                    try { await FamilyCloud.BoiteEffacerAsync(s, nom); } catch (Exception ex) { Log.Write("vie", "Boîte : " + ex.Message); }
+                    try { await FamilyCloud.EffacerAsync(s, "boite/" + nom); } catch (Exception ex) { Log.Write("vie", "Boîte : " + ex.Message); }
                 }
-                Statut = nouveaux > 0 ? nouveaux + " souvenir" + (nouveaux > 1 ? "s" : "") + " reçu" + (nouveaux > 1 ? "s" : "") + " à " + DateTime.Now.ToString("HH:mm")
-                    : "boîte relevée à " + DateTime.Now.ToString("HH:mm") + (Rates.Count > 0 ? " · " + Rates.Count + " paquet(s) illisible(s) : mot de passe famille changé ?" : "");
+                DerniereReleve = DateTime.Now;
+                // 2) L'étagère commune : prendre ce qui manque ici, donner ce qui manque là-bas.
+                nouveaux += await EchangerAsync(s);
+                Statut = (nouveaux > 0 ? nouveaux + " souvenir" + (nouveaux > 1 ? "s" : "") + " reçu" + (nouveaux > 1 ? "s" : "") + " à " : "relevée à ") + DateTime.Now.ToString("HH:mm")
+                    + (Rates.Count > 0 ? " · " + Rates.Count + " paquet(s) illisible(s) : cette tablette a-t-elle le même mot de passe famille que les autres ?" : "");
             }
-            catch (Exception ex) { Statut = "boîte : " + ex.Message; Log.Write("vie", "Relève : " + ex.Message); }
+            catch (Exception ex) { Statut = ex.Message; Log.Write("vie", "Relève : " + ex.Message); }
             finally { _enCours = false; }
+            return nouveaux;
+        }
+
+        /// <summary>Télécharge et range un paquet ; faux s'il est illisible (on ne le redemande pas avant le prochain démarrage).</summary>
+        private static async Task<bool> PrendreAsync(Settings s, string chemin, string id)
+        {
+            if (Rates.Contains(chemin)) return false;
+            try
+            {
+                var clair = await FamilyCloud.LireAsync(s, chemin);
+                await Task.Run(() => { Directory.CreateDirectory(Dir); Deballer(clair, Path.Combine(Dir, id)); });
+                Log.Write("vie", "Souvenir reçu : " + id);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Rates.Add(chemin); // il reste dans le nuage : une autre tablette (ou le bon mot de passe) saura le lire
+                Log.Write("vie", "Souvenir " + chemin + " illisible : " + ex.Message);
+                return false;
+            }
+        }
+
+        private static async Task PartagerAsync(Settings s, string id)
+        {
+            var paquet = await Task.Run(() => Emballer(Path.Combine(Dir, id)));
+            await FamilyCloud.DeposerAsync(s, "vie/" + id + ".enc", paquet);
+            Log.Write("vie", "Souvenir partagé avec les tablettes de la famille : " + id);
+        }
+
+        private static async Task<int> EchangerAsync(Settings s)
+        {
+            int nouveaux = 0;
+            var noms = await FamilyCloud.ListeAsync(s, "vie");
+            HashSet<string> Ids(string ext) => new HashSet<string>(noms.Where(n => n.EndsWith(ext)).Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase);
+            var la = Ids(".enc");
+            var supprimesLa = Ids(".sup");
+
+            // Les suppressions d'abord, dans les deux sens.
+            foreach (var id in supprimesLa) NoterSupprime(id);
+            foreach (var id in Supprimes.ToList())
+            {
+                var dossier = Path.Combine(Dir, id);
+                if (Directory.Exists(dossier))
+                {
+                    try { Directory.Delete(dossier, true); Retires = true; Log.Write("vie", "Souvenir retiré (supprimé par la famille) : " + id); }
+                    catch (Exception ex) { Log.Write("vie", "Retrait de " + id + " : " + ex.Message); }
+                }
+                try
+                {
+                    if (!supprimesLa.Contains(id)) await FamilyCloud.DeposerAsync(s, "vie/" + id + ".sup", new byte[] { (byte)'1' }, chiffrer: false);
+                    if (la.Contains(id)) await FamilyCloud.EffacerAsync(s, "vie/" + id + ".enc");
+                }
+                catch (Exception ex) { Log.Write("vie", "Suppression partagée de " + id + " : " + ex.Message); }
+            }
+
+            // Ce qui manque ici.
+            foreach (var id in la)
+                if (!Supprimes.Contains(id) && !Ici(id) && await PrendreAsync(s, "vie/" + id + ".enc", id)) nouveaux++;
+
+            // Ce qui manque là-bas (les souvenirs reçus avant que l'étagère commune existe).
+            if (Directory.Exists(Dir))
+                foreach (var dossier in Directory.GetDirectories(Dir))
+                {
+                    var id = Path.GetFileName(dossier);
+                    if (la.Contains(id) || Supprimes.Contains(id) || !Regex.IsMatch(id, "^[A-Za-z0-9-]+$") || !Ici(id)) continue;
+                    try { await PartagerAsync(s, id); }
+                    catch (Exception ex) { Log.Write("vie", "Partage de " + id + " : " + ex.Message); }
+                }
             return nouveaux;
         }
 

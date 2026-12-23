@@ -2451,10 +2451,13 @@ namespace MesPremiersJeux
         {
             if (_settings == null || !FamilyCloud.Available(_settings)) return;
             int n = await LivreDeVie.ReleverAsync(_settings);
-            if (n > 0)
+            if (n > 0 || LivreDeVie.Retires)
             {
                 _accueil?.MontrerVie();
                 _vie?.Recharger();
+            }
+            if (n > 0)
+            {
                 ShowParentNotice("📖 " + (n > 1 ? n + " nouveaux souvenirs" : "Un nouveau souvenir") + " dans « Ma vie ».");
             }
             if (AdminHost.Visibility == Visibility.Visible && PageVie.Visibility == Visibility.Visible) RefreshVieAdmin();
@@ -2488,10 +2491,11 @@ namespace MesPremiersJeux
                     var suppr = new Button { Content = "🗑  Supprimer", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
                     suppr.Click += (s, e) =>
                     {
-                        if (MessageBox.Show(this, "Supprimer le souvenir « " + souvenir.Titre + " » de cette tablette ?", "Livre de vie", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                        if (MessageBox.Show(this, "Supprimer le souvenir « " + souvenir.Titre + " » ?\n\nIl disparaîtra de cette tablette et des autres tablettes de la famille.", "Livre de vie", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
                         LivreDeVie.Supprimer(souvenir);
                         _accueil?.MontrerVie();
                         RefreshVieAdmin();
+                        _ = ReleverLivreDeVie(); // la suppression part tout de suite vers les autres tablettes
                     };
                     DockPanel.SetDock(suppr, Dock.Right);
                     ligne.Children.Add(suppr);
@@ -2653,8 +2657,9 @@ namespace MesPremiersJeux
             try
             {
                 // On envoie avant de partir (quelques secondes au plus : le reste attendra la prochaine fermeture).
-                var task = FamilyCloud.UploadAsync(_settings, force: false);
-                task.Wait(TimeSpan.FromSeconds(25));
+                // Sur un autre fil : attendre ici la suite d'un envoi commencé sur le fil de l'écran bloquait jusqu'au bout
+                // du délai, et le nuage n'était jamais marqué à jour : les autres tablettes ne recevaient rien.
+                System.Threading.Tasks.Task.Run(() => FamilyCloud.UploadAsync(_settings, force: false)).Wait(TimeSpan.FromSeconds(25));
             }
             catch (Exception ex) { Lib.Log.Write("nuage", "Envoi à la fermeture : " + ex.Message); }
         }

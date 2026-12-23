@@ -58,16 +58,13 @@ namespace MesPremiersJeux.Lib
                 {
                     if (!res.IsSuccessStatusCode)
                     {
-                        var texte = await res.Content.ReadAsStringAsync();
-                        // Fichier absent : le serveur répond 404, ou 400 avec « not_found » dans le texte.
-                        if (res.StatusCode == System.Net.HttpStatusCode.NotFound || texte.IndexOf("not_found", StringComparison.OrdinalIgnoreCase) >= 0
-                            || texte.IndexOf("Object not found", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+                        if (Absent(res, await res.Content.ReadAsStringAsync())) return null; // rien encore dans le nuage
                         return "le nuage ne répond pas comme prévu (" + (int)res.StatusCode + "). Réessaie dans un moment.";
                     }
                     enc = await res.Content.ReadAsByteArrayAsync();
                 }
-                CleDe(motDePasse, Licence.FamilyId(s), out var k1, out var k2);
-                return MacCorrect(enc, k2) ? null
+                bool bon = await Task.Run(() => { CleDe(motDePasse, Licence.FamilyId(s), out _, out var k2); return MacCorrect(enc, k2); });
+                return bon ? null
                     : "une autre tablette de la famille a déjà un mot de passe, et ce n'est pas celui-là. Tape le même (sur l'autre tablette : Licence & nuage, « 👁 Voir »).";
             }
             catch (Exception ex)
@@ -112,52 +109,75 @@ namespace MesPremiersJeux.Lib
         }
 
         // ------------------------------------------------------------------
-        //  📬 La boîte aux lettres (familles/<identité>/boite/) : ce que le
-        //  téléphone d'un parent y dépose (un souvenir du livre de vie), chiffré
-        //  avec le même mot de passe famille, dans le même format.
+        //  Les petits paquets du livre de vie, chiffrés avec le mot de passe
+        //  famille, dans le même format que le reste :
+        //    · familles/<identité>/boite/ : la boîte aux lettres, où le téléphone
+        //      d'un parent dépose un souvenir ;
+        //    · familles/<identité>/vie/ : l'étagère commune, d'où chaque tablette
+        //      prend ce qui lui manque (« <id>.enc »), et où l'on note ce qui a
+        //      été supprimé (« <id>.sup », sans contenu).
         // ------------------------------------------------------------------
-        /// <summary>Les noms des paquets qui attendent dans la boîte (« 20261219153000-ab12.enc »…).</summary>
-        internal static async Task<System.Collections.Generic.List<string>> BoiteListeAsync(Settings s)
+        /// <summary>Les noms des paquets d'un dossier (« 20261219153000-ab12.enc »…).</summary>
+        internal static async Task<System.Collections.Generic.List<string>> ListeAsync(Settings s, string dossier)
         {
             await SignInAsync(s);
             using (var req = new HttpRequestMessage(HttpMethod.Post, Cloud.Base + "/storage/v1/object/list/" + Bucket))
             {
                 req.Headers.TryAddWithoutValidation("apikey", Cloud.AnonKey);
                 req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-                req.Content = new StringContent("{\"prefix\":\"" + _uid + "/boite\",\"limit\":50,\"offset\":0,\"sortBy\":{\"column\":\"name\",\"order\":\"asc\"}}", Encoding.UTF8, "application/json");
+                req.Content = new StringContent("{\"prefix\":\"" + _uid + "/" + dossier + "\",\"limit\":1000,\"offset\":0,\"sortBy\":{\"column\":\"name\",\"order\":\"asc\"}}", Encoding.UTF8, "application/json");
                 using (var res = await Http.SendAsync(req))
                 {
                     var text = await res.Content.ReadAsStringAsync();
-                    if (!res.IsSuccessStatusCode) throw new Exception("boîte illisible (" + (int)res.StatusCode + ")");
-                    return System.Text.RegularExpressions.Regex.Matches(text, "\"name\"\\s*:\\s*\"([A-Za-z0-9._-]+\\.enc)\"")
+                    if (!res.IsSuccessStatusCode) throw new Exception("dossier illisible (" + (int)res.StatusCode + ")");
+                    return System.Text.RegularExpressions.Regex.Matches(text, "\"name\"\\s*:\\s*\"([A-Za-z0-9._-]+\\.(?:enc|sup))\"")
                         .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
                 }
             }
         }
 
-        /// <summary>Un paquet de la boîte, déchiffré (exception si le mot de passe famille ne correspond pas).</summary>
-        internal static async Task<byte[]> BoiteLireAsync(Settings s, string nom)
+        /// <summary>Un paquet, déchiffré (exception si le mot de passe famille ne correspond pas).</summary>
+        internal static async Task<byte[]> LireAsync(Settings s, string chemin)
         {
             await SignInAsync(s);
             byte[] enc;
-            using (var req = Req(HttpMethod.Get, "boite/" + nom))
+            using (var req = Req(HttpMethod.Get, chemin))
             using (var res = await Http.SendAsync(req))
             {
                 if (!res.IsSuccessStatusCode) throw new Exception("lecture refusée (" + (int)res.StatusCode + ")");
                 enc = await res.Content.ReadAsByteArrayAsync();
             }
-            Keys(s, out var k1, out var k2);
-            return Decrypt(enc, k1, k2);
+            return await Task.Run(() => { Keys(s, out var k1, out var k2); return Decrypt(enc, k1, k2); });
         }
 
-        /// <summary>Retire un paquet de la boîte, une fois rangé sur la tablette.</summary>
-        internal static async Task BoiteEffacerAsync(Settings s, string nom)
+        /// <summary>Dépose un paquet, chiffré (ou tel quel pour une simple marque).</summary>
+        internal static async Task DeposerAsync(Settings s, string chemin, byte[] clair, bool chiffrer = true)
+        {
+            var corps = chiffrer ? await Task.Run(() => { Keys(s, out var k1, out var k2); return Encrypt(clair, k1, k2); }) : clair;
+            await SignInAsync(s);
+            using (var req = Req(HttpMethod.Post, chemin))
+            {
+                req.Headers.TryAddWithoutValidation("x-upsert", "true");
+                req.Content = new ByteArrayContent(corps);
+                req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                using (var res = await Http.SendAsync(req))
+                    if (!res.IsSuccessStatusCode) throw new Exception("dépôt refusé (" + (int)res.StatusCode + ")");
+            }
+        }
+
+        /// <summary>Retire un paquet.</summary>
+        internal static async Task EffacerAsync(Settings s, string chemin)
         {
             await SignInAsync(s);
-            using (var req = Req(HttpMethod.Delete, "boite/" + nom))
+            using (var req = Req(HttpMethod.Delete, chemin))
             using (var res = await Http.SendAsync(req))
                 if (!res.IsSuccessStatusCode) throw new Exception("effacement refusé (" + (int)res.StatusCode + ")");
         }
+
+        /// <summary>Fichier absent : le serveur répond 404, ou 400 avec « not_found » dans le texte.</summary>
+        private static bool Absent(HttpResponseMessage res, string texte) =>
+            res.StatusCode == System.Net.HttpStatusCode.NotFound || texte.IndexOf("not_found", StringComparison.OrdinalIgnoreCase) >= 0
+            || texte.IndexOf("Object not found", StringComparison.OrdinalIgnoreCase) >= 0;
 
         /// <summary>Pour les essais : le déchiffrement seul, avec le mot de passe et l'identité de famille donnés.</summary>
         internal static byte[] DechiffrerPourEssai(string passphrase, string familyId, byte[] all)
@@ -276,9 +296,13 @@ namespace MesPremiersJeux.Lib
             try
             {
                 status?.Invoke("Préparation du contenu…");
-                if (!UserContent.ExportZip(tmp)) return "impossible de préparer le contenu";
-                Keys(s, out var k1, out var k2);
-                var enc = Encrypt(File.ReadAllBytes(tmp), k1, k2);
+                var enc = await Task.Run(() =>
+                {
+                    if (!UserContent.ExportZip(tmp)) return null;
+                    Keys(s, out var k1, out var k2);
+                    return Encrypt(File.ReadAllBytes(tmp), k1, k2);
+                });
+                if (enc == null) return "impossible de préparer le contenu";
                 status?.Invoke("Connexion…");
                 await SignInAsync(s);
                 status?.Invoke("Envoi (" + (enc.Length / 1_048_576.0).ToString("0.0", CultureInfo.InvariantCulture) + " Mo)…");
@@ -323,9 +347,9 @@ namespace MesPremiersJeux.Lib
                 using (var req = Req(HttpMethod.Get, "manifest.json"))
                 using (var res = await Http.SendAsync(req))
                 {
-                    if (res.StatusCode == System.Net.HttpStatusCode.NotFound) { Status = "rien dans le nuage"; return null; }
-                    if (!res.IsSuccessStatusCode) return "lecture refusée (" + (int)res.StatusCode + ")";
                     manifest = await res.Content.ReadAsStringAsync();
+                    if (!res.IsSuccessStatusCode && Absent(res, manifest)) { Status = "rien dans le nuage"; return null; }
+                    if (!res.IsSuccessStatusCode) return "lecture refusée (" + (int)res.StatusCode + ")";
                 }
                 var remoteStamp = Cloud.JsonGet(manifest, "updated_at") ?? "";
                 var remoteFp = Cloud.JsonGet(manifest, "fingerprint") ?? "";
@@ -340,10 +364,10 @@ namespace MesPremiersJeux.Lib
                     if (!res.IsSuccessStatusCode) return "récupération refusée (" + (int)res.StatusCode + ")";
                     enc = await res.Content.ReadAsByteArrayAsync();
                 }
-                Keys(s, out var k1, out var k2);
-                File.WriteAllBytes(tmp, Decrypt(enc, k1, k2));
+                // Déchiffrer et ranger des dizaines de Mo : sur un autre fil, l'écran ne se fige pas.
+                await Task.Run(() => { Keys(s, out var k1, out var k2); File.WriteAllBytes(tmp, Decrypt(enc, k1, k2)); });
                 status?.Invoke("Installation du contenu…");
-                if (!UserContent.ImportZip(tmp)) return "impossible d'installer le contenu reçu";
+                if (!await Task.Run(() => UserContent.ImportZip(tmp))) return "impossible d'installer le contenu reçu";
                 ReglagesRecus = Partage.Appliquer(s);
                 s.CloudLastSync = remoteStamp;
                 s.CloudLastFingerprint = LocalFingerprint();
