@@ -7,6 +7,12 @@ proche-voit
 admin parler
 montre ProchesListe
 photo admin-appels
+montre-tout WebQrBtn WebIciBtn WebCopierBtn
+copie
+photo admin-web
+admin vie
+montre-tout VieQrBtn VieIciBtn VieCopierBtn
+photo admin-vie
 ferme-admin
 monde parler
 attends 2
@@ -40,8 +46,11 @@ photo apres
 regarde "Revenir" 2.5
 attends 1.5
 photo revenu
+muet
 essai games "Le même"
 attends 3
+muet
+tableau
 proche-clic #appeler
 attends 5
 photo sonne
@@ -55,5 +64,9 @@ attends 2
 photo fin-jeu
 proche-voit
 attends 5
+photo tableau-repris
+muet
+tableau ferme
+muet
 photo jeu-repris
 fin

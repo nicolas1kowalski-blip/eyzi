@@ -187,6 +187,9 @@ namespace MesPremiersJeux
             RootGrid.Children.Insert(gi, _yesNo);
             RootGrid.Children.Insert(gi + 1, _commBtn);
             RootGrid.Children.Insert(gi + 2, _comm);
+            // Un appel passe devant tout : devant le tableau de communication et la petite tuile « Parler » aussi.
+            RootGrid.Children.Remove(AppelHost);
+            RootGrid.Children.Insert(RootGrid.Children.IndexOf(GazeLayer), AppelHost);
         }
 
         private CommBoard _comm;
@@ -355,7 +358,7 @@ namespace MesPremiersJeux
             if (EcouteHost.Visibility != Visibility.Visible) return;
             EcouteHost.Visibility = Visibility.Collapsed;
             if (ReferenceEquals(GazeTargets.ModalRoot, EcouteHost)) GazeTargets.ModalRoot = null;
-            if (!CommBoard.IsOpen) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; }
+            if (_comm.Visibility != Visibility.Visible) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; } // (le tableau posé sur un jeu, pas le monde « Parler »)
         }
 
         // 📈 L'ENVOI DE L'USAGE (et la revérification de la licence) ne tient plus au seul démarrage : une tablette
@@ -2575,6 +2578,7 @@ namespace MesPremiersJeux
                 _remplissage = false;
                 bool ok = LivreDeVie.PeutRelier(_settings);
                 VieQrBtn.IsEnabled = ok;
+                VieIciBtn.Visibility = VieCopierBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
                 VieQrBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed; // un bouton gris n'explique rien : on montre celui qui débloque
                 var manque = FamilyCloud.Manque(_settings);
                 VieManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
@@ -2762,8 +2766,8 @@ namespace MesPremiersJeux
         private void FermerAppel()
         {
             AppelHost.Visibility = Visibility.Hidden;
-            if (ReferenceEquals(GazeTargets.ModalRoot, AppelHost)) GazeTargets.ModalRoot = null;
-            if (!CommBoard.IsOpen) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; }
+            if (ReferenceEquals(GazeTargets.ModalRoot, AppelHost)) GazeTargets.ModalRoot = _comm.Visibility == Visibility.Visible ? _comm : null;
+            if (_comm.Visibility != Visibility.Visible) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; } // (le tableau posé sur un jeu, pas le monde « Parler »)
             if (Licence.HasModule(_settings, "parler")) Listening.Start(_settings);
         }
 
@@ -2778,13 +2782,14 @@ namespace MesPremiersJeux
                 var qui = p;
                 var l = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                 l.Children.Add(new TextBlock { Text = p.Nom, FontSize = 17, FontWeight = FontWeights.Bold, MinWidth = 130, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(Color.FromRgb(0x0B, 0x1A, 0x33)) });
-                Button B(string t, Action a) { var b = new Button { Content = t, Style = (Style)FindResource("AdminBtn"), Margin = new Thickness(0, 0, 8, 0) }; b.Click += (s, e) => a(); l.Children.Add(b); return b; }
+                Button B(string t, Action a) { var b = new Button { Content = t, Style = (Style)ProchesListe.FindResource("AdminBtn"), Margin = new Thickness(0, 0, 8, 0) }; b.Click += (s, e) => a(); l.Children.Add(b); return b; }
                 B("📷  Son QR code", () =>
                 {
                     ProcheQrImage.Source = LivreDeVie.QrImage(Appels.Lien(qui, _settings)); ProcheQrCadre.Visibility = Visibility.Visible;
                     ProcheInfo.Text = "Le lien de " + qui.Nom + " : scannez-le avec votre téléphone, puis partagez la page avec " + qui.Nom + " (SMS, WhatsApp, e-mail).";
                 });
-                B("📋  Copier le lien", () => { try { Clipboard.SetText(Appels.Lien(qui, _settings)); ProcheInfo.Text = "Le lien de " + qui.Nom + " est copié : collez-le dans un e-mail."; } catch (Exception ex) { ProcheInfo.Text = "Copie impossible : " + ex.Message; } });
+                B("✉️  L'envoyer par e-mail", () => OuvrirLien("mailto:?subject=" + Uri.EscapeDataString("Pour s'appeler en vidéo") + "&body=" + Uri.EscapeDataString("Voici le lien pour s'appeler en vidéo. Ouvrez-le sur votre téléphone, puis touchez Appeler. Gardez-le, il marchera à chaque fois.\n\n" + Appels.Lien(qui, _settings) + "\n\nCe lien est personnel, ne le donnez à personne."), "Appels vidéo"));
+                B("📋  Copier le lien", () => CopierLien(Appels.Lien(qui, _settings), ProcheInfo, "Le lien de " + qui.Nom + " est copié : collez-le dans un message.", secret: false));
                 B("✕  Retirer", () => { if (MessageBox.Show(this, "Retirer " + qui.Nom + " ? Son lien ne marchera plus.", "Appels vidéo", MessageBoxButton.YesNo) == MessageBoxResult.Yes) { Appels.Retirer(qui.Id); ProcheInfo.Text = ""; } });
                 ProchesListe.Children.Add(l);
             }
@@ -2798,7 +2803,7 @@ namespace MesPremiersJeux
             ProcheNomBox.Text = "";
             RefreshProches();
             if (_settings.RecevoirAppels) ConnecterAppels();
-            ProcheInfo.Text = p.Nom + " est dans la liste. Il lui faut maintenant son lien : « Son QR code ».";
+            ProcheInfo.Text = p.Nom + " est dans la liste. Envoyez-lui maintenant son lien, par e-mail ou avec son QR code.";
         }
 
         private void RecevoirAppels_Changed(object sender, RoutedEventArgs e)
@@ -2871,7 +2876,7 @@ namespace MesPremiersJeux
             DoudouListe.Children.Clear();
             foreach (var x in l)
             {
-                var b = new Button { Content = "🧸  Choisir le capteur " + x.Adresse.Substring(6) + (x.Force > -60 ? " (tout près)" : ""), Style = (Style)FindResource("AdminBtn"), Tag = x.Adresse };
+                var b = new Button { Content = "🧸  Choisir le capteur " + x.Adresse.Substring(6) + (x.Force > -60 ? " (tout près)" : ""), Style = (Style)DoudouListe.FindResource("AdminBtn"), Tag = x.Adresse };
                 b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
                 DoudouListe.Children.Add(b);
             }
@@ -2899,7 +2904,7 @@ namespace MesPremiersJeux
         {
             var manque = FamilyCloud.Manque(_settings);
             bool ok = LivreDeVie.PeutRelier(_settings);
-            WebQrBtn.Visibility = WebIciBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
+            WebQrBtn.Visibility = WebIciBtn.Visibility = WebCopierBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
             WebManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
             WebManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
             WebInfo.Text = ok
@@ -2921,6 +2926,51 @@ namespace MesPremiersJeux
             WebIciBtn.IsEnabled = true;
         }
 
+        /// <summary>Le lien à la place du QR code. Il porte le mot de passe famille : Windows ne le garde pas dans l'historique du presse-papiers et ne l'envoie pas aux autres appareils.</summary>
+        private void CopierLien(string lien, TextBlock info, string dit, bool secret = true)
+        {
+            try
+            {
+                var d = new DataObject();
+                d.SetText(lien);
+                if (secret)
+                {
+                    d.SetData("ExcludeClipboardContentFromMonitorProcessing", new System.IO.MemoryStream(new byte[4]));
+                    d.SetData("CanIncludeInClipboardHistory", new System.IO.MemoryStream(new byte[4]));
+                    d.SetData("CanUploadToCloudClipboard", new System.IO.MemoryStream(new byte[4]));
+                }
+                Clipboard.SetDataObject(d, true);
+                info.Text = dit;
+            }
+            catch (Exception ex) { info.Text = "Copie impossible : " + ex.Message; }
+            info.Visibility = Visibility.Visible;
+        }
+
+        private void OuvrirLien(string lien, string quoi)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(lien) { UseShellExecute = true }); }
+            catch (Exception ex) { MessageBox.Show(this, "Cela ne s'ouvre pas : " + ex.Message, quoi); }
+        }
+
+        private async void WebCopier_Click(object sender, RoutedEventArgs e)
+        {
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshWeb(); return; }
+            CopierLien(LivreDeVie.LienWeb(_settings), WebLienInfo, "Le lien est copié. Collez-le dans la barre d'adresse d'un navigateur : Eyzi s'ouvre, déjà relié.");
+            await ProfilWeb.EnvoyerAsync(_settings, force: true);
+        }
+
+        private void VieIci_Click(object sender, RoutedEventArgs e)
+        {
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
+            OuvrirLien(LivreDeVie.LienTelephone(_settings), "Livre de vie");
+        }
+
+        private void VieCopier_Click(object sender, RoutedEventArgs e)
+        {
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
+            CopierLien(LivreDeVie.LienTelephone(_settings), VieLienInfo, "Le lien est copié. Colle-le dans la barre d'adresse d'un navigateur : la page s'ouvre, déjà reliée.");
+        }
+
         private async void WebQr_Click(object sender, RoutedEventArgs e)
         {
             if (WebQrCadre.Visibility == Visibility.Visible) { CacherQrVie(); return; }
@@ -2937,6 +2987,8 @@ namespace MesPremiersJeux
 
         private void CacherQrVie()
         {
+            if (WebLienInfo != null) WebLienInfo.Visibility = Visibility.Collapsed;
+            if (VieLienInfo != null) VieLienInfo.Visibility = Visibility.Collapsed;
             if (ProcheQrCadre != null) { ProcheQrImage.Source = null; ProcheQrCadre.Visibility = Visibility.Collapsed; }
             if (WebQrCadre != null)
             {

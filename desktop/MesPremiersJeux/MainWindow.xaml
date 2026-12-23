@@ -558,7 +558,7 @@
                                 <StackPanel>
                                     <TextBlock Text="📹 Les appels vidéo" Style="{StaticResource CardTitle}" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0" FontSize="14.5"
-                                               Text="Le proche ouvre son lien sur son téléphone, sans rien installer, et vous vous voyez. Scannez son QR code avec votre téléphone, puis envoyez-lui la page par SMS. L'enfant appelle et répond avec ses yeux ; il peut aussi répondre par des cases aux questions que le proche écrit." />
+                                               Text="Le proche ouvre son lien sur son téléphone, sans rien installer, et vous vous voyez. Envoyez-lui ce lien par e-mail, ou scannez son QR code avec votre téléphone et partagez la page par SMS. L'enfant appelle et répond avec ses yeux ; il peut aussi répondre par des cases aux questions que le proche écrit." />
                                     <StackPanel x:Name="ProchesListe" Margin="0,8,0,0" />
                                     <Border x:Name="ProcheQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
                                         <Image x:Name="ProcheQrImage" Width="300" Height="300" RenderOptions.BitmapScalingMode="NearestNeighbor" />
@@ -579,11 +579,13 @@
                                     <Button x:Name="WebManqueBtn" Style="{StaticResource AdminPrimary}" Visibility="Collapsed" Click="VieManque_Click" />
                                     <Button x:Name="WebQrBtn" Content="📷  Relier la version web (QR code)" Style="{StaticResource AdminPrimary}" Click="WebQr_Click" />
                                     <Button x:Name="WebIciBtn" Content="🌐  L'ouvrir sur cette tablette" Style="{StaticResource AdminBtn}" Click="WebIci_Click" />
+                                    <Button x:Name="WebCopierBtn" Content="📋  Copier le lien" Style="{StaticResource AdminBtn}" Click="WebCopier_Click" />
+                                    <TextBlock x:Name="WebLienInfo" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" Visibility="Collapsed" />
                                     <Border x:Name="WebQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
                                         <Image x:Name="WebQrImage" Width="320" Height="320" RenderOptions.BitmapScalingMode="NearestNeighbor" />
                                     </Border>
                                     <TextBlock Style="{StaticResource Hint}"
-                                               Text="Le QR code contient le mot de passe famille : ne le montrez qu'aux adultes de la famille. Il disparaît quand l'administration se ferme. Sur un ordinateur sans appareil photo : eyzi.fr/web → Réglages → numéro de licence et mot de passe famille." />
+                                               Text="Le QR code et le lien contiennent le mot de passe famille : ne les donnez qu'aux adultes de la famille. Il disparaît quand l'administration se ferme. Sur un ordinateur sans appareil photo : eyzi.fr/web → Réglages → numéro de licence et mot de passe famille." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">
@@ -758,11 +760,14 @@
                                         <RadioButton x:Name="VieGarconRadio" Content="Un garçon (« je suis allé »)" GroupName="VieGenre" FontSize="15" Checked="VieGenre_Changed" />
                                     </StackPanel>
                                     <Button x:Name="VieQrBtn" Content="📷  Montrer le QR code du téléphone" Style="{StaticResource AdminBtn}" Click="VieQr_Click" />
+                                    <Button x:Name="VieIciBtn" Content="🌐  L'ouvrir sur cette tablette" Style="{StaticResource AdminBtn}" Click="VieIci_Click" />
+                                    <Button x:Name="VieCopierBtn" Content="📋  Copier le lien" Style="{StaticResource AdminBtn}" Click="VieCopier_Click" />
+                                    <TextBlock x:Name="VieLienInfo" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" Visibility="Collapsed" />
                                     <Border x:Name="VieQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
                                         <Image x:Name="VieQrImage" Width="320" Height="320" RenderOptions.BitmapScalingMode="NearestNeighbor" />
                                     </Border>
                                     <TextBlock Style="{StaticResource Hint}"
-                                               Text="Scanne-le avec l'appareil photo du téléphone : la page Eyzi s'ouvre, déjà reliée, à ajouter à l'écran d'accueil. Le QR code contient le mot de passe famille : ne le montre qu'aux adultes de la famille. Il disparaît quand l'administration se ferme." />
+                                               Text="Scanne-le avec l'appareil photo du téléphone : la page Eyzi s'ouvre, déjà reliée, à ajouter à l'écran d'accueil. Le QR code et le lien contiennent le mot de passe famille : ne les donne qu'aux adultes de la famille. Il disparaît quand l'administration se ferme." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

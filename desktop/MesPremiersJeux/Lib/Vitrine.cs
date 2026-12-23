@@ -234,6 +234,14 @@ namespace MesPremiersJeux.Lib
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
                         case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
                         case "doudou": await SimulerDoudou(mots.Count > 1 ? mots[1] : "repos", Nombre(mots, 2, 6)); break; // des trames de K21 simulées
+                        case "tableau": Appeler(mots.Count > 1 && mots[1] == "ferme" ? "CloseComm" : "OpenComm", null); await Task.Delay(600); break; // le tableau posé sur un jeu
+                        case "muet": Ecrire("   voix retenue : " + Speech.Hold + " · bruits retenus : " + SoundFx.Hold + " · jeu en pause : " + Games.GameControl.Paused); break;
+                        case "montre-tout": // des éléments cachés faute de licence, montrés pour la photo
+                            foreach (var elt in mots.Skip(1)) if (_w.FindName(elt) is FrameworkElement fe) { fe.Visibility = Visibility.Visible; fe.BringIntoView(); }
+                            await Task.Delay(400); break;
+                        case "copie": // le lien du presse-papiers
+                            typeof(MainWindow).GetMethod("CopierLien", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(_w, new object[] { "https://eyzi.fr/web/#k=essai", _w.FindName("WebLienInfo"), "Le lien est copié. Collez-le dans la barre d'adresse d'un navigateur : Eyzi s'ouvre, déjà relié.", true });
+                            Ecrire("   presse-papiers : " + Clipboard.GetText() + " · hors historique : " + Clipboard.ContainsData("CanIncludeInClipboardHistory")); break;
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
                         case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
                         case "proche-clic": await Proche("document.querySelector('" + mots[1] + "').click()"); break;
