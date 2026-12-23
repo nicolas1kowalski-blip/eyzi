@@ -555,6 +555,9 @@ namespace MesPremiersJeux.Games
             Locked = false;
         }
 
+        /// <summary>La leçon montrée est finie : il n'y a plus d'exercice suivant.</summary>
+        public event Action DemoFinie;
+
         /// <summary>Fin d'une leçon montrée par l'accompagnant : rien n'est enregistré, et la leçon suivante est à portée.</summary>
         private void TerminerDemo()
         {
@@ -562,7 +565,7 @@ namespace MesPremiersJeux.Games
             root.Children.Add(new TextBlock { Text = _lecon.Noeud.Titre, FontSize = 60, FontWeight = FontWeights.ExtraBold, Foreground = Ink, HorizontalAlignment = HorizontalAlignment.Center });
             root.Children.Add(new TextBlock
             {
-                Text = "Démonstration terminée : rien n'a été compté dans les progrès.", FontSize = 30, Foreground = Ink, Opacity = 0.75,
+                Text = "Rien n'a été compté dans les progrès.", FontSize = 30, Foreground = Ink, Opacity = 0.75,
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0),
             });
             var btns = Row();
@@ -581,6 +584,7 @@ namespace MesPremiersJeux.Games
             Question.Text = "👩‍🏫 Démonstration";
             Emoji.Fix(Question);
             Locked = false;
+            DemoFinie?.Invoke();
         }
 
         private Button GrosBouton(string icone, string label, Color c)

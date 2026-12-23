@@ -246,6 +246,7 @@ namespace MesPremiersJeux.Views
                 var suite = new Button { Style = back.Style, Content = "⏭  Exercice suivant", Margin = new Thickness(0, 0, 12, 0) };
                 MesPremiersJeux.Gaze.GazeTargets.SetParentOnly(suite, true);
                 suite.Click += (s, e) => ctl.ExerciceSuivant();
+                ctl.DemoFinie += () => suite.Visibility = Visibility.Collapsed; // il mordait sur le titre de fin
                 Emoji.FixTree(suite);
                 var rang = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = back.HorizontalAlignment, VerticalAlignment = back.VerticalAlignment, Margin = back.Margin };
                 back.Margin = new Thickness(0);

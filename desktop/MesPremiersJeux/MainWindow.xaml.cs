@@ -194,7 +194,8 @@ namespace MesPremiersJeux
         private void ApplyTiles()
         {
             if (_commBtn == null || _yesNo == null) return;
-            if (CommBoard.IsOpen)
+            // L'administration aussi : posées par-dessus, les tuiles cachaient « Quitter Eyzi » et le numéro de version.
+            if (CommBoard.IsOpen || AdminHost.Visibility == Visibility.Visible)
             {
                 _commBtn.Visibility = Visibility.Collapsed;
                 _yesNo.Visibility = Visibility.Collapsed;
@@ -1256,6 +1257,7 @@ namespace MesPremiersJeux
                 ? Visibility.Collapsed : Visibility.Visible;
             ShowAdminPage("regard");
             AdminHost.Visibility = Visibility.Visible;
+            ApplyTiles();
             Lib.Log.Write("app", "Administration ouverte (appui long)");
         }
 
@@ -1263,6 +1265,7 @@ namespace MesPremiersJeux
         {
             if (AdminHost == null || AdminHost.Visibility != Visibility.Visible) return;
             AdminHost.Visibility = Visibility.Collapsed;
+            ApplyTiles();
             CacherQrVie();   // le QR code porte le mot de passe famille : il ne reste pas affiché
             CacherMotDePasse();
             if (ReferenceEquals(GazeTargets.ModalRoot, AdminHost)) GazeTargets.ModalRoot = _modalBeforeAdmin;
