@@ -223,7 +223,8 @@ namespace MesPremiersJeux
         {
             if (_commBtn == null || _yesNo == null) return;
             // L'administration aussi : posées par-dessus, les tuiles cachaient « Quitter Eyzi » et le numéro de version.
-            if (CommBoard.IsOpen || AdminHost.Visibility == Visibility.Visible)
+            // L'écoute de même : elles couvraient les boutons de l'adulte, et le regard ne les vise pas à travers la surcouche.
+            if (CommBoard.IsOpen || AdminHost.Visibility == Visibility.Visible || EcouteHost.Visibility == Visibility.Visible)
             {
                 _commBtn.Visibility = Visibility.Collapsed;
                 _yesNo.Visibility = Visibility.Collapsed;
@@ -348,6 +349,7 @@ namespace MesPremiersJeux
             Games.GameControl.Paused = true; // … et attend, sans avancer tout seul
             EcouteHost.Visibility = Visibility.Visible;
             GazeTargets.ModalRoot = EcouteHost;
+            ApplyTiles();
             _ecoute.Open(ecoute);
             Usage.Screen("ecoute");
         }
@@ -357,6 +359,7 @@ namespace MesPremiersJeux
         {
             if (EcouteHost.Visibility != Visibility.Visible) return;
             EcouteHost.Visibility = Visibility.Collapsed;
+            ApplyTiles();
             if (ReferenceEquals(GazeTargets.ModalRoot, EcouteHost)) GazeTargets.ModalRoot = null;
             if (_comm.Visibility != Visibility.Visible) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; } // (le tableau posé sur un jeu, pas le monde « Parler »)
         }

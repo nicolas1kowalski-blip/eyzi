@@ -274,7 +274,7 @@ Un proche peut voir l'enfant et lui parler depuis son téléphone, sans rien ins
 
 Pour appeler depuis la tablette : la case **Appeler** du monde Parler, ou le bouton 📹 en haut de l'écran. Pendant l'appel, le proche peut écrire une question : les réponses possibles deviennent des cases, et celle que l'enfant choisit s'affiche en grand chez lui.
 
-**À savoir** : un lien est personnel, qui l'a peut appeler ; **Retirer** le rend inutilisable. L'image va directement d'un appareil à l'autre et rien n'est enregistré. Certains réseaux (hôpital, école, parfois la 4G) bloquent ces appels : essayez alors depuis un autre réseau.
+**À savoir** : un lien est personnel, qui l'a peut appeler ; **Retirer** le rend inutilisable. L'image va directement d'un appareil à l'autre et rien n'est enregistré. **Si un appel n'aboutit pas** : le proche garde sa page ouverte et l'écran allumé, puis réessaie. Le plus sûr est d'avoir les deux appareils en Wi-Fi. Certains réseaux (hôpital, école, parfois la 4G) bloquent ces appels ; une ligne « Détail » s'affiche alors, à envoyer à l'éditeur.
 
 ### Mettre sa propre clé Claude
 C'est facultatif. Avec votre clé, l'IA n'a plus de limite de la part d'Eyzi, et vous payez vos questions directement à Anthropic, la société qui fait Claude.

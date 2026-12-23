@@ -247,8 +247,10 @@ namespace MesPremiersJeux.Lib
                                 Appeler("OuvrirEcoute", null); await Task.Delay(500);
                                 const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
                                 var ec = typeof(MainWindow).GetField("_ecoute", F).GetValue(_w);
+                                ec.GetType().GetMethod("Montrer", F).Invoke(ec, new object[] { "grille" });
                                 ec.GetType().GetMethod("PreparerGrille", F).Invoke(ec, new object[] { "ouverte", mots.Count - 1 });
                                 foreach (var m in mots.Skip(1)) { var d = m.Split('='); ec.GetType().GetMethod("AjouterCase", F).Invoke(ec, new object[] { new Suggest.Reponse { Texte = d[0], Mot = d.Length > 1 ? d[1] : "", Emoji = d.Length > 2 ? d[2] : "🥣", Cle = "", Picto = "" }, "ouverte", false }); }
+                                ec.GetType().GetMethod("FinDeFlux", F).Invoke(ec, null);
                                 await Task.Delay(4000); break;
                             }
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;

@@ -3,5 +3,6 @@ attends 8
 cases "Nature=yaourt nature" "Vanille=yaourt vanille" "Fraise=yaourt à la fraise" "Chocolat=yaourt au chocolat" "Abricot=yaourt à l'abricot" "Autre chose=autre=💭"
 photo yaourts
 cases "Je n'ai pas faim=faim=😶" "J'ai faim=faim=😋" "Un gâteau au yaourt=gâteau au yaourt=🍰" "Un gâteau aux pommes=gâteau aux pommes=🥧" "Le livre de Bidule=livre de Bidule=📕" "Le livre de Machin=livre de Machin=📗"
+attends 1
 photo autres
 fin
