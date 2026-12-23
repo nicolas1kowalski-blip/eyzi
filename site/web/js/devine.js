@@ -9,17 +9,53 @@ const AUTRE = () => R('Autre chose', '', '💭');
 const L = '\\p{L}\\p{N}_';
 const fin = (s) => new RegExp(s, 'iu');
 
+let prenom = '';
+/** Le prénom de l'enfant : on l'appelle souvent avant ou après la question. */
+export function reglerPrenom(p) { prenom = String(p || '').trim().toLowerCase(); }
+
+const TU = '(veux|voudrais|as|es|vas|fais|peux|aimes|aimerais|préfères|sais|dois|viens|sens|penses|prends|choisis|manges|bois|joues|regardes|dis|vois|cherches|attends|écoutes)[- ]tu(?![' + L + '])';
+const DEBUT = fin(`^(qu'|quoi|qui |où |ou est|quand |combien|comment|quel |quelle |quels |quelles |lequel|laquelle|pourquoi|(à|de|avec|chez|pour) (quoi|qui|quel|quelle|quels|quelles)|que ${TU}|que tu |est[- ]ce|tu |t'|on |ça |c'est|il y a|il faut|il est|${TU}|viens|donne|regarde|allez|mets|prends|attends|arrête|raconte|dis[- ]moi)`);
+const DEBUT_CHOIX = fin(`^(le |la |les |l'|du |de |des |un |une |au |à |en |chez |dans |avec )`);
+const APPEL = fin(`[ ,]+(ma|mon) (chérie|chéri|puce|cœur|coeur|amour|belle|beau|grand|grande|fille|poussin|bébé|loulou|louloute|trésor)$|[ ,]+(s'il te plaît|s'il te plait|hein|dis)$`);
+
+/**
+ * Une phrase telle qu'on la DIT, ramenée à la question : sans le prénom ni les petits mots devant (« Laura… », « alors
+ * Laura… », « ma chérie… ») ou derrière. La dictée n'écrit ni virgule ni point d'interrogation : on ne compte pas dessus.
+ */
+export function question(q) {
+  let t = String(q || '').trim().toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
+  const demande = /\?\s*$/.test(t);
+  t = t.replace(/[?!. ]+$/, '');
+  for (let n = 0; n < 2; n++) {
+    t = t.replace(APPEL, '');
+    if (prenom && t.endsWith(' ' + prenom) && !fin(`(?<![${L}])(ou|et|de|à|pour|avec|chez) ${prenom.replace(/[^\p{L}\p{N} -]/gu, '')}$`).test(t)) t = t.slice(0, -prenom.length).replace(/[ ,]+$/, '');
+  }
+  const choix = /\sou\s/.test(t);
+  const debute = (x) => DEBUT.test(x) || (choix && DEBUT_CHOIX.test(x));
+  if (!debute(t) && !/^(je |j'|nous |il |elle |ils |elles )/.test(t)) { // « je t'aime » n'est pas une question
+    const mots = t.split(' ');
+    for (let k = 1; k <= 3 && k < mots.length; k++) {
+      if (mots[k - 1] === 'ou') break; // « papa ou maman » : le premier mot est une réponse
+      const suite = mots.slice(k).join(' ');
+      if (debute(suite)) { t = suite; break; }
+    }
+  }
+  return t + (demande ? ' ?' : '');
+}
+
 /** Le type de phrase deviné : fermee, choix, ouverte, consigne, autre. */
 export function typeDe(q) {
-  const t = String(q || '').trim().toLowerCase().replace(/’/g, "'");
-  if (!t) return 'autre';
-  if (/\sou (pas|non)\s*\??$/.test(t)) return 'fermee';
-  if (/\sou\s/.test(t) && (t.endsWith('?') || /^(tu|t'|veux|préf|qu)/.test(t))) return 'choix';
-  if (fin(`^(que(?![${L}])|qu'|quoi|qui(?![${L}])|où(?![${L}])|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|avec qui|pourquoi|dis[- ]moi)`).test(t)) return 'ouverte';
-  if (fin(`(?<![${L}])(quoi|qui|où|quand|combien|comment|lequel|laquelle)\\s*\\??$`).test(t)) return 'ouverte';
-  if (fin(`(?<![${L}])(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)(?![${L}])`).test(t) && !/n'importe (quoi|quel|quelle|lequel|laquelle)/.test(t)) return 'ouverte'; // « tu veux faire quoi cet après-midi ? »
-  if (t.endsWith('?') || /^(est[- ]ce que|tu |t'|on |il y a|c'est|ça |veux|as-tu|es-tu)/.test(t)) return 'fermee';
-  if (/^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)/.test(t)) return 'consigne';
+  const t = question(q), nue = t.replace(/\s*\?$/, ''), demande = t.endsWith('?');
+  if (!nue) return 'autre';
+  if (/\sou (pas|non)$/.test(nue)) return 'fermee';
+  if (/\sou\s/.test(nue) && (demande || fin(`^(tu |t'|on |est[- ]ce|qu|${TU})`).test(nue) || DEBUT_CHOIX.test(nue))) return 'choix';
+  // un mot interrogatif au début (« que veux-tu », « à quoi »), n'importe où (« tu veux faire quoi ce soir »), ou à la fin (« tu as mal où »)
+  if (fin(`^(que ${TU}|que tu |qu'est|qu'|quoi|qui(?![${L}])|où(?![${L}])|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi)`).test(nue)) return 'ouverte';
+  if (/^que(?=\s)/.test(nue)) return 'ouverte';
+  if (fin(`(?<![${L}])(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)(?![${L}])`).test(nue) && !/n'importe (quoi|quel|quelle|lequel|laquelle)/.test(nue)) return 'ouverte';
+  if (fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)$|(?<![${L}])que ${TU}|qu'est[- ]ce|(?<![${L}])(vu|voir|invité|invite|avec|chez|pour) qui(?![${L}])|(?<![${L}])(vas|va|aller|allé|allée|mal|pars|partir|mettre|jouer|dormir|manger) où(?![${L}])|(?<![${L}])(vas|va|pars|part|vient|arrive|mange|joue|rentre) quand(?![${L}])`).test(nue)) return 'ouverte';
+  if (!demande && /^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)/.test(nue)) return 'consigne';
+  if (demande || fin(`^(est[- ]ce qu|tu |t'|on |il y a|c'est|ça |${TU})`).test(nue)) return 'fermee';
   return 'autre';
 }
 
@@ -28,10 +64,10 @@ export function typeDe(q) {
  * Au moindre doute (un « qui », un « où » au milieu, pas de point d'interrogation), non : l'IA fera mieux.
  */
 export function estSimple(q) {
-  const t = String(q || '').trim().toLowerCase().replace(/’/g, "'"), type = typeDe(q);
+  const t = question(q), nue = t.replace(/\s*\?$/, ''), type = typeDe(q);
   if (type === 'choix') { const o = optionsDuChoix(q); return o.length >= 2 && o.every((x) => x.split(' ').length <= 5); }
-  return type === 'fermee' && !fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)(?![${L}])`).test(t)
-    && (t.endsWith('?') || /^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |veux-tu|as-tu|es-tu|t'(as|es) |ça va)/.test(t));
+  return type === 'fermee' && !fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)(?![${L}])`).test(nue)
+    && (t.endsWith('?') || fin(`^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |t'(as|es) |ça va|${TU})`).test(nue));
 }
 
 const TETES = new Set(['au', 'aux', 'à', 'de', 'du', 'des', "d'", 'le', 'la', 'les', "l'", 'un', 'une', 'en', 'avec', 'chez', 'dans', 'sur']);
@@ -43,7 +79,9 @@ function nettoie(s) {
 
 /** « Lina, veux-tu un yaourt au chocolat, à la vanille ou aux fruits ? » → Au chocolat · À la vanille · Aux fruits. */
 export function optionsDuChoix(q) {
-  let s = String(q || '').replace(/’/g, "'").replace(/[?!.]+\s*$/, '').trim();
+  // la question sans son habillage, avec ses majuscules d'origine (« chez mamie Josette »)
+  const nue = question(q).replace(/\s*\?$/, ''), entiere = String(q || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim(), ou = entiere.toLowerCase().indexOf(nue);
+  let s = ou >= 0 ? entiere.slice(ou, ou + nue.length) : nue;
   if (!s) return [];
   s = s.replace(/^[A-ZÀ-Ý][\p{L}-]+\s*,\s*/u, '');
   const m = s.match(/^(.+?)\s+ou\s+(?:bien\s+)?(.+)$/i);
@@ -85,8 +123,9 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
   } else if (type === 'ouverte') {
     const t = String(q || '').toLowerCase();
     if (/mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj/.test(t)) {
-      const matin = /petit[- ]déj|matin/.test(t) || (heure < 10 && !/dîner|diner|goûter|gouter|déjeuner/.test(t));
-      const gouter = /goûter|gouter/.test(t) || (heure >= 15 && heure < 18 && !/dîner|diner|déjeuner|petit/.test(t));
+      const repas = /dîner|diner|(?<!petit[- ])déj|soir|midi/.test(t);
+      const matin = /petit[- ]déj|matin/.test(t) || (heure < 10 && !repas && !/goûter|gouter/.test(t));
+      const gouter = /goûter|gouter/.test(t) || (heure >= 15 && heure < 18 && !repas && !matin);
       if (matin) { add('Une tartine', '🍞'); add('Des céréales', '🥣'); add('Un chocolat chaud', '☕'); add('Une banane', '🍌'); add('Un yaourt', '🥛'); }
       else if (gouter) { add('Une compote', '🍎'); add('Un gâteau', '🍪'); add('Un pain au chocolat', '🥐'); add('Un yaourt', '🥣'); add('Un fruit', '🍓'); }
       else { add('Des pâtes', '🍝'); add('De la purée', '🥔'); add('Du poulet', '🍗'); add('Un yaourt', '🥣'); add('Une compote', '🍎'); }

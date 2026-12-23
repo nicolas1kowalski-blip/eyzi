@@ -1,7 +1,7 @@
 // EYZI, VERSION WEB : l'adulte pose une question (au clavier ou à la voix),
 // l'enfant répond en regardant ou en touchant une grande case. Même esprit que le monde Parler de l'application Windows.
 import { chargerPictos, trouver, trouverEnContexte, urlPicto, chercher } from './pictos.js';
-import { reponsesDevinees, estSimple, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
+import { reponsesDevinees, estSimple, reglerPrenom, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
 import * as D from './donnees.js';
@@ -102,7 +102,7 @@ function sourceListe(s) {
 }
 
 function sourceEcrire(s, l) {
-  if (s.genre === 'question') etat.pages[s.k].cases = l;
+  if (s.genre === 'question') Object.assign(etat.pages[s.k], { cases: l, modifiee: true });
   else if (s.genre === 'theme') etat.themes[s.cle] = l;
   else if (s.genre === 'mesMots') etat.mesMots = l;
   else if (s.genre === 'jeVeux') etat.jeVeux = l;
@@ -111,7 +111,7 @@ function sourceEcrire(s, l) {
 }
 
 function sourceRemettre(s) {
-  if (s.genre === 'question') { const p = etat.pages[s.k]; p.cases = limiter(reponsesDevinees(p.q).reponses); p.choix = {}; }
+  if (s.genre === 'question') { const p = etat.pages[s.k]; delete p.modifiee; p.cases = limiter(reponsesDevinees(p.q).reponses); p.choix = {}; }
   else if (s.genre === 'theme') delete etat.themes[s.cle];
   else if (s.genre === 'mesMots') etat.mesMots = null;
   else if (s.genre === 'jeVeux') etat.jeVeux = null;
@@ -223,6 +223,7 @@ function ligneAdulte(d) {
   if (d.titre) l.append(bouton('🎤 Nouvelle question', demarrerEcoute)); // sans repasser par l'accueil
   if (d.source && d.source.genre === 'question' && etat.pages[d.source.k]?.mieux) d.boutons = [["✨ Les cases de l'IA sont arrivées", () => redemander(d.source.k)]];
   (d.boutons || []).forEach(([t, f]) => l.append(bouton(t, f)));
+  if (d.source && d.source.genre === 'question' && !iaPrete()) l.append(bouton(pourquoiSansIa(), allumerIa, true));
   const espace = document.createElement('span'); espace.className = 'espace'; l.append(espace);
   if (d.source) {
     if (edition) l.append(bouton('↺ Cases de départ', () => { if (confirm('Remettre les cases de départ sur cette page ?')) { sourceRemettre(d.source); d.redessiner(); } }));
@@ -271,12 +272,12 @@ async function poserQuestion(q) {
   const k = D.cleQuestion(q);
   $('#question').value = '';
   const p = etat.pages[k];
-  const vierge = !p || p.enCours || !Object.keys(p.choix || {}).length; // l'enfant n'y a encore rien choisi : on peut la refaire
+  const vierge = !p || p.enCours || (!p.modifiee && !Object.keys(p.choix || {}).length); // ni choix de l'enfant, ni case arrangée par l'adulte : on peut la refaire
   if (p && vierge && p.mieux) { p.cases = p.mieux; p.ia = true; delete p.mieux; }  // l'IA avait répondu trop tard la dernière fois
   // Oui ou non, « A ou B » : Eyzi sait faire, tout de suite et sans compter une question.
   // « Toujours l'IA » (pour montrer Eyzi) : elle répond à tout, et on l'attend.
   const forcer = R().iaToujours && iaPrete(), simple = !forcer && estSimple(q);
-  if (!p || p.enCours || (forcer && !p.ia) || (vierge && !p.ia && (simple ? etat.profil : iaPrete() || etat.profil))) {
+  if (!p || p.enCours || (forcer && !p.ia && !p.modifiee) || (vierge && !p.ia)) {
     if (!simple && iaPrete()) { questionEnDirect(q, k, vierge ? null : p, forcer); return; }
     const d = avecHabitudes(q, reponsesDevinees(q));
     etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {} };
@@ -323,6 +324,22 @@ const cleClaude = () => R().cleClaude || (etat.profil && etat.profil.claude) || 
 function iaPrete() {
   const r = R();
   return !!(r.ia && r.iaTexte === TEXTE_IA && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && (cleClaude() || r.iaPlein !== moisCourant()));
+}
+
+/** Pourquoi les cases sont seulement devinées : dit à l'adulte, sur la page même. */
+function pourquoiSansIa() {
+  const r = R();
+  if (navigator.onLine === false) return '⚠ Pas de réseau : cases devinées';
+  if (!r.licenceOk || !r.licence) return '⚠ Sans IA : relier à la tablette';
+  if (!(r.ia && r.iaTexte === TEXTE_IA)) return '⚠ IA éteinte : l’allumer';
+  return '⚠ Questions du mois utilisées';
+}
+/** Un appui, et on arrive au bon endroit : relier, donner son accord, ou mettre sa clé. */
+function allumerIa() {
+  const r = R();
+  if (navigator.onLine === false) { note("Il faut Internet pour l'IA."); return; }
+  if (r.licenceOk && r.licence && r.iaModule && !(r.ia && r.iaTexte === TEXTE_IA)) { ouvrirAccordIa(); return; }
+  ouvrirReglages(r.licenceOk ? 'ia' : 'tablette');
 }
 
 const LIEUX = { maison: 'à la maison', ecole: "à l'école", dehors: 'dehors', voiture: 'en voiture' };
@@ -1206,7 +1223,7 @@ function ouvrirReglages(vers) {
 
 /** Réglages : le lien avec la tablette (profil, habitudes, écoute). */
 function sectionTablette() {
-  const boite = el('div', { class: 'section-ia' });
+  const boite = el('div', { class: 'section-ia', id: 'reglage-tablette' });
   const dessiner = () => {
     boite.textContent = '';
     boite.append(el('h3', { textContent: '🔗 La tablette de l’enfant' }));
@@ -1243,7 +1260,7 @@ function sectionTablette() {
     };
     boite.append(
       el('p', { class: 'aide', textContent: "Eyzi reprend alors tout seul le prénom, l'âge, le profil et les habitudes de l'enfant, et la clé Azure pour bien entendre votre voix." }),
-      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « Relier la version web » (version 332 ou plus). Scannez le QR code avec ce téléphone ou cet iPad.'),
+      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « Relier la version web » (version 332 ou plus). Scannez le QR code avec ce téléphone ou cet iPad. Vous êtes sur la tablette elle-même ? Au même endroit : « L’ouvrir sur cette tablette ».'),
       el('p', {}, el('strong', { textContent: 'Sur un ordinateur : ' })),
       el('div', { class: 'boutons' }, cle, passe, ok), message,
       el('p', { class: 'aide', textContent: "Ces informations sont gardées dans ce navigateur : ne le faites pas sur un ordinateur partagé. Avec le numéro de licence, l'ordinateur compte comme une tablette ; avec le QR code, non." }));
@@ -1273,7 +1290,7 @@ function sectionCle(sauver) {
 
 function sectionIa(sauver) {
   const r = R();
-  const boite = el('div', { class: 'section-ia' });
+  const boite = el('div', { class: 'section-ia', id: 'reglage-ia' });
   const dessiner = () => {
     boite.textContent = '';
     boite.append(el('h3', { textContent: '✨ Les réponses proposées par l’IA' }));
@@ -1343,11 +1360,15 @@ function appliquerReglages() {
   if (r.mode === 'souris') Object.assign(r, { mode: 'regard', essaiSouris: true }); // ancien réglage « Souris (pour essayer) »
   regard.regler({ mode: edition ? 'toucher' : r.mode, essai: r.essaiSouris, fixation: r.fixation, decouverte: r.decouverte });
   reglerVoix(r.voix);
+  reglerPrenom(r.prenom);
   $('#prenom').textContent = r.prenom || '';
   $('#etat-regard').textContent = r.mode === 'toucher' ? '👆 Au doigt ou à la souris' : `👁 Avec les yeux (${secondes(r.fixation)})`;
   const ia = $('#etat-ia');
-  ia.hidden = !(r.ia && r.licenceOk);
+  const allumee = r.ia && r.iaTexte === TEXTE_IA && r.licenceOk;
+  ia.hidden = !allumee;
   ia.textContent = texteIa();
+  $('#ia-allumer').hidden = !!allumee;
+  $('#ia-allumer').textContent = r.licenceOk ? '⚠ IA éteinte : l’allumer' : '⚠ Sans IA : relier à la tablette';
   const t = $('#ia-toujours');
   t.hidden = ia.hidden;
   t.textContent = r.iaToujours ? '✨ Toujours l’IA : oui' : '✨ Toujours l’IA : non';
@@ -1371,7 +1392,7 @@ function texteIa() {
 
 $('#poser').addEventListener('submit', (e) => { e.preventDefault(); poserQuestion($('#question').value); });
 document.querySelectorAll('#accueil [data-action]').forEach((b) => {
-  b.onclick = () => ({ ia: basculerIaToujours, reglages: () => ouvrirReglages(), mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
+  b.onclick = () => ({ allumer: allumerIa, ia: basculerIaToujours, reglages: () => ouvrirReglages(), mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
 });
 $('#feuille').addEventListener('click', (e) => { if (e.target.id === 'feuille') $('#panneau .fermer')?.click(); });
 

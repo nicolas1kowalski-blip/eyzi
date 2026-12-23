@@ -2797,12 +2797,26 @@ namespace MesPremiersJeux
         {
             var manque = FamilyCloud.Manque(_settings);
             bool ok = LivreDeVie.PeutRelier(_settings);
-            WebQrBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
+            WebQrBtn.Visibility = WebIciBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
             WebManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
             WebManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
             WebInfo.Text = ok
                 ? "La communication d'Eyzi dans un navigateur (eyzi.fr/web), avec le prénom, le profil et les habitudes réglés ici, et la même écoute. Scannez ce QR code une fois avec l'appareil : tout est repris, puis suivi tout seul."
                 : TexteManque();
+        }
+
+        /// <summary>La version web, déjà reliée, dans le navigateur de cette tablette (on ne peut pas scanner son propre écran).</summary>
+        private async void WebIci_Click(object sender, RoutedEventArgs e)
+        {
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshWeb(); return; }
+            WebIciBtn.IsEnabled = false;
+            try
+            {
+                await ProfilWeb.EnvoyerAsync(_settings, force: true);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LivreDeVie.LienWeb(_settings)) { UseShellExecute = true });
+            }
+            catch (Exception ex) { MessageBox.Show(this, "Le navigateur ne s'ouvre pas : " + ex.Message, "Version web"); }
+            WebIciBtn.IsEnabled = true;
         }
 
         private async void WebQr_Click(object sender, RoutedEventArgs e)

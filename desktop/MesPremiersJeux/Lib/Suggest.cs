@@ -201,11 +201,10 @@ namespace MesPremiersJeux.Lib
         /// </summary>
         public static bool EstSimple(string q)
         {
-            var t = (q ?? "").Trim().ToLowerInvariant().Replace('’', '\'');
-            var type = TypeDe(q);
+            var t = QuestionNue(q); var nue = Regex.Replace(t, @"\s*\?$", ""); var type = TypeDe(q);
             if (type == "choix") { var o = OptionsDuChoix(q); return o.Count >= 2 && o.All(x => x.Split(' ').Length <= 5); }
-            return type == "fermee" && !Regex.IsMatch(t, @"\b(qui|où|quand|comment|pourquoi)\b")
-                && (t.EndsWith("?") || Regex.IsMatch(t, @"^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |veux-tu|as-tu|es-tu|t'(as|es) |ça va)"));
+            return type == "fermee" && !Regex.IsMatch(nue, Av + "(qui|où|quand|comment|pourquoi)" + Ap)
+                && (t.EndsWith("?") || Regex.IsMatch(nue, "^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |t'(as|es) |ça va|" + Tu + ")"));
         }
 
         /// <summary>
@@ -336,21 +335,63 @@ namespace MesPremiersJeux.Lib
             return "le soir, avant le coucher";
         }
 
+        // ------------------------------------------------------------------
+        //  COMPRENDRE UNE QUESTION SANS L'IA. Les mêmes règles que la version web (site/web/js/devine.js) : ce qui change
+        //  ici doit changer là-bas.
+        // ------------------------------------------------------------------
+        private const string Tu = @"(veux|voudrais|as|es|vas|fais|peux|aimes|aimerais|préfères|sais|dois|viens|sens|penses|prends|choisis|manges|bois|joues|regardes|dis|vois|cherches|attends|écoutes)[- ]tu(?![\p{L}\p{N}_])";
+        private const string Av = @"(?<![\p{L}\p{N}_])", Ap = @"(?![\p{L}\p{N}_])";
+        private static readonly Regex RxDebut = new Regex(@"^(qu'|quoi|qui |où |ou est|quand |combien|comment|quel |quelle |quels |quelles |lequel|laquelle|pourquoi|(à|de|avec|chez|pour) (quoi|qui|quel|quelle|quels|quelles)|que " + Tu + "|que tu |est[- ]ce|tu |t'|on |ça |c'est|il y a|il faut|il est|" + Tu + "|viens|donne|regarde|allez|mets|prends|attends|arrête|raconte|dis[- ]moi)");
+        private static readonly Regex RxDebutChoix = new Regex(@"^(le |la |les |l'|du |de |des |un |une |au |à |en |chez |dans |avec )");
+        private static readonly Regex RxAppel = new Regex(@"[ ,]+(ma|mon) (chérie|chéri|puce|cœur|coeur|amour|belle|beau|grand|grande|fille|poussin|bébé|loulou|louloute|trésor)$|[ ,]+(s'il te plaît|s'il te plait|hein|dis)$");
+
+        /// <summary>
+        /// Une phrase telle qu'on la DIT, ramenée à la question : sans le prénom ni les petits mots devant (« Laura, que
+        /// veux-tu… », « alors Laura… ») ou derrière (« … ma chérie »).
+        /// </summary>
+        public static string QuestionNue(string q)
+        {
+            var t = Regex.Replace((q ?? "").Trim().ToLowerInvariant().Replace('’', '\''), @"\s+", " ");
+            bool demande = Regex.IsMatch(t, @"\?\s*$");
+            t = Regex.Replace(t, @"[?!. ]+$", "");
+            string prenom = "";
+            try { prenom = (Settings.Load().ChildName ?? "").Trim().ToLowerInvariant(); } catch { }
+            for (int n = 0; n < 2; n++)
+            {
+                t = RxAppel.Replace(t, "");
+                if (prenom.Length > 0 && t.EndsWith(" " + prenom) && !Regex.IsMatch(t, Av + "(ou|et|de|à|pour|avec|chez) " + Regex.Escape(prenom) + "$"))
+                    t = Regex.Replace(t.Substring(0, t.Length - prenom.Length), "[ ,]+$", "");
+            }
+            bool choix = Regex.IsMatch(t, @"\sou\s");
+            bool Debute(string x) => RxDebut.IsMatch(x) || (choix && RxDebutChoix.IsMatch(x));
+            if (!Debute(t) && !Regex.IsMatch(t, "^(je |j'|nous |il |elle |ils |elles )")) // « je t'aime » n'est pas une question
+            {
+                var mots = t.Split(' ');
+                for (int k = 1; k <= 3 && k < mots.Length; k++)
+                {
+                    if (mots[k - 1] == "ou") break;     // « papa ou maman » : le premier mot est une réponse
+                    var suite = string.Join(" ", mots.Skip(k));
+                    if (Debute(suite)) { t = suite; break; }
+                }
+            }
+            return t + (demande ? " ?" : "");
+        }
+
         /// <summary>Le type de phrase deviné sans serveur.</summary>
         public static string TypeDe(string q)
         {
-            var t = (q ?? "").Trim().ToLowerInvariant();
-            if (t.Length == 0) return "autre";
-            if (Regex.IsMatch(t, @"\sou (pas|non)\s*\??$")) return "fermee";
-            if (Regex.IsMatch(t, @"\sou\s") && (t.EndsWith("?") || Regex.IsMatch(t, @"^(tu|t'|veux|préf|qu)"))) return "choix";
-            // Une question ouverte : un mot interrogatif au début (« que veux-tu », « qu'est-ce que »)
-            // ou à la fin (« tu veux quoi ? », « tu veux manger quoi »).
-            if (Regex.IsMatch(t, @"^(que\b|qu'|quoi|qui\b|où\b|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|avec qui|pourquoi|dis[- ]moi)")) return "ouverte";
-            if (Regex.IsMatch(t, @"\b(quoi|qui|où|quand|combien|comment|lequel|laquelle)\s*\??$")) return "ouverte";
-            // « tu veux faire quoi cet après-midi ? » : le mot interrogatif est au milieu.
-            if (Regex.IsMatch(t, @"\b(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)\b") && !Regex.IsMatch(t, @"n['’]importe (quoi|quel|quelle|lequel|laquelle)")) return "ouverte";
-            if (t.EndsWith("?") || Regex.IsMatch(t, @"^(est[- ]ce que|tu |t'|on |il y a|c'est|ça |veux|as-tu|es-tu)")) return "fermee";
-            if (Regex.IsMatch(t, @"^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)")) return "consigne";
+            var t = QuestionNue(q); var nue = Regex.Replace(t, @"\s*\?$", ""); bool demande = t.EndsWith("?");
+            if (nue.Length == 0) return "autre";
+            if (Regex.IsMatch(nue, @"\sou (pas|non)$")) return "fermee";
+            if (Regex.IsMatch(nue, @"\sou\s") && (demande || Regex.IsMatch(nue, "^(tu |t'|on |est[- ]ce|qu|" + Tu + ")") || RxDebutChoix.IsMatch(nue))) return "choix";
+            // un mot interrogatif au début (« que veux-tu », « à quoi »), n'importe où (« tu veux faire quoi ce soir »), ou à la fin (« tu as mal où »)
+            if (Regex.IsMatch(nue, "^(que " + Tu + "|que tu |qu'est|qu'|quoi|qui" + Ap + "|où" + Ap + "|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi)")) return "ouverte";
+            if (Regex.IsMatch(nue, @"^que(?=\s)")) return "ouverte";
+            if (Regex.IsMatch(nue, Av + "(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)" + Ap) && !Regex.IsMatch(nue, "n'importe (quoi|quel|quelle|lequel|laquelle)")) return "ouverte";
+            if (Regex.IsMatch(nue, Av + "(qui|où|quand|comment|pourquoi)$|" + Av + "que " + Tu + "|qu'est[- ]ce|" + Av + "(vu|voir|invité|invite|avec|chez|pour) qui" + Ap + "|"
+                + Av + "(vas|va|aller|allé|allée|mal|pars|partir|mettre|jouer|dormir|manger) où" + Ap + "|" + Av + "(vas|va|pars|part|vient|arrive|mange|joue|rentre) quand" + Ap)) return "ouverte";
+            if (!demande && Regex.IsMatch(nue, @"^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)")) return "consigne";
+            if (demande || Regex.IsMatch(nue, "^(est[- ]ce qu|tu |t'|on |il y a|c'est|ça |" + Tu + ")")) return "fermee";
             return "autre";
         }
 
@@ -364,7 +405,11 @@ namespace MesPremiersJeux.Lib
         public static List<string> OptionsDuChoix(string q)
         {
             var res = new List<string>();
-            var s = Regex.Replace(q ?? "", @"[?!.]+\s*$", "").Trim();
+            // la question sans son habillage, avec ses majuscules d'origine (« chez mamie Josette »)
+            var nue = Regex.Replace(QuestionNue(q), @"\s*\?$", "");
+            var entiere = Regex.Replace((q ?? "").Replace('’', '\''), @"\s+", " ").Trim();
+            int ou = entiere.ToLowerInvariant().IndexOf(nue, StringComparison.Ordinal);
+            var s = ou >= 0 ? entiere.Substring(ou, nue.Length) : nue;
             if (s.Length == 0) return res;
             s = Regex.Replace(s, @"^[A-ZÀ-Ý][\wà-ÿ-]+\s*,\s*", ""); // « Laura, … »
             var m = Regex.Match(s, @"^(.+?)\s+ou\s+(?:bien\s+)?(.+)$", RegexOptions.IgnoreCase);
@@ -439,8 +484,9 @@ namespace MesPremiersJeux.Lib
                     if (Regex.IsMatch(t, @"mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj"))
                     {
                         int h = DateTime.Now.Hour;
-                        bool matin = Regex.IsMatch(t, @"petit[- ]déj|matin") || (h < 10 && !Regex.IsMatch(t, @"dîner|diner|goûter|gouter|déjeuner"));
-                        bool gouter = Regex.IsMatch(t, @"goûter|gouter") || (h >= 15 && h < 18 && !Regex.IsMatch(t, @"dîner|diner|déjeuner|petit"));
+                        bool repas = Regex.IsMatch(t, @"dîner|diner|(?<!petit[- ])déj|soir|midi"); // « ce soir » dit à 17 h : le dîner, pas le goûter
+                        bool matin = Regex.IsMatch(t, @"petit[- ]déj|matin") || (h < 10 && !repas && !Regex.IsMatch(t, @"goûter|gouter"));
+                        bool gouter = Regex.IsMatch(t, @"goûter|gouter") || (h >= 15 && h < 18 && !repas && !matin);
                         if (matin) { Add("Une tartine", "🍞"); Add("Des céréales", "🥣"); Add("Un chocolat chaud", "☕"); Add("Une banane", "🍌"); Add("Un yaourt", "🥛"); Add("Autre chose", "💭"); }
                         else if (gouter) { Add("Une compote", "🍎"); Add("Un gâteau", "🍪"); Add("Un pain au chocolat", "🥐"); Add("Un yaourt", "🥣"); Add("Un fruit", "🍓"); Add("Autre chose", "💭"); }
                         else { Add("Des pâtes", "🍝"); Add("De la purée", "🥔"); Add("Du poulet", "🍗"); Add("Un yaourt", "🥣"); Add("Une compote", "🍎"); Add("Autre chose", "💭"); }

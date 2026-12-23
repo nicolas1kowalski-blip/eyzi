@@ -554,6 +554,7 @@
                                     <TextBlock x:Name="WebInfo" Style="{StaticResource Hint}" Margin="0" FontSize="14.5" />
                                     <Button x:Name="WebManqueBtn" Style="{StaticResource AdminPrimary}" Visibility="Collapsed" Click="VieManque_Click" />
                                     <Button x:Name="WebQrBtn" Content="📷  Relier la version web (QR code)" Style="{StaticResource AdminPrimary}" Click="WebQr_Click" />
+                                    <Button x:Name="WebIciBtn" Content="🌐  L'ouvrir sur cette tablette" Style="{StaticResource AdminBtn}" Click="WebIci_Click" />
                                     <Border x:Name="WebQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
                                         <Image x:Name="WebQrImage" Width="320" Height="320" RenderOptions.BitmapScalingMode="NearestNeighbor" />
                                     </Border>
