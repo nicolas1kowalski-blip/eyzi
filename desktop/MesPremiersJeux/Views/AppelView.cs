@@ -154,12 +154,12 @@ namespace MesPremiersJeux.Views
         }
 
         /// <summary>L'appel est fini : on le dit, sans rien à choisir (le regard est encore posé là où il était), puis on rend la place.</summary>
-        private void PageFin(string nom, string dit)
+        private void PageFin(string nom, string dit, bool echec)
         {
             Page(dit, false, false, 1, 1);
             var qui = Case(Portrait(nom), nom, () => { }, _cases); qui.IsHitTestVisible = false; Gaze.GazeTargets.SetParentOnly(qui, true);
-            _note.Text = "";
-            _fin.Stop(); _fin.Start();
+            _note.Text = echec ? "Détail : " + Appels.Detail : "";
+            _fin.Stop(); _fin.Interval = TimeSpan.FromSeconds(echec ? 9 : 4); _fin.Start();
         }
 
         private void MontrerPresences()
@@ -287,7 +287,7 @@ namespace MesPremiersJeux.Views
                 _etat = "libre"; _avec = null; _meCache = false;
                 Texte(_micro, "🎙", "Micro"); Texte(_camera, "📷", "Caméra"); Texte(_moi, "🙈", "Me cacher");
                 if (raison == "manque") _manque = "📞 " + p.Nom + " a appelé à " + DateTime.Now.ToString("H'h'mm") + ". ";
-                PageFin(p.Nom, dit.Length > 0 ? dit : "L'appel est terminé.");
+                PageFin(p.Nom, dit.Length > 0 ? dit : "L'appel est terminé.", raison == "impossible" || raison == "silence" || raison == "coupe");
                 if (dit.Length > 0 && (!avait || raison == "coupe")) Speech.SayAlways(dit);
                 return;
             }

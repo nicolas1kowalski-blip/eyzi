@@ -44,13 +44,13 @@ function suivre(liste) {
     const c = new Contact(ligne, p.secret, 'enfant', {
       relais,
       quandPresence: (oui) => dire({ t: 'presence', id: p.id, oui: oui ? 'oui' : 'non' }),
-      quandEtat(etat, raison) {
+      quandEtat(etat, raison, detail) {
         if (etat === 'libre') { if (actif === c) { actif = null; dessiner(null); } }
         else if (actif && actif !== c) { c.refuser(); return; }   // déjà avec quelqu'un d'autre
         else actif = c;
         $('#dit').hidden = etat !== 'coupe'; $('#dit').textContent = 'La connexion revient…';
         if (etat === 'connecte' || etat === 'en-ligne') dessiner(c);
-        dire({ t: 'etat', id: p.id, etat, raison: raison || '' });
+        dire({ t: 'etat', id: p.id, etat, raison: raison || '', detail: detail || '' });
       },
       quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
       quandMot(m) { if (m && m.t === 'question') dire({ t: 'question', q: String(m.q || '').slice(0, 200) }); },
@@ -75,6 +75,7 @@ app.addEventListener('message', (e) => {
   else if (m.t === 'mot') c.mot({ t: 'reponse', texte: m.texte, q: m.q || '' });
   else if (m.t === 'basculer') dire({ t: 'bascule', genre: m.genre, oui: c.basculer(m.genre) ? 'oui' : 'non' });
 });
+addEventListener('online', () => ligne.reveiller());
 dire({ t: 'pret', possible: visioPossible() ? 'oui' : 'non' });
 </script>
 </body>

@@ -110,14 +110,14 @@ else {
       const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
       r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false;
     },
-    quandEtat(e, raison) {
+    quandEtat(e, raison, detail) {
       clearInterval(sonnerie);
       const enCours = e === 'connecte' || e === 'en-ligne' || e === 'coupe';
       $('#appel').hidden = !enCours; $('#accueil').hidden = enCours;
       $('#libre').hidden = e !== 'libre'; $('#sonne').hidden = e !== 'sonne'; $('#appelle').hidden = e !== 'appelle';
       $('#attente').hidden = e === 'en-ligne'; $('#attente').textContent = e === 'coupe' ? 'La connexion revient…' : 'Connexion…';
       if (enCours && c.medias) $('#nous').srcObject = c.medias;
-      if (e === 'libre') { $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); }
+      if (e === 'libre') { $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); if (['impossible', 'silence', 'coupe'].includes(raison) && detail) { const d = document.createElement('small'); d.style.cssText = 'display:block;margin-top:8px;opacity:.6;font-size:13px'; d.textContent = 'Détail : ' + detail; $('#message').append(d); } }
       if (e === 'appelle') dire(`J'appelle ${enfant}…`);
       if (e === 'sonne') { dire(`${Enfant} vous appelle !`); sonner(); sonnerie = setInterval(sonner, 2500); }
     },

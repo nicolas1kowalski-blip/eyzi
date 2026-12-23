@@ -46,11 +46,12 @@ export class Ligne {
   ouvrir() {
     if (this.ws || !this.voulue) return;
     const ws = this.ws = new WebSocket(`${SUPABASE.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(ANON)}&vsn=1.0.0`);
-    ws.onopen = () => { this.essais = 0; this.quandEtat(true); this.salons.forEach((s) => this.entrer(s)); this.pouls = setInterval(() => this.brut('phoenix', 'heartbeat', {}), 25000); };
+    ws.onopen = () => { this.essais = 0; this.quandEtat(true); this.salons.forEach((s) => this.entrer(s)); this.pouls = setInterval(() => this.battre(6000), 20000); };
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.lire(m); };
     ws.onclose = () => {
-      clearInterval(this.pouls);
-      if (this.ws === ws) this.ws = null;
+      if (this.ws !== ws) return;            // déjà remplacée
+      clearInterval(this.pouls); clearTimeout(this.garde);
+      this.ws = null;
       this.salons.forEach((s) => { s.dedans = false; });
       this.quandEtat(false);
       if (this.voulue) this.reprise = setTimeout(() => this.ouvrir(), Math.min(30000, 1000 * 2 ** this.essais++));
@@ -58,10 +59,23 @@ export class Ligne {
     ws.onerror = () => { try { ws.close(); } catch { /* déjà fermée */ } };
   }
 
-  /** L'appareil se réveille ou retrouve le réseau : on n'attend pas la prochaine tentative. */
-  reveiller() { if (this.voulue && !this.ws) { clearTimeout(this.reprise); this.essais = 0; this.ouvrir(); } }
+  /** Un battement, et sa réponse : sans réponse, la ligne est morte même si le navigateur la croit ouverte. On en prend une neuve. */
+  battre(delai) {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== 1) return;
+    this.battement = this.brut('phoenix', 'heartbeat', {});
+    clearTimeout(this.garde);
+    this.garde = setTimeout(() => { if (this.ws !== ws) return; const f = ws.onclose; ws.onclose = null; this.essais = 0; f(); try { ws.close(); } catch { /* rien */ } }, delai);
+  }
 
-  fermer() { this.voulue = false; clearTimeout(this.reprise); clearInterval(this.pouls); const w = this.ws; this.ws = null; try { w && w.close(1000); } catch { /* rien */ } }
+  /** L'appareil se réveille ou change de réseau : on vérifie la ligne tout de suite. */
+  reveiller() {
+    if (!this.voulue) return;
+    if (this.ws) { this.battre(2500); return; }
+    clearTimeout(this.reprise); this.essais = 0; this.ouvrir();
+  }
+
+  fermer() { this.voulue = false; clearTimeout(this.reprise); clearTimeout(this.garde); clearInterval(this.pouls); const w = this.ws; this.ws = null; try { w && w.close(1000); } catch { /* rien */ } }
 
   brut(topic, event, payload, join) {
     if (!this.ws || this.ws.readyState !== 1) return '';
@@ -76,6 +90,7 @@ export class Ligne {
   }
 
   async lire(m) {
+    if (m.topic === 'phoenix') { if (m.ref === this.battement) clearTimeout(this.garde); return; }
     const s = this.salons.get(String(m.topic || '').replace(/^realtime:/, ''));
     if (!s) return;
     if (m.event === 'phx_reply' && m.ref === s.join) {
@@ -92,7 +107,8 @@ export class Ligne {
 
   async envoyer(s, objet) {
     if (!s.dedans) { if (objet.type !== 'la') s.attente.push(objet); return; }
-    this.brut('realtime:' + s.salon, 'broadcast', await this.chiffrer(s, objet), s.join);
+    const parti = this.brut('realtime:' + s.salon, 'broadcast', await this.chiffrer(s, objet), s.join);
+    if (!parti && objet.type !== 'la') s.attente.push(objet);
   }
 
   async chiffrer(s, objet) {
@@ -120,7 +136,10 @@ export const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 
 // ---------------------------------------------------------------- un contact : sa présence et ses appels
 
-const SONNERIE_MAX = 60000, RAPPEL = 2000, CONNEXION_MAX = 30000, COUPURE_MAX = 20000;
+// Le canal qui met les deux appareils en relation peut perdre un message : chaque étape est redite jusqu'à ce que l'autre
+// y ait répondu. Redire ne gêne pas, un message déjà vu est reconnu.
+const SONNERIE_MAX = 60000, RAPPEL = 2000, CONNEXION_MAX = 30000, COUPURE_MAX = 30000, REDITE = 1300;
+const marque = (sdp) => (/a=ice-ufrag:(\S+)/.exec((sdp && sdp.sdp) || '') || [])[1] || '';
 
 /**
  * role : « enfant » (Eyzi, qui propose toujours la connexion) ou « proche ». q : { quandPresence(oui), quandEtat(etat, raison),
@@ -153,13 +172,14 @@ export class Contact {
     const oui = this.sessions.size > 0;
     if (oui !== this.present) { this.present = oui; this.q.quandPresence?.(oui); }
   }
-  passer(etat, raison = '') { if (this.etat !== etat) { this.etat = etat; this.preparerAdieu(); this.q.quandEtat?.(etat, raison); } }
+  passer(etat, raison = '') { if (this.etat !== etat) { this.etat = etat; this.preparerAdieu(); this.q.quandEtat?.(etat, raison, this.detail || ''); } }
 
   // ---------- appeler, répondre, raccrocher
   async appeler() {
     if (this.etat !== 'libre') return;
     this.appel = alea(6);
     this.passer('appelle');
+    this.preparerServeurs();
     const a = this.appel;
     try { await this.prendreMedias(); } catch (e) { this.terminer(e.message); return; }
     if (this.appel !== a || this.etat !== 'appelle') { if (this.etat === 'libre') this.lacherMedias(); return; }
@@ -178,15 +198,24 @@ export class Contact {
     this.seConnecter();
   }
 
-  refuser() { this.dire('refuse'); this.terminer('refuse'); }
-  raccrocher() { this.dire('raccroche'); this.terminer(''); }
+  refuser() { this.adieux('refuse'); this.terminer('refuse'); }
+  raccrocher() { this.adieux('raccroche'); this.terminer(''); }
+  /** « Je raccroche », dit trois fois : si un message se perd, l'autre ne reste pas seul devant une image figée. */
+  adieux(type) {
+    const m = { type, de: this.role, moi: this.moi, appel: this.appel }, s = this.salon;
+    if (s && m.appel) [0, 700, 2000].forEach((d) => setTimeout(() => this.ligne.envoyer(s, m), d));
+  }
+  /** Les serveurs se demandent dès la sonnerie : au moment de répondre, on ne les attend plus. */
+  preparerServeurs() { if (this.role === 'enfant' && this.q.relais) this.serveursPrets = Promise.race([this.q.relais().catch(() => null), new Promise((r) => setTimeout(r, 5000, null))]); }
 
   minuterie(ms, f) { clearTimeout(this.garde); this.garde = ms ? setTimeout(f, ms) : 0; }
 
   terminer(raison) {
-    clearInterval(this.rappel); this.minuterie(0);
+    clearInterval(this.rappel); clearInterval(this.redite); clearTimeout(this.reparer); this.minuterie(0);
+    this.detail = this.diagnostic();
+    this.canal = null;
     if (this.pc) { this.pc.onconnectionstatechange = this.pc.onicecandidate = this.pc.ontrack = null; this.pc.close(); this.pc = null; }
-    this.canal = null; this.flux = null; this.candidats = []; this.reprises = 0; this.appel = ''; this.autre = '';
+    this.flux = null; this.candidats = []; this.locaux = []; this.recus = new Set(); this.relie = false; this.traitee = ''; this.appel = ''; this.autre = '';
     this.lacherMedias();
     this.verrou?.release?.().catch(() => {}); this.verrou = null;
     this.passer('libre', raison);
@@ -220,27 +249,57 @@ export class Contact {
           if (this.pc && this.pc.connectionState === 'connected') { this.dire('refuse', { appel: m.appel }); break; }
           this.terminer('');
         }
-        if (this.etat === 'libre') { this.appel = m.appel; this.autre = m.moi; this.passer('sonne'); }
-        if (this.etat === 'sonne') this.minuterie(3 * RAPPEL + 1000, () => this.terminer('manque'));
+        if (this.etat === 'libre') { this.appel = m.appel; this.autre = m.moi; this.preparerServeurs(); this.passer('sonne'); }
+        if (this.etat === 'sonne') this.minuterie(5 * RAPPEL, () => this.terminer('manque'));
         break;
       case 'accepte': if (pareil && this.etat === 'appelle') { this.autre = m.moi; clearInterval(this.rappel); this.passer('connecte'); this.seConnecter(); } break;
       case 'refuse': if (lui) this.terminer('refuse'); break;
       case 'raccroche': if (lui || (m.parti && m.moi === this.autre)) { if (this.etat !== 'libre') this.terminer(this.etat === 'sonne' ? 'manque' : 'fini'); } break;
       case 'offre': if (lui) await this.recevoirOffre(m); break;
-      case 'reponse': if (lui && this.pc) { await this.pc.setRemoteDescription(m.sdp).catch((e) => console.warn('visio :', e.message)); this.viderCandidats(); } break;
-      case 'ice': if (lui) { this.candidats.push(m.c); this.viderCandidats(); } break;
+      case 'reponse':
+        if (!lui || !this.pc) break;
+        if (this.pc.signalingState === 'have-local-offer' && (!m.pour || m.pour === marque(this.pc.localDescription))) await this.pc.setRemoteDescription(m.sdp).catch((e) => console.warn('visio :', e.message));
+        this.prendreCandidats(m.l);
+        break;
+      case 'ice': if (lui) this.prendreCandidats([m.c]); break;
+      case 'ices': if (lui) this.prendreCandidats(m.l); break;
       default:
     }
   }
-  candidats = [];
+  candidats = []; locaux = []; recus = new Set(); relie = false;
+  prendreCandidats(l) {
+    (l || []).forEach((c) => { const k = c && c.candidate + '|' + c.sdpMid + '|' + c.usernameFragment; if (c && !this.recus.has(k)) { this.recus.add(k); this.candidats.push(c); } });
+    this.viderCandidats();
+  }
+
+  /** Tant que l'image n'est pas là, on redit où l'on en est. */
+  redire() {
+    const pc = this.pc;
+    if (pc && pc.connectionState === 'connected') return;
+    if (this.role === 'enfant') {
+      if (pc && pc.signalingState === 'have-local-offer') this.dire('offre', { sdp: pc.localDescription.toJSON(), ice: this.serveurs, l: this.locaux });
+      else if (pc && this.locaux.length) this.dire('ices', { l: this.locaux });
+    } else if (!pc || !pc.remoteDescription) this.dire('accepte');
+    else if (this.locaux.length) this.dire('ices', { l: this.locaux });
+  }
+  suivre() { clearInterval(this.redite); this.redite = setInterval(() => this.redire(), REDITE); }
+
+  /** Pour savoir pourquoi un appel n'a pas abouti : quelles sortes d'adresses chaque côté a trouvées, sans les adresses. */
+  diagnostic() {
+    const sortes = (l) => [...new Set([...l].map((c) => (/ typ (\w+)/.exec(typeof c === 'string' ? c : c.candidate || '') || [])[1]).filter(Boolean))].map((t) => ({ host: 'locale', srflx: 'internet', prflx: 'internet', relay: 'relais' }[t] || t)).join('+') || 'aucune';
+    return `ici ${sortes(this.locaux)} · en face ${sortes(this.recus)} · ligne ${this.ligne.ws && this.ligne.ws.readyState === 1 ? 'ouverte' : 'coupée'}${this.pc ? ' · ' + this.pc.iceConnectionState : ''}`;
+  }
   async viderCandidats() { while (this.pc && this.pc.remoteDescription && this.candidats.length) await this.pc.addIceCandidate(this.candidats.shift()).catch(() => {}); }
 
   // ---------- la connexion directe
   async seConnecter() {
-    this.minuterie(CONNEXION_MAX, () => { this.dire('raccroche'); this.terminer('impossible'); });
+    this.minuterie(CONNEXION_MAX, () => { const vu = this.pc && this.pc.remoteDescription; this.adieux('raccroche'); this.terminer(vu ? 'impossible' : 'silence'); });
+    this.suivre();
     navigator.wakeLock?.request('screen').then((v) => { this.verrou = v; }).catch(() => {});
     if (this.role !== 'enfant') return;                 // le proche attend la proposition
-    const a = this.appel, serveurs = (await this.q.relais?.().catch(() => null)) || STUN;
+    if (!this.serveursPrets) this.preparerServeurs();
+    const a = this.appel, serveurs = (await this.serveursPrets) || STUN;
+    this.serveursPrets = null;
     if (this.appel !== a) return;
     this.creer(serveurs);
     this.brancherCanal(this.pc.createDataChannel('mots'));
@@ -254,38 +313,56 @@ export class Contact {
       const e = pc.addTrack(t, this.medias);
       if (t.kind === 'video') { const p = e.getParameters(); (p.encodings?.length ? p.encodings : (p.encodings = [{}])).forEach((x) => { x.maxBitrate = 900000; }); e.setParameters(p).catch(() => {}); }
     });
-    pc.onicecandidate = (e) => { if (e.candidate) this.dire('ice', { c: e.candidate.toJSON() }); };
+    pc.onicecandidate = (e) => { if (e.candidate && e.candidate.candidate) { const c = e.candidate.toJSON(); this.locaux.push(c); this.dire('ice', { c }); } };
     pc.ondatachannel = (e) => this.brancherCanal(e.channel);
     pc.ontrack = (e) => { this.flux = e.streams[0]; this.q.quandFlux?.(this.flux); };
     pc.onconnectionstatechange = () => {
       const s = pc.connectionState;
-      if (s === 'connected') { this.minuterie(0); this.reprises = 0; this.passer('en-ligne'); }
+      clearTimeout(this.reparer);
+      if (s === 'connected') { this.minuterie(0); clearInterval(this.redite); this.relie = true; this.passer('en-ligne'); }
       else if (s === 'disconnected' || s === 'failed') {
-        if (this.etat !== 'coupe') this.minuterie(COUPURE_MAX, () => { this.dire('raccroche'); this.terminer('coupe'); });
-        this.passer('coupe');
-        if (s === 'failed' && this.role === 'enfant' && (this.reprises = (this.reprises || 0) + 1) <= 3) this.proposer(true);
+        this.ligne.reveiller();              // la ligne est peut-être tombée avec le reste
+        if (this.relie && this.etat !== 'coupe') this.minuterie(COUPURE_MAX, () => { this.adieux('raccroche'); this.terminer('coupe'); });
+        if (this.relie) this.passer('coupe');
+        this.suivre();
+        // Une petite coupure se répare seule ; sinon l'enfant propose un nouveau chemin, et recommence.
+        const refaire = () => { if (this.pc !== pc || pc.connectionState === 'connected') return; this.proposer(true).catch(() => {}); this.reparer = setTimeout(refaire, 6000); };
+        if (this.role === 'enfant') this.reparer = setTimeout(refaire, s === 'failed' ? 0 : 2500);
       }
     };
   }
 
   async proposer(reprise = false) {
     const pc = this.pc;
+    if (reprise) this.locaux = [];
     await pc.setLocalDescription(await pc.createOffer({ iceRestart: reprise }));
-    this.dire('offre', { sdp: pc.localDescription.toJSON(), ice: this.serveurs });
+    if (this.pc === pc) this.dire('offre', { sdp: pc.localDescription.toJSON(), ice: this.serveurs });
   }
 
   async recevoirOffre(m) {
     if (this.role !== 'proche' || !this.medias) return;
     if (this.etat === 'appelle') { this.autre = m.moi; clearInterval(this.rappel); this.passer('connecte'); this.seConnecter(); }
     if (!this.pc) this.creer(Array.isArray(m.ice) && m.ice.length ? m.ice : STUN);
-    const pc = this.pc;
+    const pc = this.pc, pour = marque(m.sdp);
+    if (pour && pour === this.traitee) {    // la même proposition, redite : notre réponse s'est perdue, on la redit
+      this.prendreCandidats(m.l);
+      if (pc.signalingState === 'stable' && pc.localDescription) this.dire('reponse', { sdp: pc.localDescription.toJSON(), pour, l: this.locaux });
+      return;
+    }
+    if (this.traitee) this.locaux = [];
+    this.traitee = pour;
     await pc.setRemoteDescription(m.sdp);
-    this.viderCandidats();
+    this.prendreCandidats(m.l);
     await pc.setLocalDescription(await pc.createAnswer());
-    this.dire('reponse', { sdp: pc.localDescription.toJSON() });
+    if (this.pc === pc) this.dire('reponse', { sdp: pc.localDescription.toJSON(), pour, l: this.locaux });
   }
 
-  brancherCanal(c) { this.canal = c; c.onmessage = (e) => { try { this.q.quandMot?.(JSON.parse(e.data)); } catch { /* illisible */ } }; }
+  brancherCanal(c) {
+    this.canal = c;
+    // L'autre a raccroché et son message s'est perdu : son canal se ferme, on ne reste pas devant une image figée.
+    c.onclose = () => { if (this.canal === c && this.relie) setTimeout(() => { if (this.canal === c) this.terminer('fini'); }, 1500); };
+    c.onmessage = (e) => { try { this.q.quandMot?.(JSON.parse(e.data)); } catch { /* illisible */ } };
+  }
   /** Une question du proche, une réponse de l'enfant. */
   mot(objet) { if (this.canal && this.canal.readyState === 'open') { this.canal.send(JSON.stringify(objet)); return true; } return false; }
 }
@@ -293,5 +370,6 @@ export class Contact {
 /** Ce qu'on dit à l'adulte quand un appel s'arrête. */
 export function raisonDite(raison, nom) {
   return { 'sans-reponse': `${nom} ne répond pas.`, refuse: `${nom} ne peut pas répondre maintenant.`, manque: `${nom} a appelé.`, fini: 'L’appel est terminé.',
-    impossible: "Les deux appareils n'arrivent pas à se joindre. Essayez en Wi-Fi, ou depuis un autre réseau.", coupe: 'La connexion a été perdue.', ailleurs: 'Un autre appareil a répondu.' }[raison] || raison || '';
+    impossible: "Un des deux réseaux bloque l'appel. Essayez avec les deux appareils en Wi-Fi, ou avec un autre réseau.",
+    silence: `${nom} a répondu, mais la connexion est trop lente. Réessayez.`, coupe: 'La connexion a été perdue.', ailleurs: 'Un autre appareil a répondu.' }[raison] || raison || '';
 }

@@ -32,6 +32,8 @@ namespace MesPremiersJeux.Lib
 
         /// <summary>L'état d'un appel change : le proche, l'état (libre, appelle, sonne, connecte, en-ligne, coupe), la raison.</summary>
         public static event Action<Proche, string, string> Etat;
+        /// <summary>Pourquoi le dernier appel n'a pas abouti (les sortes de chemins trouvés, sans aucune adresse) : pour l'accompagnant et l'éditeur.</summary>
+        public static string Detail { get; private set; } = "";
         public static event Action<string> Question;
         public static event Action Presence, Image, CarnetChange;
         public static event Action<string, bool> Bascule;
@@ -186,7 +188,7 @@ namespace MesPremiersJeux.Lib
                         break;
                     case "ligne": EnLigne = V("oui") == "oui"; if (!EnLigne) foreach (var x in _proches) x.Present = false; Log.Write("appel", EnLigne ? "Ligne ouverte" : "Ligne coupée"); Presence?.Invoke(); break;
                     case "presence": if (p != null) { p.Present = V("oui") == "oui"; Presence?.Invoke(); } break;
-                    case "etat": if (p != null) { Log.Write("appel", V("etat") + (V("raison").Length > 0 ? " (" + V("raison") + ")" : "")); Etat?.Invoke(p, V("etat"), V("raison")); } break;
+                    case "etat": if (p != null) { Detail = V("detail"); Log.Write("appel", V("etat") + (V("raison").Length > 0 ? " (" + V("raison") + ") " + Detail : "")); Etat?.Invoke(p, V("etat"), V("raison")); } break;
                     case "question": Question?.Invoke(V("q")); break;
                     case "image": Log.Write("appel", "Image reçue, " + V("l") + " points de large"); Image?.Invoke(); break;
                     case "bascule": Bascule?.Invoke(V("genre"), V("oui") == "oui"); break;
@@ -220,7 +222,8 @@ namespace MesPremiersJeux.Lib
                 case "manque": return nom + " a appelé.";
                 case "ailleurs": return "Un autre appareil a répondu.";
                 case "fini": return "L'appel est terminé.";
-                case "impossible": return "Les deux appareils n'arrivent pas à se joindre. Essayez depuis un autre réseau.";
+                case "impossible": return "Un des deux réseaux bloque l'appel. Essayez avec les deux appareils en Wi-Fi, ou avec un autre réseau.";
+                case "silence": return "La connexion est trop lente. Réessayez.";
                 case "coupe": return "La connexion a été perdue.";
                 default: return raison;
             }

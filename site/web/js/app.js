@@ -698,7 +698,7 @@ function ouvrirLaLigne() {
     contacts.set(p.id, new V.Contact(ligne, p.secret, 'enfant', {
       relais: async () => (await IA.serveursVisio(R().licence, R().machine)) || V.STUN,
       quandPresence: () => { if (vue && vue.appeler) marquerPresents(); },
-      quandEtat: (e, raison) => suivreAppel(p, e, raison),
+      quandEtat: (e, raison, detail) => suivreAppel(p, e, raison, detail),
       quandFlux: (f) => { if (appel && appel.eux) { appel.flux = f; jouer(appel.eux, f); } },
       quandMot: (m) => { if (m && m.t === 'question' && appel && appel.question) appel.question(String(m.q || '').slice(0, 200)); },
     }));
@@ -729,7 +729,7 @@ function pageAppeler() {
 }
 
 /** Ce que fait l'écran quand l'état d'un appel change. */
-function suivreAppel(p, e, raison) {
+function suivreAppel(p, e, raison, detail = '') {
   const c = contacts.get(p.id);
   if (e === 'libre') {
     if (!appel || appel.p !== p) return;
@@ -737,7 +737,7 @@ function suivreAppel(p, e, raison) {
     const dit = V.raisonDite(raison, p.nom);
     appel = null;
     pageAppeler();
-    if (dit) note(dit);
+    if (dit) note(dit + (['impossible', 'silence', 'coupe'].includes(raison) && detail ? ` (${detail})` : ''));
     return;
   }
   if (appel && appel.p !== p) { c.refuser(); return; }   // déjà avec quelqu'un d'autre
