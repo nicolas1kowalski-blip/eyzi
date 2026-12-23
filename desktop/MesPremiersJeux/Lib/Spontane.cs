@@ -63,7 +63,7 @@ namespace MesPremiersJeux.Lib
             if (s != null && s.ListenAnswers && !string.IsNullOrWhiteSpace(s.LicenceKey) && !quota)
             {
                 Compter();
-                var res = await Suggest.PourFlux(s, "Je veux dire", Views.CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList(), Conversation.Recents(),
+                var res = await Suggest.PourFluxPatient(s, "Je veux dire", Views.CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList(), Conversation.Recents(),
                     Suggest.ContexteActuel(s), null, surReponse, false, new Suggest.Options { Spontane = true });
                 if (res.EnLigne && res.Reponses.Count > 0)
                 {

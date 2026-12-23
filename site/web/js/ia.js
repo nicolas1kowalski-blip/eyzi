@@ -14,7 +14,7 @@ export const ANON = 'sb_publishable_M3IQlASfAbLHdRN2kbf7rA_1CEitiqv';
 // Sur eyzi.fr, la même adresse ; ailleurs (essais), le serveur d'eyzi.fr.
 export const API = /(^|\.)eyzi\.fr$/.test(location.hostname) ? '' : 'https://eyzi.fr';
 export const VERSION = 'web-1';
-const ATTENTE_MS = 12000;
+const ATTENTE_MS = 25000; // l'écran, lui, n'attend jamais aussi longtemps (voir questionEnDirect)
 
 async function rpc(fonction, corps) {
   const r = await fetch(`${SUPABASE}/rest/v1/rpc/${fonction}`, {
@@ -60,6 +60,14 @@ export async function jetonAzure(cle, machine) {
   } catch { return null; }
 }
 
+let reveilleA = 0;
+/** Réveille le serveur et ouvre la connexion pendant que l'adulte prépare sa question : la réponse vient plus vite. */
+export function reveiller(cle, machine) {
+  if (Date.now() - reveilleA < 180000) return;
+  reveilleA = Date.now();
+  fetch(`${API}/api/parler`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ping: 1, key: cle, machine }) }).catch(() => { reveilleA = 0; });
+}
+
 /** Les serveurs qui aident deux appareils à se joindre pour un appel vidéo ; null si eyzi.fr ne répond pas. */
 export async function serveursVisio(cle, machine) {
   try {
@@ -78,17 +86,18 @@ export async function liberer(cle, machine) {
 /**
  * Demande les cases à l'IA. Le serveur répond en flux (une ligne JSON par case) :
  * {"type","simple"} puis {"reponse":{…}}… puis {"fin":true, "reste", "quota"}.
- * Renvoie { type, reponses:[{texte, mot, emoji}], reste, quota } ou lève une erreur
+ * quandCase est appelé pour chaque case, dès qu'elle arrive.
+ * Renvoie { type, reponses:[{texte, mot, emoji}], reste, quota, ms } ou lève une erreur
  * { message, quota } (quota : les questions du mois sont utilisées).
  */
-export async function demander(corps) {
+export async function demander(corps, quandCase = () => {}) {
   const ctrl = new AbortController();
   const minuterie = setTimeout(() => ctrl.abort(), ATTENTE_MS);
   try {
     const r = await fetch(`${API}/api/parler`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(corps),
+      body: JSON.stringify({ ...corps, court: true }),
       signal: ctrl.signal,
     });
     if (!r.ok) {
@@ -109,10 +118,10 @@ export async function demander(corps) {
       try { o = JSON.parse(l); } catch { return; }
       if (o.erreur) throw new Error(o.erreur);
       if (o.type) sortie.type = o.type;
-      if (o.reponse && o.reponse.texte) sortie.reponses.push({ texte: o.reponse.texte, mot: o.reponse.mot || '', emoji: o.reponse.emoji || '' });
-      if (o.fin) { if (typeof o.reste === 'number') sortie.reste = o.reste; if (typeof o.quota === 'number') sortie.quota = o.quota; }
+      if (o.reponse && o.reponse.texte) { const c = { texte: o.reponse.texte, mot: o.reponse.mot || '', emoji: o.reponse.emoji || '' }; sortie.reponses.push(c); quandCase(c, sortie); }
+      if (o.fin) { sortie.fini = true; sortie.ms = o.ms || null; if (typeof o.reste === 'number') sortie.reste = o.reste; if (typeof o.quota === 'number') sortie.quota = o.quota; }
     };
-    for (;;) {
+    while (!sortie.fini) {
       const { value, done } = await lecteur.read();
       if (done) break;
       tampon += dec.decode(value, { stream: true });

@@ -159,6 +159,8 @@ export function creerRegard({ racine = document, quandChoisi }) {
   return {
     reglages,
     regler(r) { Object.assign(reglages, r); if (reglages.mode === 'toucher') { poser(null); montrer(null, 0); } },
+    /** Les cases ont été remplacées sur place : on oublie l'ancienne et on continue. */
+    reprendre() { if (cible && !cible.isConnected) { poser(null); montrer(null, 0); } relancer(); },
     /** Une nouvelle page : le temps de découverte commence. */
     nouvellePage(conteneur) {
       poser(null); montrer(null, 0); memoire.clear();

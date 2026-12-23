@@ -128,6 +128,56 @@ namespace MesPremiersJeux.Lib
             => PourFlux(s, question, vocabulaire, historique, null, null, null);
 
         /// <summary>
+        /// Comme PourFlux, mais l'enfant n'attend pas : si rien n'arrive pendant quatre secondes (douze avec une photo), on
+        /// s'arrête là et on prend ce qui est déjà venu, ou les réponses devinées. Avant, sur un mauvais réseau, la tablette
+        /// restait sur « Je réfléchis… » jusqu'à vingt-cinq secondes.
+        /// </summary>
+        public static async Task<Resultat> PourFluxPatient(Settings s, string question, IList<Mot> vocabulaire, IList<Echange> historique, Contexte ctx,
+                                                           Action<Resultat> surTete, Action<Reponse> surReponse, bool suite = false, Options opt = null)
+        {
+            double patience = opt != null && !string.IsNullOrEmpty(opt.PhotoB64) ? 12 : 4;
+            var verrou = new object();
+            var signe = DateTime.Now;
+            var recues = new List<Reponse>();
+            Resultat tete = null;
+            bool arret = false;
+            var ia = PourFlux(s, question, vocabulaire, historique, ctx,
+                t => { lock (verrou) { if (arret) return; signe = DateTime.Now; tete = t; } surTete?.Invoke(t); },
+                r => { lock (verrou) { if (arret) return; signe = DateTime.Now; recues.Add(r); } surReponse?.Invoke(r); }, suite, opt);
+            while (!ia.IsCompleted)
+            {
+                TimeSpan reste;
+                lock (verrou) reste = TimeSpan.FromSeconds(recues.Count > 0 ? Math.Min(patience, 2.5) : patience) - (DateTime.Now - signe);
+                if (reste <= TimeSpan.Zero)
+                {
+                    lock (verrou) arret = true;
+                    Log.Write("suggest", "Réseau trop lent : on n'attend plus (" + recues.Count + " réponses reçues)");
+                    _ = ia.ContinueWith(x => { var _ = x.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                    if (recues.Count >= 2) return new Resultat { EnLigne = true, Type = tete?.Type ?? "autre", Simple = tete?.Simple, Reponses = recues, Chrono = "réseau lent" };
+                    var d = Defaults(question);
+                    d.Erreur = "le réseau est trop lent";
+                    return d;
+                }
+                await Task.WhenAny(ia, Task.Delay(reste));
+            }
+            return await ia;
+        }
+
+        /// <summary>
+        /// Une question à laquelle la tablette répond aussi bien que l'IA, tout de suite et sans réseau : oui ou non, ou
+        /// « A ou B ». Au moindre doute (un « qui », un « où » au milieu), non : l'IA fera mieux. (Les mêmes règles que la
+        /// version web, site/web/js/devine.js.)
+        /// </summary>
+        public static bool EstSimple(string q)
+        {
+            var t = (q ?? "").Trim().ToLowerInvariant().Replace('’', '\'');
+            var type = TypeDe(q);
+            if (type == "choix") { var o = OptionsDuChoix(q); return o.Count >= 2 && o.All(x => x.Split(' ').Length <= 5); }
+            return type == "fermee" && !Regex.IsMatch(t, @"\b(qui|où|quand|comment|pourquoi)\b")
+                && (t.EndsWith("?") || Regex.IsMatch(t, @"^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |veux-tu|as-tu|es-tu|t'(as|es) |ça va)"));
+        }
+
+        /// <summary>
         /// Demande les réponses EN FLUX : « surTete » reçoit le type et la phrase simple dès qu'ils sont
         /// connus, « surReponse » chaque réponse dès qu'elle est écrite. Renvoie le résultat complet.
         /// </summary>
@@ -259,11 +309,14 @@ namespace MesPremiersJeux.Lib
         {
             var t = (q ?? "").Trim().ToLowerInvariant();
             if (t.Length == 0) return "autre";
+            if (Regex.IsMatch(t, @"\sou (pas|non)\s*\??$")) return "fermee";
             if (Regex.IsMatch(t, @"\sou\s") && (t.EndsWith("?") || Regex.IsMatch(t, @"^(tu|t'|veux|préf|qu)"))) return "choix";
             // Une question ouverte : un mot interrogatif au début (« que veux-tu », « qu'est-ce que »)
             // ou à la fin (« tu veux quoi ? », « tu veux manger quoi »).
             if (Regex.IsMatch(t, @"^(que\b|qu'|quoi|qui\b|où\b|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|avec qui|pourquoi|dis[- ]moi)")) return "ouverte";
             if (Regex.IsMatch(t, @"\b(quoi|qui|où|quand|combien|comment|lequel|laquelle)\s*\??$")) return "ouverte";
+            // « tu veux faire quoi cet après-midi ? » : le mot interrogatif est au milieu.
+            if (Regex.IsMatch(t, @"\b(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)\b") && !Regex.IsMatch(t, @"n['’]importe (quoi|quel|quelle|lequel|laquelle)")) return "ouverte";
             if (t.EndsWith("?") || Regex.IsMatch(t, @"^(est[- ]ce que|tu |t'|on |il y a|c'est|ça |veux|as-tu|es-tu)")) return "fermee";
             if (Regex.IsMatch(t, @"^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)")) return "consigne";
             return "autre";

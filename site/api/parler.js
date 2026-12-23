@@ -90,6 +90,27 @@ function tooMany(machine) {
   return c.n > MAX_PER_DAY;
 }
 
+/** La licence existe, est active, et cette tablette y est enregistrée (vérifié au plus une fois par 10 minutes). Rend un refus, ou null. */
+async function verifier(supabase, key, machine) {
+  const ck = key + '|' + machine;
+  if (checked.get(ck) > Date.now() - 10 * 60 * 1000) return null;
+  const [{ data: lic }, { data: act }] = await Promise.all([
+    supabase.from('licences').select('key, enabled, expires_at, modules, channel').eq('key', key).maybeSingle(),
+    supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle(),
+  ]);
+  if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) return 'Licence inconnue ou terminée.';
+  if (lic.modules && !String(lic.modules).split(',').map((m) => m.trim()).includes('parler')) return 'Le monde Parler ne fait pas partie de cette licence.';
+  if (!act || act.enabled === false) return 'Tablette inconnue pour cette licence.';
+  const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
+  sansQuota.set(ck, lic.channel === 'test' || allowed.includes(key));
+  canal.set(ck, lic.channel + (allowed.includes(key) ? '+liste' : ''));
+  checked.set(ck, Date.now());
+  return null;
+}
+
+const COURT = `
+RÉPONDS AU PLUS COURT, pour que l'enfant n'attende pas : pas de "simple", et dans chaque réponse seulement "texte", "mot" et "emoji" (ni "picto", ni "cle").`;
+
 const SYSTEM = `Tu aides un enfant qui ne parle pas et qui répond avec ses yeux sur une tablette, en regardant une case parmi quelques-unes. Un adulte vient de lui parler. Tu renvoies UNIQUEMENT un objet JSON, sans texte autour, de la forme :
 {"type": "...", "simple": "...", "reponses": [{"texte": "...", "mot": "...", "picto": "...", "emoji": "...", "cle": "..."}]}
 
@@ -152,9 +173,14 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, message: 'Méthode non autorisée.' }); return; }
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   // Réveil : la tablette appelle ici en entrant dans Parler, pour que la fonction soit chaude à la première vraie phrase.
-  if (body.ping) { res.status(200).json({ ok: true, pong: true }); return; }
+  // Avec la licence, elle est vérifiée d'avance : la vraie question n'attend plus la base de données.
   const key = clean(body.key, 40).toUpperCase();
   const machine = clean(body.machine, 80);
+  if (body.ping) {
+    if (/^EYZ-[A-Z0-9-]{10,}$/.test(key) && machine) { try { const s = supabaseAdmin(); if (s) await verifier(s, key, machine); } catch { /* la vraie question revérifiera */ } }
+    res.status(200).json({ ok: true, pong: true }); return;
+  }
+  const court = body.court === true; // la version web ne se sert ni de « simple », ni de « picto », ni de « cle » : moins à écrire, plus vite là
   const child = clean(body.child, 40) || "l'enfant";
   const question = clean(body.question, 300);
   const age = Math.max(1, Math.min(29, parseInt(body.age, 10) || 4));
@@ -187,24 +213,16 @@ export default async function handler(req, res) {
   if (!supabase) { res.status(503).json({ ok: false, message: 'Serveur non configuré.' }); return; }
 
   try {
-    // La licence existe, est active, et cette tablette y est enregistrée (vérifié au plus une fois par 10 minutes).
+    // La licence et le quota se demandent en même temps : une attente au lieu de trois.
     const ck = key + '|' + machine;
-    if (!(checked.get(ck) > Date.now() - 10 * 60 * 1000)) {
-      const { data: lic } = await supabase.from('licences').select('key, enabled, expires_at, modules, channel').eq('key', key).maybeSingle();
-      if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) { res.status(403).json({ ok: false, message: 'Licence inconnue ou terminée.' }); return; }
-      if (lic.modules && !String(lic.modules).split(',').map((m) => m.trim()).includes('parler')) { res.status(403).json({ ok: false, message: 'Le monde Parler ne fait pas partie de cette licence.' }); return; }
-      const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
-      sansQuota.set(ck, lic.channel === 'test' || allowed.includes(key));
-      canal.set(ck, lic.channel + (allowed.includes(key) ? '+liste' : ''));
-      const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
-      if (!act || act.enabled === false) { res.status(403).json({ ok: false, message: 'Tablette inconnue pour cette licence.' }); return; }
-      checked.set(ck, Date.now());
-    }
+    const connue = checked.get(ck) > Date.now() - 10 * 60 * 1000;
+    const [refus, m0] = await Promise.all([connue ? null : verifier(supabase, key, machine), connue && sansQuota.get(ck) ? null : duMois(supabase, key)]);
+    if (refus) { res.status(403).json({ ok: false, message: refus }); return; }
     if (tooMany(machine)) { res.status(429).json({ ok: false, message: 'Trop de demandes aujourd\'hui.' }); return; }
     // Le quota du mois (familles) : vérifié à chaque demande, sur toutes les tablettes de la licence.
     let reste = null;
     if (!sansQuota.get(ck)) {
-      const m = await duMois(supabase, key);
+      const m = m0;
       const plein = rebond ? m.rebonds >= 2 * QUOTA_MOIS : m.questions >= QUOTA_MOIS;
       if (plein) {
         console.log('parler quota', m.questions, 'questions', m.rebonds, 'rebonds', 'licence …' + key.slice(-6), 'tablette', machine);
@@ -245,13 +263,15 @@ export default async function handler(req, res) {
       ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photo } }, { type: 'text', text: userText }]
       : userText;
     const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : SYSTEM + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
-      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '');
+      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? COURT : '');
     const request = {
       model: 'claude-haiku-5-5',
       max_tokens: 1500,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low' },
+      // Des réponses de trois mots à une question simple : pas de temps de réflexion avant d'écrire. Une photo, elle, se regarde.
+      ...(photo ? {} : { thinking: { type: 'disabled' } }),
       system: systemText,
       messages: [{ role: 'user', content: userContent }],
     };
@@ -259,14 +279,14 @@ export default async function handler(req, res) {
     // En FLUX (une ligne JSON par réponse) : la tablette affiche chaque case dès qu'elle est écrite,
     // sans attendre la fin. Les lignes : {"type","simple"} puis {"reponse":{…}}… puis {"fin":true,"ms":{…}}.
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-    let text = '', sent = 0, headerSent = false, nb = 0;
+    let text = '', sent = 0, headerSent = false, nb = 0, msPremier = 0;
     const emit = (obj) => res.write(JSON.stringify(obj) + '\n');
     const objRegex = /\{[^{}]*\}/g;
     const getStr = (src, k) => { const x = src.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"')); return x ? x[1] : ''; };
     const flush = () => {
       if (!headerSent) {
         const ty = text.match(/"type"\s*:\s*"([a-z]+)"/), si = text.match(/"simple"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-        if (ty && si) { headerSent = true; emit({ type: ty[1], simple: si[1] }); }
+        if (ty && (si || (court && text.includes('"reponses"')))) { headerSent = true; emit({ type: ty[1], simple: si ? si[1] : question }); }
       }
       if (!headerSent) return;
       const start = text.indexOf('"reponses"');
@@ -277,18 +297,27 @@ export default async function handler(req, res) {
         const texte = getStr(o, 'texte');
         if (!texte) continue;
         nb++;
+        if (nb === 1) msPremier = Date.now() - t0;
         emit({ reponse: { texte, mot: getStr(o, 'mot'), picto: getStr(o, 'picto'), emoji: getStr(o, 'emoji'), cle: getStr(o, 'cle') } });
       }
     };
-    const stream = client.beta.messages.stream(request);
-    stream.on('text', (delta) => { text += delta; flush(); });
-    const final = await stream.finalMessage();
+    const demander = (r) => { const stream = client.beta.messages.stream(r); stream.on('text', (delta) => { text += delta; flush(); }); return stream.finalMessage(); };
+    let final;
+    try { final = await demander(request); }
+    catch (e) {
+      // Le réglage « sans réflexion » refusé un jour par le service : on redemande sans lui, plutôt que de laisser les familles sans réponse.
+      if (e?.status !== 400 || text || !request.thinking) throw e;
+      console.error('parler : réglage refusé, nouvel essai sans', String(e.message).slice(0, 160));
+      const { thinking, ...sans } = request;
+      final = await demander(sans);
+    }
     flush();
     const msIa = Date.now() - t0;
-    console.log('parler', spontane ? 'spontane' : rebond ? 'rebond' : photo ? 'photo-' + vue : 'question', msIa, 'ms', final.stop_reason, text.length, nb, 'réponses', 'canal', canal.get(ck) || '?', 'licence …' + key.slice(-6));
+    console.log('parler', process.env.VERCEL_REGION || '', 'avant', t0 - tStart, 'premier', msPremier, spontane ? 'spontane' : rebond ? 'rebond' : photo ? 'photo-' + vue : 'question', msIa, 'ms', final.stop_reason, text.length, nb, 'réponses', 'canal', canal.get(ck) || '?', 'licence …' + key.slice(-6));
     if (!headerSent) emit({ type: spontane ? 'spontane' : rebond ? 'rebond' : vue === 'enfant' ? 'humeur' : 'autre', simple: spontane ? 'Je veux dire…' : rebond ? reponse : question });
+    emit({ fin: true, ms: { avant: t0 - tStart, premier: msPremier, ia: msIa, total: Date.now() - tStart }, lieu: process.env.VERCEL_REGION || '', stop: final.stop_reason, n: nb, ...(reste !== null ? { reste, quota: QUOTA_MOIS } : {}) });
+    // Le compte se fait une fois tout envoyé : personne ne l'attend. (La réponse reste ouverte jusque-là, sinon Vercel l'arrêterait.)
     await compterIa(supabase, key, machine, spontane ? 'ia:spontane' : rebond ? 'ia:rebond' : photo ? 'ia:photo' : 'ia:question', msIa);
-    emit({ fin: true, ms: { ia: msIa, total: Date.now() - tStart }, stop: final.stop_reason, n: nb, ...(reste !== null ? { reste, quota: QUOTA_MOIS } : {}) });
     res.end();
     return;
   } catch (e) {

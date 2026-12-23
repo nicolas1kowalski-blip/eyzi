@@ -233,6 +233,10 @@ namespace MesPremiersJeux.Lib
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
                         case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
                         case "doudou": await SimulerDoudou(mots.Count > 1 ? mots[1] : "repos", Nombre(mots, 2, 6)); break; // des trames de K21 simulées
+                        case "montre": // fait défiler jusqu'à un élément nommé
+                            (_w.FindName(mots.Count > 1 ? mots[1] : "") as FrameworkElement)?.BringIntoView(); await Task.Delay(500); break;
+                        case "type-de": // ce que la tablette comprend d'une question, sans IA
+                            Ecrire("   " + mots[1] + " → " + Suggest.TypeDe(mots[1]) + (Suggest.EstSimple(mots[1]) ? " · immédiate" : " · IA")); break;
                         case "ecran-tactile": Ecrire("   écrans tactiles vus par l'application : " + System.Windows.Input.Tablet.TabletDevices.Count); break;
                         case "messages": CompterMessages(); break;
                         case "touche-bulles": await ToucherBulles((int)Nombre(mots, 1, 6), Nombre(mots, 2, 0.12)); break;

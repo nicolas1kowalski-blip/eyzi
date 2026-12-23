@@ -524,7 +524,9 @@ namespace MesPremiersJeux.Views
             Montrer("grille");
             _question.Text = suite ? Titre(precedent.Question, precedent) + "\n+ « " + text + " »" : Titre(text, null);
             MettreFil();
-            bool enLigne = _settings.ListenAnswers && _settings.IaConsent && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
+            // Oui ou non, « A ou B » : la tablette sait répondre toute seule, tout de suite (et la question n'est pas comptée).
+            bool simple = opt == null && !suite && Suggest.EstSimple(text);
+            bool enLigne = !simple && _settings.ListenAnswers && _settings.IaConsent && !string.IsNullOrWhiteSpace(_settings.LicenceKey);
             if (!enLigne)
             {
                 PreparerGrille(secours.Type, secours.Reponses.Count + 1);
@@ -532,7 +534,8 @@ namespace MesPremiersJeux.Views
                 AjouterPasCa();
                 FinDeFlux();
                 Conversation.Sauver();
-                Ia("⚠️ Réponses devinées, sans IA : " + (!_settings.ListenAnswers ? "la case « Proposer des réponses » est décochée (⚙ → Parler & IA → Écoute)." : !_settings.IaConsent ? "l'accord pour l'IA n'a pas encore été donné (⚙ → Parler & IA → Écoute)." : "pas de licence en ligne."));
+                if (simple) Ia(null);
+                else Ia("⚠️ Réponses devinées, sans IA : " + (!_settings.ListenAnswers ? "la case « Proposer des réponses » est décochée (⚙ → Parler & IA → Écoute)." : !_settings.IaConsent ? "l'accord pour l'IA n'a pas encore été donné (⚙ → Parler & IA → Écoute)." : "pas de licence en ligne."));
                 if (!speculatif) Speech.SayAlways(text);
                 return;
             }
@@ -551,7 +554,7 @@ namespace MesPremiersJeux.Views
             try
             {
                 var vocab = CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList();
-                res = await Suggest.PourFlux(_settings, text, vocab, histo, Suggest.ContexteActuel(_settings),
+                res = await Suggest.PourFluxPatient(_settings, text, vocab, histo, Suggest.ContexteActuel(_settings),
                     tete => Dispatcher.BeginInvoke(new Action(() =>
                     {
                         if (_enCours != monEchange) return;
@@ -765,7 +768,7 @@ namespace MesPremiersJeux.Views
             try
             {
                 var vocab = CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList();
-                res = await Suggest.PourFlux(_settings, question.Length > 0 ? question : r.Texte, vocab, Conversation.Recents(monEchange), Suggest.ContexteActuel(_settings),
+                res = await Suggest.PourFluxPatient(_settings, question.Length > 0 ? question : r.Texte, vocab, Conversation.Recents(monEchange), Suggest.ContexteActuel(_settings),
                     tete => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange && _etat == "rebond") _wait.Visibility = Visibility.Collapsed; })),
                     rep => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange && _etat == "rebond") AjouterCase(rep, "rebond"); })),
                     false, new Suggest.Options { Rebond = true, Reponse = r.Texte });

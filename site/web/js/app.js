@@ -1,7 +1,7 @@
 // EYZI, VERSION WEB : l'adulte pose une question (au clavier ou à la voix),
 // l'enfant répond en regardant ou en touchant une grande case. Même esprit que le monde Parler de l'application Windows.
 import { chargerPictos, trouver, trouverEnContexte, urlPicto, chercher } from './pictos.js';
-import { reponsesDevinees, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
+import { reponsesDevinees, estSimple, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
 import * as D from './donnees.js';
@@ -205,7 +205,8 @@ function montrerPage(d) {
   if (d.lireAvant) {
     page.querySelectorAll('[data-regard]').forEach((el) => el.classList.add('endormi'));
     dire(d.lireAvant).then(() => regard.nouvellePage(page));
-  } else regard.nouvellePage(page);
+  } else if (d.enPlace) { d.enPlace = false; regard.reprendre(); } // les mêmes cases, déjà vues : pas de nouveau temps de découverte
+  else regard.nouvellePage(page);
 }
 
 function bouton(texte, f, actif = false) {
@@ -220,6 +221,7 @@ function ligneAdulte(d) {
   l.textContent = '';
   if (!d.sansRetour) l.append(bouton('← Parle-moi', montrerAccueil));
   if (d.titre) l.append(bouton('🎤 Nouvelle question', demarrerEcoute)); // sans repasser par l'accueil
+  if (d.source && d.source.genre === 'question' && etat.pages[d.source.k]?.mieux) d.boutons = [["✨ Les cases de l'IA sont arrivées", () => redemander(d.source.k)]];
   (d.boutons || []).forEach(([t, f]) => l.append(bouton(t, f)));
   const espace = document.createElement('span'); espace.className = 'espace'; l.append(espace);
   if (d.source) {
@@ -268,14 +270,15 @@ async function poserQuestion(q) {
   D.retenirQuestion(q);
   const k = D.cleQuestion(q);
   $('#question').value = '';
-  // Une page seulement devinée, où l'enfant n'a encore rien choisi, se refait dès que l'IA (et le profil) sont là.
   const p = etat.pages[k];
-  const aRefaire = p && !p.ia && !Object.keys(p.choix || {}).length && (iaPrete() || etat.profil);
-  if (!p || aRefaire) {
-    const ia = iaPrete() ? await casesDeLIa(q) : null;
-    if (ia === 'quitte') return;
-    const d = ia || avecHabitudes(q, reponsesDevinees(q));
-    etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {}, ...(ia ? { ia: true } : {}) };
+  const vierge = !p || p.enCours || !Object.keys(p.choix || {}).length; // l'enfant n'y a encore rien choisi : on peut la refaire
+  if (p && vierge && p.mieux) { p.cases = p.mieux; p.ia = true; delete p.mieux; }  // l'IA avait répondu trop tard la dernière fois
+  // Oui ou non, « A ou B » : Eyzi sait faire, tout de suite et sans compter une question.
+  const simple = estSimple(q);
+  if (!p || p.enCours || (vierge && !p.ia && (simple ? etat.profil : iaPrete() || etat.profil))) {
+    if (!simple && iaPrete()) { questionEnDirect(q, k); return; }
+    const d = avecHabitudes(q, reponsesDevinees(q));
+    etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {} };
   }
   etat.pages[k].vu = Date.now();
   D.ecrire();
@@ -295,7 +298,7 @@ function habitudesPour(q, max = 8) {
 
 /** Sans l'IA : ce que l'enfant répond d'habitude à une question proche passe devant les réponses devinées. */
 function avecHabitudes(q, d) {
-  if (d.type === 'ferme' || d.type === 'choix') return d; // « du jus ou de l'eau ? » : les réponses sont dans la question
+  if (d.type === 'fermee' || d.type === 'choix') return d; // « du jus ou de l'eau ? » : les réponses sont dans la question
   const deja = new Set(d.reponses.map((c) => c.texte.toLowerCase()));
   const plus = habitudesPour(q, 3).map((h) => h.r).filter((t, i, l) => t && !deja.has(t.toLowerCase()) && l.indexOf(t) === i);
   return { ...d, reponses: [...plus.map((texte) => ({ texte })), ...d.reponses] };
@@ -354,61 +357,129 @@ function noterReste(reste, quota) {
   appliquerReglages();
 }
 
-/** Demande les cases à l'IA en montrant une page d'attente. Renvoie {type, reponses}, null (repli) ou 'quitte'. */
-async function casesDeLIa(q) {
-  const moi = ++demande;
-  montrerPage({ titre: q, question: q, corps(el) { el.append(el_attente()); } });
-  try {
-    const rep = await IA.demander(corpsIa(q));
-    if (moi !== demande) return 'quitte';
-    noterReste(rep.reste, rep.quota);
-    const reponses = rep.reponses.filter((c) => c.texte !== 'Autre chose');
-    // comme dans l'application : « Autre chose » est toujours la dernière case
-    reponses.push({ texte: 'Autre chose', mot: '', emoji: '💭' });
-    return { type: rep.type || 'autre', reponses };
-  } catch (e) {
-    if (moi !== demande) return 'quitte';
-    if (e.quota) { Object.assign(R(), { iaPlein: moisCourant(), iaReste: 0, iaMois: moisCourant() }); D.ecrire(); appliquerReglages(); }
-    if (e.statut === 403) { R().licenceOk = false; D.ecrire(); appliquerReglages(); }
-    note(e.quota ? `${e.message} En attendant, Eyzi devine les réponses.` : 'Réponses devinées : ' + (e.message || "l'IA n'a pas répondu."));
-    return null;
-  }
+const PREMIERE_MAX = 4000;  // sans aucune case de l'IA au bout de ce temps, Eyzi met les siennes
+const SUITE_MAX = 2500;     // et si elle s'arrête en route, il complète
+const AUTRE_CHOSE = { texte: 'Autre chose', mot: '', emoji: '💭' };
+let derniereMesure = null;
+
+/**
+ * Une question ouverte : la page s'affiche tout de suite, et chaque case apparaît à sa place définitive dès que l'IA l'a
+ * écrite. Rien de ce qui est affiché ne bouge ni ne change ensuite. Si le réseau est mauvais, l'enfant n'attend pas :
+ * Eyzi complète avec ses propres cases, et celles de l'IA, si elles arrivent plus tard, sont proposées à l'adulte.
+ */
+function questionEnDirect(q, k, avant = null) {
+  const moi = ++demande, debut = performance.now(), n = Math.max(2, Math.min(8, R().cases | 0 || 6));
+  const secours = avant ? { type: avant.type, reponses: avant.cases } : avecHabitudes(q, reponsesDevinees(q));
+  const p = etat.pages[k] = { q, type: secours.type, cases: [], choix: (avant && avant.choix) || {}, enCours: true, vu: Date.now() };
+  const lecture = R().lireQuestion ? dire(q) : Promise.resolve();
+  const deja = new Set([...(R().rangee ? rangeeDeBase().map((c) => c.texte.toLowerCase()) : []), 'autre chose']);
+  const montrees = [];
+  let grille = null, parIa = 0, garde = 0, fini = false, premiere = 0;
+
+  const surPage = () => moi === demande && vue === d;
+  const choisir = (c, b) => {
+    b.classList.add('choisie');
+    if (c.texte === 'Autre chose') { noterFil(q, p.type, montrees, '', 'autre'); pageThemes(); return; }
+    p.choix[c.texte] = (p.choix[c.texte] || 0) + 1;
+    noterFil(q, p.type, montrees, c.texte);
+    pageReponse(c, q, { redessiner: () => (p.enCours ? montrerPage(d) : pageQuestion(k)) });
+  };
+  const bouton1 = (c) => {
+    const b = caseEl(c, { question: q });
+    b.onclick = () => choisir(c, b);
+    // avec les yeux, une case qui apparaît sous le regard ne se choisit pas aussitôt
+    if (R().mode === 'regard') { b.classList.add('endormi'); lecture.then(() => setTimeout(() => { b.classList.remove('endormi'); regard.reprendre(); }, Math.min(1200, R().decouverte))); }
+    return b;
+  };
+  const placer = (c) => {
+    const t = (c.texte || '').toLowerCase();
+    if (!t || deja.has(t) || montrees.length >= n - 1) return false;
+    deja.add(t); montrees.push(c);
+    if (surPage() && grille) grille.children[montrees.length - 1].replaceWith(bouton1(c));
+    return true;
+  };
+  const finir = () => {
+    if (fini) return;
+    fini = true; clearTimeout(garde);
+    secours.reponses.forEach(placer);
+    Object.assign(p, { cases: [...montrees, AUTRE_CHOSE], ...(parIa ? { ia: true } : {}) });
+    delete p.enCours;
+    D.ecrire();
+    if (surPage()) pageQuestion(k, false, true); // la même page, aux mêmes places, maintenant modifiable
+  };
+
+  const d = {
+    titre: q, question: q, type: p.type, cases: montrees, rangee: baseSans([]),
+    corps(el2) {
+      grille = el('div', { class: 'grille' });
+      for (let i = 0; i < n - 1; i++) grille.append(montrees[i] ? bouton1(montrees[i]) : el('div', { class: 'place' }));
+      grille.append(bouton1(AUTRE_CHOSE));
+      el2.append(grille);
+      disposer(grille, n, { max: 8 });
+    },
+    redessiner: () => montrerPage(d),
+  };
+  montrerPage(d);
+  garde = setTimeout(finir, PREMIERE_MAX);
+
+  IA.demander(corpsIa(q), (c, sortie) => {
+    if (fini) return;
+    if (sortie.type) p.type = d.type = sortie.type;
+    if (!premiere) premiere = performance.now() - debut;
+    if (placer(c)) parIa++;
+    clearTimeout(garde);
+    garde = setTimeout(finir, SUITE_MAX);
+  }).then((r) => {
+    noterReste(r.reste, r.quota);
+    derniereMesure = { premiere: premiere || performance.now() - debut, tout: performance.now() - debut, ms: r.ms };
+    if (!fini) { finir(); return; }
+    if (parIa) return;
+    // trop tard pour l'écran : gardées pour la prochaine fois, ou tout de suite si l'adulte le demande
+    p.mieux = limiter([...r.reponses.filter((c) => c.texte !== 'Autre chose'), AUTRE_CHOSE]);
+    D.ecrire();
+    if (vue && vue.source && vue.source.k === k) ligneAdulte(vue);
+  }).catch((e) => {
+    if (e.quota) Object.assign(R(), { iaPlein: moisCourant(), iaReste: 0, iaMois: moisCourant() });
+    if (e.statut === 403) R().licenceOk = false;
+    D.ecrire(); appliquerReglages();
+    const afficher = moi === demande && !parIa;
+    finir();
+    if (afficher) note(e.quota ? `${e.message} En attendant, Eyzi devine les réponses.` : 'Réponses devinées : ' + (e.message || "l'IA n'a pas répondu."));
+  });
+}
+
+/** Où est passé le temps de la dernière question : pour savoir si c'est l'IA ou le réseau qui traîne. */
+function mesureDite() {
+  const m = derniereMesure, sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  const serveur = m.ms ? (m.ms.avant || 0) + (m.ms.premier || 0) : 0;
+  return `Dernière question : première case en ${sec(m.premiere)}` + (serveur ? `, dont ${sec(serveur)} pour l'IA et ${sec(Math.max(0, m.premiere - serveur))} de réseau.` : '.');
+}
+
+/** L'adulte redemande des cases à l'IA pour une question déjà posée (les choix de l'enfant restent). */
+function redemander(k) {
+  const p = etat.pages[k];
+  if (p.mieux) { p.cases = p.mieux; p.ia = true; delete p.mieux; D.ecrire(); pageQuestion(k); return; }
+  if (!confirm("Demander d'autres cases à l'IA ? Les cases de cette page seront remplacées (cela compte une question du mois).")) return;
+  questionEnDirect(p.q, k, p);
 }
 
 /** Les cases d'une question, sans changer d'écran (pendant un appel). */
 async function casesPour(q) {
   const k = D.cleQuestion(q);
-  if (!etat.pages[k]) {
-    let d = null;
-    if (iaPrete()) {
-      try {
-        const rep = await IA.demander(corpsIa(q));
-        noterReste(rep.reste, rep.quota);
-        d = { type: rep.type || 'autre', reponses: rep.reponses, ia: true };
-      } catch (e) { console.warn('IA :', e.message); }
+  if (!etat.pages[k] || etat.pages[k].enCours) {
+    const recues = [];
+    let type = '';
+    if (!estSimple(q) && iaPrete()) {
+      // quatre secondes au plus, puis on prend ce qui est arrivé
+      const ia = IA.demander(corpsIa(q), (c, s) => { recues.push(c); type = s.type; }).then((r) => noterReste(r.reste, r.quota)).catch((e) => console.warn('IA :', e.message));
+      await Promise.race([ia, new Promise((ok) => setTimeout(ok, PREMIERE_MAX))]);
     }
-    d = d || avecHabitudes(q, reponsesDevinees(q));
-    etat.pages[k] = { q, type: d.type, cases: limiter([...d.reponses.filter((c) => c.texte !== 'Autre chose'), { texte: 'Autre chose', mot: '', emoji: '💭' }]), choix: {}, ...(d.ia ? { ia: true } : {}) };
+    const devinees = avecHabitudes(q, reponsesDevinees(q)), vus = new Set(['autre chose']);
+    const cases = [...recues, ...(recues.length >= 3 ? [] : devinees.reponses)].filter((c) => { const t = c.texte.toLowerCase(); return !vus.has(t) && vus.add(t); });
+    etat.pages[k] = { q, type: type || devinees.type, cases: limiter([...cases, AUTRE_CHOSE]), choix: {}, ...(recues.length ? { ia: true } : {}) };
     D.ecrire();
   }
   return etat.pages[k];
-}
-
-function el_attente() {
-  // rien ne bouge pendant l'attente : un simple message, sans animation
-  return el('div', { class: 'attente' },
-    el('span', { class: 'emoji', textContent: '✨' }),
-    el('p', { textContent: 'Eyzi prépare les cases…' }));
-}
-
-/** L'adulte redemande des cases à l'IA pour une question déjà posée (les choix de l'enfant restent). */
-async function redemander(k) {
-  const p = etat.pages[k];
-  if (!confirm("Demander d'autres cases à l'IA ? Les cases de cette page seront remplacées (cela compte une question du mois).")) return;
-  const ia = await casesDeLIa(p.q);
-  if (ia === 'quitte') return;
-  if (ia) { Object.assign(p, { type: ia.type, cases: limiter(ia.reponses), ia: true }); D.ecrire(); }
-  pageQuestion(k, true);
 }
 
 /** Le fil du jour : ce que l'adulte a demandé et ce que l'enfant a répondu (gardé en mémoire, pas enregistré). */
@@ -418,7 +489,7 @@ function noterFil(question, type, cases, reponse, ecart = '') {
   if (fil.length > 30) fil.shift();
 }
 
-function pageQuestion(k, premiere = false) {
+function pageQuestion(k, premiere = false, enPlace = false) {
   const p = etat.pages[k];
   // ce que l'enfant choisit le plus pour cette question vient en premier ; « Autre chose » reste à la fin
   const cases = avecPlace(p.cases).map((c, ordre) => ({ c, ordre }))
@@ -430,7 +501,8 @@ function pageQuestion(k, premiere = false) {
     rangee: baseSans(cases),
     lireAvant: premiere && R().lireQuestion ? p.q : '',
     type: p.type,
-    boutons: iaPrete() ? [["✨ D'autres cases", () => redemander(k)]] : [],
+    boutons: p.mieux ? [["✨ Les cases de l'IA sont arrivées", () => redemander(k)]] : iaPrete() ? [["✨ D'autres cases", () => redemander(k)]] : [],
+    enPlace,
     choisir(c, b) {
       b.classList.add('choisie');
       if (c.texte === 'Autre chose') { noterFil(p.q, p.type, cases, '', 'autre'); pageThemes(); return; }
@@ -1209,6 +1281,7 @@ function sectionIa(sauver) {
     boite.append(
       el('p', { class: 'aide', textContent: `Licence ${r.famille ? 'de ' + r.famille + ' ' : ''}(${r.licence.slice(0, 8)}…) · cet appareil : ${r.machine}` }),
       el('details', {}, el('summary', { textContent: 'Ce qui est envoyé' }), ...texteAccord()), labelIa,
+      ...(derniereMesure ? [el('p', { class: 'aide', textContent: mesureDite() })] : []),
       el('p', { class: 'aide', textContent: texteIa().replace('✨ IA : ', 'Ce mois-ci : ').replace('✨ IA prête', 'Le compteur s’affiche après la première question.') + " Une question déjà posée redonne les mêmes cases, sans compter. Le bouton « ✨ D'autres cases » redemande à l'IA." }),
       el('div', { class: 'boutons' }, liberer),
     );
@@ -1267,6 +1340,7 @@ async function accesAzure() {
 
 /** source : le son d'un appel, pour faire des cases avec ce que dit le proche (sinon, le micro). */
 async function demarrerEcoute(source) {
+  reveillerIa();
   if (!(source instanceof MediaStream)) source = null;
   if (ecoute) { ecoute.arreter(true); return; }
   const acces = await accesAzure();
@@ -1299,6 +1373,9 @@ async function demarrerEcoute(source) {
     barre.hidden = true; delete texte.dataset.dit; $('#micro').classList.remove('ecoute');
   }
 }
+/** La question se prépare : le serveur aussi. */
+function reveillerIa() { if (iaPrete()) IA.reveiller(R().licence, R().machine); }
+$('#question').addEventListener('focus', reveillerIa);
 $('#micro').onclick = demarrerEcoute;
 $('#ecoute-fini').onclick = () => ecoute && ecoute.arreter(true);
 $('#ecoute-annuler').onclick = () => { if (ecoute) { ecoute.annule = true; ecoute.arreter(false); } };
@@ -1309,6 +1386,7 @@ nouvellesDeLaTablette().finally(() => {
   if ($('#feuille').hidden) questionsDuDebut();
   if (etat.lien || !dicteeNavigateur) preparer();
   ouvrirLaLigne();
+  reveillerIa();
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

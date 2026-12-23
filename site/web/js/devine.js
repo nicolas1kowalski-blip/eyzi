@@ -13,12 +13,25 @@ const fin = (s) => new RegExp(s, 'iu');
 export function typeDe(q) {
   const t = String(q || '').trim().toLowerCase().replace(/’/g, "'");
   if (!t) return 'autre';
+  if (/\sou (pas|non)\s*\??$/.test(t)) return 'fermee';
   if (/\sou\s/.test(t) && (t.endsWith('?') || /^(tu|t'|veux|préf|qu)/.test(t))) return 'choix';
   if (fin(`^(que(?![${L}])|qu'|quoi|qui(?![${L}])|où(?![${L}])|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|avec qui|pourquoi|dis[- ]moi)`).test(t)) return 'ouverte';
   if (fin(`(?<![${L}])(quoi|qui|où|quand|combien|comment|lequel|laquelle)\\s*\\??$`).test(t)) return 'ouverte';
+  if (fin(`(?<![${L}])(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)(?![${L}])`).test(t) && !/n'importe (quoi|quel|quelle|lequel|laquelle)/.test(t)) return 'ouverte'; // « tu veux faire quoi cet après-midi ? »
   if (t.endsWith('?') || /^(est[- ]ce que|tu |t'|on |il y a|c'est|ça |veux|as-tu|es-tu)/.test(t)) return 'fermee';
   if (/^(on va|viens|donne|regarde|allez|c'est l'heure|il faut|on doit|attends|arrête|mets|prends)/.test(t)) return 'consigne';
   return 'autre';
+}
+
+/**
+ * Une question à laquelle Eyzi répond aussi bien que l'IA, tout de suite et sans réseau : oui ou non, ou « A ou B ».
+ * Au moindre doute (un « qui », un « où » au milieu, pas de point d'interrogation), non : l'IA fera mieux.
+ */
+export function estSimple(q) {
+  const t = String(q || '').trim().toLowerCase().replace(/’/g, "'"), type = typeDe(q);
+  if (type === 'choix') { const o = optionsDuChoix(q); return o.length >= 2 && o.every((x) => x.split(' ').length <= 5); }
+  return type === 'fermee' && !fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)(?![${L}])`).test(t)
+    && (t.endsWith('?') || /^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |veux-tu|as-tu|es-tu|t'(as|es) |ça va)/.test(t));
 }
 
 const TETES = new Set(['au', 'aux', 'à', 'de', 'du', 'des', "d'", 'le', 'la', 'les', "l'", 'un', 'une', 'en', 'avec', 'chez', 'dans', 'sur']);

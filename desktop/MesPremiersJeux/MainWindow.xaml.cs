@@ -2045,7 +2045,9 @@ namespace MesPremiersJeux
         private void GazeMode_Changed(object sender, RoutedEventArgs e)
         {
             if (ModeDoigt == null || ReglagesYeux == null) return; // la page se construit
-            ReglagesYeux.Visibility = ModeDoigt.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+            var yeuxSeulement = ModeDoigt.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+            ReglagesYeux.Visibility = yeuxSeulement;
+            for (int i = 2; i < PageRegard.Children.Count; i++) PageRegard.Children[i].Visibility = yeuxSeulement; // fixation, curseur, calibrage… : rien à y régler au doigt
             if (_settings != null && _settings.AuDoigt != (ModeDoigt.IsChecked == true))
             {
                 _settings.AuDoigt = ModeDoigt.IsChecked == true;

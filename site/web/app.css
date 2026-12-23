@@ -205,10 +205,8 @@ body.edition .case { border-color: #C9D3E3; }
   .ligne-moment strong { width: 100%; }
 }
 
-/* ✨ l'IA : la page d'attente (rien ne bouge), la licence dans les réglages */
-.attente { display: grid; place-items: center; align-content: center; gap: 12px; height: 100%; color: var(--encre); opacity: .75; text-align: center; }
-.attente .emoji { font-size: clamp(48px, 10vmin, 96px); }
-.attente p { font-size: clamp(18px, 3vmin, 26px); font-weight: 700; margin: 0; }
+/* ✨ la place d'une case qui arrive : vide et immobile */
+.place { border-radius: var(--rayon); border: 4px solid var(--trait); opacity: .55; min-height: 0; }
 .panneau input[type=number] { font: inherit; padding: 10px 12px; border: 2px solid var(--trait); border-radius: 12px; width: 7em; background: #fff; }
 .section-ia .boutons input[type=text] { flex: 1; min-width: 14em; margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; }
 .section-ia .message:empty { display: none; }

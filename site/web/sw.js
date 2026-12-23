@@ -1,6 +1,6 @@
 // Eyzi hors ligne : l'application et l'index des pictos sont gardés sur
 // l'appareil ; chaque picto ARASAAC déjà vu est gardé aussi.
-const VERSION = 'eyzi-web-5';
+const VERSION = 'eyzi-web-6';
 const PICTOS = 'eyzi-pictos';
 const COQUILLE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'js/app.js', 'js/pictos.js', 'js/devine.js', 'js/regard.js', 'js/voix.js', 'js/donnees.js', 'js/ia.js', 'js/famille.js', 'js/micro.js', 'js/visio.js',
   'data/pictos-fr.json', 'img/eyzi-logo.png', 'img/apple-touch-icon.png', 'img/favicon-32.png', 'img/icone-192.png', 'img/icone-512.png',
