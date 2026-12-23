@@ -1,0 +1,72 @@
+# Vérification : tourner les pages de la bibliothèque AU-DELÀ de la dernière, revenir en arrière, puis lire un livre, l'écouter,
+# ouvrir le tableau Parler au milieu de la lecture et reprendre. Le journal de l'application ne doit contenir aucun « plantage ».
+attends 14
+marque Bibliotheque
+aller stories
+attends 3
+cibles
+photo 01-livres-depart
+vise 0.936 0.53 1.8
+ailleurs
+attends 1.5
+cibles
+photo 02-livres-suivant-1
+vise 0.936 0.53 1.8
+ailleurs
+attends 1.5
+cibles
+photo 03-livres-suivant-2
+vise 0.936 0.53 1.8
+ailleurs
+attends 1.5
+photo 04-livres-suivant-3
+vise 0.064 0.53 1.8
+ailleurs
+attends 1.5
+photo 05-livres-retour
+marque Lecture
+aller accueil
+attends 1
+aller stories
+attends 2
+vise 0.40 0.36 1.8
+ailleurs
+attends 3
+cibles
+photo 06-lecteur-page-1
+regarde "Suite" 1.8
+ailleurs
+attends 2
+photo 07-lecteur-page-2
+regarde "Écouter" 1.8
+ailleurs
+attends 3
+photo 08-lecteur-raconte
+parler
+attends 2
+photo 09-tableau-parler
+ferme
+attends 2
+cibles
+photo 10-apres-parler
+regarde "Suite" 1.8
+ailleurs
+attends 2
+photo 11-page-suivante
+marque Coloriages
+aller coloring
+attends 3
+cibles
+photo 12-coloriages
+vise 0.936 0.53 1.8
+ailleurs
+attends 1.5
+vise 0.936 0.53 1.8
+ailleurs
+attends 1.5
+photo 13-coloriages-suivant-2
+vise 0.064 0.53 1.8
+ailleurs
+attends 1.5
+photo 14-coloriages-retour
+fin
