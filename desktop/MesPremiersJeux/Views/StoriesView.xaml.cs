@@ -257,7 +257,8 @@ namespace MesPremiersJeux.Views
             };
             _navButtons.Clear();
             Button Nav(string g, string l, Action a) { var b = NavButton(g, l, a); _navButtons.Add(b); return b; }
-            nav.Children.Add(Nav("⬅", "Avant", () => ShowPage(_index - 1)));
+            _prevBtn = Nav("⬅", "Avant", () => { if (_index > 0) ShowPage(_index - 1); });
+            nav.Children.Add(_prevBtn);
             nav.Children.Add(Nav("🔁", "Encore", () => ShowPage(_index)));
             _listenBtn = NavButton("🔊", "Écouter", ToggleListen); // reste actif : c'est lui qui arrête
             nav.Children.Add(_listenBtn);
@@ -835,6 +836,7 @@ namespace MesPremiersJeux.Views
         // Un livre ouvert DEPUIS L'ACCUEIL (l'histoire du jour) : son bouton de retour ramène à l'accueil.
         private bool _depuisAccueil;
         private Button _retourBtn;
+        private Button _prevBtn;
 
         /// <summary>Le livre a été ouvert par l'accueil et l'enfant veut en sortir : on range tout, puis on y retourne.</summary>
         public event Action RetourAccueil;
@@ -900,8 +902,7 @@ namespace MesPremiersJeux.Views
             _readerRoot.Visibility = Visibility.Visible;
             Chrome.Immersive = true; // plein écran pour lire
             InputGate.Set(_readerGate, () => _narrating); // pendant la narration, le regard ne sélectionne rien ici
-            if (soir) Speech.Say("C'est l'heure de l'histoire du soir. Installe-toi bien…");
-            ShowPage(page);
+            ShowPage(page, soir ? "C'est l'heure de l'histoire du soir. Installe-toi bien…" : null);
         }
 
         /// <summary>➡ : la page suivante, ou l'écran de fin après la dernière page.</summary>
@@ -980,7 +981,7 @@ namespace MesPremiersJeux.Views
             if (_soir)
             {
                 int tok = _narrToken;
-                Delay(2200, () => { if (_soir && _book != null && tok == _narrToken && _readerRoot.Visibility == Visibility.Visible) NextOrEnd(); });
+                Delay(2200, () => { if (_soir && _book != null && tok == _narrToken && _readerRoot.IsVisible) NextOrEnd(); });
             }
         }
 
@@ -1370,14 +1371,16 @@ namespace MesPremiersJeux.Views
             return groups;
         }
 
-        private void ShowPage(int i)
+        private void ShowPage(int i, string intro = null)
         {
             if (_book == null || _book.Pages.Count == 0) return;
             _narrToken++;          // la fin de lecture de l'ancienne page ne compte plus
+            Speech.ScreenChanged(); // la voix de la page quittée se tait : elle ne parle pas sur la nouvelle
             SetNarrating(false);
             UnhighlightNext();
             int n = _book.Pages.Count;
             _index = ((i % n) + n) % n;
+            _prevBtn.Visibility = _index > 0 ? Visibility.Visible : Visibility.Hidden; // rien avant la première page (on sautait à la dernière)
             var page = _book.Pages[_index];
             try { Lecture.Noter(_book.Title, _index, n); } catch { }
             UpdateDots(n);
@@ -1406,8 +1409,7 @@ namespace MesPremiersJeux.Views
             {
                 BuildTiles(page);
                 Refresh();
-                if (_listenMode) StartNarration();
-                else Speech.Say("À toi de lire !");
+                LireOuRaconter(intro);
                 return;
             }
 
@@ -1442,15 +1444,39 @@ namespace MesPremiersJeux.Views
             }
 
             Refresh();
-            if (_listenMode) StartNarration();   // mode lecture : la page est racontée tout de suite
-            else Speech.Say("À toi de lire !");
+            LireOuRaconter(intro);
+        }
+
+        /// <summary>Mode lecture : la page est racontée tout de suite (après l'annonce, s'il y en a une) ; sinon, à l'enfant de lire.</summary>
+        private void LireOuRaconter(string intro)
+        {
+            if (!_listenMode) { Speech.Say("À toi de lire !"); return; }
+            if (string.IsNullOrEmpty(intro)) { StartNarration(); return; }
+            SetNarrating(true);
+            int tok = _narrToken;
+            Speech.Say(intro);
+            Speech.WhenQuiet(() =>
+            {
+                if (tok != _narrToken) return;
+                if (_readerRoot.IsVisible) StartNarration(); else NarrationCoupee();
+            }, 0.5, 8);
+        }
+
+        /// <summary>La lecture a été interrompue (tableau Parler, autre écran…) : la page redevient libre, 🔊 la relance.</summary>
+        private void NarrationCoupee()
+        {
+            _narrToken++;
+            _listenMode = false;
+            SetNarrating(false);
+            _readIndex = 0;
+            Refresh();
         }
 
         // Histoire racontée : la voix lit toute la page ; les groupes se
         // surlignent au fil des mots, et les zones s'illuminent.
         private void ListenPage()
         {
-            if (_groups.Count == 0) return;
+            if (_groups.Count == 0) { SetNarrating(false); OnTextFinished(); return; } // une page sans texte : rien à raconter
             _readIndex = 0;
             Refresh();
             PulseMatchingZones(_groups[0].Text);
@@ -1460,7 +1486,7 @@ namespace MesPremiersJeux.Views
                 _pageText,
                 wordIdx => Dispatcher.Invoke(() =>
                 {
-                    if (_wordToGroup.Count == 0) return;
+                    if (tok != _narrToken || _wordToGroup.Count == 0) return;
                     int g = _wordToGroup[Math.Min(wordIdx, _wordToGroup.Count - 1)];
                     if (g != _readIndex && g < _groups.Count)
                     {
@@ -1471,12 +1497,13 @@ namespace MesPremiersJeux.Views
                 }),
                 () => Dispatcher.Invoke(() =>
                 {
+                    if (tok != _narrToken) return;
                     _readIndex = 0; // la page se remet au début pour la lecture au regard
                     Refresh();
-                    if (tok != _narrToken) return;
                     SetNarrating(false);
                     OnTextFinished();
-                }));
+                }),
+                () => Dispatcher.Invoke(() => { if (tok == _narrToken) NarrationCoupee(); }));
         }
 
         private void OnGroupClicked(int idx)

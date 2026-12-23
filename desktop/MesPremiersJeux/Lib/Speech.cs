@@ -28,6 +28,7 @@ namespace MesPremiersJeux.Lib
         private static Action<int> _onWord;
         private static Action _onDone;
         private static bool _pageMode;
+        private static Prompt _pagePrompt; // la page en cours (voix Windows) : la fin d'une phrase annulée n'est pas la fin de la page
         private static int _wordCount;
 
         // ------------------------------------------------------------------
@@ -283,7 +284,7 @@ namespace MesPremiersJeux.Lib
                 _tts.Rate = 0;
                 _tts.SpeakProgress += (s, e) =>
                 {
-                    if (_pageMode) _onWord?.Invoke(_wordCount++);
+                    if (_pageMode && ReferenceEquals(e.Prompt, _pagePrompt)) _onWord?.Invoke(_wordCount++);
                 };
                 _tts.SpeakCompleted += (s, e) =>
                 {
@@ -291,7 +292,7 @@ namespace MesPremiersJeux.Lib
                     // phrase qui en coupe une autre — ne libère pas le verrou :
                     // Azure vient peut-être de le poser pour la suite.)
                     if (!e.Cancelled) { _busyUntil = DateTime.MinValue; _currentText = ""; }
-                    if (_pageMode)
+                    if (_pageMode && ReferenceEquals(e.Prompt, _pagePrompt))
                     {
                         _pageMode = false;
                         _onDone?.Invoke();
@@ -363,6 +364,7 @@ namespace MesPremiersJeux.Lib
         {
             if (string.IsNullOrWhiteSpace(text) || Hold) return;
             _gate = false; // un mot anglais ne bloque jamais le clic
+            CouperPage();
             if (!_englishLogged) { _englishLogged = true; Log.Write("voix", "Anglais : " + EnglishMode()); }
             // Un enregistrement du parent (Voix\en-<mot>, ex. en-hello, en-where-is-the-cat) passe avant tout.
             var slug = "en-" + System.Text.RegularExpressions.Regex.Replace(text.ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
@@ -541,6 +543,7 @@ namespace MesPremiersJeux.Lib
             // Une phrase longue en cours finit d'abord ; celle-ci attend son tour.
             if (MustWait()) { Enqueue(raw, false); return; }
             _pendingText = null;
+            CouperPage();
 
             // Seules les phrases LONGUES (consignes, explications) verrouillent
             // les clics ; les petits retours laissent l'enfant enchaîner.
@@ -599,6 +602,7 @@ namespace MesPremiersJeux.Lib
             }
             if (MustWait()) { Enqueue(raw, true); return; }
             _pendingText = null;
+            CouperPage();
             _gate = !AlreadyHeard(text); // dit lentement = à écouter jusqu'au bout (la 1re fois)
             _currentText = text;
             _busyStart = DateTime.Now;
@@ -673,28 +677,57 @@ namespace MesPremiersJeux.Lib
             catch { }
         }
 
-        /// <summary>
-        /// Lit un texte entier ; onWord est appelé à chaque mot prononcé (0, 1, 2…)
-        /// et onDone à la fin. Utilisé pour l'« histoire racontée » synchronisée.
-        /// </summary>
         /// <summary>🌙 L'histoire du soir : la narration des pages est plus lente et plus douce.</summary>
         public static bool Douce;
 
-        public static void SayPage(string text, Action<int> onWord, Action onDone)
+        // Une page en train d'être racontée. Elle va au bout, ou une autre voix la coupe (le tableau Parler, un
+        // changement d'écran…) : l'écran qui l'a demandée est prévenu dans les deux cas, une seule fois. Sans cela,
+        // une histoire coupée laissait ses boutons bloqués, à attendre une fin qui ne venait jamais.
+        private sealed class PageRacontee { public bool Finie; public Action Coupee; }
+        private static PageRacontee _page;
+
+        private static void CouperPage()
         {
-            if (string.IsNullOrWhiteSpace(text)) { onDone?.Invoke(); return; }
+            var p = _page;
+            _page = null;
+            if (p == null || p.Finie) return;
+            p.Finie = true;
+            AzureTts.Annuler(); PiperTts.Annuler(); // son audio, s'il arrive encore, ne parlera pas par-dessus la suite
+            p.Coupee?.Invoke();
+        }
+
+        /// <summary>
+        /// Lit un texte entier ; motDit est appelé à chaque mot prononcé (0, 1, 2…), fini à la fin, et coupee si une
+        /// autre voix l'interrompt avant. Utilisé pour l'« histoire racontée » synchronisée.
+        /// </summary>
+        public static void SayPage(string text, Action<int> motDit, Action fini, Action coupee = null)
+        {
+            CouperPage();
+            if (string.IsNullOrWhiteSpace(text)) { fini?.Invoke(); return; }
+            var p = _page = new PageRacontee { Coupee = coupee };
+            _gate = false;
+            _currentText = "";
+            _pendingText = null;
+            Action<int> onWord = i => { if (!p.Finie) motDit?.Invoke(i); };
+            Action onDone = () =>
+            {
+                if (p.Finie) return;
+                p.Finie = true;
+                if (ReferenceEquals(_page, p)) _page = null;
+                fini?.Invoke();
+            };
+            Action secours = () => { if (!p.Finie) LocalSayPage(text, onWord, onDone); };
 
             if (UseAzure)
             {
                 LocalStop();
-                AzureTts.SpeakPage(text, Pitch, onWord, onDone,
-                    () => LocalSayPage(text, onWord, onDone), Douce ? -22 : 0);
+                AzureTts.SpeakPage(text, Pitch, onWord, onDone, secours, Douce ? -22 : 0);
                 return;
             }
             if (UsePiper)
             {
                 LocalStop();
-                PiperTts.SpeakPage(text, onWord, onDone, () => LocalSayPage(text, onWord, onDone));
+                PiperTts.SpeakPage(text, onWord, onDone, secours);
                 return;
             }
             LocalSayPage(text, onWord, onDone);
@@ -713,8 +746,7 @@ namespace MesPremiersJeux.Lib
                 _onDone = onDone;
                 _wordCount = 0;
                 _pageMode = true;
-                if (Math.Abs(Pitch) < 1) _tts.SpeakAsync(text);
-                else _tts.SpeakSsmlAsync(Ssml(text));
+                _pagePrompt = Math.Abs(Pitch) < 1 ? _tts.SpeakAsync(text) : _tts.SpeakSsmlAsync(Ssml(text));
             }
             catch { _pageMode = false; onDone?.Invoke(); }
         }
@@ -732,10 +764,11 @@ namespace MesPremiersJeux.Lib
             _partsToken++;
             _pendingText = null;
             _currentText = "";
-            AzureTts.StopPlayback();
-            PiperTts.StopPlayback();
+            AzureTts.Annuler();
+            PiperTts.Annuler();
             LocalStop();
             VoiceBank.Stop();
+            CouperPage();
             MarkBusy(0);
         }
 

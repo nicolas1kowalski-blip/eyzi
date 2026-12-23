@@ -125,7 +125,7 @@ namespace MesPremiersJeux.Views
             var d = new DockPanel { LastChildFill = true };
             var retour = Bouton(Texte("📖  Mes souvenirs", 24, Encre, FontWeights.Bold), Color.FromArgb(0xEE, 0xFF, 0xFF, 0xFF));
             retour.Width = 300; retour.Margin = new Thickness(0, 0, 12, 4);
-            retour.Click += (s, e) => { SoundFx.PopSound(); Etagere(); };
+            retour.Click += (s, e) => { SoundFx.PopSound(); Speech.ScreenChanged(); Etagere(); };
             DockPanel.SetDock(retour, Dock.Left);
             d.Children.Add(retour);
             var compte = Texte(droite, 28, Colors.White, FontWeights.Bold);
@@ -240,6 +240,7 @@ namespace MesPremiersJeux.Views
             _suite.Stop();
             if (_s == null || _s.Pages.Count == 0) { Etagere(); return; }
             var p = _s.Pages[_ip];
+            Speech.ScreenChanged(); // la phrase de la page quittée se tait : on entendait l'ancienne page sur la nouvelle
             _page.Children.Clear();
             FondPhoto(p.Chemin);
 
@@ -325,6 +326,7 @@ namespace MesPremiersJeux.Views
             if (_s == null) return;
             if (_iq >= _s.Questions.Count) { Fin(); return; }
             var q = _s.Questions[_iq];
+            Speech.ScreenChanged();
             _page.Children.Clear();
             FondPhoto(_s.Couverture);
 
@@ -416,6 +418,7 @@ namespace MesPremiersJeux.Views
         {
             _suite.Stop();
             if (_s == null) { Etagere(); return; }
+            Speech.ScreenChanged();
             _page.Children.Clear();
             FondPhoto(_s.Couverture);
             var pile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

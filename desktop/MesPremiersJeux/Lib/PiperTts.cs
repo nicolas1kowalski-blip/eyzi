@@ -193,10 +193,12 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         public static async void Speak(string text, Action onFail)
         {
+            int moi = _demande;
             try
             {
                 var file = await SynthesizeAsync(text);
-                if (file == null) { onFail?.Invoke(); return; }
+                if (file == null) { if (moi == _demande) onFail?.Invoke(); return; }
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(file) + 0.2);
                 _player = new SoundPlayer(file);
@@ -205,7 +207,7 @@ namespace MesPremiersJeux.Lib
                 Vitrine.Son("winmm", file);
 #endif
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
 
         // ------------------------------------------------------------------
@@ -404,6 +406,7 @@ namespace MesPremiersJeux.Lib
         /// <summary>Lecture d'une page avec suivi des mots : phrase par phrase quand c'est possible (repères précis), sinon d'un bloc.</summary>
         public static async void SpeakPage(string text, Action<int> onWord, Action onDone, Action onFail)
         {
+            int moi = ++_demande;
             try
             {
                 var words = text.Split(' ').Where(t => t.Any(char.IsLetterOrDigit)).ToList();
@@ -427,12 +430,13 @@ namespace MesPremiersJeux.Lib
                 else
                 {
                     file = await SynthesizeAsync(text);
-                    if (file == null) { onFail?.Invoke(); return; }
+                    if (file == null) { if (moi == _demande) onFail?.Invoke(); return; }
                     duration = WavDurationSeconds(file);
                     double totalWeight = words.Sum(w => w.Length + 2.0), cum = 0;
                     foreach (var w in words) { times.Add(duration * (cum / totalWeight)); cum += w.Length + 2.0; }
                 }
 
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(duration + 0.2);
                 _player = new SoundPlayer(file);
@@ -451,8 +455,14 @@ namespace MesPremiersJeux.Lib
                 };
                 _wordTimer.Start();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
+
+        // Le numéro de la dernière page (ou du dernier changement d'écran) : un audio demandé avant, qui arrive après, ne joue pas.
+        private static int _demande;
+
+        /// <summary>Arrête la voix ET oublie ce qui était encore en train d'arriver.</summary>
+        public static void Annuler() { _demande++; StopPlayback(); }
 
         public static void StopPlayback()
         {

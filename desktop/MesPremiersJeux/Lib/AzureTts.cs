@@ -58,21 +58,24 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         public static async void Speak(string text, double pitch, Action onFail)
         {
+            int moi = _demande;
             try
             {
                 var file = await GetAudio(text, pitch, 0);
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(file) + 0.25); // durée EXACTE
                 _player = new SoundPlayer(file);
                 _player.Play();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
 
         /// <summary>Parle dans une AUTRE LANGUE (l'anglais : voix d'enfant
         /// « Ana »), avec la hauteur de l'application.</summary>
         public static async void SpeakLang(string text, string lang, string voice, double pitch, Action onFail)
         {
+            int moi = _demande;
             try
             {
                 Directory.CreateDirectory(CacheDir);
@@ -92,27 +95,30 @@ namespace MesPremiersJeux.Lib
                         "</prosody></voice></speak>";
                     await Fetch(ssml, path);
                 }
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(path) + 0.25);
                 _player = new SoundPlayer(path);
                 _player.Play();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
 
         /// <summary>Comme <see cref="Speak"/>, mais avec une vitesse ajustée
         /// (ratePercent négatif = plus lent — pour les sons des lettres).</summary>
         public static async void SpeakRate(string text, double pitch, int ratePercent, Action onFail)
         {
+            int moi = _demande;
             try
             {
                 var file = await GetAudio(text, pitch, ratePercent);
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(file) + 0.25);
                 _player = new SoundPlayer(file);
                 _player.Play();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
 
         /// <summary>
@@ -123,6 +129,7 @@ namespace MesPremiersJeux.Lib
         /// </summary>
         public static async void SpeakSsml(string innerSsml, double pitch, Action onFail)
         {
+            int moi = _demande;
             try
             {
                 Directory.CreateDirectory(CacheDir);
@@ -142,12 +149,13 @@ namespace MesPremiersJeux.Lib
                         "</prosody></voice></speak>";
                     await Fetch(ssml, path);
                 }
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(path) + 0.25);
                 _player = new SoundPlayer(path);
                 _player.Play();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
 
         // ------------------------------------------------------------------
@@ -156,6 +164,7 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         public static async void SpeakPage(string text, double pitch, Action<int> onWord, Action onDone, Action onFail, int ratePercent = 0)
         {
+            int moi = ++_demande;
             try
             {
                 var file = await GetAudio(text, pitch, ratePercent);
@@ -171,7 +180,9 @@ namespace MesPremiersJeux.Lib
                     cum += w.Length + 2.0;
                 }
 
+                if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
+                Speech.MarkBusyExact(duration + 0.2);
                 _player = new SoundPlayer(file);
                 _player.Play();
                 _playClock = Stopwatch.StartNew();
@@ -190,8 +201,14 @@ namespace MesPremiersJeux.Lib
                 };
                 _wordTimer.Start();
             }
-            catch { onFail?.Invoke(); }
+            catch { if (moi == _demande) onFail?.Invoke(); }
         }
+
+        // Le numéro de la dernière page (ou du dernier changement d'écran) : un audio demandé avant, qui arrive après, ne joue pas.
+        private static int _demande;
+
+        /// <summary>Arrête la voix ET oublie ce qui était encore en train d'arriver.</summary>
+        public static void Annuler() { _demande++; StopPlayback(); }
 
         public static void StopPlayback()
         {
