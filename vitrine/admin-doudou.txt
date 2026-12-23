@@ -1,0 +1,22 @@
+# Les nouvelles cartes de l'administration : le choix yeux ou doigt, la version web, le doudou connecté (K21 simulé).
+attends 8
+admin regard
+photo yeux
+au-doigt oui
+attends 0.5
+photo doigt
+admin parler
+montre WebInfo
+photo web
+admin maison
+montre DoudouReglages
+photo doudou-aucun
+doudou repos 3
+montre DoudouReglages
+photo doudou-repos
+doudou bouge 3
+photo doudou-bouge
+doudou repos 10
+doudou tombe 4
+photo doudou-tombe
+fin
