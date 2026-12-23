@@ -34,18 +34,27 @@ namespace MesPremiersJeux
         private bool _isFullscreen;
 
         // ------------------------------------------------------------------
-        //  LE DOIGT. Windows garde pour lui un appui un peu long (il attend de voir si c'est un clic droit) et les petits
-        //  balayages : un enfant qui pose le doigt une demi-seconde ne déclenchait rien. On éteint ces deux gestes pour
-        //  tout ce qui s'affiche (WPF ne transmet pas ce réglage d'un parent à ses enfants, d'où la valeur par défaut).
+        //  LE DOIGT. Un doigt posé plus d'une demi-seconde devient, pour Windows, un CLIC DROIT : l'application ne recevait
+        //  rien, et l'enfant qui appuie lentement croyait que rien ne marche. Windows demande à chaque appui s'il doit
+        //  attendre ; on lui répond que non, ni pour l'appui long, ni pour les petits balayages. (Le réglage de WPF,
+        //  Stylus.IsPressAndHoldEnabled, ne suffit pas : mesuré, tous les appuis longs restaient perdus.)
         // ------------------------------------------------------------------
-        static MainWindow()
+        protected override void OnSourceInitialized(EventArgs e)
         {
+            base.OnSourceInitialized(e);
 #if VITRINE
             if (Lib.Vitrine.SansReglageDuDoigt) return; // le témoin : comme avant
 #endif
-            foreach (var p in new[] { System.Windows.Input.Stylus.IsPressAndHoldEnabledProperty, System.Windows.Input.Stylus.IsFlicksEnabledProperty })
-                try { p.OverrideMetadata(typeof(UIElement), new PropertyMetadata(false)); }
-                catch (Exception ex) { Lib.Log.Write("doigt", p.Name + " : " + ex.Message); }
+            try { (PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(AppuiLong); }
+            catch (Exception ex) { Lib.Log.Write("doigt", ex.Message); }
+        }
+
+        private static IntPtr AppuiLong(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            const int WM_TABLET_QUERYSYSTEMGESTURESTATUS = 0x02CC;
+            if (msg != WM_TABLET_QUERYSYSTEMGESTURESTATUS) return IntPtr.Zero;
+            handled = true;
+            return new IntPtr(0x00000001 | 0x00000008 | 0x00000010 | 0x00010000); // ni appui long, ni ses effets, ni balayages
         }
 
         public MainWindow()

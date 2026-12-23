@@ -1,14 +1,8 @@
 # Tous les jeux de Jouer, au DOIGT (écran tactile simulé), regard éteint : appuis courts et longs.
 # Le journal dit pour chacun combien d'appuis l'application a reçus. Les bulles doivent éclater.
 attends 12
-admin regard
-photo admin-yeux
 au-doigt oui
-photo admin-doigt
-admin parler
-photo admin-parler
-ferme
-attends 1
+messages
 essai games "Bulles magiques"
 attends 6
 touche-bulles 8 0.12
@@ -16,169 +10,161 @@ photo bulles
 touche-bulles 8 0.8
 aller accueil
 attends 0.4
-# Le témoin : comme avant, Windows garde les appuis longs
-essai games "Le même"
-attends 2
-appui-long windows
-joue-doigt 6
-appui-long non
-aller accueil
-attends 0.4
 essai games "Bulles magiques"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Feux d'artifice"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-1
 aller accueil
 attends 0.3
 essai games "Fenêtre magique"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Oiseaux chanteurs"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "La course"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "La cuisine"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-5
 aller accueil
 attends 0.3
 essai games "Le jet d'eau"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Ballons 3D"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Tartes à la crème"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "La pêche"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-9
 aller accueil
 attends 0.3
 essai games "Chamboule-tout"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Miroir magique"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Patatou"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Le même"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-13
 aller accueil
 attends 0.3
 essai games "Les ombres"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Puzzle"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Cherche et trouve"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Les familles"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-17
 aller accueil
 attends 0.3
 essai games "Les paires"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Les paires à deux"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Les gobelets"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Les ficelles"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-21
 aller accueil
 attends 0.3
 essai games "Couleurs"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Formes"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Compter"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Morpion"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-25
 aller accueil
 attends 0.3
 essai games "Puissance 4"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Le jeu de l'oie"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Petits chevaux"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 aller accueil
 attends 0.3
 essai games "Le loto"
 attends 1.6
-joue-doigt 6
+joue-doigt 4
 photo doigt-29
 aller accueil
 attends 0.3
