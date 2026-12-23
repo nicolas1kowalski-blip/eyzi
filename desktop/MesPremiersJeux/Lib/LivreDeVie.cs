@@ -370,10 +370,15 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         public static bool PeutRelier(Settings s) => FamilyCloud.Available(s) && !string.IsNullOrWhiteSpace(s.LicenceKey);
 
-        public static string LienTelephone(Settings s)
+        public static string LienTelephone(Settings s) => Lien(s, "https://eyzi.fr/vie.html");
+
+        /// <summary>Le lien du QR code qui relie la version web : la licence, le nuage de la famille et de quoi l'ouvrir.</summary>
+        public static string LienWeb(Settings s) => Lien(s, "https://eyzi.fr/web/");
+
+        private static string Lien(Settings s, string page)
         {
             string E(string v) => Uri.EscapeDataString(v ?? "");
-            return "https://eyzi.fr/vie.html#k=" + E(s.LicenceKey) + "&m=" + E(Environment.MachineName) + "&e=" + E(s.CloudEmail) + "&s=" + E(s.CloudSecret)
+            return page + "#k=" + E(s.LicenceKey) + "&m=" + E(Environment.MachineName) + "&e=" + E(s.CloudEmail) + "&s=" + E(s.CloudSecret)
                 + "&p=" + E(s.FamilyPassphrase) + "&f=" + E(Licence.FamilyId(s)) + "&n=" + E((s.ChildName ?? "").Trim()) + "&g=" + (s.ChildGarcon ? "m" : "f")
                 + "&a=" + s.ChildAge.ToString(CultureInfo.InvariantCulture);
         }

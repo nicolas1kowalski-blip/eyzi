@@ -1,12 +1,13 @@
 // EYZI, VERSION WEB : l'adulte pose une question (au clavier ou à la voix),
-// l'enfant répond en regardant ou en touchant une grande case. Tout reste sur
-// l'appareil. Même esprit que le monde Parler de l'application Windows.
+// l'enfant répond en regardant ou en touchant une grande case. Même esprit que le monde Parler de l'application Windows.
 import { chargerPictos, trouver, trouverEnContexte, urlPicto, chercher } from './pictos.js';
 import { reponsesDevinees, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
 import * as D from './donnees.js';
 import * as IA from './ia.js';
+import * as F from './famille.js';
+import { ecouter, preparer, dicteeNavigateur } from './micro.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const etat = D.lire();
@@ -216,6 +217,7 @@ function ligneAdulte(d) {
   const l = $('#ligne-adulte');
   l.textContent = '';
   l.append(bouton('← Parle-moi', montrerAccueil));
+  if (d.titre) l.append(bouton('🎤 Nouvelle question', demarrerEcoute)); // sans repasser par l'accueil
   (d.boutons || []).forEach(([t, f]) => l.append(bouton(t, f)));
   const espace = document.createElement('span'); espace.className = 'espace'; l.append(espace);
   if (d.source) {
@@ -263,10 +265,13 @@ async function poserQuestion(q) {
   D.retenirQuestion(q);
   const k = D.cleQuestion(q);
   $('#question').value = '';
-  if (!etat.pages[k]) {
+  // Une page seulement devinée, où l'enfant n'a encore rien choisi, se refait dès que l'IA (et le profil) sont là.
+  const p = etat.pages[k];
+  const aRefaire = p && !p.ia && !Object.keys(p.choix || {}).length && (iaPrete() || etat.profil);
+  if (!p || aRefaire) {
     const ia = iaPrete() ? await casesDeLIa(q) : null;
     if (ia === 'quitte') return;
-    const d = ia || reponsesDevinees(q);
+    const d = ia || avecHabitudes(q, reponsesDevinees(q));
     etat.pages[k] = { q, type: d.type, cases: limiter(d.reponses), choix: {}, ...(ia ? { ia: true } : {}) };
   }
   etat.pages[k].vu = Date.now();
@@ -274,13 +279,40 @@ async function poserQuestion(q) {
   pageQuestion(k, true);
 }
 
+// ---------- Ce que la tablette sait de l'enfant
+const motsCles = (t) => D.cleQuestion(t).split(' ').filter((m) => m.length > 2 && !/^(que|qui|quoi|est|les|des|une|tes|ton|sur|pour|avec|dans|veux|aimes|fait|faire|comment)$/.test(m));
+
+/** Les habitudes apprises (question → réponse) qui ressemblent à cette question, les plus proches d'abord. */
+function habitudesPour(q, max = 8) {
+  const m = new Set(motsCles(q));
+  if (!m.size || !etat.profil) return [];
+  return (etat.profil.habitudes || []).map((h) => ({ h, n: motsCles(h.q).filter((x) => m.has(x)).length }))
+    .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || (b.h.n || 1) - (a.h.n || 1)).slice(0, max).map((x) => x.h);
+}
+
+/** Sans l'IA : ce que l'enfant répond d'habitude à une question proche passe devant les réponses devinées. */
+function avecHabitudes(q, d) {
+  if (d.type === 'ferme' || d.type === 'choix') return d; // « du jus ou de l'eau ? » : les réponses sont dans la question
+  const deja = new Set(d.reponses.map((c) => c.texte.toLowerCase()));
+  const plus = habitudesPour(q, 3).map((h) => h.r).filter((t, i, l) => t && !deja.has(t.toLowerCase()) && l.indexOf(t) === i);
+  return { ...d, reponses: [...plus.map((texte) => ({ texte })), ...d.reponses] };
+}
+
+/** Les mots de la maison, annoncés à l'écoute pour qu'elle les reconnaisse mieux. */
+function motsMaison() {
+  const p = etat.profil || {};
+  const propres = (p.profil || '').match(/\p{Lu}[\p{L}'-]{2,}/gu) || [];
+  return [...new Set([R().prenom, ...propres, ...(p.habitudes || []).map((h) => h.r), ...(p.mots || []).map((m) => m.mot), ...(etat.mesMots || []).map((c) => c.texte)].filter(Boolean))];
+}
+
 // ---------- ✨ L'IA
+const TEXTE_IA = 2; // à augmenter quand ce qui est envoyé change : l'accord est redemandé
 function moisCourant() { return new Date().toISOString().slice(0, 7); }
 
 /** L'IA peut-elle répondre ? (activée, licence valide, réseau, et le quota du mois pas encore atteint) */
 function iaPrete() {
   const r = R();
-  return !!(r.ia && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && r.iaPlein !== moisCourant());
+  return !!(r.ia && r.iaTexte === TEXTE_IA && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && r.iaPlein !== moisCourant());
 }
 
 const LIEUX = { maison: 'à la maison', ecole: "à l'école", dehors: 'dehors', voiture: 'en voiture' };
@@ -293,7 +325,8 @@ function corpsIa(q) {
   // ce que l'enfant choisit le plus, toutes questions confondues
   const compte = {};
   Object.values(etat.pages).forEach((p) => Object.entries(p.choix || {}).forEach(([t, n]) => { compte[t] = (compte[t] || 0) + n; }));
-  const preferees = Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([t]) => t);
+  const p = etat.profil || {};
+  const preferees = [...new Set([...Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([t]) => t), ...(p.preferees || [])])].slice(0, 15);
   const aujourdhui = maintenant.toDateString();
   const historique = fil.filter((f) => new Date(f.quand).toDateString() === aujourdhui).slice(-12)
     .map((f) => ({ qui: f.qui, t: f.t, q: f.q, p: f.p, r: f.r, ecart: f.ecart || '', il: Math.round((Date.now() - f.quand) / 60000) }));
@@ -301,6 +334,9 @@ function corpsIa(q) {
     key: r.licence, machine: r.machine, question: q,
     ...(r.prenom ? { child: r.prenom } : {}),
     ...(+r.age ? { age: +r.age } : {}),
+    ...(p.profil ? { profil: p.profil } : {}),
+    ...(p.mots && p.mots.length ? { vocab: p.mots.slice(0, 120) } : {}),
+    habitudes: habitudesPour(q),
     heure: h, moment: MOMENTS_DITS[momentDe(h)], lieu: LIEUX[r.lieu] || '',
     jour: maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
     preferees, historique,
@@ -680,6 +716,90 @@ function ouvrirPlanning(jourIndex = (new Date().getDay() + 6) % 7) {
   });
 }
 
+// ---------- Avec les yeux, ou au doigt et à la souris : une seule question, posée la première fois
+/** Ce qui reste à demander à l'adulte : le mode, puis l'accord pour l'IA s'il a été donné pour un texte plus ancien. */
+function questionsDuDebut() {
+  if (!R().modeChoisi) ouvrirChoixMode();
+  else if (R().ia && R().iaTexte !== TEXTE_IA) ouvrirAccordIa();
+}
+function ouvrirChoixMode() {
+  feuille("Comment l'enfant choisit-il une case ?", (p, fermer) => {
+    const r = R();
+    const carte = (mode, emoji, titre, texte) => {
+      const b = el('button', { type: 'button', class: 'mode-carte' + (r.modeChoisi && r.mode === mode ? ' oui' : '') },
+        el('span', { class: 'emoji', textContent: emoji }), el('strong', { textContent: titre }), el('span', { class: 'aide', textContent: texte }));
+      b.onclick = () => { Object.assign(r, { mode, modeChoisi: true }); D.ecrire(); appliquerReglages(); fermer(); };
+      return b;
+    };
+    p.append(
+      el('div', { class: 'modes' },
+        carte('toucher', '👆', 'Au doigt ou à la souris', 'Il touche ou il clique. Rien ne se choisit tout seul.'),
+        carte('regard', '👁', 'Avec les yeux', 'Avec une commande oculaire : il regarde une case un instant, et elle se choisit.')),
+      el('p', { class: 'aide', textContent: 'Avec les yeux, le doigt et le clic marchent aussi. Vous pouvez changer quand vous voulez, en bas de l’accueil.' }));
+  }, () => { if (R().modeChoisi) questionsDuDebut(); });
+}
+
+// ---------- 👨‍👩‍👧 Le lien avec la tablette
+/** Relie ce navigateur, puis reprend le prénom, l'âge, le profil, les habitudes et la clé Azure de la tablette. */
+async function relier(lien) {
+  const profil = await F.lireProfil(lien);
+  etat.lien = lien;
+  Object.assign(R(), { licence: lien.licence, licenceOk: true, machine: lien.machine, iaModule: lien.parler !== false, ...(lien.nom ? { famille: lien.nom } : {}) });
+  prendreProfil(profil);
+  return profil;
+}
+
+function prendreProfil(profil) {
+  if (profil) {
+    etat.profil = profil;
+    Object.assign(R(), { ...(profil.prenom ? { prenom: profil.prenom } : {}), ...(profil.genre ? { genre: profil.genre } : {}), ...(profil.age ? { age: String(profil.age) } : {}) });
+  }
+  D.ecrire(); appliquerReglages();
+}
+
+const TABLETTE_A_JOUR = "La tablette n'a pas encore envoyé le profil. Mettez Eyzi à jour dessus (version 332 ou plus) et laissez-la ouverte deux minutes avec Internet.";
+
+/** À l'ouverture : le lien du QR code s'il y en a un, sinon les nouvelles de la tablette. */
+async function nouvellesDeLaTablette() {
+  const recu = F.lienDeLAdresse();
+  if (recu) {
+    try {
+      const p = await relier(recu);
+      montrerAccueil();
+      if (!p) note(TABLETTE_A_JOUR);
+      if (R().ia && R().iaTexte === TEXTE_IA) note(`C'est relié${R().prenom ? ' : bonjour ' + R().prenom : ''} !`); else ouvrirAccordIa();
+    } catch (e) { note(e.message || 'Le lien avec la tablette a échoué.'); }
+    return;
+  }
+  if (!etat.lien || navigator.onLine === false) return;
+  try { prendreProfil(await F.lireProfil(etat.lien)); } catch (e) { console.warn('profil :', e.message); }
+}
+
+/** L'accord pour l'IA, en entier, sur une seule page. */
+function ouvrirAccordIa() {
+  feuille(R().prenom ? `Des réponses qui ressemblent à ${R().prenom}` : "Des réponses faites pour l'enfant", (p, fermer) => {
+    p.append(...texteAccord(),
+      el('div', { class: 'boutons' },
+        el('button', { type: 'button', class: 'btn principal', textContent: "J'accepte, activer l'IA", onclick: () => { accorderIa(true); fermer(); note("L'IA est activée."); } }),
+        el('button', { type: 'button', class: 'btn', textContent: "Non, sans l'IA", onclick: () => { accorderIa(false); fermer(); } })));
+  }, () => { if (!R().modeChoisi) ouvrirChoixMode(); });
+}
+function accorderIa(oui) { Object.assign(R(), { ia: oui, iaTexte: oui ? TEXTE_IA : 0 }); D.ecrire(); appliquerReglages(); }
+function texteAccord() {
+  const lien = (f, t) => el('a', { href: (IA.API || '') + f, target: '_blank', rel: 'noopener', textContent: t });
+  return [
+    el('p', { textContent: "Pour proposer des réponses, Eyzi interroge une intelligence artificielle (Claude, de la société Anthropic, aux États-Unis), en passant par eyzi.fr. À chaque nouvelle question partent :" }),
+    el('ul', {},
+      el('li', { textContent: 'la question, et les dernières questions du jour avec leurs réponses ;' }),
+      el('li', { textContent: "le prénom, l'âge et le profil de l'enfant, comme vous les avez écrits sur la tablette ;" }),
+      el('li', { textContent: 'ses habitudes, ses réponses préférées et ses mots ;' }),
+      el('li', { textContent: "le lieu, le jour et l'heure ;" }),
+      el('li', { textContent: 'le numéro de licence et le nom de l’appareil (pour eyzi.fr seulement).' })),
+    el('p', { textContent: "Ni photo, ni planning. eyzi.fr n'enregistre pas ces échanges, il tient seulement un compteur. Ces informations peuvent toucher à la santé de l'enfant : en acceptant, vous donnez votre accord comme parent ou représentant légal. Vous pouvez l'arrêter à tout moment dans les réglages." }),
+    el('p', { class: 'aide' }, 'À lire : ', lien('/confidentialite.html', 'confidentialité'), ' · ', lien('/conditions.html', "conditions d'utilisation"), '.'),
+  ];
+}
+
 // ---------- Les réglages
 function ouvrirReglages() {
   feuille('⚙️ Réglages', (p) => {
@@ -702,6 +822,15 @@ function ouvrirReglages() {
     const decTxt = el('span', { textContent: r.decouverte ? secondes(r.decouverte) : 'aucun' });
     dec.oninput = () => { sauver({ decouverte: +dec.value }); decTxt.textContent = +dec.value ? secondes(+dec.value) : 'aucun'; };
 
+    const essai2 = el('input', { type: 'checkbox', checked: r.essaiSouris });
+    essai2.onchange = () => sauver({ essaiSouris: essai2.checked });
+    const reglagesYeux = el('div', { class: 'reglages-yeux', hidden: r.mode !== 'regard' },
+      el('label', { textContent: 'Temps de fixation : ' }, fixTxt), fix,
+      el('p', { class: 'aide', textContent: 'Le temps que le regard reste sur une case pour la choisir. Après un choix, il faut regarder ailleurs avant de choisir à nouveau.' }),
+      el('label', { textContent: 'Temps de découverte : ' }, decTxt), dec,
+      el('p', { class: 'aide', textContent: 'Quand une page apparaît, les cases restent pâles ce temps-là : l’enfant les regarde toutes sans en choisir une par erreur.' }),
+      el('label', {}, essai2, " Je n'ai pas de commande oculaire : la souris fait semblant d'être le regard, pour essayer"));
+
     const voix = voixDeFemme();
     const choixVoix = el('select', {}, voix.map((v) => el('option', { value: v.name, textContent: `${v.name} (${v.lang})` })));
     if (voixActuelle()) choixVoix.value = voixActuelle().name;
@@ -719,9 +848,16 @@ function ouvrirReglages() {
     };
 
     p.append(
+      sectionTablette(),
+
+      el('h3', { textContent: "Comment l'enfant choisit" }),
+      choixEl([['toucher', '👆 Au doigt ou à la souris'], ['regard', '👁 Avec les yeux']], r.mode, (v) => { sauver({ mode: v, modeChoisi: true }); reglagesYeux.hidden = v !== 'regard'; }),
+      el('p', { class: 'aide', textContent: "Au doigt ou à la souris, rien ne se choisit tout seul : il faut toucher ou cliquer. Avec les yeux (commande oculaire), une case regardée un instant se choisit ; le doigt et le clic marchent toujours." }),
+      reglagesYeux,
+
       el('h3', { textContent: "L'enfant" }),
       el('label', { textContent: 'Son prénom' }), prenom,
-      el('p', { class: 'aide', textContent: "Il reste sur cet appareil, sauf si vous activez l'IA plus bas : il part alors avec chaque nouvelle question." }),
+      el('p', { class: 'aide', textContent: "Il reste sur cet appareil, sauf si vous activez l'IA : il part alors avec chaque nouvelle question." }),
       el('label', { textContent: 'Son âge' }), age,
       el('label', { textContent: 'Les phrases au' }),
       choixEl([['fille', 'féminin (je suis fatiguée)'], ['garcon', 'masculin (je suis fatigué)']], r.genre, (v) => sauver({ genre: v })),
@@ -731,14 +867,6 @@ function ouvrirReglages() {
       el('label', { textContent: 'Les cases pour une question' }), cases, casesTxt,
 
       sectionIa(sauver),
-
-      el('h3', { textContent: 'Le regard' }),
-      el('p', { class: 'aide', textContent: "Avec une commande oculaire (tablette Windows, iPad), le curseur suit les yeux : Eyzi choisit la case quand le regard y reste. Le doigt marche toujours." }),
-      choixEl([['regard', '👁 Commande oculaire'], ['souris', '🖱 Souris (pour essayer)'], ['toucher', '👆 Doigt seulement']], r.mode, (v) => sauver({ mode: v })),
-      el('label', { textContent: 'Temps de fixation : ' }, fixTxt), fix,
-      el('p', { class: 'aide', textContent: 'Le temps que le regard reste sur une case pour la choisir. Après un choix, il faut regarder ailleurs avant de choisir à nouveau.' }),
-      el('label', { textContent: 'Temps de découverte : ' }, decTxt), dec,
-      el('p', { class: 'aide', textContent: 'Quand une page apparaît, les cases restent pâles ce temps-là : l’enfant les regarde toutes sans en choisir une par erreur.' }),
 
       el('h3', { textContent: 'La voix' }),
       voix.length ? el('div', { class: 'boutons' }, choixVoix, essai)
@@ -764,6 +892,54 @@ function ouvrirReglages() {
       el('p', { class: 'credit', textContent: "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne)." }),
     );
   });
+}
+
+/** Réglages : le lien avec la tablette (profil, habitudes, écoute). */
+function sectionTablette() {
+  const boite = el('div', { class: 'section-ia' });
+  const dessiner = () => {
+    boite.textContent = '';
+    boite.append(el('h3', { textContent: '🔗 La tablette de l’enfant' }));
+    const message = el('p', { class: 'aide message' });
+    if (etat.lien) {
+      const p = etat.profil;
+      const quoi = p ? [p.profil ? 'son profil' : '', (p.habitudes || []).length ? `${p.habitudes.length} habitudes` : '', p.azure && p.azure.cle ? "l'écoute Azure" : ''].filter(Boolean).join(', ') : '';
+      message.textContent = p ? '' : TABLETTE_A_JOUR;
+      boite.append(
+        el('p', { class: 'aide', textContent: p ? `Relié. Reçu de la tablette : ${quoi || 'son prénom et son âge'} (${new Date(p.maj).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}). C'est repris tout seul à chaque ouverture.` : 'Relié.' }),
+        message,
+        el('div', { class: 'boutons' },
+          el('button', { type: 'button', class: 'btn', textContent: '↻ Reprendre maintenant', onclick: async () => {
+            message.textContent = 'Je regarde…';
+            try { const n = await F.lireProfil(etat.lien); prendreProfil(n); dessiner(); if (n) note('Le profil est à jour.'); } catch (e) { message.textContent = e.message; }
+          } }),
+          el('button', { type: 'button', class: 'btn', textContent: 'Oublier la tablette', onclick: () => {
+            if (!confirm("Oublier le profil, les habitudes et la clé Azure sur cet appareil ? La tablette, elle, ne change pas.")) return;
+            etat.lien = null; etat.profil = null; Object.assign(R(), { licence: '', licenceOk: false, ia: false, iaTexte: 0 }); D.ecrire(); appliquerReglages(); $('#feuille').hidden = true; ouvrirReglages();
+          } })));
+      return;
+    }
+    const cle = el('input', { type: 'text', value: R().licence, maxLength: 30, placeholder: 'EYZ-XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters', spellcheck: false });
+    const passe = el('input', { type: 'password', maxLength: 64, placeholder: 'Mot de passe famille', autocomplete: 'off' });
+    const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'Relier' });
+    ok.onclick = async () => {
+      ok.disabled = true; message.textContent = 'Je relie…';
+      try {
+        const n = await relier(await F.lienParCode(cle.value, passe.value, R().machine || IA.nomAppareil()));
+        $('#feuille').hidden = true; montrerAccueil();
+        if (!n) note(TABLETTE_A_JOUR);
+        if (!(R().ia && R().iaTexte === TEXTE_IA)) ouvrirAccordIa();
+      } catch (e) { message.textContent = e.message || 'Le lien a échoué.'; } finally { ok.disabled = false; }
+    };
+    boite.append(
+      el('p', { class: 'aide', textContent: "Eyzi reprend alors tout seul le prénom, l'âge, le profil et les habitudes de l'enfant, et la clé Azure pour bien entendre votre voix." }),
+      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « Relier la version web » (version 332 ou plus). Scannez le QR code avec ce téléphone ou cet iPad.'),
+      el('p', {}, el('strong', { textContent: 'Sur un ordinateur : ' })),
+      el('div', { class: 'boutons' }, cle, passe, ok), message,
+      el('p', { class: 'aide', textContent: "Ces informations sont gardées dans ce navigateur : ne le faites pas sur un ordinateur partagé. Avec le numéro de licence, l'ordinateur compte comme une tablette ; avec le QR code, non." }));
+  };
+  dessiner();
+  return boite;
 }
 
 /** Réglages : la licence de la famille et l'IA. */
@@ -798,11 +974,8 @@ function sectionIa(sauver) {
       );
       return;
     }
-    const lien = (f, t) => el('a', { href: (IA.API || '') + f, target: '_blank', rel: 'noopener', textContent: t });
-    const infoPart = el('p', { class: 'aide', textContent: "Quand l'IA est activée, à chaque NOUVELLE question partent sur eyzi.fr, puis chez Anthropic (l'IA Claude, aux États-Unis) : la question, le prénom et l'âge de l'enfant, l'heure, le lieu, le jour, les réponses souvent choisies et les dernières questions du jour. Ni photo, ni planning. eyzi.fr reçoit aussi le numéro de licence et le nom de cet appareil. Ces éléments peuvent révéler des informations sur la santé de l'enfant. eyzi.fr ne les enregistre pas ; seul un compteur est tenu." });
-    const infoLiens = el('p', { class: 'aide' }, 'À lire avant : ', lien('/confidentialite.html', 'confidentialité'), ' · ', lien('/conditions.html', "conditions d'utilisation"), '.');
-    const caseIa = el('input', { type: 'checkbox', checked: r.ia, disabled: !r.iaModule });
-    caseIa.onchange = () => sauver({ ia: caseIa.checked });
+    const caseIa = el('input', { type: 'checkbox', checked: r.ia && r.iaTexte === TEXTE_IA, disabled: !r.iaModule });
+    caseIa.onchange = () => accorderIa(caseIa.checked);
     const labelIa = r.iaModule
       ? el('label', {}, caseIa, " J'active l'IA : j'ai lu ce qui est envoyé et je donne mon accord, comme parent ou représentant légal.")
       : el('p', { class: 'aide', textContent: "Le monde Parler ne fait pas partie de cette licence : l'IA n'est pas disponible." });
@@ -816,7 +989,7 @@ function sectionIa(sauver) {
     };
     boite.append(
       el('p', { class: 'aide', textContent: `Licence ${r.famille ? 'de ' + r.famille + ' ' : ''}(${r.licence.slice(0, 8)}…) · cet appareil : ${r.machine}` }),
-      infoPart, infoLiens, labelIa,
+      el('details', {}, el('summary', { textContent: 'Ce qui est envoyé' }), ...texteAccord()), labelIa,
       el('p', { class: 'aide', textContent: texteIa().replace('✨ IA : ', 'Ce mois-ci : ').replace('✨ IA prête', 'Le compteur s’affiche après la première question.') + " Une question déjà posée redonne les mêmes cases, sans compter. Le bouton « ✨ D'autres cases » redemande à l'IA." }),
       el('div', { class: 'boutons' }, liberer),
     );
@@ -836,10 +1009,11 @@ function note(t) {
 
 function appliquerReglages() {
   const r = R();
-  regard.regler({ mode: edition ? 'toucher' : r.mode, fixation: r.fixation, decouverte: r.decouverte });
+  if (r.mode === 'souris') Object.assign(r, { mode: 'regard', essaiSouris: true }); // ancien réglage « Souris (pour essayer) »
+  regard.regler({ mode: edition ? 'toucher' : r.mode, essai: r.essaiSouris, fixation: r.fixation, decouverte: r.decouverte });
   reglerVoix(r.voix);
   $('#prenom').textContent = r.prenom || '';
-  $('#etat-regard').textContent = r.mode === 'toucher' ? '👆 Doigt seulement' : `👁 Fixation ${secondes(r.fixation)}`;
+  $('#etat-regard').textContent = r.mode === 'toucher' ? '👆 Au doigt ou à la souris' : `👁 Avec les yeux (${secondes(r.fixation)})`;
   const ia = $('#etat-ia');
   ia.hidden = !(r.ia && r.licenceOk);
   ia.textContent = texteIa();
@@ -855,37 +1029,65 @@ function texteIa() {
 
 $('#poser').addEventListener('submit', (e) => { e.preventDefault(); poserQuestion($('#question').value); });
 document.querySelectorAll('#accueil [data-action]').forEach((b) => {
-  b.onclick = () => (b.dataset.action === 'reglages' ? ouvrirReglages() : ouvrirPlanning());
+  b.onclick = () => ({ reglages: ouvrirReglages, mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
 });
 $('#feuille').addEventListener('click', (e) => { if (e.target.id === 'feuille') $('#panneau .fermer')?.click(); });
 
-// 🎤 La question dictée (reconnaissance vocale du navigateur, si elle existe)
-const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!Reco) $('#micro').hidden = true;
-else {
-  let reco = null;
-  $('#micro').onclick = () => {
-    if (reco) { reco.stop(); return; }
-    // La voix ne reste pas sur l'appareil : on le dit une fois, avant la première dictée.
-    if (!R().dictee) {
-      if (!confirm("Pour écrire votre question, la dictée utilise le service de votre navigateur (Google, Apple ou Microsoft selon l'appareil), qui reçoit votre voix. Eyzi ne la reçoit pas.\n\nUtiliser la dictée ?")) return;
-      R().dictee = true; D.ecrire();
-    }
-    reco = new Reco();
-    reco.lang = 'fr-FR'; reco.interimResults = true; reco.maxAlternatives = 1;
-    $('#micro').classList.add('ecoute');
-    reco.onresult = (e) => {
-      const r = e.results[e.results.length - 1];
-      $('#question').value = r[0].transcript;
-      if (r.isFinal) { reco.stop(); poserQuestion(r[0].transcript); }
-    };
-    reco.onend = reco.onerror = () => { $('#micro').classList.remove('ecoute'); reco = null; };
-    reco.start();
-  };
+// 🎤 La question dite à voix haute : une barre montre que la tablette entend, et ce qu'elle comprend.
+let ecoute = null, jetonPrete = null;
+
+/** L'accès Azure : la clé de la famille (reçue de la tablette), sinon celui qu'Eyzi prête à certaines licences. */
+async function accesAzure() {
+  const a = etat.profil && etat.profil.azure;
+  if (a && a.cle) return { cle: a.cle, region: a.region || 'francecentral' };
+  if (jetonPrete && jetonPrete.jusqua > Date.now()) return jetonPrete;
+  if (jetonPrete === false || !R().licenceOk) return null;
+  jetonPrete = (await IA.jetonAzure(R().licence, R().machine)) || false;
+  return jetonPrete || null;
 }
+
+async function demarrerEcoute() {
+  if (ecoute) { ecoute.arreter(true); return; }
+  const acces = await accesAzure();
+  // La voix ne reste pas sur l'appareil : on le dit une fois, avant la première écoute.
+  const par = acces ? 'azure' : 'navigateur';
+  if (R().dictee !== par) {
+    const qui = acces ? "le service Azure de Microsoft, comme sur la tablette" : "le service de votre navigateur (Google, Apple ou Microsoft selon l'appareil)";
+    if (!confirm(`Pour écrire votre question, la voix est envoyée à ${qui}. Eyzi ne la reçoit pas et ne la garde pas.\n\nUtiliser le micro ?`)) return;
+    R().dictee = par; D.ecrire();
+  }
+  window.speechSynthesis?.cancel(); // Eyzi se tait : il s'écouterait lui-même
+  const barre = $('#ecoute'), texte = $('#ecoute-texte'), jauge = $('#ecoute-niveau');
+  let fort = 0;
+  jauge.parentElement.hidden = true; // montrée dès que le son est mesuré (pas sur iPad avec la dictée d'Apple)
+  barre.hidden = false; barre.classList.remove('prete');
+  texte.textContent = 'Un instant…';
+  $('#micro').classList.add('ecoute');
+  const moi = ecoute = ecouter({
+    acces, mots: motsMaison(),
+    pret: () => { barre.classList.add('prete'); if (!texte.dataset.dit) texte.textContent = 'Je vous écoute, parlez…'; },
+    partiel: (t) => { texte.dataset.dit = '1'; texte.textContent = t; },
+    niveau: (n) => { jauge.parentElement.hidden = false; fort = Math.max(fort, n); jauge.style.transform = `scaleX(${Math.max(0.03, n)})`; },
+  });
+  try {
+    const t = await moi.fini;
+    if (t) poserQuestion(t);
+    else if (!moi.annule) note(fort > 0.08 ? "Je vous ai entendu, mais je n'ai pas compris. Réessayez, plus près du micro." : "Je n'ai rien entendu. Vérifiez que le bon micro est choisi et qu'il n'est pas coupé.");
+  } catch (e) { note(e.message); } finally {
+    if (ecoute === moi) ecoute = null;
+    barre.hidden = true; delete texte.dataset.dit; $('#micro').classList.remove('ecoute');
+  }
+}
+$('#micro').onclick = demarrerEcoute;
+$('#ecoute-fini').onclick = () => ecoute && ecoute.arreter(true);
+$('#ecoute-annuler').onclick = () => { if (ecoute) { ecoute.annule = true; ecoute.arreter(false); } };
 
 chargerPictos().then(() => { if (vue && vue.redessiner) vue.redessiner(); else montrerAccueil(); });
 montrerAccueil();
+nouvellesDeLaTablette().finally(() => {
+  if ($('#feuille').hidden) questionsDuDebut();
+  if (etat.lien || !dicteeNavigateur) preparer();
+});
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -54,8 +54,14 @@ namespace MesPremiersJeux.Games
             if (sea != null) root.Background = sea;
             _canvas = new Canvas { ClipToBounds = true };
             root.Children.Add(_canvas);
+            // Au doigt ou à la souris : la bulle touchée éclate tout de suite, et un doigt qui glisse les éclate au passage.
+            _canvas.Background = Brushes.Transparent; // sans fond, le vide entre les bulles ne reçoit pas le doigt
+            _canvas.MouseLeftButtonDown += (s, e) => { _canvas.CaptureMouse(); Toucher(e.GetPosition(_canvas)); };
+            _canvas.MouseMove += (s, e) => { if (_canvas.IsMouseCaptured) Toucher(e.GetPosition(_canvas)); };
+            _canvas.MouseLeftButtonUp += (s, e) => _canvas.ReleaseMouseCapture();
             root.Children.Add(new TextBlock
             {
+                IsHitTestVisible = false,
                 Text = "✨ Regarde les bulles pour les faire éclater ! ✨",
                 FontSize = 30,
                 FontWeight = FontWeights.Bold,
@@ -99,6 +105,18 @@ namespace MesPremiersJeux.Games
                 _lastSparkle = now;
                 Sparkle(_gazeLocal);
             }
+        }
+
+        /// <summary>Le doigt est moins précis qu'un regard posé : une petite marge autour de la bulle.</summary>
+        private void Toucher(Point p)
+        {
+            for (int i = _bubbles.Count - 1; i >= 0; i--)
+            {
+                var b = _bubbles[i];
+                double x = b.X + Math.Sin(b.Phase) * 18, dx = p.X - x, dy = p.Y - b.Y, r = b.R + 14;
+                if (dx * dx + dy * dy < r * r) { Pop(b, i, x); return; }
+            }
+            Sparkle(p);
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -175,8 +193,21 @@ namespace MesPremiersJeux.Games
             _bubbles.Add(b);
         }
 
+#if VITRINE
+        public int Eclatees { get; private set; }
+        public Point? UneBulle()
+        {
+            foreach (var b in _bubbles)
+                if (b.Y > b.R + 60 && b.Y < _canvas.ActualHeight - b.R) return _canvas.PointToScreen(new Point(b.X + Math.Sin(b.Phase) * 18, b.Y));
+            return null;
+        }
+#endif
+
         private void Pop(Bubble b, int index, double x)
         {
+#if VITRINE
+            Eclatees++;
+#endif
             _canvas.Children.Remove(b.Ui);
             _bubbles.RemoveAt(index);
             GameKit.Success();

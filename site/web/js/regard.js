@@ -16,10 +16,13 @@
 //  - rien ne bouge tant qu'on ne regarde pas : aucune boucle quand le
 //    curseur ne bouge pas.
 
-const SNAP = 80, STICKY = 30, REARM = 95, COOLDOWN = 500, GRACE = 350, MEM_WINDOW = 1600, MEM_DECAY = 0.9, FIGE = 400;
+const SNAP = 80, STICKY = 30, REARM = 95, COOLDOWN = 500, GRACE = 350, MEM_WINDOW = 1600, MEM_DECAY = 0.9, FIGE = 400,
+  DOUBLE = 250; // au doigt : juste de quoi ignorer un double appui
 
 export function creerRegard({ racine = document, quandChoisi }) {
-  const reglages = { mode: 'regard', fixation: 900, decouverte: 2000 };
+  // mode : « regard » (le curseur suit les yeux, une case fixée se choisit) ou « toucher » (doigt, souris : il faut
+  // toucher ou cliquer, rien ne se choisit tout seul). essai : en mode regard, la souris immobile compte comme un regard.
+  const reglages = { mode: 'toucher', essai: false, fixation: 900, decouverte: 2000 };
   let cible = null, progres = 0, dernierT = 0, horsDepuis = 0;
   let point = null, dernierMouvement = 0, raf = 0;
   let rearme = null;        // { x, y } : le point du dernier choix ; tant qu'on n'en est pas sorti, rien ne se choisit
@@ -97,7 +100,7 @@ export function creerRegard({ racine = document, quandChoisi }) {
     dernierT = t;
     const maintenant = performance.now();
     if (rearme && Math.hypot(point.x - rearme.x, point.y - rearme.y) >= REARM) rearme = null;
-    const fige = reglages.mode === 'regard' && maintenant - dernierMouvement > FIGE;
+    const fige = !reglages.essai && maintenant - dernierMouvement > FIGE;
     const actif = !rearme && maintenant >= calmeJusqua && maintenant >= eveilA && !fige;
     const sous = actif ? sousLePoint(point.x, point.y) : null;
     if (sous) { horsDepuis = 0; poser(sous); }
@@ -147,7 +150,7 @@ export function creerRegard({ racine = document, quandChoisi }) {
     if (!el) return;
     if (!el.dataset.parRegard && performance.now() < calmeJusqua) { e.stopPropagation(); e.preventDefault(); return; }
     if (!el.dataset.parRegard) {
-      calmeJusqua = performance.now() + COOLDOWN;
+      calmeJusqua = performance.now() + (reglages.mode === 'toucher' ? DOUBLE : COOLDOWN);
       if (e.clientX || e.clientY) rearme = { x: e.clientX, y: e.clientY };
       poser(null); montrer(null, 0);
     }

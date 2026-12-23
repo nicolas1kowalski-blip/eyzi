@@ -40,7 +40,7 @@
     <button data-action="planning">📅 Planning</button>
     <span class="espace"></span>
     <span class="info" id="etat-ia" hidden></span>
-    <span class="info" id="etat-regard"></span>
+    <button data-action="mode" id="etat-regard" title="Avec les yeux, ou au doigt et à la souris"></button>
   </footer>
 </section>
 
@@ -57,6 +57,13 @@
   <div id="rangee" class="rangee"></div>
   <footer class="adulte" id="ligne-adulte"></footer>
 </section>
+
+<div id="ecoute" class="ecoute-barre" role="status" hidden>
+  <span class="micro-vu" aria-hidden="true">🎤</span>
+  <div class="ecoute-milieu"><p id="ecoute-texte"></p><div class="ecoute-jauge"><i id="ecoute-niveau"></i></div></div>
+  <button type="button" class="btn principal" id="ecoute-fini">✓ C'est dit</button>
+  <button type="button" class="btn" id="ecoute-annuler" aria-label="Annuler">✕</button>
+</div>
 
 <div id="feuille" class="feuille" hidden><div class="panneau" id="panneau" role="dialog" aria-modal="true"></div></div>
 

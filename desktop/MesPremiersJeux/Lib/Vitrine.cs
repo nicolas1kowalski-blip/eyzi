@@ -230,6 +230,11 @@ namespace MesPremiersJeux.Lib
                                 break;
                             }
                         case "doigt": Doigt(mots.Count > 1 ? mots[1] : ""); await Task.Delay(500); break; // un bouton réservé à l'accompagnant
+                        case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
+                        case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
+                        case "appui-long": MainWindow.VitrineAppuiLongDeWindows = mots.Count > 1 && mots[1] == "windows"; break; // comme avant la correction
+                        case "touche-bulles": await ToucherBulles((int)Nombre(mots, 1, 6), Nombre(mots, 2, 0.12)); break;
+                        case "au-doigt": Appeler("VitrineAuDoigt", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(300); break;
                         case "admin": Appeler("OpenAdmin", null); Appeler("ShowAdminPage", mots.Count > 1 ? mots[1] : "regard"); await Task.Delay(500); break;
                         case "ferme": FermerSurcouches(); await Task.Delay(500); break;
                         case "parler": if (!CommBoard.IsOpen) Appeler("OpenComm", null); await Task.Delay(800); break;
@@ -283,6 +288,90 @@ namespace MesPremiersJeux.Lib
             var m = typeof(MainWindow).GetMethod(methode, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             if (m == null) { Ecrire("   méthode introuvable : " + methode); return; }
             m.Invoke(_w, m.GetParameters().Length == 0 ? new object[0] : new object[] { arg });
+        }
+
+        // ───────────────────────────── Le doigt ───────────────────
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct PointeurInfo
+        {
+            public int Type; public uint Id, Image, Drapeaux; public IntPtr Appareil, Fenetre;
+            public int Px, Py, Hx, Hy, RPx, RPy, RHx, RHy; public uint Temps, Historique; public int Donnee; public uint Touches; public ulong Compteur; public int Bouton;
+        }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct DoigtInfo { public PointeurInfo P; public int TDrapeaux, TMasque; public int G, H, D, B, Rg, Rh, Rd, Rb; public uint Orientation, Pression; }
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)] private static extern bool InitializeTouchInjection(uint max, uint mode);
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)] private static extern bool InjectTouchInput(uint n, [System.Runtime.InteropServices.In] DoigtInfo[] d);
+        private static bool? _tactile;
+
+        private static bool Doigt(int x, int y, uint drapeaux)
+        {
+            var d = new DoigtInfo { TMasque = 0x7, Orientation = 90, Pression = 32000, G = x - 3, H = y - 3, D = x + 3, B = y + 3 };
+            d.P.Type = 2; d.P.Id = 0; d.P.Px = x; d.P.Py = y; d.P.Drapeaux = drapeaux;
+            return InjectTouchInput(1, new[] { d });
+        }
+
+        private static async Task Toucher(double fx, double fy, double secondes) { var p = PointFenetre(fx, fy); await ToucherEcran(p.X, p.Y, secondes); }
+
+        private static async Task ToucherEcran(double x, double y, double secondes)
+        {
+            if (_tactile == null) { _tactile = InitializeTouchInjection(1, 3); Ecrire("   écran tactile simulé : " + (_tactile == true ? "prêt" : "refusé (" + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ")")); }
+            if (_tactile != true) return;
+            int ix = (int)x, iy = (int)y;
+            bool ok = Doigt(ix, iy, 0x2 | 0x4 | 0x10000);            // posé
+            var fin = DateTime.Now.AddSeconds(secondes);
+            while (DateTime.Now < fin) { await Task.Delay(20); Doigt(ix, iy, 0x2 | 0x4 | 0x20000); } // tenu
+            ok &= Doigt(ix, iy, 0x40000);                            // levé
+            Ecrire("   doigt à " + ix + ";" + iy + " pendant " + secondes.ToString("0.00") + " s" + (ok ? "" : " (refusé : " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ")"));
+            await Task.Delay(120);
+        }
+
+        private static int _appuisRecus, _clicsRecus;
+        private static bool _compteurs;
+
+        /// <summary>Joue au doigt, un appui court (0,12 s) puis un long (0,8 s) à tour de rôle, et compte ce que l'application a reçu.</summary>
+        private static async Task JouerAuDoigt(int appuis, int ligne)
+        {
+            if (!_compteurs)
+            {
+                _compteurs = true;
+                _w.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent, new System.Windows.Input.MouseButtonEventHandler((s, e) => _appuisRecus++), true);
+                _w.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((s, e) => _clicsRecus++), true);
+                Ecrire("   écrans tactiles vus par l'application : " + System.Windows.Input.Tablet.TabletDevices.Count);
+            }
+            int[] faits = new int[2], recus = new int[2], clics = new int[2];
+            for (int i = 0; i < appuis; i++)
+            {
+                var zone = ZoneActivite();
+                var possibles = Cibles().Where(c => CibleDeJeu(c, zone)).ToList();
+                Point p;
+                if (possibles.Count > 0) { var r = possibles[_rng.Next(possibles.Count)].Ecran; p = new Point(r.X + r.Width / 2, r.Y + r.Height / 2); }
+                else p = PointSur(zone, 0.14);
+                int long_ = i % 2, a = _appuisRecus, k = _clicsRecus;
+                await ToucherEcran(p.X, p.Y, long_ == 1 ? 0.8 : 0.12);
+                await Task.Delay(250);
+                faits[long_]++;
+                if (_appuisRecus > a) recus[long_]++;
+                if (_clicsRecus > k) clics[long_]++;
+                await Task.Delay(450);
+            }
+            Ecrire("   DOIGT ligne " + ligne + " : courts " + recus[0] + "/" + faits[0] + " reçus, " + clics[0] + " clics ; longs " + recus[1] + "/" + faits[1] + " reçus, " + clics[1] + " clics");
+        }
+
+        /// <summary>Touche les bulles de « Bulles magiques » là où elles sont, et dit combien ont éclaté.</summary>
+        private static async Task ToucherBulles(int n, double secondes)
+        {
+            var jeu = Descendants(_w).OfType<Games.MagicGame>().FirstOrDefault();
+            if (jeu == null) { Ecrire("   le jeu des bulles n'est pas ouvert"); return; }
+            int avant = jeu.Eclatees, essais = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var p = jeu.UneBulle();
+                if (p == null) { await Task.Delay(500); continue; }
+                essais++;
+                await ToucherEcran(p.Value.X, p.Value.Y, secondes);
+                await Task.Delay(250);
+            }
+            Ecrire("   BULLES : " + essais + " touchées au doigt, " + (jeu.Eclatees - avant) + " éclatées");
         }
 
         private static IEnumerable<DependencyObject> Descendants(DependencyObject d)

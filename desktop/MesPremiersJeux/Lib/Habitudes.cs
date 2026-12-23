@@ -132,6 +132,13 @@ namespace MesPremiersJeux.Lib
             }
         }
 
+        /// <summary>Les choix les plus ancrés, toutes questions confondues (pour la version web).</summary>
+        public static List<Entree> Principales(int max)
+        {
+            Charger();
+            lock (_lock) return _toutes.OrderByDescending(e => e.Poids).ThenByDescending(e => e.Derniere).Take(max).ToList();
+        }
+
         /// <summary>Combien de choix retenus (toutes tablettes de la famille).</summary>
         public static int Total() { Charger(); lock (_lock) return _toutes.Sum(e => e.N); }
 

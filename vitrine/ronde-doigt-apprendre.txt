@@ -1,0 +1,224 @@
+# Toutes les activités d'Apprendre, au DOIGT, regard éteint.
+attends 12
+au-doigt oui
+essai edu "Mon prénom"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les lettres"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "L'abécédaire"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "J'écris !"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les syllabes"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "La maison des sons"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le son de la fin"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "L'imagier"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Mon prénom écrit"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le mot et l'image"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les lettres mobiles"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Fête des nombres"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les nombres"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le nombre dans tous ses états"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "La bande numérique"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le panier"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Un de plus, un de moins"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Partager en deux"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Couleurs magiques"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Grand ou petit"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les suites"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le collier de perles"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Reproduis le modèle"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le corps"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les émotions"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le corps humain"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Range la maison"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Sur, sous, devant, derrière"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Où habite-t-il ?"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Dans l'ordre"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les bons plats"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "La valise du voyageur"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le tour du monde"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Jour et nuit"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les planètes"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Les oiseaux chanteurs"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le petit orchestre"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le xylophone et la chanson"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Je joue d'un instrument"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "La guitare et ses chansons"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Le piano et ses chansons"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Hello ! Les petits mots"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "The animals"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+essai edu "Colours and numbers"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
+fin

@@ -274,6 +274,11 @@ namespace MesPremiersJeux
             MontrerLesLecons();
         }
 
+#if VITRINE
+        public static bool VitrineAppuiLongDeWindows;
+        private void VitrineAuDoigt(string oui) { if (oui == "oui") ModeDoigt.IsChecked = true; else ModeYeux.IsChecked = true; }
+#endif
+
         /// <summary>👩‍🏫 Toutes les leçons ouvertes, sans rien compter dans les progrès, et on y va.</summary>
         private void MontrerLesLecons()
         {
@@ -753,10 +758,10 @@ namespace MesPremiersJeux
             PointerWorldColorsCheck.IsChecked = _settings.PointerWorldColors;
             _remplissage = false;
 
-            // Le pilotage au regard est actif par défaut. Sans SDK (TD I-13), on
-            // suit le curseur déplacé par le regard, ce qui rend l'appli utilisable
-            // d'emblée sans devoir ouvrir les réglages.
-            GazeModeCheck.IsChecked = true;
+            // Le pilotage au regard est actif par défaut (sans SDK, on suit le curseur déplacé par le regard) ; la
+            // tablette où l'enfant choisit au doigt le reste d'un démarrage à l'autre.
+            ModeDoigt.IsChecked = _settings.AuDoigt;
+            ModeYeux.IsChecked = !_settings.AuDoigt;
             ApplyGazeMode();
         }
 
@@ -1289,6 +1294,7 @@ namespace MesPremiersJeux
             };
             if (key == "vie") RefreshVieAdmin();
             if (key == "nuage") RefreshMotDePasse();
+            if (key == "parler") RefreshWeb();
             if (key == "enfant") LeconsDemoBtn.Content = Learning.Demonstration.Active ? "✅  Terminer la démonstration" : "👩‍🏫  Ouvrir toutes les leçons et y aller";
             foreach (var kv in pages)
                 kv.Value.Visibility = kv.Key == key ? Visibility.Visible : Visibility.Collapsed;
@@ -2011,7 +2017,39 @@ namespace MesPremiersJeux
             watch.Start();
         }
 
-        private void GazeMode_Changed(object sender, RoutedEventArgs e) => ApplyGazeMode();
+        private void GazeMode_Changed(object sender, RoutedEventArgs e)
+        {
+            if (ModeDoigt == null || ReglagesYeux == null) return; // la page se construit
+            ReglagesYeux.Visibility = ModeDoigt.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+            if (_settings != null && _settings.AuDoigt != (ModeDoigt.IsChecked == true))
+            {
+                _settings.AuDoigt = ModeDoigt.IsChecked == true;
+                _settings.Save();
+            }
+            ApplyGazeMode();
+        }
+
+        // ------------------------------------------------------------------
+        //  LE DOIGT. Windows garde pour lui un appui un peu long (il attend de voir si c'est un clic droit) et les
+        //  petits balayages : un enfant qui pose le doigt une demi-seconde ne déclenchait rien. On lui répond que non,
+        //  pour toute la fenêtre : l'appui arrive tout de suite, quelle que soit sa durée.
+        // ------------------------------------------------------------------
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            try { (PresentationSource.FromVisual(this) as System.Windows.Interop.HwndSource)?.AddHook(AppuiLong); } catch { }
+        }
+
+        private static IntPtr AppuiLong(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            const int WM_TABLET_QUERYSYSTEMGESTURESTATUS = 0x02CC;
+            if (msg != WM_TABLET_QUERYSYSTEMGESTURESTATUS) return IntPtr.Zero;
+#if VITRINE
+            if (VitrineAppuiLongDeWindows) return IntPtr.Zero;
+#endif
+            handled = true;
+            return new IntPtr(0x00000001 | 0x00000008 | 0x00000010 | 0x00010000); // ni appui long, ni ses effets, ni balayages
+        }
 
         // ------------------------------------------------------------------
         //  LE REGARD NE SORT PAS D'EYZI. Sans commande oculaire, c'est le curseur
@@ -2085,13 +2123,15 @@ namespace MesPremiersJeux
             // désactivé, et aucune fenêtre d'édition (parent) n'est ouverte.
             bool admin = AdminCheck != null && AdminCheck.IsChecked == true;
             AdminMode.Set(admin); // affiche/masque les outils parent partout
-            bool enabled = GazeModeCheck.IsChecked == true && !admin && !GazeGate.IsPaused;
+            bool yeux = ModeDoigt.IsChecked != true;
+            bool enabled = yeux && !admin && !GazeGate.IsPaused;
             if (_regardVoulu != enabled)
-                Lib.Log.Write("app", $"Pilotage au regard : {(enabled ? "ACTIF" : "en pause")} (case={GazeModeCheck.IsChecked == true}, admin={admin}, fenêtreParent={GazeGate.IsPaused})");
+                Lib.Log.Write("app", $"Pilotage au regard : {(enabled ? "ACTIF" : "en pause")} (avec les yeux={yeux}, admin={admin}, fenêtreParent={GazeGate.IsPaused})");
             _regardVoulu = enabled;
             _dwell.Enabled = enabled && !_regardHors;
             _dwell.TargetsOnly = GazeGate.IsTargetsOnly; // jeux d'exploration
-            if (admin || GazeGate.IsPaused)
+            if (!yeux) GazeStatus.Text = "👆  Au doigt ou à la souris";
+            else if (admin || GazeGate.IsPaused)
                 GazeStatus.Text = "⏸  Regard en pause";
         }
 
@@ -2478,6 +2518,7 @@ namespace MesPremiersJeux
         private async System.Threading.Tasks.Task ReleverLivreDeVie()
         {
             if (_settings == null || !FamilyCloud.Available(_settings)) return;
+            await ProfilWeb.EnvoyerAsync(_settings); // la version web suit ce qui change ici
             int n = await LivreDeVie.ReleverAsync(_settings);
             if (n > 0 || LivreDeVie.Retires)
             {
@@ -2636,8 +2677,41 @@ namespace MesPremiersJeux
             catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Livre de vie"); }
         }
 
+        // 🌐 La version web : elle reprend le profil, les habitudes et la clé Azure de cette tablette
+        private void RefreshWeb()
+        {
+            var manque = FamilyCloud.Manque(_settings);
+            bool ok = LivreDeVie.PeutRelier(_settings);
+            WebQrBtn.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
+            WebManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
+            WebManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
+            WebInfo.Text = ok
+                ? "La communication d'Eyzi dans un navigateur (eyzi.fr/web), avec le prénom, le profil et les habitudes réglés ici, et la même écoute. Scannez ce QR code une fois avec l'appareil : tout est repris, puis suivi tout seul."
+                : TexteManque();
+        }
+
+        private async void WebQr_Click(object sender, RoutedEventArgs e)
+        {
+            if (WebQrCadre.Visibility == Visibility.Visible) { CacherQrVie(); return; }
+            if (!LivreDeVie.PeutRelier(_settings)) { RefreshWeb(); return; }
+            try
+            {
+                WebQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienWeb(_settings));
+                WebQrCadre.Visibility = Visibility.Visible;
+                WebQrBtn.Content = "🙈  Cacher le QR code";
+                await ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand l'appareil le demande
+            }
+            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Version web"); }
+        }
+
         private void CacherQrVie()
         {
+            if (WebQrCadre != null)
+            {
+                WebQrImage.Source = null;
+                WebQrCadre.Visibility = Visibility.Collapsed;
+                WebQrBtn.Content = "📷  Relier la version web (QR code)";
+            }
             if (VieQrCadre == null) return;
             VieQrImage.Source = null;
             VieQrCadre.Visibility = Visibility.Collapsed;

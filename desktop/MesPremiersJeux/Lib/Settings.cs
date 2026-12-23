@@ -34,6 +34,8 @@ namespace MesPremiersJeux.Lib
         public string SupabaseUrl = "";  // sauvegarde en ligne du contenu
         public string SupabaseKey = "";
         public string BiasMap = "";      // correction de précision (« étoile »)
+        public bool AuDoigt;             // l'enfant choisit au doigt ou à la souris : le regard ne choisit rien (réglage de CETTE tablette)
+        public string ProfilWebEmpreinte = ""; // le dernier profil envoyé à la version web (pour ne le renvoyer que s'il change)
         public bool PreferCursor;        // (hérité) pointer via le curseur TD Control
         public string GazeDriver = "";   // pilote du regard : auto | direct | pro | curseur
         public string QuickOffset = "";  // décalage du « réglage éclair » (x;y)
@@ -138,6 +140,8 @@ namespace MesPremiersJeux.Lib
                         case "SupabaseUrl": s.SupabaseUrl = val; break;
                         case "SupabaseKey": s.SupabaseKey = val; break;
                         case "BiasMap": s.BiasMap = val; break;
+                        case "AuDoigt": s.AuDoigt = val == "1"; break;
+                        case "ProfilWebEmpreinte": s.ProfilWebEmpreinte = val; break;
                         case "PreferCursor": s.PreferCursor = val == "1" || val.ToLowerInvariant() == "true"; break;
                         case "GazeDriver": s.GazeDriver = val; break;
                         case "QuickOffset": s.QuickOffset = val; break;
@@ -237,6 +241,8 @@ namespace MesPremiersJeux.Lib
                     "SpotifyClientId=" + (SpotifyClientId ?? ""),
                     "SpotifyRefreshToken=" + (SpotifyRefreshToken ?? ""),
                     "BiasMap=" + (BiasMap ?? ""),
+                    "AuDoigt=" + (AuDoigt ? "1" : "0"),
+                    "ProfilWebEmpreinte=" + (ProfilWebEmpreinte ?? ""),
                     "PreferCursor=" + (PreferCursor ? "1" : "0"),
                     "GazeDriver=" + (GazeDriver ?? "auto"),
                     "QuickOffset=" + (QuickOffset ?? ""),

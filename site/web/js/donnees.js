@@ -19,10 +19,12 @@ function vide() {
   JOURS.forEach((j) => { planning[j] = {}; MOMENTS.forEach((m) => { planning[j][m.cle] = []; }); });
   return {
     reglages: {
-      prenom: '', age: '', genre: 'fille', cases: 6, mode: 'regard', fixation: 900, decouverte: 2000, rangee: true, lireQuestion: false, voix: '', lieu: 'maison',
+      prenom: '', age: '', genre: 'fille', cases: 6, mode: 'toucher', modeChoisi: false, essaiSouris: false, fixation: 900, decouverte: 2000, rangee: true, lireQuestion: false, voix: '', lieu: 'maison',
       // l'IA (facultative) : la licence de la famille et ce navigateur, enregistré comme un appareil de la licence
-      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '',
+      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '', iaTexte: 0,
     },
+    lien: null,     // le nuage de la famille (QR code de la tablette, ou licence + mot de passe famille)
+    profil: null,   // ce que la tablette a envoyé : { prenom, genre, age, profil, habitudes, mots, preferees, azure }
     pages: {},      // question normalisée → { q, cases: [...], choix: { texte: n }, vu }
     recentes: [],   // les dernières questions posées
     mesMots: null,  // null : les mots de départ

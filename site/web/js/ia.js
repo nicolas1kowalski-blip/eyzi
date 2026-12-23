@@ -4,13 +4,13 @@
 // cases. 200 questions par mois et par licence (toutes les tablettes ensemble) ;
 // au-delà, ou sans réseau, Eyzi garde ses réponses devinées.
 // Ce qui part : la licence et le nom de cet appareil, la question, le prénom, l'âge,
-// le jour, l'heure, le lieu, les réponses souvent choisies et le fil des dernières
-// questions du jour. Ni photo, ni planning. (Les réglages le disent à la famille :
+// son profil et ses habitudes (reçus de la tablette), ses mots, le jour, l'heure, le
+// lieu, les réponses souvent choisies et le fil des dernières questions du jour. Ni photo, ni planning. (Les réglages le disent à la famille :
 // si cette liste change, changer aussi le texte de sectionIa dans app.js.)
 
 // Le serveur des licences (clé « publishable » : publique par conception).
-const SUPABASE = 'https://qtdyasvrvijesyfiktcc.supabase.co';
-const ANON = 'sb_publishable_M3IQlASfAbLHdRN2kbf7rA_1CEitiqv';
+export const SUPABASE = 'https://qtdyasvrvijesyfiktcc.supabase.co';
+export const ANON = 'sb_publishable_M3IQlASfAbLHdRN2kbf7rA_1CEitiqv';
 // Sur eyzi.fr, la même adresse ; ailleurs (essais), le serveur d'eyzi.fr.
 export const API = /(^|\.)eyzi\.fr$/.test(location.hostname) ? '' : 'https://eyzi.fr';
 export const VERSION = 'web-1';
@@ -48,7 +48,16 @@ export async function activer(cle, machine) {
   const j = await rpc('activate_licence', { p_key: cle, p_machine: machine, p_version: VERSION });
   if (!j || j.ok !== true) return { ok: false, message: (j && j.message) || 'Licence refusée.' };
   const modules = String(j.modules || '').toLowerCase().trim();
-  return { ok: true, cle, famille: j.family || '', message: j.message || 'Licence activée.', parler: !modules || modules.split(/[,; ]+/).includes('parler') };
+  return { ok: true, cle, famille: j.family || '', message: j.message || 'Licence activée.', parler: !modules || modules.split(/[,; ]+/).includes('parler'), email: j.cloud_email || '', secret: j.cloud_secret || '' };
+}
+
+/** L'accès Azure prêté par Eyzi à certaines licences (un jeton de dix minutes) ; null si cette licence n'y a pas droit. */
+export async function jetonAzure(cle, machine) {
+  try {
+    const r = await fetch(`${API}/api/azure`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: cle, machine }) });
+    const j = await r.json();
+    return r.ok && j.ok ? { jeton: j.token, region: j.region, jusqua: Date.now() + (j.expiresIn - 60) * 1000 } : null;
+  } catch { return null; }
 }
 
 /** Rend la place de ce navigateur sur la licence (une autre tablette pourra la prendre). */
