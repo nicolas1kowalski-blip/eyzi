@@ -33,6 +33,7 @@ namespace MesPremiersJeux.Lib
                 new KeyValuePair<string, string>("AzureKey", s.AzureKey ?? ""),
                 new KeyValuePair<string, string>("AzureRegion", s.AzureRegion ?? ""),
                 new KeyValuePair<string, string>("AzureVoice", s.AzureVoice ?? ""),
+                new KeyValuePair<string, string>("ClaudeKey", s.ClaudeKey ?? ""),
                 new KeyValuePair<string, string>("ListenMode", s.ListenMode ?? "off"),
                 new KeyValuePair<string, string>("ListenAnswers", s.ListenAnswers ? "1" : "0"),
                 new KeyValuePair<string, string>("ChildAge", s.ChildAge.ToString(CultureInfo.InvariantCulture)),
@@ -82,7 +83,7 @@ namespace MesPremiersJeux.Lib
         }
 
         // Les réglages qu'une tablette prend aux autres dès qu'elle ne les a pas, quel que soit l'âge du fichier.
-        private static bool Remplissable(string k) => k == "AzureKey" || k == "AzureRegion" || k == "AzureVoice" || k == "TvIp" || k == "TvKey" || k == "TvMac" || k == "ChildProfile";
+        private static bool Remplissable(string k) => k == "ClaudeKey" || k == "AzureKey" || k == "AzureRegion" || k == "AzureVoice" || k == "TvIp" || k == "TvKey" || k == "TvMac" || k == "ChildProfile";
 
         /// <summary>Un « oui » donné sur une autre tablette vaut pour la famille ; mais une réponse donnée ICI (oui ou
         /// non) n'est jamais changée à distance : décocher la case sur une tablette reste décoché.</summary>
@@ -131,6 +132,7 @@ namespace MesPremiersJeux.Lib
                     // Nos propres réglages sont plus récents : on garde les nôtres, mais on complète les trous.
                     void Prendre(ref string champ, string k) { var v = V(k); if (!string.IsNullOrEmpty(v) && string.IsNullOrEmpty(champ)) { champ = v; changed = true; } }
                     if (string.IsNullOrEmpty(s.AzureKey)) { Prendre(ref s.AzureKey, "AzureKey"); if (!string.IsNullOrEmpty(s.AzureKey)) { Prendre(ref s.AzureRegion, "AzureRegion"); Prendre(ref s.AzureVoice, "AzureVoice"); } }
+                    Prendre(ref s.ClaudeKey, "ClaudeKey");
                     if (string.IsNullOrEmpty(s.TvIp)) { Prendre(ref s.TvIp, "TvIp"); Prendre(ref s.TvKey, "TvKey"); Prendre(ref s.TvMac, "TvMac"); }
                     Prendre(ref s.ChildProfile, "ChildProfile"); if (s.ChildProfile != null) s.ChildProfile = s.ChildProfile.Replace("\\n", "\n");
                     foreach (var kv in map) if (kv.Key.StartsWith("Lieu:") && Lieux.LieuDe(kv.Key.Substring(5)).Length == 0) { Lieux.Associer(kv.Key.Substring(5), kv.Value); changed = true; }
@@ -143,6 +145,7 @@ namespace MesPremiersJeux.Lib
                     if (v.Length == 0 && garderLocalSiVide && !string.IsNullOrEmpty(champ)) return; // une tablette sans clé n'efface pas la clé des autres
                     if (v != (champ ?? "")) { champ = v; changed = true; }
                 }
+                Set(ref s.ClaudeKey, "ClaudeKey");
                 Set(ref s.AzureKey, "AzureKey"); Set(ref s.AzureRegion, "AzureRegion"); Set(ref s.AzureVoice, "AzureVoice");
                 // L'écoute ne s'éteint jamais à distance : une tablette où elle est « off » ou sans réponses n'impose pas ça aux autres.
                 var mode = V("ListenMode"); if (mode != null && mode != "off" && mode != (s.ListenMode ?? "off")) { s.ListenMode = mode; changed = true; }

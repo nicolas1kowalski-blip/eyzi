@@ -11,7 +11,7 @@ namespace MesPremiersJeux.Lib
 {
     /// <summary>
     /// 🌐 LE PROFIL POUR LA VERSION WEB (eyzi.fr/web) : le prénom, l'âge, le profil de l'enfant, ses habitudes, ses mots et
-    /// la clé Azure de la famille, pour que la version web réponde comme la tablette sans rien ressaisir. Un petit paquet
+    /// les clés de la famille (Azure, Claude), pour que la version web réponde comme la tablette sans rien ressaisir. Un petit paquet
     /// « profil.enc » dans le nuage de la famille, chiffré avec le mot de passe famille comme tout le reste : ni le serveur
     /// ni l'éditeur ne peuvent le lire. Envoyé seulement quand quelque chose a changé ici (deux tablettes ne se le
     /// renvoient donc pas sans fin), et jamais par une tablette où rien n'est rempli.
@@ -34,6 +34,7 @@ namespace MesPremiersJeux.Lib
             [DataMember(Name = "preferees", Order = 7)] public List<string> Preferees;
             [DataMember(Name = "mots", Order = 8)] public List<JMot> Mots;
             [DataMember(Name = "azure", Order = 9, EmitDefaultValue = false)] public JAzure Azure;
+            [DataMember(Name = "claude", Order = 10, EmitDefaultValue = false)] public string Claude;
         }
 
         private static byte[] Json(Settings s, string maj)
@@ -48,6 +49,7 @@ namespace MesPremiersJeux.Lib
             try { p.Preferees = ReponsesPref.Preferees().Select(x => x.Texte).Take(15).ToList(); } catch (Exception ex) { Log.Write("web", "Réponses préférées : " + ex.Message); }
             try { p.Mots = Views.CommBoard.Vocabulaire().Take(120).Select(m => new JMot { Cle = m.Cle, Mot = m.Label }).ToList(); } catch (Exception ex) { Log.Write("web", "Mots : " + ex.Message); }
             if (!string.IsNullOrWhiteSpace(s.AzureKey)) p.Azure = new JAzure { Cle = s.AzureKey.Trim(), Region = string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim(), Voix = s.AzureVoice };
+            if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) p.Claude = s.ClaudeKey.Trim();
             using (var ms = new System.IO.MemoryStream())
             {
                 new DataContractJsonSerializer(typeof(JProfil)).WriteObject(ms, p);
@@ -61,7 +63,7 @@ namespace MesPremiersJeux.Lib
         public static async Task EnvoyerAsync(Settings s, bool force = false)
         {
             if (_enCours || !FamilyCloud.Available(s)) return;
-            if (string.IsNullOrWhiteSpace(s.ChildName) && string.IsNullOrWhiteSpace(s.ChildProfile) && string.IsNullOrWhiteSpace(s.AzureKey)) return;
+            if (string.IsNullOrWhiteSpace(s.ChildName) && string.IsNullOrWhiteSpace(s.ChildProfile) && string.IsNullOrWhiteSpace(s.AzureKey) && string.IsNullOrWhiteSpace(s.ClaudeKey)) return;
             _enCours = true;
             try
             {

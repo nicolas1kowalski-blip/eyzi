@@ -260,9 +260,21 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 **Ce que ça coûte.** Le niveau Free donne chaque mois environ cinq heures de reconnaissance vocale et un demi-million de caractères de voix naturelle, sans frais. C'est largement assez pour une famille : l'écoute ne tourne que pendant la phrase posée, pas toute la journée, et le mot-clé « Dis Eyzi » est reconnu sur la tablette, sans Azure. Si vous dépassez, le service s'arrête jusqu'au mois suivant ; il ne facture rien tant que vous restez en Free F0. Vous pouvez passer en Standard S0 plus tard, si le besoin vient : Microsoft vous facture alors ce que vous utilisez. Au bout de 30 jours, Microsoft demande de passer le compte en « paiement à l'utilisation » pour le garder : acceptez, le niveau Free F0 reste gratuit.
 
-**Et l'IA ?** Les réponses proposées viennent de Claude, un service d'Anthropic. Eyzi offre aujourd'hui 200 questions par mois à chaque famille. Cela pourra changer, et demander une clé à soi, payée directement à Anthropic. Sans l'IA, la tablette propose ses propres réponses.
+**Et l'IA ?** Les réponses proposées viennent de Claude, un service d'Anthropic. Eyzi offre aujourd'hui 200 questions par mois à chaque famille ; cela pourra changer. Vous pouvez aussi mettre votre propre clé (voir juste après). Sans l'IA, la tablette propose ses propres réponses.
 
 **Si ça ne marche pas** : vérifiez que la région saisie est bien celle de la ressource (une clé de France Central ne marche pas avec une autre région), que la clé est complète (32 caractères, sans espace) et que la tablette a Internet. Si l'écoute est allumée, la ligne grise en bas de l'écran d'écoute affiche l'erreur Azure en clair.
+
+### Mettre sa propre clé Claude
+C'est facultatif. Avec votre clé, l'IA n'a plus de limite de la part d'Eyzi, et vous payez vos questions directement à Anthropic, la société qui fait Claude.
+
+1. Allez sur **platform.claude.com** et créez un compte. Il faut être majeur.
+2. Ajoutez un peu de crédit avec une carte bancaire. Dans les réglages de facturation, laissez la **recharge automatique éteinte** : quand le crédit est fini, l'IA s'arrête, sans mauvaise surprise.
+3. Dans la page des **clés API**, créez une clé, par exemple « Eyzi », et copiez-la tout de suite : elle ne s'affiche qu'une fois. Elle commence par `sk-ant-`.
+4. Dans Eyzi, ouvrez l'administration (⚙), page **Parler & IA**, carte **Votre propre clé Claude**. Collez la clé et appuyez sur **Essayer la clé**.
+
+**Ce que ça coûte.** De l'ordre d'un euro pour mille questions, aux prix de décembre 2026 (c'est une estimation). Une question avec une photo, ou un livre de vie écrit par l'IA, coûte plus cher : compter une dizaine de centimes pour un livre.
+
+**Où va la clé.** Elle reste sur vos tablettes, et chiffrée dans le nuage de la famille pour les autres. Elle passe par eyzi.fr avec chaque question, sans y être enregistrée. Ne la donnez à personne ; si vous avez un doute, supprimez-la sur platform.claude.com et créez-en une autre.
 
 ### Écouter ou choisir : la règle
 La voix appartient à l'écran. Trois sortes de phrases :

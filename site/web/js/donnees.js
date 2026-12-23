@@ -21,7 +21,7 @@ function vide() {
     reglages: {
       prenom: '', age: '', genre: 'fille', cases: 6, mode: 'toucher', modeChoisi: false, essaiSouris: false, fixation: 900, decouverte: 2000, rangee: true, lireQuestion: false, voix: '', lieu: 'maison',
       // l'IA (facultative) : la licence de la famille et ce navigateur, enregistré comme un appareil de la licence
-      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '', iaTexte: 0, iaToujours: false,
+      licence: '', licenceOk: false, famille: '', machine: '', iaModule: false, ia: false, iaReste: null, iaQuota: null, iaMois: '', iaPlein: '', iaTexte: 0, iaToujours: false, cleClaude: '',
     },
     lien: null,     // le nuage de la famille (QR code de la tablette, ou licence + mot de passe famille)
     profil: null,   // ce que la tablette a envoyé : { prenom, genre, age, profil, habitudes, mots, preferees, azure }
@@ -125,7 +125,8 @@ const enTexte = (blob) => new Promise((ok) => { const f = new FileReader(); f.on
 export async function exporter() {
   const photos = {};
   try { const p = await toutesLesPhotos(); for (const k in p) photos[k] = await enTexte(p[k]); } catch { /* sans photos */ }
-  const { lien, profil, ...reste } = lire(); // ni le mot de passe famille ni la clé Azure dans un fichier qui circule
+  const { lien, profil, ...reste } = lire(); // ni le mot de passe famille ni les clés (Azure, Claude) dans un fichier qui circule
+  reste.reglages = { ...reste.reglages, cleClaude: '' };
   return new Blob([JSON.stringify({ eyzi: 'web', version: 1, date: new Date().toISOString(), etat: reste, photos })], { type: 'application/json' });
 }
 
@@ -136,7 +137,7 @@ export async function importer(fichier) {
   for (const k in d.photos || {}) blobs[k] = await (await fetch(d.photos[k])).blob();
   const s = await magasin('readwrite');  // une transaction IndexedDB se ferme dès qu'on attend autre chose : tout d'un coup
   for (const k in blobs) s.put(blobs[k], k);
-  Object.assign(etat, { ...vide(), lien: etat.lien, profil: etat.profil, ...d.etat }); // le même objet : tous les écrans le partagent
+  Object.assign(etat, { ...vide(), lien: etat.lien, profil: etat.profil, ...d.etat, reglages: { ...vide().reglages, ...(d.etat.reglages || {}), cleClaude: etat.reglages.cleClaude } }); // le même objet : tous les écrans le partagent
   ecrire();
 }
 

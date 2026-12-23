@@ -353,6 +353,18 @@ function enBase64(blob) {
 
 const livreVide = (phrase) => ({ titre: 'Mon souvenir', emoji: '📷', resume: phrase, pages: photos.map((p, i) => ({ photo: i, texte: i === 0 ? phrase : '', mot: '', je_dis: [] })), questions: [] });
 
+/** La clé Claude de la famille, si elle en a mis une sur la tablette : dans le profil déposé, chiffré, dans son nuage. */
+let cleClaude = null;
+async function lireCleClaude() {
+  if (cleClaude !== null) return cleClaude;
+  try {
+    const { lireProfil } = await import('/web/js/famille.js');
+    const p = await Promise.race([lireProfil({ email: config.e, secret: config.s, passe: config.p, famille: config.f }), new Promise((ok) => setTimeout(ok, 5000))]);
+    cleClaude = (p && p.claude) || '';
+  } catch { return ''; }
+  return cleClaude;
+}
+
 async function creer(sansIa) {
   if (sansIa === true) { avecIa = false; livre = livreVide($('phrase').value.trim()); ecranApercu('Écris une petite phrase sous chaque photo.'); return; }
   if (!aDonneAccord()) { ecranAccord((oui) => creer(!oui)); return; }
@@ -366,6 +378,7 @@ async function creer(sansIa) {
   try {
     const lourd = photos.reduce((t, p) => t + p.petit.size, 0) > 2200000;
     const corps = {
+      ...((c) => (c ? { cleClaude: c } : {}))(await lireCleClaude()),
       key: config.k, machine: config.m, prenom: config.n, genre: config.g, age: config.a, phrase,
       maintenant: new Date().toISOString(),
       // Le serveur n'accepte pas plus de 4,5 Mo : au-delà de ~3 Mo, on prend les copies plus petites.

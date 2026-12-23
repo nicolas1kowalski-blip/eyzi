@@ -4,7 +4,7 @@
 // personne de l'enfant, que la tablette affiche en tuiles à regarder.
 //
 // Garde-fous : licence et tablette connues (table activations), 200 questions
-// par licence et par mois (voir plus bas), 300 phrases par tablette et par jour (compteur en mémoire : par instance, indicatif), phrase
+// par licence et par mois (voir plus bas), 1000 phrases par tablette et par jour (compteur en mémoire : par instance, indicatif), phrase
 // limitée à 300 caractères. La clé Anthropic reste ici (ANTHROPIC_API_KEY).
 //
 // Trois demandes en plus de la question :
@@ -26,20 +26,23 @@
 // dire… » ; les rebonds (ce que l'enfant dit ensuite) ont leur propre plafond,
 // le double. Le compte est fait dans la table usage (activités « ia:… »), remis
 // à zéro le 1er de chaque mois. Quota atteint : un refus poli (429), et la
-// tablette garde sa grille devinée, sans réseau. Les licences du canal « test »
-// (celles de l'éditeur) et les numéros listés dans PARLER_LICENCES (séparés par
-// des virgules) n'ont pas de quota mensuel.
+// tablette garde sa grille devinée, sans réseau. L'éditeur peut ouvrir l'IA sans
+// limite, donner un autre nombre ou la fermer, licence par licence, depuis la page
+// d'administration (lib/acces.js). Une famille peut aussi mettre SA clé Claude
+// (« cleClaude ») : elle paie alors ses questions à Anthropic, sans quota d'Eyzi.
 import Anthropic from '@anthropic-ai/sdk';
 import { supabaseAdmin } from '../lib/licences.js';
+import { acces, cleFamille, erreurCle, CLE_MAL_ECRITE } from '../lib/acces.js';
 
 // Vercel : la fonction peut durer jusqu'à 30 s (l'appel à Claude prend 1 à 4 s).
 export const maxDuration = 30;
 export const config = { supportsResponseStreaming: true };
 
-const MAX_PER_DAY = 300;
+const MODELE = 'claude-haiku-5-5'; // le plus rapide
+const MAX_PER_DAY = 1000; // par tablette : un garde-fou contre une boucle, pas un quota
 const QUOTA_MOIS = Math.max(0, parseInt(process.env.PARLER_QUOTA_MOIS || '200', 10) || 0);
 const QUESTIONS = ['ia:question', 'ia:photo', 'ia:spontane'];
-const sansQuota = new Map(); // key|machine → true : licence de test ou listée (pas de quota mensuel)
+const droits = new Map();    // key|machine → ce que l'éditeur a ouvert pour cette licence : { libre, quota }
 const counters = new Map(); // machine → { day, n }
 const checked = new Map();  // key|machine → instant de la dernière vérification réussie (10 min)
 const canal = new Map();    // key|machine → canal de la licence (pour le journal : qui consomme l'IA)
@@ -50,7 +53,7 @@ function clean(v, max) {
 
 // Le compteur d'IA par licence et par tablette, dans la table usage (activités « ia:… »), pour le tableau
 // de bord de l'administration : qui consomme l'IA, combien, et qui a été refusé. Jamais le contenu.
-const IA_LABELS = { 'ia:question': 'IA · questions', 'ia:photo': 'IA · photos', 'ia:spontane': 'IA · je veux dire', 'ia:rebond': 'IA · rebonds', 'ia:refus': 'IA · refus', 'ia:quota': 'IA · quota du mois atteint' };
+const IA_LABELS = { 'ia:perso': 'IA · avec la clé de la famille', 'ia:question': 'IA · questions', 'ia:photo': 'IA · photos', 'ia:spontane': 'IA · je veux dire', 'ia:rebond': 'IA · rebonds', 'ia:refus': 'IA · refus', 'ia:quota': 'IA · quota du mois atteint' };
 async function compterIa(supabase, key, machine, activity, ms) {
   try {
     const day = new Date().toISOString().slice(0, 10);
@@ -101,9 +104,9 @@ async function verifier(supabase, key, machine) {
   if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) return 'Licence inconnue ou terminée.';
   if (lic.modules && !String(lic.modules).split(',').map((m) => m.trim()).includes('parler')) return 'Le monde Parler ne fait pas partie de cette licence.';
   if (!act || act.enabled === false) return 'Tablette inconnue pour cette licence.';
-  const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
-  sansQuota.set(ck, lic.channel === 'test' || allowed.includes(key));
-  canal.set(ck, lic.channel + (allowed.includes(key) ? '+liste' : ''));
+  const a = acces(lic);
+  droits.set(ck, a);
+  canal.set(ck, lic.channel + (a.choix ? '+ia-' + a.choix : a.office && lic.channel !== 'test' ? '+liste' : ''));
   checked.set(ck, Date.now());
   return null;
 }
@@ -205,9 +208,11 @@ export default async function handler(req, res) {
   // La photo : JPEG en base64, 700 000 caractères au plus (≈ 500 Ko), jamais journalisée.
   let photo = typeof body.photo === 'string' ? body.photo.replace(/^data:image\/\w+;base64,/, '').replace(/\s+/g, '') : '';
   if (photo.length > 700000 || !/^[A-Za-z0-9+/]+=*$/.test(photo)) photo = '';
-  if (!/^EYZ-[A-Z0-9-]{10,}$/.test(key) || !machine || question.length < 2) { res.status(400).json({ ok: false, message: 'Demande incomplète.' }); return; }
+  if (!/^EYZ-[A-Z0-9-]{10,}$/.test(key) || !machine || (question.length < 2 && !body.testCle)) { res.status(400).json({ ok: false, message: 'Demande incomplète.' }); return; }
 
-  const apiKey = String(process.env.ANTHROPIC_API_KEY || '').trim();
+  const perso = cleFamille(body.cleClaude);
+  if (perso === null) { res.status(402).json({ ok: false, cle: true, message: CLE_MAL_ECRITE }); return; }
+  const apiKey = perso || String(process.env.ANTHROPIC_API_KEY || '').trim();
   if (!apiKey) { res.status(503).json({ ok: false, message: "Les réponses proposées ne sont pas configurées (ANTHROPIC_API_KEY)." }); return; }
   const supabase = supabaseAdmin();
   if (!supabase) { res.status(503).json({ ok: false, message: 'Serveur non configuré.' }); return; }
@@ -216,25 +221,35 @@ export default async function handler(req, res) {
     // La licence et le quota se demandent en même temps : une attente au lieu de trois.
     const ck = key + '|' + machine;
     const connue = checked.get(ck) > Date.now() - 10 * 60 * 1000;
-    const [refus, m0] = await Promise.all([connue ? null : verifier(supabase, key, machine), connue && sansQuota.get(ck) ? null : duMois(supabase, key)]);
+    const [refus, m0] = await Promise.all([connue ? null : verifier(supabase, key, machine), perso || (connue && droits.get(ck)?.libre) ? null : duMois(supabase, key)]);
     if (refus) { res.status(403).json({ ok: false, message: refus }); return; }
+    if (body.testCle) {
+      // La famille essaie sa clé : on demande seulement si elle est connue (gratuit, aucune question n'est posée).
+      if (!perso) { res.status(402).json({ ok: false, cle: true, message: CLE_MAL_ECRITE }); return; }
+      try { await new Anthropic({ apiKey: perso, maxRetries: 1, timeout: 8000 }).models.retrieve(MODELE); res.status(200).json({ ok: true, message: 'La clé est bonne.' }); }
+      catch (e) { res.status(402).json({ ok: false, cle: true, message: erreurCle(e) || "Claude ne répond pas pour le moment. Réessayez dans un instant." }); }
+      return;
+    }
     if (tooMany(machine)) { res.status(429).json({ ok: false, message: 'Trop de demandes aujourd\'hui.' }); return; }
     // Le quota du mois (familles) : vérifié à chaque demande, sur toutes les tablettes de la licence.
-    let reste = null;
-    if (!sansQuota.get(ck)) {
+    let reste = null, quotaMois = QUOTA_MOIS;
+    const d = droits.get(ck) || {};
+    if (!perso && !d.libre) {
+      if (typeof d.quota === 'number') quotaMois = d.quota;
       const m = m0;
-      const plein = rebond ? m.rebonds >= 2 * QUOTA_MOIS : m.questions >= QUOTA_MOIS;
+      const plein = rebond ? m.rebonds >= 2 * quotaMois : m.questions >= quotaMois;
       if (plein) {
         console.log('parler quota', m.questions, 'questions', m.rebonds, 'rebonds', 'licence …' + key.slice(-6), 'tablette', machine);
         await compterIa(supabase, key, machine, 'ia:quota', 0);
-        res.status(429).json({ ok: false, quota: true, message: `Les ${QUOTA_MOIS} questions du mois sont utilisées. Elles reviennent le ${moisProchain()}.` }); return;
+        const soi = "Vous pouvez aussi mettre votre propre clé Claude dans les réglages.";
+        res.status(429).json({ ok: false, quota: true, message: quotaMois === 0 ? `L'IA n'est pas ouverte pour cette licence. ${soi}` : `Les ${quotaMois} questions du mois sont utilisées. Elles reviennent le ${moisProchain()}. ${soi}` }); return;
       }
-      reste = Math.max(0, QUOTA_MOIS - m.questions - (rebond ? 0 : 1));
+      reste = Math.max(0, quotaMois - m.questions - (rebond ? 0 : 1));
     }
 
     // Une clé « toute organisation » doit nommer son espace de travail (ANTHROPIC_WORKSPACE_ID, wrkspc_…) ;
     // une clé créée dans un espace de travail n'en a pas besoin.
-    const workspace = String(process.env.ANTHROPIC_WORKSPACE_ID || '').trim();
+    const workspace = perso ? '' : String(process.env.ANTHROPIC_WORKSPACE_ID || '').trim();
     const client = new Anthropic({ apiKey, ...(workspace ? { defaultHeaders: { 'anthropic-workspace-id': workspace } } : {}) });
     // La forme d'appel qui a fonctionné (journal du 30/10, 19 h 25) : point d'entrée bêta.
     const t0 = Date.now();
@@ -265,7 +280,7 @@ export default async function handler(req, res) {
     const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : SYSTEM + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
       + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? COURT : '');
     const request = {
-      model: 'claude-haiku-5-5',
+      model: MODELE,
       max_tokens: 1500,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
@@ -278,9 +293,12 @@ export default async function handler(req, res) {
 
     // En FLUX (une ligne JSON par réponse) : la tablette affiche chaque case dès qu'elle est écrite,
     // sans attendre la fin. Les lignes : {"type","simple"} puis {"reponse":{…}}… puis {"fin":true,"ms":{…}}.
-    res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     let text = '', sent = 0, headerSent = false, nb = 0, msPremier = 0;
-    const emit = (obj) => res.write(JSON.stringify(obj) + '\n');
+    // L'en-tête part avec la première ligne : une erreur d'avant (la clé de la famille refusée) garde son vrai code.
+    const emit = (obj) => {
+      if (!res.headersSent) res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+      res.write(JSON.stringify(obj) + '\n');
+    };
     const objRegex = /\{[^{}]*\}/g;
     const getStr = (src, k) => { const x = src.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"')); return x ? x[1] : ''; };
     const flush = () => {
@@ -315,13 +333,15 @@ export default async function handler(req, res) {
     const msIa = Date.now() - t0;
     console.log('parler', process.env.VERCEL_REGION || '', 'avant', t0 - tStart, 'premier', msPremier, spontane ? 'spontane' : rebond ? 'rebond' : photo ? 'photo-' + vue : 'question', msIa, 'ms', final.stop_reason, text.length, nb, 'réponses', 'canal', canal.get(ck) || '?', 'licence …' + key.slice(-6));
     if (!headerSent) emit({ type: spontane ? 'spontane' : rebond ? 'rebond' : vue === 'enfant' ? 'humeur' : 'autre', simple: spontane ? 'Je veux dire…' : rebond ? reponse : question });
-    emit({ fin: true, ms: { avant: t0 - tStart, premier: msPremier, ia: msIa, total: Date.now() - tStart }, lieu: process.env.VERCEL_REGION || '', stop: final.stop_reason, n: nb, ...(reste !== null ? { reste, quota: QUOTA_MOIS } : {}) });
+    emit({ fin: true, ms: { avant: t0 - tStart, premier: msPremier, ia: msIa, total: Date.now() - tStart }, lieu: process.env.VERCEL_REGION || '', stop: final.stop_reason, n: nb, ...(reste !== null ? { reste, quota: quotaMois } : {}), ...(perso ? { perso: true } : {}) });
     // Le compte se fait une fois tout envoyé : personne ne l'attend. (La réponse reste ouverte jusque-là, sinon Vercel l'arrêterait.)
-    await compterIa(supabase, key, machine, spontane ? 'ia:spontane' : rebond ? 'ia:rebond' : photo ? 'ia:photo' : 'ia:question', msIa);
+    await compterIa(supabase, key, machine, perso ? 'ia:perso' : spontane ? 'ia:spontane' : rebond ? 'ia:rebond' : photo ? 'ia:photo' : 'ia:question', msIa);
     res.end();
     return;
   } catch (e) {
-    console.error('parler', e);
+    const deLaCle = perso ? erreurCle(e) : '';
+    if (deLaCle) { console.log('parler clé de la famille', e?.status || '', 'licence …' + key.slice(-6)); if (!res.headersSent) { res.status(402).json({ ok: false, cle: true, message: deLaCle }); return; } }
+    console.error('parler', e?.status || '', String(e?.message || e).slice(0, 300)); // jamais l'objet entier : il pourrait porter une clé
     const detail = String(e?.message || e).slice(0, 200);
     if (res.headersSent) { try { res.write(JSON.stringify({ erreur: 'Erreur du serveur : ' + detail }) + '\n'); res.end(); } catch {} return; }
     res.status(500).json({ ok: false, message: 'Erreur du serveur : ' + detail });

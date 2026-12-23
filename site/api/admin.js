@@ -2,8 +2,9 @@
 // (créer la licence et l'envoyer), refuser, renvoyer un numéro.
 // Protégée par ADMIN_TOKEN (variable Vercel : une longue phrase secrète),
 // envoyé par le navigateur dans l'en-tête x-admin-token.
-import { supabaseAdmin, issueLicence, places, modulesText } from '../lib/licences.js';
+import { supabaseAdmin, issueLicence, places, modulesText, newKey } from '../lib/licences.js';
 import { mailConfigured, sendLicence, refuse, licenceMail, refuseMail } from '../lib/mail.js';
+import { acces, mondesSeuls, modulesAvec } from '../lib/acces.js';
 import catalogue from '../lib/activities.js';
 
 function authorized(req) {
@@ -31,6 +32,15 @@ function clientIp(req) {
 function isBot(req) {
   const ua = String(req.headers['user-agent'] || '');
   return !ua || /bot|crawl|spider|scrap|python|curl|wget|java\/|go-http|libwww|httpclient|gptbot|claudebot|ccbot|anthropic|perplexity|bytespider/i.test(ua);
+}
+
+const TRIAL = 'EYZ-ESSAI-0000-0000-0000'; // pseudo-licence des essais de 10 jours (usage anonyme)
+const QUOTA = () => Math.max(0, parseInt(process.env.PARLER_QUOTA_MOIS || '200', 10) || 0);
+/** Une licence telle que la page d'administration la montre et la règle. */
+function fiche(l) {
+  const a = acces(l);
+  return { licence: l.key, famille: l.family, active: l.enabled !== false, canal: l.channel, max_tablettes: l.max_tablets, expire: l.expires_at || null,
+    mondes: mondesSeuls(l.modules).split(',').filter(Boolean), ia_choix: a.choix, ia_office: a.office, ia_ouverte: a.libre, azure_prete: a.azure };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -72,7 +82,6 @@ export default async function handler(req, res) {
       // Statistiques d'usage (ce que les familles utilisent, pas plus) : les
       // vues SQL de supabase.sql, plus le catalogue des activités de l'app
       // pour repérer ce qui n'est jamais ouvert.
-      const TRIAL = 'EYZ-ESSAI-0000-0000-0000'; // pseudo-licence des essais de 10 jours (usage anonyme)
       const [resume, total, trente, lic, act, trialUse, iaUse, ecUse] = await Promise.all([
         supabase.from('usage_resume').select('*'),
         supabase.from('usage_par_famille').select('*'),
@@ -136,7 +145,7 @@ export default async function handler(req, res) {
       const familles = (lic.data || []).map(l => {
         const t = (tablets[l.key] || []).sort((a, b) => String(b.last_seen).localeCompare(String(a.last_seen)));
         return {
-          famille: l.family, licence: l.key, canal: l.channel, max_tablettes: l.max_tablets, active: l.enabled, mondes: l.modules || '',
+          famille: l.family, licence: l.key, canal: l.channel, max_tablettes: l.max_tablets, active: l.enabled, mondes: mondesSeuls(l.modules), ...((a) => ({ ia_choix: a.choix, ia_ouverte: a.libre, ia_office: a.office, azure_prete: a.azure }))(acces(l)),
           expire: l.expires_at, creee: l.created_at,
           installee: t.length > 0,
           premiere_installation: t.length ? t.map(x => x.first_seen).sort()[0] : null,
@@ -147,9 +156,32 @@ export default async function handler(req, res) {
           ecoute: ecoute[l.key] ? { total: ecoute[l.key].total, trente: ecoute[l.key].trente, azure_jours: ecoute[l.key].azure_jours.size, azure_30: ecoute[l.key].azure_30.size, dernier: ecoute[l.key].dernier, tablettes: ecoute[l.key].tablettes.size } : null,
         };
       });
-      const iaListe = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map(k => k.trim()).filter(Boolean);
-      familles.forEach(f => { f.ia_ouverte = f.canal === 'test' || iaListe.includes(String(f.licence).toUpperCase()); });
-      res.status(200).json({ ok: true, resume: resume.data || [], total: total.data || [], trente: trente.data || [], familles, essais, catalogue, ia_liste: iaListe.length });
+      res.status(200).json({ ok: true, resume: resume.data || [], total: total.data || [], trente: trente.data || [], familles, essais, catalogue, quota: QUOTA() });
+      return;
+    }
+    if (req.method === 'GET' && req.query.view === 'licences') {
+      // L'onglet « Licences » : chaque licence, ses tablettes, et ce qui est ouvert pour elle.
+      const j30 = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const [lic, act, dem, use] = await Promise.all([
+        supabase.from('licences').select('key, family, channel, max_tablets, enabled, expires_at, created_at, modules').order('created_at', { ascending: false }),
+        supabase.from('activations').select('licence_key, machine, app_version, last_seen, enabled'),
+        supabase.from('licence_requests').select('licence_key, email').not('licence_key', 'is', null),
+        supabase.from('usage').select('licence_key, activity, launches').like('activity', 'ia:%').gte('day', j30).limit(10000),
+      ]);
+      const err = lic.error || act.error || dem.error || use.error;
+      if (err) throw err;
+      const tab = {}, mail = {}, ia = {}, perso = {};
+      (act.data || []).forEach((a) => { (tab[a.licence_key] = tab[a.licence_key] || []).push({ machine: a.machine, version: a.app_version, vue: a.last_seen, active: a.enabled !== false }); });
+      (dem.data || []).forEach((d) => { if (d.email) mail[d.licence_key] = d.email; });
+      (use.data || []).forEach((u) => {
+        if (u.activity === 'ia:perso') perso[u.licence_key] = (perso[u.licence_key] || 0) + (u.launches || 0);
+        else if (/^ia:(question|photo|spontane)$/.test(u.activity)) ia[u.licence_key] = (ia[u.licence_key] || 0) + (u.launches || 0);
+      });
+      const licences = (lic.data || []).filter((l) => l.key !== TRIAL).map((l) => ({
+        ...fiche(l), creee: l.created_at, email: mail[l.key] || '', ia30: ia[l.key] || 0, perso30: perso[l.key] || 0,
+        tablettes: (tab[l.key] || []).sort((a, b) => String(b.vue).localeCompare(String(a.vue))),
+      }));
+      res.status(200).json({ ok: true, licences, quota: QUOTA() });
       return;
     }
     if (req.method === 'GET') {
@@ -175,6 +207,56 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const id = parseInt(body.id, 10);
     const action = String(body.action || '');
+    const lk = String(body.licence || '').trim().toUpperCase();
+    if (action === 'regler' || action === 'tablette') {
+      if (!/^EYZ-[A-Z0-9-]{10,}$/.test(lk)) { res.status(400).json({ ok: false, message: 'Numéro de licence illisible.' }); return; }
+      const { data: l, error: lErr } = await supabase.from('licences').select('key, family, channel, max_tablets, enabled, expires_at, modules').eq('key', lk).maybeSingle();
+      if (lErr) throw lErr;
+      if (!l) { res.status(404).json({ ok: false, message: 'Licence introuvable.' }); return; }
+      if (action === 'tablette') {
+        // couper : cette tablette n'a plus accès ; remettre : elle le retrouve ; retirer : sa place est libre (elle peut revenir s'il en reste une).
+        const machine = String(body.machine || '').slice(0, 80), faire = String(body.faire || '');
+        const t = supabase.from('activations');
+        const q = faire === 'retirer' ? t.delete() : faire === 'couper' ? t.update({ enabled: false, disabled_at: new Date().toISOString() }) : faire === 'remettre' ? t.update({ enabled: true, disabled_at: null }) : null;
+        if (!q || !machine) { res.status(400).json({ ok: false, message: 'Demande illisible.' }); return; }
+        const { error: tErr } = await q.eq('licence_key', lk).eq('machine', machine);
+        if (tErr) throw tErr;
+        console.log('[admin] tablette', faire, 'licence …' + lk.slice(-6));
+        res.status(200).json({ ok: true });
+        return;
+      }
+      const c = body.champs || {}, m = {}, faux = (t) => { res.status(400).json({ ok: false, message: t }); };
+      if (c.active !== undefined) m.enabled = c.active === true;
+      if (c.famille !== undefined) { m.family = String(c.famille).trim().slice(0, 80); if (!m.family) return faux('Il faut un nom.'); }
+      if (c.max_tablettes !== undefined) { m.max_tablets = parseInt(c.max_tablettes, 10); if (!(m.max_tablets >= 1 && m.max_tablets <= 50)) return faux('Nombre de tablettes : de 1 à 50.'); }
+      if (c.canal !== undefined) { if (!['prod', 'test'].includes(c.canal)) return faux('Canal inconnu.'); m.channel = c.canal; }
+      if (c.sansfin === true) m.expires_at = null;
+      if (c.mondes !== undefined || c.ia !== undefined || c.azure !== undefined) {
+        if (c.ia !== undefined && !/^(|libre|\d{1,5})$/.test(String(c.ia))) return faux("Choix de l'IA illisible.");
+        if (c.mondes !== undefined && !(Array.isArray(c.mondes) && c.mondes.length)) return faux('Il faut au moins un monde. Pour tout arrêter, fermez la licence.');
+        m.modules = modulesAvec(l.modules, { ...(c.mondes !== undefined ? { mondes: modulesText(c.mondes) } : {}), ...(c.ia !== undefined ? { ia: String(c.ia) } : {}), ...(c.azure !== undefined ? { azure: c.azure === true } : {}) });
+      }
+      if (!Object.keys(m).length) return faux('Rien à changer.');
+      const { error: uErr } = await supabase.from('licences').update(m).eq('key', lk);
+      if (uErr) throw uErr;
+      console.log('[admin] réglage', Object.keys(m).join(','), 'licence …' + lk.slice(-6));
+      res.status(200).json({ ok: true, licence: fiche({ ...l, ...m }) });
+      return;
+    }
+    if (action === 'creer') {
+      // Une licence sans passer par le formulaire. Rien n'est envoyé : la page donne le message à copier.
+      const famille = String(body.famille || '').trim().slice(0, 80), max = parseInt(body.max_tablettes, 10) || 2;
+      if (!famille || max < 1 || max > 50) { res.status(400).json({ ok: false, message: 'Il faut un nom, et de 1 à 50 tablettes.' }); return; }
+      let key = '';
+      for (let i = 0; i < 5 && !key; i++) {
+        const k = newKey();
+        const { error: cErr } = await supabase.from('licences').insert({ key: k, family: famille, channel: 'prod', max_tablets: max, enabled: true, modules: modulesText(body.mondes), expires_at: null, note: 'créée depuis la page admin' });
+        if (!cErr) key = k; else if (cErr.code !== '23505') throw cErr;
+      }
+      if (!key) throw new Error('impossible de générer un numéro unique');
+      res.status(200).json({ ok: true, licence: key, message_a_copier: licenceMail({ name: '', licenceKey: key, tablets: max }).text });
+      return;
+    }
     if (action === 'sansfin') {
       // Eyzi reste gratuite : les licences données avec une date de fin n'en ont plus. Celles déjà terminées ne sont pas rouvertes.
       const { data: l, error: fErr } = await supabase.from('licences').update({ expires_at: null }).gte('expires_at', new Date().toISOString().slice(0, 10)).select('key');
@@ -206,7 +288,8 @@ export default async function handler(req, res) {
       // Changer les mondes d'une licence déjà attribuée.
       if (!r.licenceKey) { res.status(400).json({ ok: false, message: 'Pas de licence attribuée.' }); return; }
       const m = modulesText(body.modules);
-      const { error: mErr } = await supabase.from('licences').update({ modules: m }).eq('key', r.licenceKey);
+      const { data: avant } = await supabase.from('licences').select('modules').eq('key', r.licenceKey).maybeSingle();
+      const { error: mErr } = await supabase.from('licences').update({ modules: modulesAvec(avant?.modules, { mondes: m }) }).eq('key', r.licenceKey); // l'IA et la voix ouvertes à cette famille restent
       if (mErr) throw mErr;
       res.status(200).json({ ok: true, modules: m });
       return;

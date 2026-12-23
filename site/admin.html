@@ -58,14 +58,32 @@
   details.fam>summary::-webkit-details-marker{display:none}
   details.fam>div{padding:0 12px 10px;font-size:14px}
   .sub2{color:var(--muted);font-size:13px;margin:0 0 8px}
+  /* 🔑 Les licences */
+  .barre .btn,.barre select,.fiche select,.fiche .btn,.fiche .nombre,#list .msg .btn{width:auto;box-shadow:none;margin:0}#list .msg .btn{margin-top:8px}
+  .barre{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .cherche{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}.cherche.court{flex:none;min-width:0}
+  .petit{font-size:15px;padding:11px 18px}
+  .fiche{margin:0 0 14px}.fiche.fermee{background:#F7F7F9}.fiche.fermee h3,.fiche.fermee dl{opacity:.5}
+  .fiche .tete{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.fiche h3{margin:0 0 4px;font-size:20px}.fiche .meta{color:var(--muted);font-size:14px}.fiche code{font-size:14px}
+  .fiche .droite{text-align:right;flex:none}.fiche .etat{display:block;min-height:20px;font-size:13px;font-weight:700;color:var(--ok)}
+  .fiche .options{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;margin:10px 0 6px;font-size:15px;align-items:center}.fiche dt{color:var(--muted)}.fiche dd{margin:0}.fiche dd small{color:var(--muted);margin-left:10px}
+  .fiche select,.fiche input[type=text],.fiche .nombre{margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;max-width:100%}.fiche .nombre{width:5em}.fiche input[type=text]{flex:1;min-width:200px}
+  .fiche .ligne{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:8px}.fiche dd .ligne{margin:0}
+  .fiche .tab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 12px;font-size:14px}
+  .lien{border:0;background:none;color:#5B2FD1;font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:4px 2px;text-decoration:underline}
+  .inter{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px;min-height:32px}.inter input{position:absolute;opacity:0;width:0;height:0}
+  .inter i{flex:none;width:42px;height:24px;border-radius:99px;background:#C9CEDA;position:relative;transition:background .15s}.inter i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+  .inter input:checked+i{background:#2E9E4F}.inter input:checked+i::after{left:21px}.inter input:focus-visible+i{outline:3px solid #B9A6F5}.inter.gris{opacity:.55;cursor:default}
+  .inter.grand i{width:58px;height:32px}.inter.grand i::after{width:26px;height:26px}.inter.grand input:checked+i::after{left:29px}.inter.grand{font-size:17px}
+  @media(max-width:600px){.fiche .options{grid-template-columns:1fr;gap:4px 0}.fiche dd{margin-bottom:8px}.fiche .tete{flex-wrap:wrap}.fiche .droite{text-align:left}}
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><a class="brand" href="./"><img src="img/eyzi-logo-dark.png" alt="Eyzi"></a><nav><a href="licence.html">Formulaire</a><a class="hl" href="admin.html">🔒 Demandes</a></nav></div></div>
+<div class="top"><div class="in"><a class="brand" href="./"><img src="img/eyzi-logo-dark.png" alt="Eyzi"></a><nav><a href="licence.html">Formulaire</a><a class="hl" href="admin.html">🔒 Administration</a></nav></div></div>
 
 <div class="wrap">
-  <h1>Demandes de licence</h1>
-  <p class="sub">Page privée de l'éditeur. Valider crée la licence et l'envoie à la famille par e-mail ; refuser garde la trace.</p>
+  <h1>Administration</h1>
+  <p class="sub">Page privée de l'éditeur : ouvrir et fermer les licences, leurs options, et répondre aux demandes.</p>
 
   <div id="login" class="card login">
     <b>Jeton d'accès</b>
@@ -77,7 +95,8 @@
 
   <div id="app" hidden>
     <div class="tabs">
-      <button data-s="new" class="on">⏳ En attente</button>
+      <button data-s="licences" class="on">🔑 Licences</button>
+      <button data-s="new">⏳ Demandes</button>
       <button data-s="done">✅ Validées</button>
       <button data-s="refused">✕ Refusées</button>
       <button data-s="stats">📊 Tableau de bord</button>
@@ -92,7 +111,7 @@
 <script>
 (function(){
   var token = ''; try { token = localStorage.getItem('eyzi_admin') || ''; } catch(e){}
-  var status = 'new';
+  var status = 'licences';
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function show(el, cls, text){ el.innerHTML = text ? '<div class="msg '+cls+'">'+esc(text)+'</div>' : ''; }
@@ -105,6 +124,111 @@
   }
   function fmt(d){ try { return new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}); } catch(e){ return d; } }
   function kindName(k){ return {famille:'Famille',etablissement:'Établissement',professionnel:'Professionnel'}[k]||k; }
+  // ---------------------------------------------------------------- 🔑 Les licences : une fiche par famille, tout se règle ici
+  var MONDES = [['jouer','🎮 Jouer'],['apprendre','📚 Apprendre'],['parler','💬 Parler']];
+  function el(t, props, enfants){ var e = document.createElement(t); Object.keys(props||{}).forEach(function(k){ if (k==='class') e.className = props[k]; else if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]); }); [].concat(enfants||[]).forEach(function(x){ if (x!=null) e.append(x); }); return e; }
+  function inter(texte, oui, change, desactive){ var c = el('input',{type:'checkbox', checked:!!oui, disabled:!!desactive}); c.onchange = function(){ change(c.checked, c); }; return el('label',{class:'inter'+(desactive?' gris':'')},[c, el('i'), el('span',{textContent:texte})]); }
+  function vuLe(d){ if (!d) return 'jamais vue'; var j = Math.floor((Date.now()-new Date(d).getTime())/86400000); return j<=0 ? "vue aujourd'hui" : j===1 ? 'vue hier' : 'vue il y a '+j+' jours'; }
+  async function copier(t, b){ var v = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = '✓ Copié'; } catch(e){ prompt('Copie ce texte :', t); } setTimeout(function(){ b.textContent = v; }, 1500); }
+
+  function renderLicences(j){
+    var toutes = j.licences, cherche = '', filtre = 'toutes';
+    var list = $('list'); list.innerHTML = '';
+    var fiches = el('div');
+    function compter(){ var o = toutes.filter(function(l){ return l.active; }).length; $('places').textContent = o+' ouverte'+(o>1?'s':'')+' · '+(toutes.length-o)+' fermée'+(toutes.length-o>1?'s':''); }
+
+    var champ = el('input',{type:'search', placeholder:'Chercher une famille, un numéro, un e-mail…', class:'cherche'});
+    champ.oninput = function(){ cherche = champ.value.trim().toLowerCase(); dessiner(); };
+    var sel = el('select',{class:'cherche court'},[['toutes','Toutes'],['ouvertes','Ouvertes'],['fermees','Fermées']].map(function(x){ return el('option',{value:x[0], textContent:x[1]}); }));
+    sel.onchange = function(){ filtre = sel.value; dessiner(); };
+    list.append(el('div',{class:'barre'},[champ, sel, el('button',{class:'btn violet petit', type:'button', textContent:'＋ Nouvelle licence', onclick:nouvelle})]));
+    var zone = el('div'); list.append(zone);
+
+    var datees = toutes.filter(function(l){ return l.active && l.expire && new Date(l.expire) >= new Date(new Date().toDateString()); });
+    if (datees.length) {
+      var av = el('div',{class:'msg err'},[el('b',{textContent: datees.length+' licence'+(datees.length>1?'s':'')+" s'arrête"+(datees.length>1?'nt':'')+' à une date fixe'}), el('span',{textContent:' (la première le '+new Date(datees.map(function(l){ return l.expire; }).sort()[0]).toLocaleDateString('fr-FR',{dateStyle:'long'})+"). Ce jour-là, l'application se bloquerait chez ces familles. "})]);
+      var bt = el('button',{type:'button', class:'btn violet petit', textContent:'Enlever la date de fin'});
+      bt.onclick = async function(){ bt.disabled = true; try { var x = await api('POST',{action:'sansfin'}); datees.forEach(function(l){ l.expire = null; }); av.className = 'msg ok'; av.textContent = "C'est fait : "+x.nombre+' licence'+(x.nombre>1?'s':'')+' sans date de fin.'; dessiner(); } catch(e){ bt.disabled = false; alert(e.message); } };
+      av.append(bt); list.append(av);
+    }
+    list.append(fiches);
+
+    function nouvelle(){
+      zone.innerHTML = '';
+      var nom = el('input',{type:'text', placeholder:'Famille Martin, IME Les Tilleuls…', maxLength:80}), n = el('input',{type:'number', min:1, max:50, value:2, class:'nombre'});
+      var ok = el('button',{type:'button', class:'btn violet petit', textContent:'Créer'}), sortie = el('div');
+      ok.onclick = async function(){
+        ok.disabled = true;
+        try {
+          var x = await api('POST',{action:'creer', famille:nom.value, max_tablettes:n.value});
+          var bn = el('button',{type:'button', class:'lien', textContent:'Copier le numéro'}), bm = el('button',{type:'button', class:'lien', textContent:'Copier le message pour la famille'});
+          bn.onclick = function(){ copier(x.licence, bn); }; bm.onclick = function(){ copier(x.message_a_copier, bm); };
+          sortie.innerHTML = ''; sortie.append(el('div',{class:'msg ok'},[el('b',{textContent:x.licence}), ' ', bn, ' ', bm, el('div',{textContent:"La licence est ouverte. Rien n'a été envoyé : copie le message et envoie-le toi-même."})]));
+          var f = await api('GET', null, '?view=licences'); toutes = f.licences; dessiner();
+        } catch(e){ sortie.innerHTML = ''; sortie.append(el('div',{class:'msg err', textContent:e.message})); }
+        ok.disabled = false;
+      };
+      zone.append(el('div',{class:'card fiche'},[el('b',{textContent:'Nouvelle licence'}), el('div',{class:'ligne'},[nom, el('label',{},['Tablettes ', n]), ok]), sortie])); nom.focus();
+    }
+
+    function dessiner(){
+      compter(); fiches.innerHTML = '';
+      var l = toutes.filter(function(x){ return (filtre==='toutes' || (filtre==='ouvertes')===x.active) && (!cherche || (x.famille+' '+x.licence+' '+x.email).toLowerCase().indexOf(cherche)>=0); });
+      if (!l.length) { fiches.append(el('div',{class:'empty', textContent:'Aucune licence ici.'})); return; }
+      l.forEach(function(x){ fiches.append(fiche(x)); });
+    }
+
+    function fiche(x){
+      var boite = el('div',{class:'card fiche'+(x.active?'':' fermee')}), etat = el('span',{class:'etat'});
+      async function regler(champs, confirmer){
+        if (confirmer && !confirm(confirmer)) { refaire(); return; }
+        etat.textContent = '…';
+        try { var y = await api('POST',{action:'regler', licence:x.licence, champs:champs}); Object.assign(x, y.licence); refaire('✓ Enregistré'); } catch(e){ alert('Pas enregistré : '+e.message); refaire(); }
+      }
+      function refaire(dit){ var n = fiche(x); boite.replaceWith(n); compter(); if (dit) { var s2 = n.querySelector('.etat'); s2.textContent = dit; setTimeout(function(){ s2.textContent = ''; }, 2000); } }
+
+      var ouvre = inter(x.active ? 'Ouverte' : 'Fermée', x.active, function(oui){
+        regler({active:oui}, oui ? '' : 'Fermer la licence de « '+x.famille+' » ?\n\nEyzi se bloquera sur leurs tablettes à la prochaine vérification, au plus tard le lendemain si elles ont Internet. Leurs photos et leurs réglages ne sont pas effacés, et tu peux rouvrir quand tu veux.');
+      }); ouvre.classList.add('grand');
+      var num = el('button',{type:'button', class:'lien', textContent:'Copier'}); num.onclick = function(){ copier(x.licence, num); };
+      var renommer = el('button',{type:'button', class:'lien', textContent:'Renommer', onclick:function(){ var n = prompt('Le nom de cette licence :', x.famille); if (n && n.trim() && n.trim()!==x.famille) regler({famille:n.trim()}); }});
+      boite.append(el('div',{class:'tete'},[el('div',{},[el('h3',{textContent:x.famille||'(sans nom)'}), el('div',{class:'meta'},[el('code',{textContent:x.licence}), ' ', num, ' ', renommer, x.email ? el('div',{textContent:x.email}) : null])]), el('div',{class:'droite'},[ouvre, etat])]));
+
+      var mondes = el('div',{class:'ligne'}, MONDES.map(function(m){ return inter(m[1], x.mondes.indexOf(m[0])>=0, function(oui, c){
+        var l = MONDES.map(function(k){ return k[0]; }).filter(function(k){ return k===m[0] ? oui : x.mondes.indexOf(k)>=0; });
+        if (!l.length) { alert('Il faut au moins un monde. Pour tout arrêter, ferme la licence.'); c.checked = true; return; }
+        regler({mondes:l});
+      }, !x.active); }));
+      var o = [['', (j.quota||0)+' par mois (comme tout le monde)'],['500','500 par mois'],['1000','1000 par mois'],['libre','Sans limite'],['0','Rien']];
+      if (x.ia_choix && !o.some(function(k){ return k[0]===x.ia_choix; })) o.push([x.ia_choix, x.ia_choix+' par mois']);
+      var ia = el('select',{disabled:x.ia_office||!x.active}, x.ia_office ? [el('option',{textContent:'Sans limite (licence de test)'})] : o.map(function(k){ return el('option',{value:k[0], textContent:k[1], selected:k[0]===(x.ia_choix||'')}); }));
+      ia.onchange = function(){ regler({ia:ia.value}); };
+      var max = el('select',{disabled:!x.active}); for (var i=1;i<=Math.max(10,x.max_tablettes);i++) max.append(el('option',{value:i, textContent:i, selected:i===x.max_tablettes})); max.onchange = function(){ regler({max_tablettes:+max.value}); };
+      var canal = el('select',{disabled:!x.active},[['prod','Versions normales'],['test','Versions test']].map(function(k){ return el('option',{value:k[0], textContent:k[1], selected:k[0]===x.canal}); }));
+      canal.onchange = function(){ regler({canal:canal.value}, canal.value==='test' ? '« '+x.famille+" » recevra les versions test, avant tout le monde, avec leurs défauts. L'IA et la voix Azure lui sont alors ouvertes sans limite. Continuer ?" : ''); };
+      boite.append(el('dl',{class:'options'},[
+        el('dt',{textContent:'Mondes'}), el('dd',{},mondes),
+        el('dt',{textContent:'IA offerte'}), el('dd',{},[ia, el('small',{textContent:x.ia30+' question'+(x.ia30>1?'s':'')+' en 30 jours'+(x.perso30?' · '+x.perso30+' avec sa propre clé':'')})]),
+        el('dt',{textContent:'Voix Azure'}), el('dd',{},inter('Prêtée par Eyzi', x.azure_prete, function(oui){ regler({azure:oui}); }, x.ia_office||!x.active)),
+        el('dt',{textContent:'Tablettes'}), el('dd',{},[max, el('small',{textContent:x.tablettes.filter(function(t){ return t.active; }).length+' utilisée'+(x.tablettes.length>1?'s':'')})]),
+        el('dt',{textContent:'Mises à jour'}), el('dd',{},canal),
+        x.expire ? el('dt',{textContent:'Date de fin'}) : null, x.expire ? el('dd',{},[new Date(x.expire).toLocaleDateString('fr-FR',{dateStyle:'long'})+' ', el('button',{type:'button', class:'lien', textContent:'Enlever', onclick:function(){ regler({sansfin:true}); }})]) : null]));
+
+      if (x.tablettes.length) {
+        var d = el('details',{class:'fam'},[el('summary',{textContent:'Ses tablettes et appareils ('+x.tablettes.length+')'})]);
+        x.tablettes.forEach(function(t){
+          async function faire(quoi, question){ if (question && !confirm(question)) return; try { await api('POST',{action:'tablette', licence:x.licence, machine:t.machine, faire:quoi}); if (quoi==='retirer') x.tablettes = x.tablettes.filter(function(k){ return k!==t; }); else t.active = quoi==='remettre'; refaire('✓ Enregistré'); } catch(e){ alert('Pas enregistré : '+e.message); } }
+          d.append(el('div',{class:'tab'},[el('span',{},[el('b',{textContent:t.machine}), el('small',{textContent:' '+(t.version||'')+' · '+vuLe(t.vue)}), t.active ? null : el('span',{class:'badge b-off', textContent:'coupée'})]),
+            el('span',{},[el('button',{type:'button', class:'lien', textContent:t.active?'Couper':'Remettre', onclick:function(){ faire(t.active?'couper':'remettre', t.active?'Couper « '+t.machine+" » ? Eyzi s'y bloquera, les autres tablettes continuent.":''); }}), ' ',
+              el('button',{type:'button', class:'lien', textContent:'Retirer', onclick:function(){ faire('retirer','Retirer « '+t.machine+" » ? Sa place redevient libre. Si elle se reconnecte et qu'il reste une place, elle la reprend."); }})])]));
+        });
+        boite.append(d);
+      }
+      return boite;
+    }
+    dessiner();
+  }
+
   function render(j){
     $('places').textContent = 'Places : '+j.places.used+' / '+j.places.total+' utilisées · '+j.places.left+' restante'+(j.places.left>1?'s':'')+(j.mail?'':' · ⚠ e-mails non configurés');
     var list = $('list'); list.innerHTML = '';
@@ -226,14 +350,6 @@
       ['<b>'+es.length+'</b><span>tablettes en essai 10 jours</span>',''],
     ].map(function(t){ return '<div class="tile '+t[1]+'">'+t[0]+'</div>'; }).join('');
     list.appendChild(tiles);
-    var datees = fam.filter(function(f){ return f.active && f.expire && new Date(f.expire) >= new Date(); });
-    if (datees.length) {
-      var av = document.createElement('div'); av.className = 'empty';
-      av.innerHTML = '<p><b>'+datees.length+' licence'+(datees.length>1?'s':'')+' s\'arrête'+(datees.length>1?'nt':'')+' à une date fixe</b> (la première le '+new Date(datees.map(function(f){ return f.expire; }).sort()[0]).toLocaleDateString('fr-FR',{dateStyle:'long'})+'). Ce jour-là, l\'application se bloquerait chez ces familles.</p>';
-      var bt = document.createElement('button'); bt.textContent = 'Enlever la date de fin'; bt.className = 'btn';
-      bt.onclick = async function(){ bt.disabled = true; try { var x = await api('POST', { action: 'sansfin' }); av.innerHTML = '<p><b>C\'est fait : '+x.nombre+' licence'+(x.nombre>1?'s':'')+' sans date de fin.</b></p>'; } catch(e){ bt.disabled = false; alert(e.message); } };
-      av.appendChild(bt); list.appendChild(av);
-    }
 
     // 2. Les licences, en tableau.
     function etat(f){
@@ -251,13 +367,14 @@
       return badge + (t.question||0) + ' question'+((t.question||0)>1?'s':'');
     }
     function iaCell(f){
-      if (!f.ia) return f.ia_ouverte ? '<span class="badge b-ia">ouverte</span> 0' : '—';
+      if (!f.ia) return '0';
       var t = f.ia.trente||{}, n = (t.question||0)+(t.photo||0)+(t.spontane||0);
-      return (f.ia_ouverte ? '<span class="badge b-ia">ouverte</span> ' : '') + n + (t.refus ? ' · <span class="badge b-off">'+t.refus+' refus</span>' : '');
+      return n + (t.perso ? ' · <span class="badge b-ok">sa clé</span> '+t.perso : '') + ((t.refus||0)+(t.quota||0) ? ' · <span class="badge b-off">'+((t.refus||0)+(t.quota||0))+' refus</span>' : '');
     }
+    function offreCell(f){ return f.ia_ouverte ? '<span class="badge b-ia">sans limite</span>' : f.ia_choix === '0' ? '<span class="badge b-off">rien</span>' : (f.ia_choix || j.quota || 0)+' / mois'; }
     var sec = document.createElement('details'); sec.className = 'sec'; sec.open = true;
-    sec.innerHTML = '<summary>🔑 Licences ('+fam.length+')</summary><div><p class="sub2">Classées par dernière ouverture. « IA 30 j » : appels à l\'IA de Parler ces 30 jours ; « ouverte » = licence de test ou dans la liste PARLER_LICENCES ; un refus = une famille prod qui a demandé l\'IA et ne l\'a pas eue (sa tablette a deviné seule).</p>'
-      + '<table class="grid"><tr><th>Famille</th><th>État</th><th>Installée</th><th>Dernière ouverture</th><th>Tablettes</th><th>Version</th><th>Écoute 30 j</th><th>IA 30 j</th><th>Mondes</th></tr>'
+    sec.innerHTML = '<summary>🔑 Licences ('+fam.length+')</summary><div><p class="sub2">Classées par dernière ouverture. « Eyzi offre » : les questions que tu offres à cette famille (à changer dans l\'onglet Licences). Une famille qui a mis sa propre clé Claude (« sa clé ») n\'a pas de limite et ne te coûte rien. Un refus = l\'IA n\'a pas répondu, la tablette a deviné seule.</p>'
+      + '<table class="grid"><tr><th>Famille</th><th>État</th><th>Installée</th><th>Dernière ouverture</th><th>Tablettes</th><th>Version</th><th>Écoute 30 j</th><th>IA 30 j</th><th>Eyzi offre</th><th>Mondes</th></tr>'
       + fam.slice().sort(function(a,b){ return (b.derniere_ouverture||'').localeCompare(a.derniere_ouverture||''); }).map(function(f){
           return '<tr><td><b>'+esc(f.famille)+'</b>'+(f.canal==='test'?' <span class="badge b-test">test</span>':'')+'<br><small style="color:var(--muted)">'+esc(f.licence)+'</small></td>'
             + '<td>'+etat(f)+'</td>'
@@ -267,6 +384,7 @@
             + '<td>'+esc(f.version||'—')+'</td>'
             + '<td>'+ecouteCell(f)+'</td>'
             + '<td>'+iaCell(f)+'</td>'
+            + '<td>'+offreCell(f)+'</td>'
             + '<td><small>'+esc((f.mondes||'').replace(/,/g,', ')||'tous')+'</small></td></tr>';
         }).join('') + '</table></div>';
     list.appendChild(sec);
@@ -291,7 +409,7 @@
     // 3 bis. L'IA de Parler, dans le détail.
     var avecIa = fam.filter(function(f){ return f.ia; });
     var si = document.createElement('details'); si.className = 'sec';
-    si.innerHTML = '<summary>🤖 L\'IA de Parler ('+ia30+' appels sur 30 jours)</summary><div><p class="sub2">Chaque appel coûte de la reconnaissance vocale Azure côté famille et de l\'IA côté éditeur. Seules les licences de test et celles de la liste PARLER_LICENCES ('+(j.ia_liste||0)+' numéro'+(j.ia_liste>1?'s':'')+') y ont droit.</p>'
+    si.innerHTML = '<summary>🤖 L\'IA de Parler ('+ia30+' appels sur 30 jours)</summary><div><p class="sub2">Chaque appel coûte de la reconnaissance vocale Azure côté famille et de l\'IA côté éditeur. Chaque famille a '+(j.quota||0)+' questions par mois, sauf si tu as choisi autre chose dans l\'onglet Licences.</p>'
       + (avecIa.length ? '<table class="grid"><tr><th>Famille</th><th>Questions</th><th>Photos</th><th>Je veux dire</th><th>Refus</th><th>Total</th><th>Temps IA</th><th>Tablettes</th><th>Dernier appel</th></tr>'
         + avecIa.sort(function(a,b){ return (b.ia.dernier||'').localeCompare(a.ia.dernier||''); }).map(function(f){
             var t = f.ia.trente||{}, a = f.ia.total||{};
@@ -344,7 +462,8 @@
   async function load(){
     show($('gmsg'),'',''); $('list').innerHTML = '<div class="empty">Chargement…</div>';
     try {
-      if (status === 'stats') renderStats(await api('GET', null, '?view=stats'));
+      if (status === 'licences') renderLicences(await api('GET', null, '?view=licences'));
+      else if (status === 'stats') renderStats(await api('GET', null, '?view=stats'));
       else render(await api('GET', null, '?status='+status));
     }
     catch(e){ show($('gmsg'),'err',e.message); $('list').innerHTML=''; if (/Jeton/.test(e.message)) logout(); }

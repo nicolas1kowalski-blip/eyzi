@@ -612,6 +612,7 @@ namespace MesPremiersJeux
             AzureTts.Voice = _settings.AzureVoice;
             AzureAcces.Configurer(_settings.AzureKey, _settings.LicenceKey); // sans clé : l'accès prêté par Eyzi, s'il est ouvert
             AzureKeyBox.Text = _settings.AzureKey;
+            ClaudeKeyBox.Text = _settings.ClaudeKey;
             AzureRegionBox.Text = _settings.AzureRegion;
             _remplissage = true;
             foreach (var (label, name) in AzureTts.Voices)
@@ -2378,6 +2379,29 @@ namespace MesPremiersJeux
         }
 
         /// <summary>Le test qui tranche : demande un jeton à Azure avec la clé et la région saisies. 200 = bonne clé ; 401 = clé ou région fausse.</summary>
+        private void Claude_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_settings == null || ClaudeKeyBox == null || _remplissage) return;
+            var cle = ClaudeKeyBox.Text.Trim();
+            if (cle == (_settings.ClaudeKey ?? "")) return;
+            _settings.ClaudeKey = cle;
+            _settings.Save();
+            ClaudeTestText.Text = cle.Length == 0 ? "Pas de clé : l'IA se sert des questions offertes par Eyzi." : "";
+            EnvoyerReglagesBientot();
+        }
+
+        private async void ClaudeTest_Click(object sender, RoutedEventArgs e)
+        {
+            Claude_Changed(sender, e);
+            var cle = (_settings?.ClaudeKey ?? "").Trim();
+            if (cle.Length == 0) { ClaudeTestText.Text = "Pas de clé : l'IA se sert des questions offertes par Eyzi."; return; }
+            ClaudeTestText.Text = "Essai en cours…";
+            var refus = await Suggest.EssayerCle(_settings, cle);
+            ClaudeTestText.Text = refus.Length == 0
+                ? "✅ La clé est bonne. L'IA s'en sert maintenant. (Si le compte n'a plus de crédit, la prochaine question le dira.)"
+                : "❌ " + refus;
+        }
+
         private async void AzureTest_Click(object sender, RoutedEventArgs e)
         {
             Azure_Changed(sender, e);
@@ -2919,6 +2943,7 @@ namespace MesPremiersJeux
         {
             try
             {
+                ClaudeKeyBox.Text = _settings.ClaudeKey;
                 AzureKeyBox.Text = _settings.AzureKey; AzureRegionBox.Text = _settings.AzureRegion;
                 foreach (ComboBoxItem it in AzureVoiceCombo.Items) if ((string)it.Tag == _settings.AzureVoice) { AzureVoiceCombo.SelectedItem = it; break; }
                 AzureTts.Key = _settings.AzureKey; AzureTts.Region = _settings.AzureRegion; AzureTts.Voice = _settings.AzureVoice;

@@ -538,6 +538,18 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <TextBlock Text="🔑 Votre propre clé Claude (facultatif)" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0" FontSize="14.5"
+                                               Text="Sans clé, l'IA se sert des questions offertes par Eyzi chaque mois. Avec la vôtre, elle n'a plus de limite, et vous payez vos questions directement à Anthropic. La marche à suivre : eyzi.fr/guide.html, « Mettre sa propre clé Claude »." />
+                                    <TextBox x:Name="ClaudeKeyBox" Style="{StaticResource Field}" Margin="0,8,0,0" LostFocus="Claude_Changed" />
+                                    <Button Content="🔑  Essayer la clé" Style="{StaticResource AdminBtn}" Click="ClaudeTest_Click" />
+                                    <TextBlock x:Name="ClaudeTestText" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="La clé reste sur vos tablettes, et chiffrée dans le nuage de la famille. Elle passe par eyzi.fr avec chaque question, sans y être enregistrée. Pour l'enlever, videz ce champ sur chacune de vos tablettes." />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
                                     <TextBlock Text="🌐 Eyzi sur un téléphone, un iPad ou un ordinateur" Style="{StaticResource CardTitle}" />
                                     <TextBlock x:Name="WebInfo" Style="{StaticResource Hint}" Margin="0" FontSize="14.5" />
                                     <Button x:Name="WebManqueBtn" Style="{StaticResource AdminPrimary}" Visibility="Collapsed" Click="VieManque_Click" />

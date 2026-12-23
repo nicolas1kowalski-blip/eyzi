@@ -150,7 +150,8 @@ namespace MesPremiersJeux.Lib
                 // Déjà activée : on tolère une panne de réseau (30 jours).
                 return s.LicenceOk && s.LicenceKey == key ? null : "Impossible de joindre le serveur : " + ex.Message;
             }
-            Log.Write("licence", "Réponse du serveur : " + json);
+            // Le secret du nuage de la famille ne s'écrit pas dans le journal : c'est un fichier qu'on peut nous envoyer.
+            Log.Write("licence", "Réponse du serveur : " + System.Text.RegularExpressions.Regex.Replace(json ?? "", "(\"cloud_secret\"\\s*:\\s*\")[^\"]*", "$1…"));
             bool ok = string.Equals(Cloud.JsonGet(json, "ok"), "true", StringComparison.OrdinalIgnoreCase);
             if (!ok)
             {

@@ -1,0 +1,6 @@
+# La carte de la clé Claude, dans Parler & IA.
+attends 8
+admin parler
+montre ClaudeTestText
+photo cle
+fin

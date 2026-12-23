@@ -10,12 +10,13 @@
 // ne sont ni gardées ni journalisées.
 //
 // Garde-fous : licence active et tablette connue (table activations, comme
-// parler.js), réservé aux licences du canal « test » et aux numéros listés dans
-// PARLER_LICENCES, 20 livres par licence et par jour (compteur en
+// parler.js), réservé aux licences où l'éditeur a ouvert l'IA sans limite et aux
+// familles qui ont mis leur clé Claude (lib/acces.js), 20 livres par licence et par jour (compteur en
 // mémoire, indicatif), 10 photos au plus. La clé Anthropic reste ici.
 // Le modèle et l'effort se règlent dans Vercel : VIE_MODEL, VIE_EFFORT.
 import Anthropic from '@anthropic-ai/sdk';
 import { supabaseAdmin } from '../lib/licences.js';
+import { acces, cleFamille, erreurCle, CLE_MAL_ECRITE } from '../lib/acces.js';
 
 export const maxDuration = 60;
 
@@ -155,24 +156,25 @@ export default async function handler(req, res) {
   if (!/^EYZ-[A-Z0-9-]{10,}$/.test(key) || !machine) { res.status(400).json({ ok: false, message: 'Téléphone mal relié : scanne à nouveau le QR code de la tablette.' }); return; }
   if (!photos.length) { res.status(400).json({ ok: false, message: 'Aucune photo lisible.' }); return; }
 
-  const apiKey = String(process.env.ANTHROPIC_API_KEY || '').trim();
+  const perso = cleFamille(body.cleClaude);
+  if (perso === null) { res.status(402).json({ ok: false, cle: true, message: CLE_MAL_ECRITE }); return; }
+  const apiKey = perso || String(process.env.ANTHROPIC_API_KEY || '').trim();
   if (!apiKey) { res.status(503).json({ ok: false, message: "L'écriture du livre n'est pas configurée (ANTHROPIC_API_KEY)." }); return; }
   const supabase = supabaseAdmin();
   if (!supabase) { res.status(503).json({ ok: false, message: 'Serveur non configuré.' }); return; }
 
   try {
-    const { data: lic } = await supabase.from('licences').select('key, enabled, expires_at, channel').eq('key', key).maybeSingle();
+    const { data: lic } = await supabase.from('licences').select('key, enabled, expires_at, channel, modules').eq('key', key).maybeSingle();
     if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) { res.status(403).json({ ok: false, message: 'Licence inconnue ou terminée.' }); return; }
-    const allowed = String(process.env.PARLER_LICENCES || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
-    if (lic.channel !== 'test' && !allowed.includes(key)) {
+    if (!perso && !acces(lic).libre) {
       await compter(supabase, key, machine, 'ia:refus', 'IA · refus (licence prod)', 0);
-      res.status(403).json({ ok: false, message: "L'aide de l'IA pour écrire le livre de vie n'est pas ouverte pour cette licence. Vous pouvez l'écrire vous-même : choisissez « Sans l'IA »." }); return;
+      res.status(403).json({ ok: false, message: "L'aide de l'IA pour écrire le livre de vie n'est pas ouverte pour cette licence. Vous pouvez l'écrire vous-même, ou mettre votre propre clé Claude dans les réglages de la tablette." }); return;
     }
     const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
     if (!act || act.enabled === false) { res.status(403).json({ ok: false, message: 'Tablette inconnue pour cette licence : scanne à nouveau le QR code.' }); return; }
     if (tooMany(key)) { res.status(429).json({ ok: false, message: "Beaucoup de livres aujourd'hui : réessaie demain." }); return; }
 
-    const workspace = String(process.env.ANTHROPIC_WORKSPACE_ID || '').trim();
+    const workspace = perso ? '' : String(process.env.ANTHROPIC_WORKSPACE_ID || '').trim();
     const client = new Anthropic({ apiKey, ...(workspace ? { defaultHeaders: { 'anthropic-workspace-id': workspace } } : {}) });
     const content = [];
     photos.forEach((p, i) => {
@@ -211,10 +213,12 @@ export default async function handler(req, res) {
     }
     console.log('vie', photos.length, 'photos', msIa, 'ms', final.model, final.stop_reason, 'pages', livre.pages.length, 'questions', livre.questions.length,
       'jetons', final.usage?.input_tokens, '/', final.usage?.output_tokens, 'licence …' + key.slice(-6));
-    await compter(supabase, key, machine, 'ia:vie', 'IA · livre de vie', msIa);
+    await compter(supabase, key, machine, perso ? 'ia:perso' : 'ia:vie', perso ? 'IA · avec la clé de la famille' : 'IA · livre de vie', msIa);
     res.status(200).json({ ok: true, livre, ms: { ia: msIa, total: Date.now() - tStart } });
   } catch (e) {
-    console.error('vie', e);
+    const deLaCle = perso ? erreurCle(e) : '';
+    if (deLaCle) { res.status(402).json({ ok: false, cle: true, message: deLaCle }); return; }
+    console.error('vie', e?.status || '', String(e?.message || e).slice(0, 300)); // jamais l'objet entier : il pourrait porter une clé
     res.status(500).json({ ok: false, message: 'Erreur du serveur : ' + String(e?.message || e).slice(0, 200) });
   }
 }

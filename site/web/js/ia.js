@@ -60,6 +60,16 @@ export async function jetonAzure(cle, machine) {
   } catch { return null; }
 }
 
+/** Essaie la clé Claude d'une famille, sans poser de question (gratuit). Lève une erreur en clair si elle est refusée. */
+export async function essayerCle(cle, machine, cleClaude) {
+  let r, j;
+  try {
+    r = await fetch(`${API}/api/parler`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testCle: true, key: cle, machine, cleClaude }) });
+    j = await r.json();
+  } catch { throw new Error('eyzi.fr ne répond pas (réseau).'); }
+  if (!r.ok || !j.ok) throw new Error(j.message || `Essai impossible (${r.status}).`);
+}
+
 let reveilleA = 0;
 /** Réveille le serveur et ouvre la connexion pendant que l'adulte prépare sa question : la réponse vient plus vite. */
 export function reveiller(cle, machine) {

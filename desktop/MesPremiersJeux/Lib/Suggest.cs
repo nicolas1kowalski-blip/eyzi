@@ -124,6 +124,23 @@ namespace MesPremiersJeux.Lib
             return c;
         }
 
+        /// <summary>Essaie la clé Claude de la famille sans poser de question (gratuit). Rend « » si elle est bonne, sinon pourquoi.</summary>
+        public static async Task<string> EssayerCle(Settings s, string cle)
+        {
+            if (s == null || string.IsNullOrWhiteSpace(s.LicenceKey)) return "Il faut d'abord un numéro de licence activé (page Licence & nuage).";
+            try
+            {
+                var corps = "{\"testCle\":true,\"key\":\"" + Esc(s.LicenceKey) + "\",\"machine\":\"" + Esc(Environment.MachineName) + "\",\"cleClaude\":\"" + Esc(cle) + "\"}";
+                using (var rep = await Http.PostAsync(Url, new StringContent(corps, Encoding.UTF8, "application/json")))
+                {
+                    if (rep.IsSuccessStatusCode) return "";
+                    var msg = Cloud.JsonGet(await rep.Content.ReadAsStringAsync(), "message");
+                    return string.IsNullOrEmpty(msg) ? "eyzi.fr n'a pas pu essayer la clé (" + (int)rep.StatusCode + ")." : msg;
+                }
+            }
+            catch (Exception) { return "eyzi.fr ne répond pas : la tablette a-t-elle Internet ?"; }
+        }
+
         public static Task<Resultat> Pour(Settings s, string question, IList<Mot> vocabulaire = null, IList<Echange> historique = null)
             => PourFlux(s, question, vocabulaire, historique, null, null, null);
 
@@ -221,6 +238,7 @@ namespace MesPremiersJeux.Lib
                         "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse ?? "") + "\",\"t\":\"" + Esc(h.Type ?? "") + "\",\"qui\":\"" + Esc(h.Qui ?? "adulte") + "\",\"il\":" + (int)Math.Max(0, (DateTime.Now - h.At).TotalMinutes)
                         + (string.IsNullOrEmpty(h.Ecart) ? "" : ",\"ecart\":\"" + Esc(h.Ecart) + "\"") + ",\"p\":[" + string.Join(",", h.Propositions.Take(8).Select(x => "\"" + Esc(x) + "\"")) + "]}"))).Append("]");
                 if (suite) sb.Append(",\"suite\":true");
+                if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) sb.Append(",\"cleClaude\":\"").Append(Esc(s.ClaudeKey.Trim())).Append("\"");
                 if (habitudes.Count > 0)
                     sb.Append(",\"habitudes\":[").Append(string.Join(",", habitudes.Select(h => "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse) + "\",\"n\":" + h.N + "}"))).Append("]");
                 if (opt != null && opt.Spontane) sb.Append(",\"spontane\":true");

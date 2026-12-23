@@ -316,10 +316,13 @@ function motsMaison() {
 const TEXTE_IA = 2; // à augmenter quand ce qui est envoyé change : l'accord est redemandé
 function moisCourant() { return new Date().toISOString().slice(0, 7); }
 
+/** La clé Claude de la famille : celle mise ici, sinon celle de la tablette. '' : les questions offertes par Eyzi. */
+const cleClaude = () => R().cleClaude || (etat.profil && etat.profil.claude) || '';
+
 /** L'IA peut-elle répondre ? (activée, licence valide, réseau, et le quota du mois pas encore atteint) */
 function iaPrete() {
   const r = R();
-  return !!(r.ia && r.iaTexte === TEXTE_IA && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && r.iaPlein !== moisCourant());
+  return !!(r.ia && r.iaTexte === TEXTE_IA && r.licenceOk && r.licence && r.machine && navigator.onLine !== false && (cleClaude() || r.iaPlein !== moisCourant()));
 }
 
 const LIEUX = { maison: 'à la maison', ecole: "à l'école", dehors: 'dehors', voiture: 'en voiture' };
@@ -339,6 +342,7 @@ function corpsIa(q) {
     .map((f) => ({ qui: f.qui, t: f.t, q: f.q, p: f.p, r: f.r, ecart: f.ecart || '', il: Math.round((Date.now() - f.quand) / 60000) }));
   return {
     key: r.licence, machine: r.machine, question: q,
+    ...(cleClaude() ? { cleClaude: cleClaude() } : {}),
     ...(r.prenom ? { child: r.prenom } : {}),
     ...(+r.age ? { age: +r.age } : {}),
     ...(p.profil ? { profil: p.profil } : {}),
@@ -1249,6 +1253,24 @@ function sectionTablette() {
 }
 
 /** Réglages : la licence de la famille et l'IA. */
+function sectionCle(sauver) {
+  const deLaTablette = !R().cleClaude && etat.profil && etat.profil.claude;
+  const champ = el('input', { type: 'password', value: R().cleClaude, maxLength: 220, placeholder: deLaTablette ? 'Reçue de la tablette' : 'sk-ant-…', autocomplete: 'off', spellcheck: false });
+  const dit = el('p', { class: 'aide message' });
+  const ok = el('button', { type: 'button', class: 'btn', textContent: 'Essayer et enregistrer' });
+  ok.onclick = async () => {
+    const c = champ.value.trim();
+    if (!c) { sauver({ cleClaude: '' }); dit.textContent = deLaTablette ? 'La clé de la tablette sert.' : "Pas de clé : les questions offertes par Eyzi servent."; return; }
+    ok.disabled = true; dit.textContent = 'Essai…';
+    try { await IA.essayerCle(R().licence, R().machine, c); sauver({ cleClaude: c }); dit.textContent = "C'est bon : l'IA se sert de votre clé, sans limite d'Eyzi."; }
+    catch (e) { dit.textContent = e.message; } finally { ok.disabled = false; }
+  };
+  return el('details', { open: !!R().cleClaude }, el('summary', { textContent: '🔑 Votre propre clé Claude (facultatif)' }),
+    el('p', { class: 'aide', textContent: "Pour ne pas dépendre des questions offertes par Eyzi. Vous la créez sur platform.claude.com et vous payez vos questions directement à Anthropic. La clé reste dans ce navigateur ; elle passe par eyzi.fr avec chaque question, sans y être enregistrée." }),
+    el('div', { class: 'boutons' }, champ, ok), dit,
+    el('p', { class: 'aide' }, el('a', { href: (IA.API || '') + '/guide.html#mettre-sa-propre-cl-claude', target: '_blank', rel: 'noopener', textContent: 'La marche à suivre' }), '.'));
+}
+
 function sectionIa(sauver) {
   const r = R();
   const boite = el('div', { class: 'section-ia' });
@@ -1299,6 +1321,7 @@ function sectionIa(sauver) {
       ...(r.iaModule ? [el('label', {}, (() => { const c = el('input', { type: 'checkbox', checked: !!r.iaToujours }); c.onchange = basculerIaToujours; return c; })(), " Toujours l'IA (pour montrer Eyzi) : elle répond à toutes les questions, et on l'attend même si le réseau est lent. Chaque question compte dans celles du mois.")] : []),
       ...(derniereMesure ? [el('p', { class: 'aide', textContent: mesureDite() })] : []),
       el('p', { class: 'aide', textContent: texteIa().replace('✨ IA : ', 'Ce mois-ci : ').replace('✨ IA prête', 'Le compteur s’affiche après la première question.') + " Une question déjà posée redonne les mêmes cases, sans compter. Le bouton « ✨ D'autres cases » redemande à l'IA." }),
+      sectionCle(sauver),
       el('div', { class: 'boutons' }, liberer),
     );
   };
@@ -1340,6 +1363,7 @@ function basculerIaToujours() {
 /** « ✨ IA : 87 questions ce mois-ci » (ce que le serveur a dit la dernière fois). */
 function texteIa() {
   const r = R();
+  if (cleClaude()) return '✨ IA : votre clé Claude';
   if (r.iaPlein === moisCourant()) return '✨ IA : questions du mois utilisées';
   if (r.iaMois === moisCourant() && typeof r.iaReste === 'number') return `✨ IA : ${r.iaReste} question${r.iaReste > 1 ? 's' : ''} ce mois-ci`;
   return '✨ IA prête';

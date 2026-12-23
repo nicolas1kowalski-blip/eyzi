@@ -28,6 +28,7 @@ namespace MesPremiersJeux.Lib
         public string VoiceEngine = "auto"; // auto | azure | piper | windows (le moteur de la voix)
         public string PiperVoice = "siwis"; // voix naturelle hors ligne choisie (siwis | jessica)
         public double VoicePitch = 25;   // hauteur (%) : +25 ≈ voix enfantine
+        public string ClaudeKey = "";    // la clé Claude de la famille (vide = les questions offertes par Eyzi) ; jamais dans un journal
         public string AzureKey = "";     // clé Azure Speech (vide = voix Windows)
         public string AzureRegion = "francecentral";
         public string AzureVoice = "fr-FR-EloiseNeural";
@@ -137,6 +138,7 @@ namespace MesPremiersJeux.Lib
                         case "VoiceEngine": s.VoiceEngine = string.IsNullOrWhiteSpace(val) ? "auto" : val; break;
                         case "PiperVoice": s.PiperVoice = string.IsNullOrWhiteSpace(val) ? "siwis" : val; break;
                         case "VoicePitch": if (double.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out var vp)) s.VoicePitch = vp; break;
+                        case "ClaudeKey": s.ClaudeKey = val; break;
                         case "AzureKey": s.AzureKey = val; break;
                         case "AzureRegion": if (val.Length > 0) s.AzureRegion = val; break;
                         case "AzureVoice": if (val.Length > 0) s.AzureVoice = val; break;
@@ -240,6 +242,7 @@ namespace MesPremiersJeux.Lib
                     "VoicePitch=" + VoicePitch.ToString(CultureInfo.InvariantCulture),
                     "VoiceEngine=" + (VoiceEngine ?? "auto"),
                     "PiperVoice=" + (PiperVoice ?? "siwis"),
+                    "ClaudeKey=" + (ClaudeKey ?? ""),
                     "AzureKey=" + (AzureKey ?? ""),
                     "AzureRegion=" + (AzureRegion ?? ""),
                     "AzureVoice=" + (AzureVoice ?? ""),

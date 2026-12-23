@@ -4,7 +4,7 @@
 // par défaut) : la tablette ne reçoit jamais que le jeton, et un jeton périmé ne sert plus à rien.
 //
 // Qui y a droit, comme pour les réponses de Claude : les licences du canal « test » (celles de
-// l'éditeur), les numéros de PARLER_LICENCES (l'écoute va avec les réponses proposées), et ceux de
+// l'éditeur), celles que l'éditeur a ouvertes dans la page d'administration, les numéros de PARLER_LICENCES (l'écoute va avec les réponses proposées), et ceux de
 // AZURE_LICENCES (la voix et l'écoute seules, sans Claude) — numéros séparés par des virgules, dans
 // les variables Vercel. Les autres reçoivent un refus poli ; la tablette garde sa voix hors ligne et
 // ne redemande pas avant plusieurs heures. Une clé saisie par la famille passe toujours avant.
@@ -15,6 +15,7 @@
 // (activité « ia:azure ») pour le tableau de bord. Les refus ne sont pas comptés : chaque famille sans
 // clé en reçoit un au démarrage de sa tablette, c'est normal.
 import { supabaseAdmin } from '../lib/licences.js';
+import { acces } from '../lib/acces.js';
 
 const MAX_PER_DAY = 400;
 const counters = new Map(); // machine → { day, n }
@@ -22,7 +23,6 @@ const checked = new Map();  // key|machine → instant de la dernière vérifica
 let cache = { token: '', region: '', until: 0 }; // un jeton Azure sert à toutes les tablettes autorisées
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
-const liste = (v) => String(v || '').toUpperCase().split(',').map((k) => k.trim()).filter(Boolean);
 
 function tooMany(machine) {
   const day = new Date().toISOString().slice(0, 10);
@@ -65,10 +65,9 @@ export default async function handler(req, res) {
     // La licence existe, est active, a droit à l'accès prêté, et cette tablette y est enregistrée (vérifié au plus une fois par 10 minutes).
     const ck = key + '|' + machine;
     if (!(checked.get(ck) > Date.now() - 10 * 60 * 1000)) {
-      const { data: lic } = await supabase.from('licences').select('key, enabled, expires_at, channel').eq('key', key).maybeSingle();
+      const { data: lic } = await supabase.from('licences').select('key, enabled, expires_at, channel, modules').eq('key', key).maybeSingle();
       if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) { res.status(403).json({ ok: false, message: 'Licence inconnue ou terminée.' }); return; }
-      const ouvertes = [...liste(process.env.PARLER_LICENCES), ...liste(process.env.AZURE_LICENCES)];
-      if (lic.channel !== 'test' && !ouvertes.includes(key)) {
+      if (!acces(lic).azure) {
         res.status(403).json({ ok: false, message: "L'accès Azure d'Eyzi n'est pas ouvert pour cette licence : saisissez votre propre clé dans la page Voix." }); return;
       }
       const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
