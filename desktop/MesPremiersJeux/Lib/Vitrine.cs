@@ -242,6 +242,15 @@ namespace MesPremiersJeux.Lib
                         case "copie": // le lien du presse-papiers
                             typeof(MainWindow).GetMethod("CopierLien", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(_w, new object[] { "https://eyzi.fr/web/#k=essai", _w.FindName("WebLienInfo"), "Le lien est copié. Collez-le dans la barre d'adresse d'un navigateur : Eyzi s'ouvre, déjà relié.", true });
                             Ecrire("   presse-papiers : " + Clipboard.GetText() + " · hors historique : " + Clipboard.ContainsData("CanIncludeInClipboardHistory")); break;
+                        case "cases": // des réponses d'IA simulées dans la vraie grille : cases "Vanille=yaourt vanille" "Fraise=…"
+                            {
+                                Appeler("OuvrirEcoute", null); await Task.Delay(500);
+                                const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                                var ec = typeof(MainWindow).GetField("_ecoute", F).GetValue(_w);
+                                ec.GetType().GetMethod("PreparerGrille", F).Invoke(ec, new object[] { "ouverte", mots.Count - 1 });
+                                foreach (var m in mots.Skip(1)) { var d = m.Split('='); ec.GetType().GetMethod("AjouterCase", F).Invoke(ec, new object[] { new Suggest.Reponse { Texte = d[0], Mot = d.Length > 1 ? d[1] : "", Emoji = d.Length > 2 ? d[2] : "🥣", Cle = "", Picto = "" }, "ouverte", false }); }
+                                await Task.Delay(4000); break;
+                            }
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
                         case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
                         case "proche-clic": await Proche("document.querySelector('" + mots[1] + "').click()"); break;
@@ -308,7 +317,7 @@ namespace MesPremiersJeux.Lib
         {
             var m = typeof(MainWindow).GetMethod(methode, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             if (m == null) { Ecrire("   méthode introuvable : " + methode); return; }
-            m.Invoke(_w, m.GetParameters().Length == 0 ? new object[0] : new object[] { arg });
+            m.Invoke(_w, m.GetParameters().Length == 0 ? new object[0] : new object[] { m.GetParameters()[0].ParameterType == typeof(bool) ? (object)false : arg });
         }
 
         // ───────────────────────────── Le doigt ───────────────────
