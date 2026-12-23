@@ -23,6 +23,9 @@ namespace MesPremiersJeux.Views
         private List<(UIElement Content, Action OnClick)> _tiles = new List<(UIElement, Action)>();
         private List<UIElement> _elements; // mode « éléments prêts » (tuile déjà construite)
         private int _page;
+        // Les tuiles déjà construites, page après page. Un contenu ne peut appartenir qu'à UNE tuile : la reconstruire
+        // quand on revenait sur une page (après la dernière, ou avec ◀) plantait (« Oups, petit souci »), galerie vide.
+        private Button[] _pretes = new Button[0];
 
         public PagedMenu(int columns, int rows)
         {
@@ -77,7 +80,10 @@ namespace MesPremiersJeux.Views
         /// Viewbox) et branche le clic.</summary>
         public void SetTiles(List<(UIElement Content, Action OnClick)> tiles)
         {
+            // Un contenu redonné par l'écran doit être libre : on le décroche de son ancienne tuile.
+            foreach (var b in _pretes) if (b?.Content is Viewbox v) v.Child = null;
             _tiles = tiles ?? new List<(UIElement, Action)>();
+            _pretes = new Button[_tiles.Count];
             _elements = null;
             _page = 0;
             Rebuild();
@@ -114,6 +120,7 @@ namespace MesPremiersJeux.Views
                     _grid.Children.Add(el);
                     continue;
                 }
+                if (_pretes[i] != null) { _grid.Children.Add(_pretes[i]); continue; }
                 var (content, onClick) = _tiles[i];
                 var tile = new Button
                 {
@@ -130,6 +137,7 @@ namespace MesPremiersJeux.Views
                 };
                 var act = onClick;
                 tile.Click += (s, e) => act();
+                _pretes[i] = tile;
                 _grid.Children.Add(tile);
             }
 
