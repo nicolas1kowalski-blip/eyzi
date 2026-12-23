@@ -95,6 +95,7 @@ namespace MesPremiersJeux.Views
 
             Appels.Etat += SurEtat;
             Appels.Question += q => { if (_etat == "en-ligne" || _etat == "coupe") PoserQuestion(q); };
+            Appels.Telephones += (p, n) => { if (_etat == "appelle" && _avec != null && p.Id == _avec.Id) _note.Text = n > 0 ? "Le téléphone de " + p.Nom + " sonne, même en veille." : p.Nom + " doit ouvrir son lien. Pour que son téléphone sonne tout seul, il suffit d'y toucher « Faire sonner ce téléphone »."; };
             Appels.Presence += () => { if (_ouvert && _etat == "libre") MontrerPresences(); };
             Appels.CarnetChange += () => { if (_ouvert && _etat == "libre") PageQui(); };
             Appels.Bascule += (genre, oui) =>
@@ -174,7 +175,7 @@ namespace MesPremiersJeux.Views
             _note.Text = _manque + (Appels.Panne.Length > 0 ? "⚠ " + Appels.Panne
                 : l.Count == 0 ? "Ajoutez un proche : ⚙ → Parler & IA → Les appels vidéo."
                 : !Appels.EnLigne ? "Pas encore de connexion : la tablette a-t-elle Internet ?"
-                : presents.Count > 0 ? "🟢 " + string.Join(", ", presents) + (presents.Count > 1 ? " sont là." : " est là.") : "Personne n'a ouvert son lien pour l'instant. L'appel sonne quand même une minute.");
+                : presents.Count > 0 ? "🟢 " + string.Join(", ", presents) + (presents.Count > 1 ? " sont là." : " est là.") : "Personne n'a sa page ouverte pour l'instant. L'appel sonne quand même, et le téléphone aussi s'il est réglé pour.");
             Emoji.Fix(_note);
         }
 
@@ -196,7 +197,7 @@ namespace MesPremiersJeux.Views
             bool appelle = _etat == "appelle";
             Page(appelle ? "J'appelle " + _avec.Nom + "…" : _avec.Nom + " arrive…", false, false, 1, 1);
             var qui = Case(Portrait(_avec.Nom), _avec.Nom, () => { }, _cases); qui.IsHitTestVisible = false; Gaze.GazeTargets.SetParentOnly(qui, true);
-            _note.Text = !appelle ? "Les deux appareils se cherchent." : _avec.Present ? "Ça sonne chez " + _avec.Nom + "." : _avec.Nom + " doit avoir ouvert son lien. L'appel sonne une minute.";
+            _note.Text = !appelle ? "Les deux appareils se cherchent." : _avec.Present ? "Ça sonne chez " + _avec.Nom + "." : _avec.Nom + " doit avoir ouvert son lien. L'appel sonne une minute et demie.";
         }
 
         private bool Garcon => _s != null && _s.ChildGarcon;

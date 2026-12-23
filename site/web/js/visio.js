@@ -4,7 +4,7 @@
 // par eyzi.fr et rien n'est enregistré. Pour se trouver, les deux appareils s'échangent quelques petits messages par le
 // canal temps réel de Supabase. Chaque proche a son lien, qui contient un secret tiré au hasard : le nom du salon et la
 // clé de chiffrement en sont tirés, donc ni Supabase ni eyzi.fr ne peuvent lire ces messages, ni savoir qui appelle qui.
-import { SUPABASE, ANON } from './ia.js';
+import { SUPABASE, ANON, API } from './ia.js';
 
 const te = new TextEncoder(), td = new TextDecoder();
 const enB64 = (u) => btoa(String.fromCharCode(...u));
@@ -119,6 +119,40 @@ export class Ligne {
   }
 }
 
+// ---------------------------------------------------------------- 🔔 le téléphone du proche, même en veille
+// L'adresse d'envoi du téléphone est chiffrée ici, avec le secret du lien, avant d'être confiée au serveur (site/api/sonner.js).
+// Elle n'a ni le même nom de boîte ni la même clé que le salon : connaître l'un n'apprend rien de l'autre.
+
+async function coffre(secret) {
+  const h = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t + secret)));
+  return { boite: Array.from(await h('sonnerie:'), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32), cle: await crypto.subtle.importKey('raw', await h('cle-sonnerie:'), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+export const boiteDe = async (secret) => (await coffre(secret)).boite;
+async function demander(corps) {
+  const r = await fetch(`${API}/api/sonner`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.message || `Le serveur ne répond pas (${r.status}).`);
+  return j;
+}
+const idDe = async (endpoint) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(endpoint))), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+export async function abonnementDe(sub) { const j = sub.toJSON(); return { id: await idDe(j.endpoint), endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }; }
+
+export async function garderTelephone(secret, abo) {
+  const { boite, cle } = await coffre(secret), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, te.encode(JSON.stringify(abo))));
+  await demander({ faire: 'garder', boite, id: abo.id, c: enB64(iv) + '.' + enB64(c) });
+}
+export async function oublierTelephone(secret, id) { await demander({ faire: 'oublier', boite: await boiteDe(secret), id }); }
+export async function telephonesDe(secret) {
+  const { boite, cle } = await coffre(secret), l = [];
+  for (const x of (await demander({ faire: 'lire', boite })).l) {
+    try { const [iv, c] = x.c.split('.').map(deB64); l.push(JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cle, c)))); } catch { /* pas pour ce lien */ }
+  }
+  return l;
+}
+/** Fait sonner ces téléphones ; rend combien ont été joints. */
+export async function sonnerTelephones(secret, abos, t, dans = 0) { return abos.length ? (await demander({ faire: 'sonner', boite: await boiteDe(secret), t, abos, dans })).envoyes : 0; }
+
 // ---------------------------------------------------------------- la caméra et le micro
 
 export async function ouvrirMedias() {
@@ -138,16 +172,16 @@ export const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 
 // Le canal qui met les deux appareils en relation peut perdre un message : chaque étape est redite jusqu'à ce que l'autre
 // y ait répondu. Redire ne gêne pas, un message déjà vu est reconnu.
-const SONNERIE_MAX = 60000, RAPPEL = 2000, CONNEXION_MAX = 30000, COUPURE_MAX = 30000, REDITE = 1300;
+const SONNERIE_MAX = 90000, SONNER_ENCORE = 9000, RAPPEL = 2000, CONNEXION_MAX = 30000, COUPURE_MAX = 30000, REDITE = 1300;
 const marque = (sdp) => (/a=ice-ufrag:(\S+)/.exec((sdp && sdp.sdp) || '') || [])[1] || '';
 
 /**
  * role : « enfant » (Eyzi, qui propose toujours la connexion) ou « proche ». q : { quandPresence(oui), quandEtat(etat, raison),
- * quandFlux(flux), quandMot(objet), relais() → serveurs ICE }. États : libre, appelle, sonne, connecte, en-ligne, coupe.
+ * quandFlux(flux), quandMot(objet), quandTelephones(n), relais() → serveurs ICE }. États : libre, appelle, sonne, connecte, en-ligne, coupe.
  */
 export class Contact {
   constructor(ligne, secret, role, q) {
-    Object.assign(this, { ligne, role, q, moi: alea(6), etat: 'libre', appel: '', present: false, pc: null, flux: null, medias: null });
+    Object.assign(this, { ligne, secret, role, q, moi: alea(6), etat: 'libre', appel: '', present: false, pc: null, flux: null, medias: null });
     this.pret = ligne.ajouter(secret, (m) => this.recevoir(m)).then((s) => {
       this.salon = s;
       s.quandDedans = () => this.dire('la', { rep: true });
@@ -186,6 +220,21 @@ export class Contact {
     this.dire('appel');
     this.rappel = setInterval(() => this.dire('appel'), RAPPEL);
     this.minuterie(SONNERIE_MAX, () => { this.dire('raccroche'); this.terminer('sans-reponse'); });
+    if (this.role === 'enfant') this.sonnerAuTelephone(a).catch((e) => console.warn('visio : sonnerie,', e.message));
+  }
+
+  /** Le proche n'a pas sa page sous les yeux : son téléphone sonne, et sonne encore, tant qu'il n'a pas répondu. */
+  async sonnerAuTelephone(a) {
+    const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms)), encore = () => this.appel === a && this.etat === 'appelle';
+    const [l] = await Promise.all([telephonesDe(this.secret), this.present ? attendre(4000) : null]);   // page ouverte : on lui laisse le temps de répondre
+    if (!encore()) return;
+    if (!l.length) { this.q.quandTelephones?.(0); return; }
+    for (let i = 0; i < 8 && encore(); i++) {
+      const n = await sonnerTelephones(this.secret, l, 'appel');
+      if (i === 0) { this.prevenus = n ? l : null; if (encore()) this.q.quandTelephones?.(n); }
+      if (!n) return;
+      await attendre(SONNER_ENCORE);
+    }
   }
 
   async accepter() {
@@ -211,6 +260,9 @@ export class Contact {
   minuterie(ms, f) { clearTimeout(this.garde); this.garde = ms ? setTimeout(f, ms) : 0; }
 
   terminer(raison) {
+    // Il n'a pas répondu : la sonnerie de son téléphone devient « Appel manqué ».
+    if (this.prevenus && this.etat === 'appelle') sonnerTelephones(this.secret, this.prevenus, 'manque').catch(() => {});
+    this.prevenus = null;
     clearInterval(this.rappel); clearInterval(this.redite); clearTimeout(this.reparer); this.minuterie(0);
     this.detail = this.diagnostic();
     this.canal = null;

@@ -698,6 +698,7 @@ function ouvrirLaLigne() {
     contacts.set(p.id, new V.Contact(ligne, p.secret, 'enfant', {
       relais: async () => (await IA.serveursVisio(R().licence, R().machine)) || V.STUN,
       quandPresence: () => { if (vue && vue.appeler) marquerPresents(); },
+      quandTelephones: (n) => { const x = $('#attente-mot'); if (x && appel && appel.p === p) x.textContent = n ? `Le téléphone de ${p.nom} sonne, même en veille.` : `Pour l'adulte : ${p.nom} doit ouvrir son lien. Pour que son téléphone sonne tout seul la prochaine fois, il suffit d'y toucher « Faire sonner ce téléphone ».`; },
       quandEtat: (e, raison, detail) => suivreAppel(p, e, raison, detail),
       quandFlux: (f) => { if (appel && appel.eux) { appel.flux = f; jouer(appel.eux, f); } },
       quandMot: (m) => { if (m && m.t === 'question' && appel && appel.question) appel.question(String(m.q || '').slice(0, 200)); },
@@ -768,7 +769,7 @@ function pageAttente(p, c, e) {
     titre: e === 'appelle' ? `J'appelle ${p.nom}…` : `${p.nom} arrive…`, sansRetour: true,
     corps(x) {
       x.append(el('div', { class: 'attente-appel' }, portrait(p),
-        el('p', { class: 'vide-adulte', textContent: e === 'connecte' ? 'Les deux appareils se cherchent.' : c.present ? 'Ça sonne chez ' + p.nom + '.' : `Pour l'adulte : ${p.nom} doit avoir ouvert son lien. Envoyez-lui un message, l'appel continue de sonner une minute.` })));
+        el('p', { class: 'vide-adulte', id: 'attente-mot', textContent: e === 'connecte' ? 'Les deux appareils se cherchent.' : c.present ? 'Ça sonne chez ' + p.nom + '.' : `Pour l'adulte : ${p.nom} doit avoir ouvert son lien. Envoyez-lui un message, l'appel continue de sonner une minute et demie.` })));
     },
     boutons: [['✕ Arrêter', () => c.raccrocher()], ...(e === 'appelle' && !c.present ? [['✉️ Renvoyer le lien', () => partagerLien(p)]] : [])],
     redessiner() {},

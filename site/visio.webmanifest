@@ -1,0 +1,12 @@
+{
+  "name": "Eyzi, appel vidéo",
+  "short_name": "Eyzi appel",
+  "lang": "fr",
+  "display": "standalone",
+  "background_color": "#F4F1FB",
+  "theme_color": "#22163F",
+  "icons": [
+    { "src": "/web/img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/web/img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

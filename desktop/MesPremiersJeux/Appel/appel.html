@@ -52,6 +52,7 @@ function suivre(liste) {
         if (etat === 'connecte' || etat === 'en-ligne') dessiner(c);
         dire({ t: 'etat', id: p.id, etat, raison: raison || '', detail: detail || '' });
       },
+      quandTelephones: (n) => dire({ t: 'telephones', id: p.id, n: String(n) }),
       quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
       quandMot(m) { if (m && m.t === 'question') dire({ t: 'question', q: String(m.q || '').slice(0, 200) }); },
     });

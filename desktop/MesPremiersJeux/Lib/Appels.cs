@@ -37,6 +37,8 @@ namespace MesPremiersJeux.Lib
         public static event Action<string> Question;
         public static event Action Presence, Image, CarnetChange;
         public static event Action<string, bool> Bascule;
+        /// <summary>Combien de téléphones du proche sonnent, page fermée (0 : aucun n'a accepté de sonner).</summary>
+        public static event Action<Proche, int> Telephones;
 
         /// <summary>Pourquoi les appels ne marchent pas ici (vide : tout va bien).</summary>
         public static string Panne { get; private set; } = "";
@@ -189,6 +191,7 @@ namespace MesPremiersJeux.Lib
                     case "ligne": EnLigne = V("oui") == "oui"; if (!EnLigne) foreach (var x in _proches) x.Present = false; Log.Write("appel", EnLigne ? "Ligne ouverte" : "Ligne coupée"); Presence?.Invoke(); break;
                     case "presence": if (p != null) { p.Present = V("oui") == "oui"; Presence?.Invoke(); } break;
                     case "etat": if (p != null) { Detail = V("detail"); Log.Write("appel", V("etat") + (V("raison").Length > 0 ? " (" + V("raison") + ") " + Detail : "")); Etat?.Invoke(p, V("etat"), V("raison")); } break;
+                    case "telephones": if (p != null) { int.TryParse(V("n"), out var combien); Log.Write("appel", "Téléphones qui sonnent : " + combien); Telephones?.Invoke(p, combien); } break;
                     case "question": Question?.Invoke(V("q")); break;
                     case "image": Log.Write("appel", "Image reçue, " + V("l") + " points de large"); Image?.Invoke(); break;
                     case "bascule": Bascule?.Invoke(V("genre"), V("oui") == "oui"); break;

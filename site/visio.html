@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Eyzi appel">
 <link rel="apple-touch-icon" href="/web/img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/web/img/favicon-32.png">
+<link rel="manifest" href="/visio.webmanifest">
 <style>
 @font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(/web/fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
 @font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/web/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
@@ -26,6 +27,8 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; } [hi
 .pastille::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #B9B3CC; } .pastille.la::before { background: var(--ok); }
 .gros { border: 0; border-radius: 999px; padding: 20px 34px; font-weight: 600; font-size: 22px; color: #fff; background: var(--violet); }
 .gros.oui { background: var(--ok); } .gros.non { background: var(--rouge); } .deux { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.cloche { background: var(--carte); border: 2px solid var(--trait); border-radius: 20px; padding: 14px 18px; display: grid; gap: 10px; justify-items: center; font-size: 17px; } .cloche button { border: 0; border-radius: 999px; padding: 13px 22px; font-weight: 600; color: #fff; background: var(--violet); } .cloche button.leger { background: #EDE8FA; color: var(--encre); font-weight: 500; padding: 10px 18px; }
+.toucher { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; }
 .message { background: #FFF6D6; border-radius: 16px; padding: 12px 16px; }
 #appel { position: fixed; inset: 0; background: var(--nuit); color: #fff; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .image { position: relative; min-height: 0; } .image video { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -50,6 +53,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
     <span id="presence" class="pastille"></span>
     <button id="appeler" class="gros"></button>
     <p id="garder" class="doux"></p>
+    <div id="cloche" class="cloche" hidden><span id="cloche-mot"></span><button id="cloche-oui" type="button" hidden></button><span class="deux" id="cloche-deux" hidden><button id="cloche-essai" type="button" class="leger">Essayer</button><button id="cloche-non" type="button" class="leger">Ne plus sonner</button></span></div>
   </div>
   <div id="sonne" class="deux" hidden><button id="repondre" class="gros oui">📹 Répondre</button><button id="refuser" class="gros non">Pas maintenant</button></div>
   <div id="appelle" hidden><button id="arreter" class="gros non">✕ Arrêter</button></div>
@@ -62,6 +66,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
     <video id="nous" autoplay playsinline muted></video>
     <div id="reponse" role="status" hidden></div>
     <div id="attente">Connexion…</div>
+    <button id="toucher" type="button" class="gros toucher" hidden>🔊 Touchez pour entendre</button>
   </div>
   <div class="bas">
     <div class="puces" id="puces"></div>
@@ -73,10 +78,15 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
 <script type="module">
 // 📹 LA PAGE D'UN PROCHE : il voit l'enfant, lui parle, et peut écrire une question. Les réponses possibles s'affichent
 // alors en grandes cases chez l'enfant, qui en choisit une avec ses yeux ou son doigt ; la réponse revient ici, en grand.
-import { Ligne, Contact, secretValide, visioPossible, raisonDite } from '/web/js/visio.js';
+import { Ligne, Contact, secretValide, visioPossible, raisonDite, boiteDe, abonnementDe, garderTelephone, oublierTelephone, sonnerTelephones } from '/web/js/visio.js';
 
 const $ = (s) => document.querySelector(s);
+// L'icône de l'écran d'accueil peut s'ouvrir sans la fin du lien : ce téléphone s'en souvient.
+try { if (location.hash.length > 20) localStorage.setItem('eyzi-visio', location.hash); else { const g = localStorage.getItem('eyzi-visio'); if (g) history.replaceState(null, '', location.pathname + location.search + g); } } catch { /* navigation privée */ }
 const p = new URLSearchParams(location.hash.slice(1));
+// Ouverte en touchant « Laura vous appelle » : toucher, c'était déjà répondre.
+let repondreAvant = new URLSearchParams(location.search).get('r') === '1' ? Date.now() + 45000 : 0;
+if (repondreAvant) history.replaceState(null, '', location.pathname + location.hash);
 const enfant = (p.get('n') || '').slice(0, 24) || "l'enfant", proche = (p.get('q') || '').slice(0, 24), secret = p.get('s');
 const dire = (t) => { $('#message').textContent = t || ''; $('#message').hidden = !t; };
 const Enfant = enfant[0].toUpperCase() + enfant.slice(1);
@@ -103,7 +113,7 @@ else {
   montrerPresence(false);
   const c = new Contact(ligne, secret, 'proche', {
     quandPresence: montrerPresence,
-    quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
+    quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().then(() => { $('#toucher').hidden = true; }).catch(() => { $('#toucher').hidden = false; }); },
     quandMot(m) {
       if (!m || m.t !== 'reponse') return;
       const r = $('#reponse'); r.textContent = '';
@@ -119,9 +129,70 @@ else {
       if (enCours && c.medias) $('#nous').srcObject = c.medias;
       if (e === 'libre') { $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); if (['impossible', 'silence', 'coupe'].includes(raison) && detail) { const d = document.createElement('small'); d.style.cssText = 'display:block;margin-top:8px;opacity:.6;font-size:13px'; d.textContent = 'Détail : ' + detail; $('#message').append(d); } }
       if (e === 'appelle') dire(`J'appelle ${enfant}…`);
-      if (e === 'sonne') { dire(`${Enfant} vous appelle !`); sonner(); sonnerie = setInterval(sonner, 2500); }
+      if (e === 'en-ligne' || e === 'libre') { repondreAvant = 0; rangerNotif(); }
+      if (e === 'libre') $('#toucher').hidden = true;
+      if (e === 'sonne' && Date.now() < repondreAvant) { repondreAvant = 0; setTimeout(() => c.accepter(), 0); }
+      else if (e === 'sonne') { dire(`${Enfant} vous appelle !`); sonner(); sonnerie = setInterval(sonner, 2500); }
     },
   });
+  if (repondreAvant) dire(`J'ouvre l'appel de ${enfant}…`);
+  $('#toucher').onclick = () => { $('#eux').play(); $('#toucher').hidden = true; };
+
+  // ---------- 🔔 faire sonner ce téléphone, même en veille
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const seule = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let programme = null, abonne = null;
+  const cloche = (mot, oui = '', essai = false) => { $('#cloche').hidden = !mot; $('#cloche-mot').textContent = mot || ''; $('#cloche-oui').hidden = !oui; $('#cloche-oui').textContent = oui; $('#cloche-deux').hidden = !essai; };
+  const rangerNotif = () => { programme?.getNotifications().then((l) => l.filter((n) => n.data?.t !== 'manque').forEach((n) => n.close())).catch(() => {}); };
+  const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (x) => x.charCodeAt(0));
+  const memeCle = (a, k) => { const x = a && new Uint8Array(a); return !!x && x.length === k.length && x.every((v, i) => v === k[i]); };
+
+  const muet = (v) => { try { if (v !== undefined) { if (v) localStorage.setItem('eyzi-visio-muet', '1'); else localStorage.removeItem('eyzi-visio-muet'); } return localStorage.getItem('eyzi-visio-muet') === '1'; } catch { return false; } };
+  async function abonner() {
+    const r = await fetch('/api/sonner'), j = await r.json();
+    if (!j.cle) throw new Error(j.message || 'Le serveur ne répond pas.');
+    const cle = b64(j.cle);
+    let s = await programme.pushManager.getSubscription();
+    if (s && !memeCle(s.options.applicationServerKey, cle)) { await s.unsubscribe(); s = null; }
+    s = s || await programme.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+    await (await caches.open('eyzi-visio')).put('/visio-lien/' + await boiteDe(secret), new Response(JSON.stringify({ nom: Enfant, lien: location.hash })));
+    abonne = await abonnementDe(s);
+    await garderTelephone(secret, abonne);
+    $('#garder').textContent = '';
+    cloche(`🔔 Ce téléphone sonnera quand ${enfant} vous appelle, même en veille et page fermée.`, '', true);
+  }
+
+  async function preparerCloche() {
+    if (ios && !seule) { cloche(`Pour que votre iPhone sonne même en veille : touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvrez ensuite Eyzi depuis cette icône.`); return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    programme = await navigator.serviceWorker.register('/visio-sw.js', { scope: '/visio' });
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (!e.data || e.data.t !== 'notif') return;
+      ligne.reveiller();
+      if (!e.data.repondre) return;
+      if (c.etat === 'sonne') c.accepter(); else if (c.etat === 'libre') repondreAvant = Date.now() + 45000;
+    });
+    if (Notification.permission === 'denied') { cloche(`Pour que ce téléphone sonne quand ${enfant} vous appelle, autorisez les notifications d'eyzi.fr dans les réglages du navigateur, puis rouvrez cette page.`); return; }
+    if (Notification.permission === 'granted' && !muet()) { await navigator.serviceWorker.ready; await abonner(); return; }   // déjà accepté : on remet l'adresse à jour en silence
+    cloche(`Ce téléphone peut sonner quand ${enfant} vous appelle, même en veille et page fermée.`, '🔔 Faire sonner ce téléphone');
+  }
+  const rate = (e) => { console.warn('visio : notifications,', e.message); cloche(`La sonnerie n'a pas pu être réglée : ${e.message}`, '🔔 Réessayer'); };
+  $('#cloche-oui').onclick = async () => {
+    try {
+      if (await Notification.requestPermission() !== 'granted') { await preparerCloche(); return; }
+      muet(false); cloche('Un instant…'); await navigator.serviceWorker.ready; await abonner();
+    } catch (e) { rate(e); }
+  };
+  $('#cloche-non').onclick = async () => {
+    try { muet(true); if (abonne) await oublierTelephone(secret, abonne.id); await (await programme.pushManager.getSubscription())?.unsubscribe(); abonne = null; } catch (e) { rate(e); return; }
+    await preparerCloche();
+  };
+  $('#cloche-essai').onclick = async () => {
+    cloche('Verrouillez votre téléphone maintenant : il va sonner dans quelques secondes.');
+    try { const n = await sonnerTelephones(secret, [abonne], 'essai', 7); cloche(n ? `Le téléphone a dû sonner. Si vous n'avez rien entendu, montez le son et vérifiez qu'il n'est pas en mode silencieux ou « Ne pas déranger ».` : `La sonnerie n'est pas partie. Réessayez dans un instant.`, '', true); } catch (e) { rate(e); }
+  };
+  preparerCloche().catch(rate);
+
   $('#appeler').onclick = () => c.appeler(); $('#arreter').onclick = () => c.raccrocher();
   $('#repondre').onclick = () => c.accepter(); $('#refuser').onclick = () => c.refuser();
   $('#raccrocher').onclick = () => c.raccrocher();
