@@ -3,15 +3,16 @@
 const { chromium } = require('playwright-core'), os = require('os'), path = require('path'), fs = require('fs');
 const secret = process.argv[2], O = 'https://eyzi.fr';
 (async () => {
-  const x = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'tel-')), {
-    channel: 'chrome', headless: false, ignoreDefaultArgs: ['--disable-background-networking', '--disable-sync', '--disable-default-apps', '--disable-extensions'],
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  });
+  // Un Chrome ordinaire, lancé sans les options d'essai (elles coupent les notifications), que l'on pilote ensuite.
+  const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((f) => fs.existsSync(f));
+  require('child_process').spawn(exe, ['--remote-debugging-port=9333', '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'tel-')), '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', 'about:blank'], { stdio: 'ignore', detached: true }).unref();
+  let nav = null; for (let i = 0; i < 40 && !nav; i++) { await new Promise((ok) => setTimeout(ok, 500)); nav = await chromium.connectOverCDP('http://127.0.0.1:9333').catch(() => null); }
+  const x = nav.contexts()[0];
   await x.grantPermissions(['notifications', 'camera', 'microphone'], { origin: O });
   const tel = await x.newPage();
   tel.on('console', (m) => { if (/visio/.test(m.text())) console.log('page :', m.text()); });
   await tel.goto(`${O}/visio.html#s=${secret}&n=Laura&q=Mamie`);
-  for (let i = 0; i < 40 && !/sonnera|n'a pas pu/.test(await tel.innerText('#cloche-mot').catch(() => '')); i++) await tel.waitForTimeout(500);
+  for (let i = 0; i < 60 && !/sonnera|n'a pas pu/.test(await tel.innerText('#cloche-mot').catch(() => '')); i++) await tel.waitForTimeout(500);
   console.log('page du proche :', await tel.innerText('#cloche-mot'));
   const vue = await x.newPage(); await vue.goto(O + '/confidentialite.html');
   await tel.close();
@@ -25,5 +26,5 @@ const secret = process.argv[2], O = 'https://eyzi.fr';
   await vue.evaluate(() => window.c.raccrocher()); await vue.waitForTimeout(5000);
   console.log('après avoir raccroché :', (await notifs()).join(' | '));
   console.log(bon ? 'RÉSULTAT : le téléphone sonne' : 'RÉSULTAT : rien reçu');
-  await x.close(); process.exit(bon ? 0 : 1);
+  await nav.close().catch(() => {}); process.exit(bon ? 0 : 1);
 })().catch((e) => { console.log('ARRÊT', e.message.slice(0, 400)); process.exit(1); });

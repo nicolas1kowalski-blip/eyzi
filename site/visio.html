@@ -148,13 +148,14 @@ else {
   const memeCle = (a, k) => { const x = a && new Uint8Array(a); return !!x && x.length === k.length && x.every((v, i) => v === k[i]); };
 
   const muet = (v) => { try { if (v !== undefined) { if (v) localStorage.setItem('eyzi-visio-muet', '1'); else localStorage.removeItem('eyzi-visio-muet'); } return localStorage.getItem('eyzi-visio-muet') === '1'; } catch { return false; } };
+  const vite = (promesse, mot) => Promise.race([promesse, new Promise((_, non) => setTimeout(() => non(new Error(mot)), 20000))]);
   async function abonner() {
     const r = await fetch('/api/sonner'), j = await r.json();
     if (!j.cle) throw new Error(j.message || 'Le serveur ne répond pas.');
     const cle = b64(j.cle);
     let s = await programme.pushManager.getSubscription();
     if (s && !memeCle(s.options.applicationServerKey, cle)) { await s.unsubscribe(); s = null; }
-    s = s || await programme.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+    s = s || await vite(programme.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle }), "le service de notifications du téléphone ne répond pas. Essayez en Wi-Fi.");
     await (await caches.open('eyzi-visio')).put('/visio-lien/' + await boiteDe(secret), new Response(JSON.stringify({ nom: Enfant, lien: location.hash })));
     abonne = await abonnementDe(s);
     await garderTelephone(secret, abonne);
@@ -173,7 +174,7 @@ else {
       if (c.etat === 'sonne') c.accepter(); else if (c.etat === 'libre') repondreAvant = Date.now() + 45000;
     });
     if (Notification.permission === 'denied') { cloche(`Pour que ce téléphone sonne quand ${enfant} vous appelle, autorisez les notifications d'eyzi.fr dans les réglages du navigateur, puis rouvrez cette page.`); return; }
-    if (Notification.permission === 'granted' && !muet()) { await navigator.serviceWorker.ready; await abonner(); return; }   // déjà accepté : on remet l'adresse à jour en silence
+    if (Notification.permission === 'granted' && !muet()) { cloche('Un instant…'); await navigator.serviceWorker.ready; await abonner(); return; }   // déjà accepté : on remet l'adresse à jour en silence
     cloche(`Ce téléphone peut sonner quand ${enfant} vous appelle, même en veille et page fermée.`, '🔔 Faire sonner ce téléphone');
   }
   const rate = (e) => { console.warn('visio : notifications,', e.message); cloche(`La sonnerie n'a pas pu être réglée : ${e.message}`, '🔔 Réessayer'); };
