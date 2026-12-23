@@ -146,8 +146,9 @@ namespace MesPremiersJeux
 
             // Le parcours du jour (séance rituelle en pictogrammes).
             _parcours = new ParcoursView { Visibility = Visibility.Collapsed };
-            _parcours.ShopRequested += () => { ShopHost.Visibility = Visibility.Visible; _shop.Open(); };
-            _parcours.ExitRequested += () => Select("games");
+            // Le parcours est fini : la boutique s'ouvre par-dessus l'accueil (la fermer ramenait sur une page de parcours vide).
+            _parcours.ShopRequested += () => { Select("accueil"); ShopHost.Visibility = Visibility.Visible; _shop.Open(); };
+            _parcours.ExitRequested += () => Select("edu"); // le parcours se trouve dans le monde Apprendre
             _views["parcours"] = _parcours;
             ContentHost.Children.Add(_parcours);
 

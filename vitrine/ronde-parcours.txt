@@ -1,0 +1,47 @@
+# Mon parcours : l'annonce, « Suivant » appuyé trois fois de suite (une seule étape doit passer), la sortie pendant l'annonce
+# (rien ne doit parler ni s'ouvrir ailleurs), puis le parcours refait jusqu'à la boutique.
+attends 12
+aller edu
+attends 1
+doigt "Mon parcours"
+attends 2
+photo p-1-programme
+attends 14
+photo p-2-etape-1
+doigt "Suivant"
+doigt "Suivant"
+doigt "Suivant"
+photo p-3-passage
+attends 14
+photo p-4-etape-2
+doigt "Suivant"
+attends 1
+aller accueil
+attends 14
+photo p-5-accueil-tranquille
+aller edu
+attends 1
+doigt "Mon parcours"
+attends 1
+aller accueil
+attends 1
+aller edu
+attends 1
+doigt "Mon parcours"
+attends 16
+photo p-6-recommence
+doigt "Suivant"
+attends 13
+photo p-7-etape-2
+doigt "Suivant"
+attends 13
+photo p-8-etape-3
+doigt "Suivant"
+attends 5
+photo p-9-avant-boutique
+attends 10
+photo p-10-boutique
+doigt "Retour aux jeux"
+attends 1
+photo p-11-apres-boutique
+fin

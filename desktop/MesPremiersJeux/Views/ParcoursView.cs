@@ -37,6 +37,12 @@ namespace MesPremiersJeux.Views
         private int _current;
         private int _starsInStep;
         private DispatcherTimer _stepTimeout;
+        // Entre deux étapes, tout se joue en différé (la voix finit, puis la frise, puis le jeu). Ce numéro change quand
+        // le parcours recommence ou qu'on le quitte : une suite prévue avant ne se joue plus, ni ne parle sur un autre écran.
+        private int _tour;
+        private bool _enPassage; // entre deux étapes : « Suivant » regardé deux fois ne saute pas une étape
+
+        private bool Encore(int tour) => tour == _tour && IsVisible;
 
         public ParcoursView()
         {
@@ -68,7 +74,7 @@ namespace MesPremiersJeux.Views
                 Content = "Suivant  ▶",
                 MinWidth = 150,
             };
-            next.Click += (s, e) => { if (_current >= 0 && _current < _steps?.Count) StepDone(); };
+            next.Click += (s, e) => { if (!_enPassage && _current >= 0 && _current < _steps?.Count) StepDone(); };
             DockPanel.SetDock(next, Dock.Right);
             barRow.Children.Add(next);
             _strip = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
@@ -86,9 +92,9 @@ namespace MesPremiersJeux.Views
             root.Children.Add(_fx);
 
             Content = root;
-            Unloaded += (s, e) => StopStep();
+            Unloaded += (s, e) => { _tour++; StopStep(); };
             // Changer d'onglet pendant un parcours arrête proprement le jeu en cours.
-            IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue) StopStep(); };
+            IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue) { _tour++; StopStep(); } };
         }
 
         // ------------------------------------------------------------------
@@ -120,13 +126,37 @@ namespace MesPremiersJeux.Views
                 new Step { Icon = "⭐", Label = "Boutique", Say = "ta boutique de récompenses", Make = null },
             };
             _current = -1;
+            int tour = ++_tour;
+            _enPassage = true;
+            StopStep();
             BuildStrip();
+            _host.Children.Add(Annonce(_steps)); // pendant que la voix présente le programme, on le voit
             Speech.Say("C'est l'heure de ton parcours ! Aujourd'hui : " +
                        _steps[0].Say + ", puis " + _steps[1].Say + ", puis " + _steps[2].Say +
                        "... et pour finir, la boutique ! C'est parti !");
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
-            t.Tick += (s, e) => { t.Stop(); NextStep(); };
+            t.Tick += (s, e) => { t.Stop(); if (Encore(tour)) NextStep(); };
             t.Start();
+        }
+
+        /// <summary>L'image et le nom de ce qui arrive, en grand : l'écran n'est pas vide pendant que la voix l'annonce.</summary>
+        private static UIElement Annonce(IList<Step> etapes)
+        {
+            bool seule = etapes.Count == 1;
+            var rang = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            foreach (var s in etapes)
+            {
+                var col = new StackPanel { Margin = new Thickness(26, 0, 26, 0), VerticalAlignment = VerticalAlignment.Center };
+                var im = Art.ForEmoji(s.Icon, seule ? 260 : 170);
+                if (im != null) { im.HorizontalAlignment = HorizontalAlignment.Center; col.Children.Add(im); }
+                col.Children.Add(new TextBlock
+                {
+                    Text = s.Label, FontSize = seule ? 62 : 32, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
+                    HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 18, 0, 0),
+                });
+                rang.Children.Add(col);
+            }
+            return new Viewbox { Child = rang, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(30), IsHitTestVisible = false };
         }
 
         private void BuildStrip()
@@ -207,30 +237,36 @@ namespace MesPremiersJeux.Views
             if (_current >= _steps.Count) return;
             RefreshStrip();
             var step = _steps[_current];
+            int tour = _tour;
 
             if (step.Make == null)
             {
                 // La dernière étape : LA BOUTIQUE !
                 Chrome.Immersive = false;
                 _host.Children.Clear();
+                _host.Children.Add(Annonce(new[] { step }));
                 Speech.WhenQuiet(() =>
                 {
+                    if (!Encore(tour)) return;
                     Speech.Say("Ton parcours est fini ! Bravo ! Et maintenant... ta boutique !");
-                    Speech.WhenQuiet(() => ShopRequested?.Invoke(), 3.2);
+                    Speech.WhenQuiet(() => { if (Encore(tour)) ShopRequested?.Invoke(); }, 3.2);
                 }, 0, 6);
                 return;
             }
 
             _starsInStep = 0;
             _host.Children.Clear();
+            _host.Children.Add(Annonce(new[] { step }));
             Speech.Say("Et maintenant... " + step.Say + " !");
             // Le jeu n'arrive qu'une fois l'annonce finie : sa consigne ne la coupe pas.
             int idx = _current;
             Speech.WhenQuiet(() =>
             {
-                if (_current != idx || !IsVisible) return; // parcours quitté entre-temps
+                if (_current != idx || !Encore(tour)) return; // parcours quitté ou recommencé entre-temps
+                _host.Children.Clear();
                 try { _host.Children.Add(step.Make(OnStepCelebrate)); }
-                catch { NextStep(); return; }
+                catch (Exception ex) { Log.Write("parcours", "Étape « " + step.Label + " » impossible : " + ex); NextStep(); return; }
+                _enPassage = false;
                 Chrome.Immersive = true; // PLEIN ÉCRAN pendant le jeu (la frise reste)
 
                 // Filet de sécurité : au bout de 3 minutes, on avance quand même.
@@ -253,13 +289,18 @@ namespace MesPremiersJeux.Views
 
         private void StepDone()
         {
+            if (_enPassage) return;
+            _enPassage = true;
+            int tour = _tour;
             StopStep();
+            if (_current + 1 < _steps.Count) _host.Children.Add(Annonce(new[] { _steps[_current + 1] }));
             SoundFx.PopSound();
             // Le « Bravo ! » du jeu finit sa phrase, puis la frise, puis la suite.
             Speech.WhenQuiet(() =>
             {
+                if (!Encore(tour)) return;
                 Speech.Say("Étape réussie ! Regarde ta frise !");
-                Speech.WhenQuiet(NextStep, 2.4);
+                Speech.WhenQuiet(() => { if (Encore(tour)) NextStep(); }, 2.4);
             }, 0, 6);
         }
 
