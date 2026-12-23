@@ -1,0 +1,144 @@
+# Ronde : tous les autres écrans, deux fois chacun, les pages de réglages et le tableau Parler.
+# Aucun « ERREUR IMPRÉVUE » ne doit apparaître dans le journal de l'application.
+attends 12
+aller accueil
+attends 2
+photo r-accueil
+joue 14 1.2
+aller accueil
+attends 0.5
+aller accueil
+attends 1
+joue 6 1.2
+aller creer
+attends 2
+photo r-creer
+joue 14 1.2
+aller accueil
+attends 0.5
+aller creer
+attends 1
+joue 6 1.2
+aller coloring
+attends 2
+photo r-coloring
+joue 14 1.2
+aller accueil
+attends 0.5
+aller coloring
+attends 1
+joue 6 1.2
+aller music
+attends 2
+photo r-music
+joue 14 1.2
+aller accueil
+attends 0.5
+aller music
+attends 1
+joue 6 1.2
+aller humeurs
+attends 2
+photo r-humeurs
+joue 14 1.2
+aller accueil
+attends 0.5
+aller humeurs
+attends 1
+joue 6 1.2
+aller parcours
+attends 2
+photo r-parcours
+joue 14 1.2
+aller accueil
+attends 0.5
+aller parcours
+attends 1
+joue 6 1.2
+aller stories
+attends 2
+photo r-stories
+joue 14 1.2
+aller accueil
+attends 0.5
+aller stories
+attends 1
+joue 6 1.2
+aller parler
+attends 2
+photo r-parler
+joue 14 1.2
+aller accueil
+attends 0.5
+aller parler
+attends 1
+joue 6 1.2
+aller tv
+attends 2
+photo r-tv
+joue 14 1.2
+aller accueil
+attends 0.5
+aller tv
+attends 1
+joue 6 1.2
+aller vie
+attends 2
+photo r-vie
+joue 14 1.2
+aller accueil
+attends 0.5
+aller vie
+attends 1
+joue 6 1.2
+admin regard
+attends 0.4
+photo a-regard
+doigt "Fermer"
+attends 0.4
+admin enfant
+attends 0.4
+photo a-enfant
+doigt "Fermer"
+attends 0.4
+admin parler
+attends 0.4
+photo a-parler
+doigt "Fermer"
+attends 0.4
+admin maison
+attends 0.4
+photo a-maison
+doigt "Fermer"
+attends 0.4
+admin voix
+attends 0.4
+photo a-voix
+doigt "Fermer"
+attends 0.4
+admin contenu
+attends 0.4
+photo a-contenu
+doigt "Fermer"
+attends 0.4
+admin vie
+attends 0.4
+photo a-vie
+doigt "Fermer"
+attends 0.4
+admin nuage
+attends 0.4
+photo a-nuage
+doigt "Fermer"
+attends 0.4
+admin suivi
+attends 0.4
+photo a-suivi
+doigt "Fermer"
+attends 0.4
+parler
+attends 1
+joue 20 1.2
+ferme
+attends 1
+fin

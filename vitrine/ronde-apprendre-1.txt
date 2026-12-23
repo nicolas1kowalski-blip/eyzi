@@ -1,0 +1,114 @@
+# Ronde : les activités d'Apprendre, première moitié.
+# Aucun « ERREUR IMPRÉVUE » ne doit apparaître dans le journal de l'application.
+attends 12
+essai edu "Mon prénom"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les lettres"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "L'abécédaire"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "J'écris !"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les syllabes"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "La maison des sons"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le son de la fin"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "L'imagier"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Mon prénom écrit"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le mot et l'image"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les lettres mobiles"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Fête des nombres"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les nombres"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le nombre dans tous ses états"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "La bande numérique"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le panier"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Un de plus, un de moins"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Partager en deux"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Couleurs magiques"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Grand ou petit"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les suites"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le collier de perles"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+fin

@@ -1,0 +1,114 @@
+# Ronde : les activités d'Apprendre, seconde moitié.
+# Aucun « ERREUR IMPRÉVUE » ne doit apparaître dans le journal de l'application.
+attends 12
+essai edu "Reproduis le modèle"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le corps"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les émotions"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le corps humain"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Range la maison"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Sur, sous, devant, derrière"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Où habite-t-il ?"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Dans l'ordre"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les bons plats"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "La valise du voyageur"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le tour du monde"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Jour et nuit"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les planètes"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Les oiseaux chanteurs"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le petit orchestre"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le xylophone et la chanson"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Je joue d'un instrument"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "La guitare et ses chansons"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Le piano et ses chansons"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Hello ! Les petits mots"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "The animals"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai edu "Colours and numbers"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+fin

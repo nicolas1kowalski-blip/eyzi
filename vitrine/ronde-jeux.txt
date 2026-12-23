@@ -1,0 +1,154 @@
+# Ronde : tous les jeux de Jouer, l'un après l'autre.
+# Aucun « ERREUR IMPRÉVUE » ne doit apparaître dans le journal de l'application.
+attends 12
+essai games "Bulles magiques"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Feux d'artifice"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Fenêtre magique"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Oiseaux chanteurs"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "La course"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "La cuisine"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Le jet d'eau"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Ballons 3D"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Tartes à la crème"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "La pêche"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Chamboule-tout"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Miroir magique"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Patatou"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Le même"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les ombres"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Puzzle"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Cherche et trouve"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les familles"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les paires"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les paires à deux"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les gobelets"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Les ficelles"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Couleurs"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Formes"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Compter"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Morpion"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Puissance 4"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Le jeu de l'oie"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Petits chevaux"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+essai games "Le loto"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
+fin
