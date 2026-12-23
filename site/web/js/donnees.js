@@ -31,6 +31,7 @@ function vide() {
     jeVeux: null,   // null : la liste selon le lieu et l'heure
     themes: {},     // clé du thème → cases modifiées
     planning,
+    proches: [],    // les appels vidéo : { id, nom, photo, secret } (le secret fait le lien donné au proche)
   };
 }
 
@@ -124,7 +125,8 @@ const enTexte = (blob) => new Promise((ok) => { const f = new FileReader(); f.on
 export async function exporter() {
   const photos = {};
   try { const p = await toutesLesPhotos(); for (const k in p) photos[k] = await enTexte(p[k]); } catch { /* sans photos */ }
-  return new Blob([JSON.stringify({ eyzi: 'web', version: 1, date: new Date().toISOString(), etat: lire(), photos })], { type: 'application/json' });
+  const { lien, profil, ...reste } = lire(); // ni le mot de passe famille ni la clé Azure dans un fichier qui circule
+  return new Blob([JSON.stringify({ eyzi: 'web', version: 1, date: new Date().toISOString(), etat: reste, photos })], { type: 'application/json' });
 }
 
 export async function importer(fichier) {
@@ -134,7 +136,7 @@ export async function importer(fichier) {
   for (const k in d.photos || {}) blobs[k] = await (await fetch(d.photos[k])).blob();
   const s = await magasin('readwrite');  // une transaction IndexedDB se ferme dès qu'on attend autre chose : tout d'un coup
   for (const k in blobs) s.put(blobs[k], k);
-  etat = { ...vide(), ...d.etat };
+  Object.assign(etat, { ...vide(), lien: etat.lien, profil: etat.profil, ...d.etat }); // le même objet : tous les écrans le partagent
   ecrire();
 }
 

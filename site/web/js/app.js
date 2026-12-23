@@ -7,6 +7,7 @@ import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js
 import * as D from './donnees.js';
 import * as IA from './ia.js';
 import * as F from './famille.js';
+import * as V from './visio.js';
 import { ecouter, preparer, dicteeNavigateur } from './micro.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -144,8 +145,9 @@ function montrerAccueil() {
     [{ texte: 'Mes mots', emoji: '⭐', picto: 'emoji' }, () => pageMesMots(0)],
     [{ texte: 'Autre chose', emoji: '💭', picto: 'emoji' }, () => pageThemes()],
   ];
+  if (etat.proches.length && V.visioPossible()) liste.splice(3, 0, [{ texte: 'Appeler', emoji: '📹', picto: 'emoji' }, pageAppeler]);
   liste.forEach(([c, f]) => { const b = caseEl(c, { classe: 'porte' }); b.onclick = f; portes.append(b); });
-  disposer(portes, liste.length, { max: 4 });
+  disposer(portes, liste.length, { max: 5 });
   regard.nouvellePage($('#accueil'));
 }
 
@@ -216,7 +218,7 @@ function bouton(texte, f, actif = false) {
 function ligneAdulte(d) {
   const l = $('#ligne-adulte');
   l.textContent = '';
-  l.append(bouton('← Parle-moi', montrerAccueil));
+  if (!d.sansRetour) l.append(bouton('← Parle-moi', montrerAccueil));
   if (d.titre) l.append(bouton('🎤 Nouvelle question', demarrerEcoute)); // sans repasser par l'accueil
   (d.boutons || []).forEach(([t, f]) => l.append(bouton(t, f)));
   const espace = document.createElement('span'); espace.className = 'espace'; l.append(espace);
@@ -262,6 +264,7 @@ async function poserQuestion(q) {
   q = String(q || '').trim();
   if (q.length < 2) return;
   q = q[0].toUpperCase() + q.slice(1);
+  if (appel && appel.question) { $('#question').value = ''; appel.question(q); return; } // pendant un appel, les cases viennent à côté de l'image
   D.retenirQuestion(q);
   const k = D.cleQuestion(q);
   $('#question').value = '';
@@ -370,6 +373,25 @@ async function casesDeLIa(q) {
     note(e.quota ? `${e.message} En attendant, Eyzi devine les réponses.` : 'Réponses devinées : ' + (e.message || "l'IA n'a pas répondu."));
     return null;
   }
+}
+
+/** Les cases d'une question, sans changer d'écran (pendant un appel). */
+async function casesPour(q) {
+  const k = D.cleQuestion(q);
+  if (!etat.pages[k]) {
+    let d = null;
+    if (iaPrete()) {
+      try {
+        const rep = await IA.demander(corpsIa(q));
+        noterReste(rep.reste, rep.quota);
+        d = { type: rep.type || 'autre', reponses: rep.reponses, ia: true };
+      } catch (e) { console.warn('IA :', e.message); }
+    }
+    d = d || avecHabitudes(q, reponsesDevinees(q));
+    etat.pages[k] = { q, type: d.type, cases: limiter([...d.reponses.filter((c) => c.texte !== 'Autre chose'), { texte: 'Autre chose', mot: '', emoji: '💭' }]), choix: {}, ...(d.ia ? { ia: true } : {}) };
+    D.ecrire();
+  }
+  return etat.pages[k];
 }
 
 function el_attente() {
@@ -547,6 +569,200 @@ function pageJournee(decalage = 0) {
     redessiner: () => pageJournee(decalage),
   };
   montrerPage(d);
+}
+
+// ---------------------------------------------------------------- 📹 les appels vidéo
+const contacts = new Map(); // id du proche → son contact (présence, appel)
+let ligne = null, appel = null;
+
+/** Ouvre la ligne pour chaque proche enregistré : c'est ce qui permet de recevoir leurs appels. */
+function ouvrirLaLigne() {
+  if (!V.visioPossible()) return;
+  ligne = ligne || new V.Ligne();
+  etat.proches.forEach((p) => {
+    if (contacts.has(p.id)) return;
+    contacts.set(p.id, new V.Contact(ligne, p.secret, 'enfant', {
+      relais: async () => (await IA.serveursVisio(R().licence, R().machine)) || V.STUN,
+      quandPresence: () => { if (vue && vue.appeler) marquerPresents(); },
+      quandEtat: (e, raison) => suivreAppel(p, e, raison),
+      quandFlux: (f) => { if (appel && appel.eux) { appel.flux = f; jouer(appel.eux, f); } },
+      quandMot: (m) => { if (m && m.t === 'question' && appel && appel.question) appel.question(String(m.q || '').slice(0, 200)); },
+    }));
+  });
+}
+addEventListener('online', () => ligne && ligne.reveiller());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ligne) ligne.reveiller(); });
+
+/** Un son ou une image qui arrive ; certains navigateurs veulent d'abord un appui de l'adulte. */
+function jouer(video, flux) {
+  if (video.srcObject !== flux) video.srcObject = flux;
+  video.play().catch(() => { if (appel && appel.toucher) appel.toucher.hidden = false; });
+}
+
+/** Un proche arrive ou s'en va : sa case le dit, sans redessiner la page (l'enfant est peut-être en train de la regarder). */
+function marquerPresents() { document.querySelectorAll('#corps .case').forEach((b, i) => b.classList.toggle('present', !!contacts.get(etat.proches[i]?.id)?.present)); }
+
+function pageAppeler() {
+  montrerPage({
+    titre: 'Qui veux-tu appeler ?', appeler: true,
+    cases: avecPlace(etat.proches.map((p) => ({ texte: p.nom, photo: p.photo, emoji: '🙂', picto: p.photo ? undefined : 'emoji', proche: p }))),
+    colonnesMax: 4,
+    choisir(c, b) { b.classList.add('choisie'); dire(`J'appelle ${c.proche.nom}.`); contacts.get(c.proche.id)?.appeler(); },
+    boutons: [['👪 Les proches', () => ouvrirReglages('proches')]],
+    redessiner: pageAppeler,
+    apres: marquerPresents,
+  });
+}
+
+/** Ce que fait l'écran quand l'état d'un appel change. */
+function suivreAppel(p, e, raison) {
+  const c = contacts.get(p.id);
+  if (e === 'libre') {
+    if (!appel || appel.p !== p) return;
+    clearInterval(appel.sonnerie);
+    const dit = V.raisonDite(raison, p.nom);
+    appel = null;
+    pageAppeler();
+    if (dit) note(dit);
+    return;
+  }
+  if (appel && appel.p !== p) { c.refuser(); return; }   // déjà avec quelqu'un d'autre
+  if (!appel) { appel = { p, c }; if (ecoute) { ecoute.annule = true; ecoute.arreter(false); } }
+  if (e === 'sonne') pageSonne(p, c);
+  else if (e === 'appelle' || e === 'connecte') pageAttente(p, c, e);
+  else if (e === 'en-ligne' && !appel.eux) pageAppel(p, c);
+  else if (appel.eux) appel.eux.parentElement.classList.toggle('coupe', e === 'coupe');
+}
+
+const portrait = (p) => { const b = caseEl({ texte: p.nom, photo: p.photo, emoji: '🙂', picto: p.photo ? undefined : 'emoji' }, { regarde: false, classe: 'portrait' }); b.tabIndex = -1; return b; };
+
+function pageSonne(p, c) {
+  $('#feuille').hidden = true; edition = false; document.body.classList.remove('edition'); appliquerReglages();
+  const oui = caseEl({ texte: 'Je réponds', emoji: '📹', picto: 'emoji' }, { classe: 'oui' }), non = caseEl({ texte: 'Pas maintenant', emoji: '🙅', picto: 'emoji' });
+  oui.onclick = () => { clearInterval(appel?.sonnerie); oui.classList.add('choisie'); c.accepter(); };
+  non.onclick = () => { non.classList.add('choisie'); dire('Pas maintenant.'); c.refuser(); };
+  const g = el('div', { class: 'sonne' }, portrait(p), oui, non);
+  montrerPage({ titre: `${p.nom} t'appelle !`, sansRetour: true, corps(x) { x.append(g); }, redessiner() {} });
+  dire(`${p.nom} t'appelle !`);
+  clearInterval(appel.sonnerie);
+  appel.sonnerie = setInterval(carillon, 3500);
+}
+
+function pageAttente(p, c, e) {
+  clearInterval(appel.sonnerie);
+  montrerPage({
+    titre: e === 'appelle' ? `J'appelle ${p.nom}…` : `${p.nom} arrive…`, sansRetour: true,
+    corps(x) {
+      x.append(el('div', { class: 'attente-appel' }, portrait(p),
+        el('p', { class: 'vide-adulte', textContent: e === 'connecte' ? 'Les deux appareils se cherchent.' : c.present ? 'Ça sonne chez ' + p.nom + '.' : `Pour l'adulte : ${p.nom} doit avoir ouvert son lien. Envoyez-lui un message, l'appel continue de sonner une minute.` })));
+    },
+    boutons: [['✕ Arrêter', () => c.raccrocher()], ...(e === 'appelle' && !c.present ? [['✉️ Renvoyer le lien', () => partagerLien(p)]] : [])],
+    redessiner() {},
+  });
+}
+
+const M_APPEL = [
+  { texte: 'Coucou !', mot: 'bonjour', emoji: '👋', phrase: 'Coucou !' }, { texte: 'Un bisou', mot: 'bisou', emoji: '😘', phrase: 'Je te fais un gros bisou !' },
+  { texte: 'Raconte-moi', mot: 'parler', emoji: '🗣️', phrase: 'Raconte-moi quelque chose !' }, { texte: 'Je suis contente', mot: 'content', emoji: '😊', phrase: 'Je suis contente de te voir !' },
+  { texte: 'Je suis fatiguée', mot: 'fatigue', emoji: '😴', phrase: 'Je suis fatiguée.' }, { texte: 'Une chanson', mot: 'chanter', emoji: '🎵', phrase: 'Chante-moi une chanson !' }];
+const RANGEE_APPEL = [
+  { texte: 'Oui', mot: 'oui', emoji: '✅', phrase: 'Oui !' }, { texte: 'Non', mot: 'non', emoji: '❌', phrase: 'Non !' }, { texte: 'Encore', mot: 'encore', emoji: '🔁', phrase: 'Encore !' },
+  { texte: "Je t'aime", mot: 'amour', emoji: '❤️', phrase: "Je t'aime !" }, { texte: 'Au revoir', mot: 'au revoir', emoji: '👋', phrase: 'Au revoir !' }];
+
+/** L'appel : l'image à gauche, les cases à droite, les mots de toujours en bas (toujours au même endroit). */
+function pageAppel(p, c) {
+  const eux = el('video', { autoplay: true, playsInline: true }), nous = el('video', { autoplay: true, playsInline: true, muted: true, class: 'nous' });
+  nous.muted = true; nous.srcObject = c.medias;
+  const toucher = el('button', { type: 'button', class: 'btn principal toucher', textContent: '🔊 Touchez pour entendre', hidden: true, onclick: () => { eux.play(); toucher.hidden = true; } });
+  const image = el('div', { class: 'visio-image' }, eux, nous, toucher);
+  const grille = el('div', { class: 'grille' }), droite = el('div', { class: 'visio-cases' }, grille);
+  Object.assign(appel, { eux, toucher });
+  let tour = 0;
+
+  const repondre = (cas, b, question, page) => {
+    droite.querySelectorAll('.choisie').forEach((x) => x.classList.remove('choisie'));
+    document.querySelectorAll('#rangee .choisie').forEach((x) => x.classList.remove('choisie'));
+    b.classList.add('choisie');
+    const phrase = acc(phraseDe(cas, question));
+    dire(phrase);
+    c.mot({ t: 'reponse', texte: phrase, q: question || '' });
+    if (question && page) { page.choix[cas.texte] = (page.choix[cas.texte] || 0) + 1; D.ecrire(); noterFil(question, page.type, page.cases, cas.texte); }
+  };
+  const poserCases = (cases, question = '', page = null) => {
+    grille.textContent = '';
+    cases.forEach((cas) => {
+      const b = caseEl(cas, { question });
+      b.onclick = () => (cas.texte === 'Autre chose' && question ? (c.mot({ t: 'reponse', texte: 'Je veux dire autre chose.', q: question }), dire('Je veux dire autre chose.'), poserCases(M_APPEL)) : repondre(cas, b, question, page));
+      grille.append(b);
+    });
+    if (question) $('#titre').textContent = question;
+    dispositions.length = 0;
+    disposer(grille, cases.length, { max: 3 });
+    regard.nouvellePage(droite);
+  };
+  appel.question = async (q) => {
+    const moi = ++tour;
+    $('#titre').textContent = q;
+    const page = await casesPour(q);
+    if (moi === tour && appel && appel.eux === eux) poserCases(page.cases, q, page);
+  };
+
+  const coupe = (genre, oui, non) => { const b = bouton(oui, () => { const marche = c.basculer(genre); b.textContent = marche ? oui : non; b.classList.toggle('actif', !marche); }); return b; };
+  montrerPage({
+    titre: `Avec ${p.nom}`, sansRetour: true,
+    corps(x) { x.append(el('div', { class: 'visio' }, image, droite)); },
+    rangee: RANGEE_APPEL.map((cas) => ({ ...cas, action: (b) => repondre(cas, b, '', null) })),
+    boutons: [['📞 Raccrocher', () => { if (confirm(`Raccrocher avec ${p.nom} ?`)) c.raccrocher(); }]],
+    redessiner() {},
+    apres() {
+      const l = $('#ligne-adulte'), espace = l.querySelector('.espace');
+      espace.before(coupe('audio', '🎙 Micro', '🔇 Micro coupé'), coupe('video', '📷 Caméra', '🚫 Caméra coupée'));
+      accesAzure().then((a) => { if (a && appel && appel.eux === eux) espace.before(bouton(`👂 Cases pour ce que dit ${p.nom}`, () => demarrerEcoute(appel.flux))); });
+      const image2 = bouton('🙈 Me cacher', () => { nous.hidden = !nous.hidden; image2.textContent = nous.hidden ? '🙂 Me voir' : '🙈 Me cacher'; });
+      espace.before(image2);
+    },
+  });
+  poserCases(M_APPEL);
+  if (c.flux) { appel.flux = c.flux; jouer(eux, c.flux); }
+}
+
+async function partagerLien(p) {
+  const url = V.lienDuProche(p.secret, R().prenom, p.nom);
+  const texte = `Bonjour ${p.nom}, voici le lien pour appeler ${R().prenom || "l'enfant"} en vidéo avec Eyzi. Ouvrez-le et gardez la page ouverte : elle sonne quand ${R().prenom || "l'enfant"} appelle.`;
+  try { if (navigator.share) { await navigator.share({ title: 'Eyzi', text: texte, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(texte + '\n' + url); note('Le message est copié : collez-le dans un SMS ou un mail.'); } catch { prompt('Copiez ce lien :', url); }
+}
+
+/** Réglages : les personnes que l'enfant peut appeler. */
+function sectionProches() {
+  const boite = el('div', { class: 'section-ia', id: 'reglage-proches' });
+  const dessiner = () => {
+    boite.textContent = '';
+    boite.append(el('h3', { textContent: '📹 Les appels vidéo' }));
+    if (!V.visioPossible()) { boite.append(el('p', { class: 'aide', textContent: 'Ce navigateur ne permet pas les appels vidéo.' })); return; }
+    boite.append(el('p', { class: 'aide', textContent: "Chaque proche reçoit son lien. Il l'ouvre sur son téléphone, sans rien installer, et vous vous voyez. L'image va directement d'un appareil à l'autre, chiffrée ; rien n'est enregistré. Ne donnez un lien qu'à la personne concernée : qui a le lien peut appeler." }));
+    etat.proches.forEach((p) => {
+      const photo = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => { if (photo.files[0]) { p.photo = await D.garderPhoto(photo.files[0]); D.ecrire(); dessiner(); montrerAccueil(); } } });
+      const mini = el('span', { class: 'mini' }); remplirImage(mini, { texte: p.nom, photo: p.photo, emoji: '🙂', picto: p.photo ? undefined : 'emoji' }, '');
+      boite.append(el('div', { class: 'ligne-proche' }, mini, el('strong', { textContent: p.nom }), photo,
+        el('button', { type: 'button', class: 'btn principal', textContent: '✉️ Envoyer son lien', onclick: () => partagerLien(p) }),
+        el('button', { type: 'button', class: 'btn', textContent: '🖼 Photo', onclick: () => photo.click() }),
+        el('button', { type: 'button', class: 'btn danger', textContent: 'Retirer', onclick: () => {
+          if (!confirm(`Retirer ${p.nom} ? Son lien ne marchera plus.`)) return;
+          contacts.get(p.id)?.oublier(); contacts.delete(p.id);
+          etat.proches = etat.proches.filter((x) => x !== p); D.ecrire(); dessiner(); montrerAccueil();
+        } })));
+    });
+    const nom = el('input', { type: 'text', maxLength: 24, placeholder: 'Mamie, Papa, Tata Lucie…' });
+    const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'Ajouter', onclick: () => {
+      const n = nom.value.trim(); if (!n) return;
+      etat.proches.push({ id: V.nouveauSecret(), nom: n, photo: '', secret: V.nouveauSecret() });
+      D.ecrire(); ouvrirLaLigne(); dessiner(); montrerAccueil();
+    } });
+    boite.append(el('div', { class: 'boutons' }, nom, ok));
+  };
+  dessiner();
+  return boite;
 }
 
 // ---------------------------------------------------------------- les feuilles de l'adulte
@@ -801,7 +1017,7 @@ function texteAccord() {
 }
 
 // ---------- Les réglages
-function ouvrirReglages() {
+function ouvrirReglages(vers) {
   feuille('⚙️ Réglages', (p) => {
     const r = R();
     const sauver = (maj) => { Object.assign(r, maj); D.ecrire(); appliquerReglages(); };
@@ -855,6 +1071,8 @@ function ouvrirReglages() {
       el('p', { class: 'aide', textContent: "Au doigt ou à la souris, rien ne se choisit tout seul : il faut toucher ou cliquer. Avec les yeux (commande oculaire), une case regardée un instant se choisit ; le doigt et le clic marchent toujours." }),
       reglagesYeux,
 
+      sectionProches(),
+
       el('h3', { textContent: "L'enfant" }),
       el('label', { textContent: 'Son prénom' }), prenom,
       el('p', { class: 'aide', textContent: "Il reste sur cet appareil, sauf si vous activez l'IA : il part alors avec chaque nouvelle question." }),
@@ -892,6 +1110,7 @@ function ouvrirReglages() {
       el('p', { class: 'credit', textContent: "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne)." }),
     );
   });
+  if (vers) $('#reglage-' + vers)?.scrollIntoView();
 }
 
 /** Réglages : le lien avec la tablette (profil, habitudes, écoute). */
@@ -1029,7 +1248,7 @@ function texteIa() {
 
 $('#poser').addEventListener('submit', (e) => { e.preventDefault(); poserQuestion($('#question').value); });
 document.querySelectorAll('#accueil [data-action]').forEach((b) => {
-  b.onclick = () => ({ reglages: ouvrirReglages, mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
+  b.onclick = () => ({ reglages: () => ouvrirReglages(), mode: ouvrirChoixMode }[b.dataset.action] || (() => ouvrirPlanning()))();
 });
 $('#feuille').addEventListener('click', (e) => { if (e.target.id === 'feuille') $('#panneau .fermer')?.click(); });
 
@@ -1046,7 +1265,9 @@ async function accesAzure() {
   return jetonPrete || null;
 }
 
-async function demarrerEcoute() {
+/** source : le son d'un appel, pour faire des cases avec ce que dit le proche (sinon, le micro). */
+async function demarrerEcoute(source) {
+  if (!(source instanceof MediaStream)) source = null;
   if (ecoute) { ecoute.arreter(true); return; }
   const acces = await accesAzure();
   // La voix ne reste pas sur l'appareil : on le dit une fois, avant la première écoute.
@@ -1064,7 +1285,7 @@ async function demarrerEcoute() {
   texte.textContent = 'Un instant…';
   $('#micro').classList.add('ecoute');
   const moi = ecoute = ecouter({
-    acces, mots: motsMaison(),
+    acces, source, mots: motsMaison(),
     pret: () => { barre.classList.add('prete'); if (!texte.dataset.dit) texte.textContent = 'Je vous écoute, parlez…'; },
     partiel: (t) => { texte.dataset.dit = '1'; texte.textContent = t; },
     niveau: (n) => { jauge.parentElement.hidden = false; fort = Math.max(fort, n); jauge.style.transform = `scaleX(${Math.max(0.03, n)})`; },
@@ -1087,6 +1308,7 @@ montrerAccueil();
 nouvellesDeLaTablette().finally(() => {
   if ($('#feuille').hidden) questionsDuDebut();
   if (etat.lien || !dicteeNavigateur) preparer();
+  ouvrirLaLigne();
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

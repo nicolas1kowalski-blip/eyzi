@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Appel vidéo · Eyzi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22163F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eyzi appel">
+<link rel="apple-touch-icon" href="/web/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/web/img/favicon-32.png">
+<style>
+@font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(/web/fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/web/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+:root { --bg: #F4F1FB; --carte: #fff; --encre: #1D1736; --doux: #6A6585; --trait: #E6E0F3; --violet: #5B3FD0; --nuit: #22163F; --ok: #2E9E4F; --rouge: #D63A3A; --jaune: #FFC83D; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--encre); font-family: Fredoka, system-ui, sans-serif; font-weight: 500; font-size: 18px; line-height: 1.4; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; } [hidden] { display: none !important; }
+.ecran { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); text-align: center; max-width: 620px; margin: 0 auto; }
+.logo { height: 44px; } h1 { font-weight: 600; font-size: 32px; line-height: 1.15; margin: 0; } p { margin: 0; } .doux { color: var(--doux); font-size: 16px; }
+.pastille { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 16px; background: var(--carte); border: 2px solid var(--trait); }
+.pastille::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #B9B3CC; } .pastille.la::before { background: var(--ok); }
+.gros { border: 0; border-radius: 999px; padding: 20px 34px; font-weight: 600; font-size: 22px; color: #fff; background: var(--violet); }
+.gros.oui { background: var(--ok); } .gros.non { background: var(--rouge); } .deux { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.message { background: #FFF6D6; border-radius: 16px; padding: 12px 16px; }
+#appel { position: fixed; inset: 0; background: var(--nuit); color: #fff; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.image { position: relative; min-height: 0; } .image video { width: 100%; height: 100%; object-fit: contain; display: block; }
+#nous { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); width: 24%; max-width: 170px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; border: 2px solid #fff; transform: scaleX(-1); }
+#reponse { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(255, 255, 255, .96); color: var(--encre); border-radius: 20px; padding: 14px 18px; text-align: center; font-weight: 600; font-size: clamp(24px, 6vw, 38px); line-height: 1.15; }
+#reponse small { display: block; font-size: 15px; font-weight: 500; color: var(--doux); }
+#attente { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: rgba(34, 22, 63, .6); }
+.bas { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); display: grid; gap: 10px; background: #fff; color: var(--encre); }
+.puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; } .puces::-webkit-scrollbar { display: none; }
+.puces button { flex: none; border: 2px solid var(--trait); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 16px; }
+form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2px solid var(--trait); border-radius: 16px; padding: 12px 14px; font-size: 18px; } form button { border: 0; border-radius: 16px; background: var(--violet); color: #fff; font-weight: 600; padding: 0 18px; }
+.commandes { display: flex; gap: 8px; justify-content: center; } .commandes button { border: 2px solid var(--trait); background: #fff; border-radius: 14px; padding: 10px 14px; font-size: 16px; }
+.commandes .coupe { background: #EDE8FA; } .commandes .fin { background: var(--rouge); border-color: var(--rouge); color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<section id="accueil" class="ecran">
+  <img class="logo" src="/web/img/eyzi-logo.png" alt="Eyzi">
+  <h1 id="bonjour"></h1>
+  <p id="message" class="message" role="status" hidden></p>
+  <div id="libre" class="ecran" style="min-height:0;padding:0">
+    <span id="presence" class="pastille"></span>
+    <button id="appeler" class="gros"></button>
+    <p id="garder" class="doux"></p>
+  </div>
+  <div id="sonne" class="deux" hidden><button id="repondre" class="gros oui">📹 Répondre</button><button id="refuser" class="gros non">Pas maintenant</button></div>
+  <div id="appelle" hidden><button id="arreter" class="gros non">✕ Arrêter</button></div>
+  <p class="doux">L'image va directement d'un appareil à l'autre, chiffrée. Rien n'est enregistré. Ce lien est personnel : ne le transmettez pas. <a href="/confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
+</section>
+
+<section id="appel" hidden>
+  <div class="image">
+    <video id="eux" autoplay playsinline></video>
+    <video id="nous" autoplay playsinline muted></video>
+    <div id="reponse" role="status" hidden></div>
+    <div id="attente">Connexion…</div>
+  </div>
+  <div class="bas">
+    <div class="puces" id="puces"></div>
+    <form id="poser" autocomplete="off"><input id="question" maxlength="200" enterkeyhint="send"><button>Envoyer</button></form>
+    <div class="commandes"><button id="micro" type="button">🎙 Micro</button><button id="camera" type="button">📷 Caméra</button><button id="raccrocher" type="button" class="fin">📞 Raccrocher</button></div>
+  </div>
+</section>
+
+<script type="module">
+// 📹 LA PAGE D'UN PROCHE : il voit l'enfant, lui parle, et peut écrire une question. Les réponses possibles s'affichent
+// alors en grandes cases chez l'enfant, qui en choisit une avec ses yeux ou son doigt ; la réponse revient ici, en grand.
+import { Ligne, Contact, secretValide, visioPossible, raisonDite } from '/web/js/visio.js';
+
+const $ = (s) => document.querySelector(s);
+const p = new URLSearchParams(location.hash.slice(1));
+const enfant = (p.get('n') || '').slice(0, 24) || "l'enfant", proche = (p.get('q') || '').slice(0, 24), secret = p.get('s');
+const dire = (t) => { $('#message').textContent = t || ''; $('#message').hidden = !t; };
+const Enfant = enfant[0].toUpperCase() + enfant.slice(1);
+
+$('#bonjour').textContent = proche ? `Bonjour ${proche} !` : 'Bonjour !';
+$('#appeler').textContent = `📹 Appeler ${enfant}`;
+$('#garder').textContent = `Gardez cette page ouverte : elle sonne quand ${enfant} vous appelle.`;
+$('#question').placeholder = `Écrire une question à ${enfant}`;
+
+let ctx = null, sonnerie = 0;
+function sonner() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.();
+    [[659, 0], [880, 0.2], [659, 0.4]].forEach(([f, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + d; o.frequency.value = f; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.4); });
+  } catch { /* pas de son */ }
+  navigator.vibrate?.([300, 200, 300]);
+}
+
+if (!secretValide(secret)) { $('#libre').hidden = true; dire("Ce lien est incomplet. Demandez à la famille de vous le renvoyer."); }
+else if (!visioPossible()) { $('#libre').hidden = true; dire('Ce navigateur ne permet pas les appels vidéo. Essayez avec Chrome, Edge ou Safari.'); }
+else {
+  const ligne = new Ligne();
+  const montrerPresence = (oui) => { $('#presence').classList.toggle('la', oui); $('#presence').textContent = oui ? `${Enfant} est là` : `Eyzi n'est pas ouvert chez ${enfant}`; };
+  montrerPresence(false);
+  const c = new Contact(ligne, secret, 'proche', {
+    quandPresence: montrerPresence,
+    quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
+    quandMot(m) {
+      if (!m || m.t !== 'reponse') return;
+      const r = $('#reponse'); r.textContent = '';
+      const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
+      r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false;
+    },
+    quandEtat(e, raison) {
+      clearInterval(sonnerie);
+      const enCours = e === 'connecte' || e === 'en-ligne' || e === 'coupe';
+      $('#appel').hidden = !enCours; $('#accueil').hidden = enCours;
+      $('#libre').hidden = e !== 'libre'; $('#sonne').hidden = e !== 'sonne'; $('#appelle').hidden = e !== 'appelle';
+      $('#attente').hidden = e === 'en-ligne'; $('#attente').textContent = e === 'coupe' ? 'La connexion revient…' : 'Connexion…';
+      if (enCours && c.medias) $('#nous').srcObject = c.medias;
+      if (e === 'libre') { $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); }
+      if (e === 'appelle') dire(`J'appelle ${enfant}…`);
+      if (e === 'sonne') { dire(`${Enfant} vous appelle !`); sonner(); sonnerie = setInterval(sonner, 2500); }
+    },
+  });
+  $('#appeler').onclick = () => c.appeler(); $('#arreter').onclick = () => c.raccrocher();
+  $('#repondre').onclick = () => c.accepter(); $('#refuser').onclick = () => c.refuser();
+  $('#raccrocher').onclick = () => c.raccrocher();
+  $('#micro').onclick = () => $('#micro').classList.toggle('coupe', !c.basculer('audio'));
+  $('#camera').onclick = () => $('#camera').classList.toggle('coupe', !c.basculer('video'));
+  const envoyer = (q) => { if (q && c.mot({ t: 'question', q })) { const r = $('#reponse'); r.textContent = ''; const s = document.createElement('small'); s.textContent = `${Enfant} regarde les réponses…`; r.append(s, document.createTextNode(q)); r.hidden = false; } };
+  $('#poser').onsubmit = (e) => { e.preventDefault(); envoyer($('#question').value.trim()); $('#question').value = ''; $('#question').blur(); };
+  ['Tu vas bien ?', 'Tu as bien joué ?', 'Tu veux une chanson ?', 'Tu veux que je te raconte une histoire ?', 'Tu me fais un bisou ?', "Qu'est-ce que tu as mangé ?"].forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => envoyer(q); $('#puces').append(b); });
+  addEventListener('online', () => ligne.reveiller());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ligne.reveiller(); });
+}
+</script>
+</body>
+</html>

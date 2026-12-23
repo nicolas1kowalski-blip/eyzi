@@ -63,11 +63,11 @@ function mesurer(flux, quand) {
 }
 
 /**
- * Écoute une question. acces : { cle, region } ou { jeton, region } ou null (dictée du navigateur).
+ * Écoute une question, au micro ou dans le son d'un appel (source). acces : { cle, region } ou { jeton, region } ou null (dictée du navigateur).
  * Rend { fini: Promise<texte>, arreter(garder) }. Le texte est vide si rien n'a été entendu ; une erreur porte un
  * message prêt à être montré.
  */
-export function ecouter({ acces = null, mots = [], partiel = () => {}, niveau = () => {}, pret = () => {} } = {}) {
+export function ecouter({ acces = null, source = null, mots = [], partiel = () => {}, niveau = () => {}, pret = () => {} } = {}) {
   let entendu = '', fermer = () => {}, finir, echouer, clos = false;
   const fini = new Promise((ok, ko) => { finir = ok; echouer = ko; });
   const clore = (texte, erreur) => {
@@ -82,13 +82,13 @@ export function ecouter({ acces = null, mots = [], partiel = () => {}, niveau = 
   (async () => {
     // iPad, iPhone, Mac : la dictée du navigateur veut le micro pour elle seule, et tout de suite après l'appui.
     if (!acces && SR && APPLE) { parNavigateur(); return; }
-    const flux = await ouvrirMicro();
+    const flux = source ? new MediaStream(source.getAudioTracks().map((t) => t.clone())) : await ouvrirMicro();
     if (clos) { flux.getTracks().forEach((x) => x.stop()); return; }
     const cesser = mesurer(flux, niveau);
     fermer = () => { cesser(); flux.getTracks().forEach((x) => x.stop()); };
     if (acces) {
       try { await parAzure(acces, flux, mots); return; }
-      catch (e) { if (!SR || clos) throw e; console.warn('Azure :', e.message); } // clé refusée, quota… : la dictée du navigateur prend le relais
+      catch (e) { if (!SR || clos || source) throw e; console.warn('Azure :', e.message); } // clé refusée, quota… : la dictée du navigateur prend le relais
     }
     if (!SR) throw new Error("Ce navigateur ne sait pas écrire la voix. Reliez Eyzi à la tablette (Réglages) : l'écoute passera par la clé Azure de la famille.");
     parNavigateur();

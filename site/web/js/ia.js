@@ -60,6 +60,15 @@ export async function jetonAzure(cle, machine) {
   } catch { return null; }
 }
 
+/** Les serveurs qui aident deux appareils à se joindre pour un appel vidéo ; null si eyzi.fr ne répond pas. */
+export async function serveursVisio(cle, machine) {
+  try {
+    const r = await fetch(`${API}/api/visio`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: cle || '', machine: machine || '' }) });
+    const j = await r.json();
+    return r.ok && j.ok && Array.isArray(j.iceServers) && j.iceServers.length ? j.iceServers : null;
+  } catch { return null; }
+}
+
 /** Rend la place de ce navigateur sur la licence (une autre tablette pourra la prendre). */
 export async function liberer(cle, machine) {
   const j = await rpc('release_activation', { p_key: normaliserCle(cle), p_machine: machine });

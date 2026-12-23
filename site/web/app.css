@@ -245,3 +245,28 @@ body.edition .case { border-color: #C9D3E3; }
   .ecoute-milieu { flex-basis: calc(100% - 60px); }
   .ecoute-barre #ecoute-fini { flex: 1; }
 }
+
+/* 📹 Les appels vidéo : l'image à gauche, les cases à droite, les mots de toujours en bas */
+.visio { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(8px, 1.6vmin, 16px); height: 100%; min-height: 0; }
+.visio-cases { min-height: 0; }
+.visio-image { position: relative; min-height: 0; border-radius: var(--rayon); overflow: hidden; background: #1B1430; }
+.visio-image video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.visio-image .nous { position: absolute; right: 12px; bottom: 12px; width: 22%; height: auto; aspect-ratio: 4 / 3; border-radius: 14px; border: 3px solid #fff; transform: scaleX(-1); background: #34225B; }
+.visio-image.coupe::after { content: 'La connexion revient…'; position: absolute; inset: auto 0 45%; text-align: center; color: #fff; font-family: var(--titre); font-size: 24px; text-shadow: 0 2px 6px #000; }
+.visio-image .toucher { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 20px; }
+.sonne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vmin, 20px); height: 100%; min-height: 0; }
+.sonne .oui { border-color: var(--ok); background: #EAF7EE; }
+.portrait { border-color: transparent; background: transparent; box-shadow: none; pointer-events: none; }
+.attente-appel { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 12px; height: 100%; min-height: 0; }
+.attente-appel .portrait { width: min(100%, 420px); height: 100%; }
+.case.present { border-color: var(--ok); }
+.case.present::after { content: '🟢 est là'; position: absolute; top: 10px; left: 12px; font-size: 15px; font-family: var(--texte); font-weight: 700; color: var(--ok); }
+.ligne-proche { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--trait); }
+.ligne-proche strong { flex: 1; min-width: 6em; font-size: 18px; }
+.ligne-proche .mini { width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; }
+.ligne-proche .mini img { width: 100%; height: 100%; object-fit: cover; } .ligne-proche .mini .emoji { font-size: 34px; }
+#reglage-proches .boutons input[type=text] { font-family: inherit; letter-spacing: 0; }
+@media (max-aspect-ratio: 1/1) {
+  .visio { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .sonne { grid-template-columns: 1fr 1fr; grid-template-rows: 1.2fr 1fr; } .sonne .portrait { grid-column: 1 / -1; }
+}
