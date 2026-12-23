@@ -264,6 +264,18 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 **Si ça ne marche pas** : vérifiez que la région saisie est bien celle de la ressource (une clé de France Central ne marche pas avec une autre région), que la clé est complète (32 caractères, sans espace) et que la tablette a Internet. Si l'écoute est allumée, la ligne grise en bas de l'écran d'écoute affiche l'erreur Azure en clair.
 
+### Appeler un proche en vidéo
+
+Un proche peut voir l'enfant et lui parler depuis son téléphone, sans rien installer. L'enfant appelle, répond et parle avec ses yeux (ou son doigt).
+
+1. Sur la tablette : **⚙ → Parler & IA → 📹 Les appels vidéo**. Écrivez le nom du proche, puis **Ajouter**.
+2. Touchez **Son QR code**, scannez-le avec votre téléphone, puis envoyez la page au proche par SMS, WhatsApp ou e-mail. Le lien est toujours le même : il peut le garder sur son écran d'accueil.
+3. Le proche ouvre son lien et touche **Appeler**. La tablette sonne si Eyzi est ouvert.
+
+Pour appeler depuis la tablette : la case **Appeler** du monde Parler, ou le bouton 📹 en haut de l'écran. Pendant l'appel, le proche peut écrire une question : les réponses possibles deviennent des cases, et celle que l'enfant choisit s'affiche en grand chez lui.
+
+**À savoir** : un lien est personnel, qui l'a peut appeler ; **Retirer** le rend inutilisable. L'image va directement d'un appareil à l'autre et rien n'est enregistré. Certains réseaux (hôpital, école, parfois la 4G) bloquent ces appels : essayez alors depuis un autre réseau.
+
 ### Mettre sa propre clé Claude
 C'est facultatif. Avec votre clé, l'IA n'a plus de limite de la part d'Eyzi, et vous payez vos questions directement à Anthropic, la société qui fait Claude.
 

@@ -21,6 +21,9 @@
                         </Button>
                         <TextBlock x:Name="GazeStatus" VerticalAlignment="Center" Visibility="Collapsed"
                                    Foreground="#FF3B2A5A" FontSize="14" Margin="12,0" />
+                        <Button x:Name="AppelBtn" Style="{StaticResource TabButton}" Content="📹" FontSize="26" MinWidth="60" Margin="6,0" Background="#FFF4F0FA"
+                                Visibility="Collapsed" gaze:GazeTargets.ParentOnly="True" Click="Appel_Click"
+                                ToolTip="Appeler un proche en vidéo" />
                         <Button x:Name="EarBtn" Style="{StaticResource TabButton}" Content="👂" FontSize="26" MinWidth="60" Margin="6,0" Background="#FFF4F0FA"
                                 Visibility="Collapsed" gaze:GazeTargets.ParentOnly="True" Click="Ear_Click"
                                 ToolTip="Écouter une phrase (au doigt) : la grille de réponses se pose sur l'écran" />
@@ -100,6 +103,9 @@
 
         <!-- 💤 Le repos : quand rien ne se passe, un écran calme et immobile (rempli en code) -->
         <Grid x:Name="ReposHost" Visibility="Collapsed" />
+
+        <!-- 📹 Les appels vidéo (surcouche plein écran). Au repos elle est cachée, pas retirée : la page de l'image reste en ligne et la tablette peut sonner. -->
+        <Grid x:Name="AppelHost" Visibility="Collapsed" />
 
         <!-- Cercle de progression du dwell (au-dessus de tout, non cliquable) -->
         <!-- Bulle d'aide sous le bouton ⚙ : il faut RESTER APPUYÉ pour ouvrir. -->
@@ -546,6 +552,24 @@
                                     <TextBlock x:Name="ClaudeTestText" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
                                     <TextBlock Style="{StaticResource Hint}"
                                                Text="La clé reste sur vos tablettes, et chiffrée dans le nuage de la famille. Elle passe par eyzi.fr avec chaque question, sans y être enregistrée. Pour l'enlever, videz ce champ sur chacune de vos tablettes." />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="📹 Les appels vidéo" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0" FontSize="14.5"
+                                               Text="Le proche ouvre son lien sur son téléphone, sans rien installer, et vous vous voyez. Scannez son QR code avec votre téléphone, puis envoyez-lui la page par SMS. L'enfant appelle et répond avec ses yeux ; il peut aussi répondre par des cases aux questions que le proche écrit." />
+                                    <StackPanel x:Name="ProchesListe" Margin="0,8,0,0" />
+                                    <Border x:Name="ProcheQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
+                                        <Image x:Name="ProcheQrImage" Width="300" Height="300" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                    </Border>
+                                    <TextBlock x:Name="ProcheInfo" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
+                                    <TextBlock Text="Ajouter quelqu'un (Mamie, Papa, Tata Lucie…)" Style="{StaticResource Label}" />
+                                    <TextBox x:Name="ProcheNomBox" Style="{StaticResource Field}" MaxLength="24" />
+                                    <Button Content="＋  Ajouter" Style="{StaticResource AdminPrimary}" Click="ProcheAjouter_Click" />
+                                    <CheckBox x:Name="RecevoirAppelsCheck" Content="La tablette sonne quand un proche appelle (Eyzi doit être ouvert)" Style="{StaticResource Check}" Click="RecevoirAppels_Changed" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="Pour voir sa photo sur la case, donnez le même nom à sa photo de famille (page Contenu). Un lien est personnel : qui l'a peut appeler. « Retirer » le rend inutilisable. L'image va directement d'un appareil à l'autre, chiffrée ; rien n'est enregistré." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

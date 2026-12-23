@@ -47,6 +47,10 @@
     <None Update="Humeurs\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Lots de contenu chiffrés : ils ne s'ouvrent qu'avec le code de la famille à qui ils appartiennent. -->
     <None Update="Lots\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Les appels vidéo : la page de l'image, et le même moteur que la version web. -->
+    <None Update="Appel\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\web\js\visio.js" Link="Appel\visio.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\web\js\ia.js" Link="Appel\ia.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -74,6 +78,8 @@
   <ItemGroup>
     <!-- Synthèse vocale française (System.Speech.Synthesis). -->
     <Reference Include="System.Speech" />
+    <!-- La couleur de fond de la page des appels (WebView2 la demande dans ce type-là). -->
+    <Reference Include="System.Drawing" />
     <!-- Lecture/écriture du format JSON des livres (DataContractJsonSerializer). -->
     <Reference Include="System.Runtime.Serialization" />
     <!-- Voix naturelles Azure (requêtes HTTPS). -->

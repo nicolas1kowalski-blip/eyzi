@@ -855,7 +855,7 @@ function sectionProches() {
       boite.append(el('div', { class: 'ligne-proche' }, mini, el('strong', { textContent: p.nom }), photo,
         el('button', { type: 'button', class: 'btn principal', textContent: '✉️ Envoyer son lien', onclick: () => partagerLien(p) }),
         el('button', { type: 'button', class: 'btn', textContent: '🖼 Photo', onclick: () => photo.click() }),
-        el('button', { type: 'button', class: 'btn danger', textContent: 'Retirer', onclick: () => {
+        p.tablette ? el('small', { class: 'aide', textContent: 'ajouté sur la tablette' }) : el('button', { type: 'button', class: 'btn danger', textContent: 'Retirer', onclick: () => {
           if (!confirm(`Retirer ${p.nom} ? Son lien ne marchera plus.`)) return;
           contacts.get(p.id)?.oublier(); contacts.delete(p.id);
           etat.proches = etat.proches.filter((x) => x !== p); D.ecrire(); dessiner(); montrerAccueil();
@@ -1078,7 +1078,16 @@ function prendreProfil(profil) {
     etat.profil = profil;
     Object.assign(R(), { ...(profil.prenom ? { prenom: profil.prenom } : {}), ...(profil.genre ? { genre: profil.genre } : {}), ...(profil.age ? { age: String(profil.age) } : {}) });
   }
+  // le carnet des appels vidéo : celui de la tablette, plus les proches ajoutés ici
+  const carnet = (profil && profil.proches) || [];
+  if (profil) {
+    etat.proches.filter((x) => x.tablette && !carnet.some((y) => y.secret === x.secret)).forEach((x) => { contacts.get(x.id)?.oublier(); contacts.delete(x.id); });
+    etat.proches = [...etat.proches.filter((x) => !x.tablette || carnet.some((y) => y.secret === x.secret)),
+      ...carnet.filter((y) => !etat.proches.some((x) => x.secret === y.secret)).map((y) => ({ id: y.id, nom: y.nom, photo: '', secret: y.secret, tablette: true }))];
+    if (etat.proches.length) ouvrirLaLigne();
+  }
   D.ecrire(); appliquerReglages();
+  if (vue && vue.accueil && $('#feuille').hidden) montrerAccueil();
 }
 
 const TABLETTE_A_JOUR = "La tablette n'a pas encore envoyé le profil. Mettez Eyzi à jour dessus (version 332 ou plus) et laissez-la ouverte deux minutes avec Internet.";

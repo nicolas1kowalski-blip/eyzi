@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Appel</title>
+<style>
+html, body { margin: 0; height: 100%; background: #1B1430; overflow: hidden; }
+video { display: block; background: #1B1430; }
+#eux { width: 100%; height: 100%; object-fit: cover; }
+#nous { position: absolute; right: 14px; bottom: 14px; width: 24%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; border: 3px solid #fff; transform: scaleX(-1); }
+#dit { position: absolute; inset: auto 0 46%; text-align: center; color: #fff; font: 600 26px "Segoe UI", sans-serif; text-shadow: 0 2px 6px #000; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<video id="eux" autoplay playsinline></video>
+<video id="nous" autoplay playsinline muted></video>
+<div id="dit" hidden></div>
+<script type="module">
+// 📹 L'IMAGE DE L'APPEL dans l'application Windows. Le moteur est celui de la version web (site/web/js/visio.js, copié à la
+// compilation) ; les cases, elles, sont celles de l'application, choisies au regard. Les deux se parlent par messages.
+import { Ligne, Contact, visioPossible, STUN } from './visio.js';
+
+const app = window.chrome.webview, $ = (s) => document.querySelector(s);
+const dire = (o) => app.postMessage(JSON.stringify(o));
+const ligne = new Ligne(), contacts = new Map();
+let actif = null, recevoirServeurs = null;
+
+ligne.quandEtat = (oui) => dire({ t: 'ligne', oui: oui ? 'oui' : 'non' });
+
+/** Les serveurs qui aident à se joindre : l'application les demande à eyzi.fr (elle a la licence). */
+function relais() {
+  return new Promise((ok) => { recevoirServeurs = ok; dire({ t: 'serveurs' }); setTimeout(() => ok(STUN), 4000); });
+}
+
+function dessiner(c) {
+  $('#nous').srcObject = c && c.medias ? c.medias : null;
+  if (!c) { $('#eux').srcObject = null; $('#dit').hidden = true; }
+}
+
+function suivre(liste) {
+  liste.forEach((p) => {
+    if (contacts.has(p.id)) return;
+    const c = new Contact(ligne, p.secret, 'enfant', {
+      relais,
+      quandPresence: (oui) => dire({ t: 'presence', id: p.id, oui: oui ? 'oui' : 'non' }),
+      quandEtat(etat, raison) {
+        if (etat === 'libre') { if (actif === c) { actif = null; dessiner(null); } }
+        else if (actif && actif !== c) { c.refuser(); return; }   // déjà avec quelqu'un d'autre
+        else actif = c;
+        $('#dit').hidden = etat !== 'coupe'; $('#dit').textContent = 'La connexion revient…';
+        if (etat === 'connecte' || etat === 'en-ligne') dessiner(c);
+        dire({ t: 'etat', id: p.id, etat, raison: raison || '' });
+      },
+      quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
+      quandMot(m) { if (m && m.t === 'question') dire({ t: 'question', q: String(m.q || '').slice(0, 200) }); },
+    });
+    contacts.set(p.id, c);
+  });
+  [...contacts.keys()].filter((id) => !liste.some((p) => p.id === id)).forEach((id) => { contacts.get(id).oublier(); contacts.delete(id); });
+}
+$('#eux').addEventListener('playing', () => dire({ t: 'image', l: String($('#eux').videoWidth) }));
+
+app.addEventListener('message', (e) => {
+  const m = e.data || {}, c = m.id ? contacts.get(m.id) : actif;
+  if (m.t === 'proches') suivre(m.liste || []);
+  else if (m.t === 'serveurs') { if (recevoirServeurs) recevoirServeurs(m.r && Array.isArray(m.r.iceServers) && m.r.iceServers.length ? m.r.iceServers : STUN); }
+  else if (m.t === 'reveil') ligne.reveiller();
+  else if (m.t === 'cacher') $('#nous').hidden = m.oui === 'oui';
+  else if (!c) return;
+  else if (m.t === 'appeler') c.appeler();
+  else if (m.t === 'accepter') c.accepter();
+  else if (m.t === 'refuser') c.refuser();
+  else if (m.t === 'raccrocher') c.raccrocher();
+  else if (m.t === 'mot') c.mot({ t: 'reponse', texte: m.texte, q: m.q || '' });
+  else if (m.t === 'basculer') dire({ t: 'bascule', genre: m.genre, oui: c.basculer(m.genre) ? 'oui' : 'non' });
+});
+dire({ t: 'pret', possible: visioPossible() ? 'oui' : 'non' });
+</script>
+</body>
+</html>

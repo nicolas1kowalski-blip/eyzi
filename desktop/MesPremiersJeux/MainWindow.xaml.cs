@@ -380,6 +380,7 @@ namespace MesPremiersJeux
                 else if (e.Mode == Microsoft.Win32.PowerModes.Resume)
                 {
                     Usage.Wake();
+                    Dispatcher.BeginInvoke(new Action(Appels.Reveiller));
                     // Le Wi-Fi met quelques secondes à revenir : on envoie dans trois quarts de minute.
                     Dispatcher.BeginInvoke(new Action(() => { if (_usageTimer == null) return; _usageTimer.Stop(); _usageTimer.Interval = TimeSpan.FromSeconds(45); _usageTimer.Start(); }));
                 }
@@ -494,6 +495,7 @@ namespace MesPremiersJeux
             if (Licence.HasModule(_settings, "parler")) Listening.Start(_settings);
             if (Licence.HasModule(_settings, "parler") && _settings.LieuAuto) Lieux.Demarrer();
             DemarrerDoudou();
+            DemarrerAppels();
             _ = Licence.RecheckAsync(_settings).ContinueWith(t => Dispatcher.Invoke(RefreshLicenceText));
             _ = Usage.SendDailyAsync(_settings).ContinueWith(t => { if (t.Result != null) Lib.Log.Write("usage", "Envoi : " + t.Result); });
             SuivreUsage();
@@ -1320,7 +1322,7 @@ namespace MesPremiersJeux
             };
             if (key == "vie") RefreshVieAdmin();
             if (key == "nuage") RefreshMotDePasse();
-            if (key == "parler") RefreshWeb();
+            if (key == "parler") { RefreshWeb(); Appels.Relire(); RefreshProches(); }
             SuivreDoudou(key == "maison");
             if (key == "enfant") LeconsDemoBtn.Content = Learning.Demonstration.Active ? "✅  Terminer la démonstration" : "👩‍🏫  Ouvrir toutes les leçons et y aller";
             foreach (var kv in pages)
@@ -1764,7 +1766,7 @@ namespace MesPremiersJeux
                 int limit = _settings?.SessionMinutes ?? 0;
                 if (limit <= 0 || _pauseShown || CommBoard.IsOpen) return;
                 bool playing = _views.Any(kv => kv.Value.IsVisible && (kv.Key == "games" || kv.Key == "edu" || kv.Key == "parcours" || kv.Key == "stories" || kv.Key == "coloring" || kv.Key == "creer"));
-                if (!playing || !IsActive || _repos) return;      // au repos, personne ne joue : le temps de jeu ne compte pas
+                if (!playing || !IsActive || _repos || AppelHost.Visibility == Visibility.Visible) return;      // au repos, personne ne joue : le temps de jeu ne compte pas
                 _playedSeconds += 5;
                 if (_playedSeconds >= limit * 60) ProposePause();
             };
@@ -2548,6 +2550,7 @@ namespace MesPremiersJeux
         private async System.Threading.Tasks.Task ReleverLivreDeVie()
         {
             if (_settings == null || !FamilyCloud.Available(_settings)) return;
+            Appels.Relire(); // quelqu'un a pu être ajouté sur une autre tablette
             await ProfilWeb.EnvoyerAsync(_settings); // la version web suit ce qui change ici
             int n = await LivreDeVie.ReleverAsync(_settings);
             if (n > 0 || LivreDeVie.Retires)
@@ -2707,6 +2710,105 @@ namespace MesPremiersJeux
             catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Livre de vie"); }
         }
 
+        // 📹 Les appels vidéo
+        private AppelView _appel;
+
+        private void DemarrerAppels()
+        {
+            Appels.CarnetChange += () => { RefreshAppelBtn(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
+            CommBoard.AppelerDemande += OuvrirAppel;
+            RefreshAppelBtn();
+            // La ligne ne s'ouvre que s'il y a quelqu'un à attendre : sans proche, rien ne tourne.
+            if (_settings.RecevoirAppels && Appels.Liste().Count > 0 && Licence.HasModule(_settings, "parler")) ConnecterAppels();
+        }
+
+        private void RefreshAppelBtn() { if (AppelBtn != null) AppelBtn.Visibility = Appels.Liste().Count > 0 && Licence.HasModule(_settings, "parler") ? Visibility.Visible : Visibility.Collapsed; }
+
+        private void ConnecterAppels()
+        {
+            if (_appel == null)
+            {
+                _appel = new AppelView();
+                _appel.DevantRequested += MontrerAppel;
+                _appel.CloseRequested += FermerAppel;
+                AppelHost.Children.Add(_appel);
+                AppelHost.Visibility = Visibility.Hidden;     // cachée, mais vivante : la tablette peut sonner
+            }
+            _appel.Connecter(_settings);
+        }
+
+        private void OuvrirAppel()
+        {
+            if (AdminHost.Visibility == Visibility.Visible) return;
+            ConnecterAppels();
+            MontrerAppel();
+            _appel.Ouvrir(_settings);
+        }
+
+        /// <summary>L'écran des appels passe devant : l'activité du dessous se tait et attend, comme sous l'écoute.</summary>
+        private void MontrerAppel()
+        {
+            SortirDuRepos();
+            FermerEcoute();
+            if (AdminHost.Visibility == Visibility.Visible) CloseAdmin();
+            Speech.Stop();
+            Speech.Hold = true; SoundFx.Hold = true; Games.GameControl.Paused = true;
+            AppelHost.Visibility = Visibility.Visible;
+            GazeTargets.ModalRoot = AppelHost;
+            Listening.Stop();                // le micro est à l'appel, et le proche ne doit pas réveiller « Dis Eyzi »
+            Usage.Screen("appel");
+        }
+
+        private void FermerAppel()
+        {
+            AppelHost.Visibility = Visibility.Hidden;
+            if (ReferenceEquals(GazeTargets.ModalRoot, AppelHost)) GazeTargets.ModalRoot = null;
+            if (!CommBoard.IsOpen) { Speech.Hold = false; SoundFx.Hold = false; Games.GameControl.Paused = false; }
+            if (Licence.HasModule(_settings, "parler")) Listening.Start(_settings);
+        }
+
+        private void Appel_Click(object sender, RoutedEventArgs e) => OuvrirAppel();
+
+        private void RefreshProches()
+        {
+            RecevoirAppelsCheck.IsChecked = _settings.RecevoirAppels;
+            ProchesListe.Children.Clear();
+            foreach (var p in Appels.Liste())
+            {
+                var qui = p;
+                var l = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+                l.Children.Add(new TextBlock { Text = p.Nom, FontSize = 17, FontWeight = FontWeights.Bold, MinWidth = 130, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(Color.FromRgb(0x0B, 0x1A, 0x33)) });
+                Button B(string t, Action a) { var b = new Button { Content = t, Style = (Style)FindResource("AdminBtn"), Margin = new Thickness(0, 0, 8, 0) }; b.Click += (s, e) => a(); l.Children.Add(b); return b; }
+                B("📷  Son QR code", () =>
+                {
+                    ProcheQrImage.Source = LivreDeVie.QrImage(Appels.Lien(qui, _settings)); ProcheQrCadre.Visibility = Visibility.Visible;
+                    ProcheInfo.Text = "Le lien de " + qui.Nom + " : scannez-le avec votre téléphone, puis partagez la page avec " + qui.Nom + " (SMS, WhatsApp, e-mail).";
+                });
+                B("📋  Copier le lien", () => { try { Clipboard.SetText(Appels.Lien(qui, _settings)); ProcheInfo.Text = "Le lien de " + qui.Nom + " est copié : collez-le dans un e-mail."; } catch (Exception ex) { ProcheInfo.Text = "Copie impossible : " + ex.Message; } });
+                B("✕  Retirer", () => { if (MessageBox.Show(this, "Retirer " + qui.Nom + " ? Son lien ne marchera plus.", "Appels vidéo", MessageBoxButton.YesNo) == MessageBoxResult.Yes) { Appels.Retirer(qui.Id); ProcheInfo.Text = ""; } });
+                ProchesListe.Children.Add(l);
+            }
+            Emoji.FixTree(ProchesListe);
+        }
+
+        private void ProcheAjouter_Click(object sender, RoutedEventArgs e)
+        {
+            var p = Appels.Ajouter(ProcheNomBox.Text);
+            if (p == null) { ProcheInfo.Text = "Écrivez d'abord son nom."; return; }
+            ProcheNomBox.Text = "";
+            RefreshProches();
+            if (_settings.RecevoirAppels) ConnecterAppels();
+            ProcheInfo.Text = p.Nom + " est dans la liste. Il lui faut maintenant son lien : « Son QR code ».";
+        }
+
+        private void RecevoirAppels_Changed(object sender, RoutedEventArgs e)
+        {
+            _settings.RecevoirAppels = RecevoirAppelsCheck.IsChecked == true;
+            _settings.Save();
+            if (_settings.RecevoirAppels && Appels.Liste().Count > 0) ConnecterAppels();
+            else if (!_settings.RecevoirAppels) ProcheInfo.Text = "La tablette ne sonnera plus à partir du prochain démarrage. L'enfant peut toujours appeler.";
+        }
+
         // 🧸 Le doudou connecté : l'écoute, la carte de la page Maison, et ce que la tablette en dit
         private System.Windows.Threading.DispatcherTimer _doudouVue;
         private DateTime _doudouDit = DateTime.MinValue;
@@ -2835,6 +2937,7 @@ namespace MesPremiersJeux
 
         private void CacherQrVie()
         {
+            if (ProcheQrCadre != null) { ProcheQrImage.Source = null; ProcheQrCadre.Visibility = Visibility.Collapsed; }
             if (WebQrCadre != null)
             {
                 WebQrImage.Source = null;

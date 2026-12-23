@@ -133,7 +133,7 @@ export class Contact {
       this.salon = s;
       s.quandDedans = () => this.dire('la', { rep: true });
       if (s.dedans) s.quandDedans();
-      this.battement = setInterval(() => { this.dire('la'); if (this.present && Date.now() - this.vu > 100000) this.presence(false); }, 45000);
+      this.battement = setInterval(() => { this.dire('la'); this.voir(); }, 45000);
     });
     // La page se ferme : le temps de chiffrer, il serait trop tard. L'adieu est donc toujours prêt d'avance.
     this.auDepart = () => { if (this.salon && this.adieu) this.ligne.brut('realtime:' + this.salon.salon, 'broadcast', this.adieu, this.salon.join); };
@@ -145,7 +145,14 @@ export class Contact {
 
   dire(type, plus = {}) { if (this.salon) this.ligne.envoyer(this.salon, { type, de: this.role, moi: this.moi, appel: this.appel, ...plus }); }
   preparerAdieu() { if (this.salon) this.ligne.chiffrer(this.salon, { type: 'raccroche', de: this.role, moi: this.moi, appel: this.appel, parti: true }).then((x) => { this.adieu = x; }); }
-  presence(oui) { if (oui) this.vu = Date.now(); if (oui !== this.present) { this.present = oui; this.q.quandPresence?.(oui); } }
+  /** De l'autre côté, il peut y avoir plusieurs appareils (la tablette et l'iPad) : « là » veut dire au moins un. */
+  sessions = new Map();
+  voir(moi, la) {
+    if (moi) { if (la) this.sessions.set(moi, Date.now()); else this.sessions.delete(moi); }
+    this.sessions.forEach((t, k) => { if (Date.now() - t > 100000) this.sessions.delete(k); });
+    const oui = this.sessions.size > 0;
+    if (oui !== this.present) { this.present = oui; this.q.quandPresence?.(oui); }
+  }
   passer(etat, raison = '') { if (this.etat !== etat) { this.etat = etat; this.preparerAdieu(); this.q.quandEtat?.(etat, raison); } }
 
   // ---------- appeler, répondre, raccrocher
@@ -179,7 +186,7 @@ export class Contact {
   terminer(raison) {
     clearInterval(this.rappel); this.minuterie(0);
     if (this.pc) { this.pc.onconnectionstatechange = this.pc.onicecandidate = this.pc.ontrack = null; this.pc.close(); this.pc = null; }
-    this.canal = null; this.flux = null; this.candidats = []; this.reprises = 0; this.appel = '';
+    this.canal = null; this.flux = null; this.candidats = []; this.reprises = 0; this.appel = ''; this.autre = '';
     this.lacherMedias();
     this.verrou?.release?.().catch(() => {}); this.verrou = null;
     this.passer('libre', raison);
@@ -192,26 +199,36 @@ export class Contact {
 
   // ---------- les messages du salon
   async recevoir(m) {
-    if (!m || m.de === this.role) return;
-    if (m.type === 'parti' || m.parti) this.presence(false); else this.presence(true);
+    if (!m) return;
     const pareil = m.appel && m.appel === this.appel;
+    if (m.de === this.role) {     // un autre appareil du même côté (l'iPad à côté de la tablette) a répondu : ici, on ne sonne plus
+      if (m.moi !== this.moi && pareil && this.etat === 'sonne' && (m.type === 'accepte' || m.type === 'refuse')) this.terminer('ailleurs');
+      return;
+    }
+    this.voir(m.moi, !(m.type === 'parti' || m.parti));
+    // une fois l'appel pris, seul l'appareil qui l'a pris a son mot à dire
+    const lui = pareil && (this.etat === 'appelle' || m.moi === this.autre);
     switch (m.type) {
       case 'la': if (m.rep) this.dire('la'); break;
       case 'appel':
         if (this.etat === 'appelle') {              // les deux s'appellent en même temps : l'enfant garde la main
-          if (this.role === 'proche') { clearInterval(this.rappel); this.appel = m.appel; this.etat = 'sonne'; this.accepter(); }
+          if (this.role === 'proche') { clearInterval(this.rappel); this.appel = m.appel; this.autre = m.moi; this.etat = 'sonne'; this.accepter(); }
           break;
         }
-        if (this.etat !== 'libre' && this.autre !== m.moi) this.terminer('');   // sa page a été rechargée : on repart de zéro
+        if (this.etat !== 'libre' && this.autre !== m.moi) {
+          // un deuxième appareil appelle pendant l'appel : non merci. Sinon, sa page a été rechargée : on repart de zéro.
+          if (this.pc && this.pc.connectionState === 'connected') { this.dire('refuse', { appel: m.appel }); break; }
+          this.terminer('');
+        }
         if (this.etat === 'libre') { this.appel = m.appel; this.autre = m.moi; this.passer('sonne'); }
         if (this.etat === 'sonne') this.minuterie(3 * RAPPEL + 1000, () => this.terminer('manque'));
         break;
       case 'accepte': if (pareil && this.etat === 'appelle') { this.autre = m.moi; clearInterval(this.rappel); this.passer('connecte'); this.seConnecter(); } break;
-      case 'refuse': if (pareil) this.terminer('refuse'); break;
-      case 'raccroche': if (pareil || m.parti) { if (this.etat !== 'libre') this.terminer(this.etat === 'sonne' ? 'manque' : 'fini'); } break;
-      case 'offre': if (pareil) await this.recevoirOffre(m); break;
-      case 'reponse': if (pareil && this.pc) { await this.pc.setRemoteDescription(m.sdp).catch((e) => console.warn('visio :', e.message)); this.viderCandidats(); } break;
-      case 'ice': if (pareil) { this.candidats.push(m.c); this.viderCandidats(); } break;
+      case 'refuse': if (lui) this.terminer('refuse'); break;
+      case 'raccroche': if (lui || (m.parti && m.moi === this.autre)) { if (this.etat !== 'libre') this.terminer(this.etat === 'sonne' ? 'manque' : 'fini'); } break;
+      case 'offre': if (lui) await this.recevoirOffre(m); break;
+      case 'reponse': if (lui && this.pc) { await this.pc.setRemoteDescription(m.sdp).catch((e) => console.warn('visio :', e.message)); this.viderCandidats(); } break;
+      case 'ice': if (lui) { this.candidats.push(m.c); this.viderCandidats(); } break;
       default:
     }
   }
@@ -259,7 +276,7 @@ export class Contact {
 
   async recevoirOffre(m) {
     if (this.role !== 'proche' || !this.medias) return;
-    if (this.etat === 'appelle') { clearInterval(this.rappel); this.passer('connecte'); this.seConnecter(); }
+    if (this.etat === 'appelle') { this.autre = m.moi; clearInterval(this.rappel); this.passer('connecte'); this.seConnecter(); }
     if (!this.pc) this.creer(Array.isArray(m.ice) && m.ice.length ? m.ice : STUN);
     const pc = this.pc;
     await pc.setRemoteDescription(m.sdp);
@@ -276,5 +293,5 @@ export class Contact {
 /** Ce qu'on dit à l'adulte quand un appel s'arrête. */
 export function raisonDite(raison, nom) {
   return { 'sans-reponse': `${nom} ne répond pas.`, refuse: `${nom} ne peut pas répondre maintenant.`, manque: `${nom} a appelé.`, fini: 'L’appel est terminé.',
-    impossible: "Les deux appareils n'arrivent pas à se joindre. Essayez en Wi-Fi, ou depuis un autre réseau.", coupe: 'La connexion a été perdue.' }[raison] || raison || '';
+    impossible: "Les deux appareils n'arrivent pas à se joindre. Essayez en Wi-Fi, ou depuis un autre réseau.", coupe: 'La connexion a été perdue.', ailleurs: 'Un autre appareil a répondu.' }[raison] || raison || '';
 }

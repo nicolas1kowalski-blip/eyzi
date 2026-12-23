@@ -50,6 +50,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -233,6 +234,12 @@ namespace MesPremiersJeux.Lib
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
                         case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
                         case "doudou": await SimulerDoudou(mots.Count > 1 ? mots[1] : "repos", Nombre(mots, 2, 6)); break; // des trames de K21 simulées
+                        case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
+                        case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
+                        case "proche-clic": await Proche("document.querySelector('" + mots[1] + "').click()"); break;
+                        case "proche-ecrit": await Proche("document.querySelector('#question').value=" + JsTexte(mots[1]) + ";document.querySelector('#poser button').click()"); break;
+                        case "proche-voit": Ecrire("   LE PROCHE VOIT : " + await Proche("(()=>{const t=s=>{const e=document.querySelector(s);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.replace(/\\n+/g,' / '):'-'};const v=document.querySelector('#eux');return 'présence « '+(document.querySelector('#presence')||{}).textContent+' » · message « '+t('#message')+' » · réponse « '+t('#reponse')+' » · image '+(v?v.videoWidth+'x'+v.videoHeight+' à '+v.currentTime.toFixed(1)+' s':'?')+' · écran '+(document.querySelector('#appel').hidden?'accueil':'appel')})()")); break;
+                        case "photo-appel": await PhotoAppel(mots.Count > 1 ? mots[1] : "appel"); break;
                         case "montre": // fait défiler jusqu'à un élément nommé
                             (_w.FindName(mots.Count > 1 ? mots[1] : "") as FrameworkElement)?.BringIntoView(); await Task.Delay(500); break;
                         case "type-de": // ce que la tablette comprend d'une question, sans IA
@@ -379,6 +386,43 @@ namespace MesPremiersJeux.Lib
                 await Task.Delay(100);
             }
             Ecrire("   doudou, scène « " + scene + " » : dernier geste " + Capteurs.Doudou.DernierGeste);
+        }
+
+        private static Microsoft.Web.WebView2.Wpf.WebView2 _proche;
+        private static string JsTexte(string s) => "'" + (s ?? "").Replace("\\", "\\\\").Replace("'", "\\'") + "'";
+
+        private static async Task OuvrirProche(string nom)
+        {
+            var p = Appels.Ajouter(nom);
+            Settings.Load().RecevoirAppels = true;
+            Appeler("ConnecterAppels", null);
+            _proche = new Microsoft.Web.WebView2.Wpf.WebView2();
+            var f = new Window { Title = "Le téléphone de " + nom, Width = 400, Height = 760, Left = 3000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowActivated = false, ShowInTaskbar = false, Content = _proche };
+            f.Show();
+            try { await _proche.EnsureCoreWebView2Async(await Appels.Environnement()); } catch (Exception ex) { Ecrire("   WebView2 : " + ex.Message); return; }
+            _proche.CoreWebView2.PermissionRequested += (o, e) => e.State = Microsoft.Web.WebView2.Core.CoreWebView2PermissionState.Allow;
+            _proche.CoreWebView2.NavigationCompleted += (o, e) => Ecrire("   page du proche : " + (e.IsSuccess ? "chargée" : "échec " + e.WebErrorStatus));
+            _proche.CoreWebView2.Navigate(Appels.Lien(p, Settings.Load()));
+            _w.Activate();
+        }
+
+        private static async Task<string> Proche(string js)
+        {
+            if (_proche?.CoreWebView2 == null) return "pas de page";
+            try { return Regex.Unescape(await _proche.CoreWebView2.ExecuteScriptAsync(js)).Trim('"'); } catch (Exception ex) { return ex.Message; }
+        }
+
+        /// <summary>L'image de l'appel ne se voit pas dans « photo » (elle est peinte par le navigateur) : on la demande au navigateur, des deux côtés.</summary>
+        private static async Task PhotoAppel(string nom)
+        {
+            foreach (var (v, n) in new[] { (Descendants(_w).OfType<Microsoft.Web.WebView2.Wpf.WebView2>().FirstOrDefault(x => x.CoreWebView2 != null && x.CoreWebView2.Source.Contains(Appels.Hote)), nom + "-tablette"), (_proche, nom + "-proche") })
+                try
+                {
+                    if (v?.CoreWebView2 == null) { Ecrire("   pas d'image : " + n); continue; }
+                    using (var s = File.Create(Path.Combine(_dir, "photos", n + ".png"))) await v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s);
+                    Ecrire("   image " + n);
+                }
+                catch (Exception ex) { Ecrire("   image " + n + " : " + ex.Message); }
         }
 
         private static int _appuisRecus, _clicsRecus;

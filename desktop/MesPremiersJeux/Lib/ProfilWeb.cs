@@ -21,6 +21,7 @@ namespace MesPremiersJeux.Lib
         [DataContract] private sealed class JHabitude { [DataMember(Name = "q")] public string Q; [DataMember(Name = "r")] public string R; [DataMember(Name = "n")] public int N; }
         [DataContract] private sealed class JMot { [DataMember(Name = "cle")] public string Cle; [DataMember(Name = "mot")] public string Mot; }
         [DataContract] private sealed class JAzure { [DataMember(Name = "cle")] public string Cle; [DataMember(Name = "region")] public string Region; [DataMember(Name = "voix")] public string Voix; }
+        [DataContract] private sealed class JProche { [DataMember(Name = "id")] public string Id; [DataMember(Name = "nom")] public string Nom; [DataMember(Name = "secret")] public string Secret; }
         [DataContract]
         private sealed class JProfil
         {
@@ -35,6 +36,7 @@ namespace MesPremiersJeux.Lib
             [DataMember(Name = "mots", Order = 8)] public List<JMot> Mots;
             [DataMember(Name = "azure", Order = 9, EmitDefaultValue = false)] public JAzure Azure;
             [DataMember(Name = "claude", Order = 10, EmitDefaultValue = false)] public string Claude;
+            [DataMember(Name = "proches", Order = 11, EmitDefaultValue = false)] public List<JProche> Proches;
         }
 
         private static byte[] Json(Settings s, string maj)
@@ -50,6 +52,8 @@ namespace MesPremiersJeux.Lib
             try { p.Mots = Views.CommBoard.Vocabulaire().Take(120).Select(m => new JMot { Cle = m.Cle, Mot = m.Label }).ToList(); } catch (Exception ex) { Log.Write("web", "Mots : " + ex.Message); }
             if (!string.IsNullOrWhiteSpace(s.AzureKey)) p.Azure = new JAzure { Cle = s.AzureKey.Trim(), Region = string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim(), Voix = s.AzureVoice };
             if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) p.Claude = s.ClaudeKey.Trim();
+            var proches = Appels.Liste();
+            if (proches.Count > 0) p.Proches = proches.Select(x => new JProche { Id = x.Id, Nom = x.Nom, Secret = x.Secret }).ToList();
             using (var ms = new System.IO.MemoryStream())
             {
                 new DataContractJsonSerializer(typeof(JProfil)).WriteObject(ms, p);

@@ -1,0 +1,59 @@
+# Un vrai appel : l'application Windows et la page eyzi.fr d'un proche, par le vrai Supabase (caméras simulées).
+# À lancer avec la date du jour : une date simulée ferait refuser les certificats des sites.
+attends 10
+proche "Mamie"
+attends 9
+proche-voit
+admin parler
+montre ProchesListe
+photo admin-appels
+ferme-admin
+monde parler
+attends 2
+photo parler
+regarde "Appeler" 2.5
+attends 3
+photo qui
+regarde "Mamie" 2.5
+attends 4
+photo appelle
+proche-voit
+proche-clic #repondre
+attends 7
+proche-voit
+photo appel
+photo-appel appel
+regarde "Coucou !" 2.5
+attends 1.5
+proche-voit
+proche-ecrit "Mamie demande : tu veux un bisou ou une chanson ?"
+attends 5
+photo question
+regarde "Une chanson" 2.5
+attends 1.5
+proche-voit
+proche-clic #raccrocher
+attends 2
+photo fin
+attends 5
+photo apres
+regarde "Revenir" 2.5
+attends 1.5
+photo revenu
+essai games "Le même"
+attends 3
+proche-clic #appeler
+attends 5
+photo sonne
+proche-voit
+regarde "Je réponds" 2.5
+attends 7
+proche-voit
+photo-appel retour
+doigt "Raccrocher"
+attends 2
+photo fin-jeu
+proche-voit
+attends 5
+photo jeu-repris
+fin

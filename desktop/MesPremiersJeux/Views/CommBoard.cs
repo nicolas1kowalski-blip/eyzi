@@ -420,6 +420,7 @@ namespace MesPremiersJeux.Views
             new Category { Icon = "👋", Name = "Bonjour, merci", Tint = Pink, Items = () => Social.Concat(SocialPlus).ToList() },
             new Category { Key = "themes", Icon = "📚", Name = "Les thèmes", Tint = Color.FromRgb(0xEC, 0xEC, 0xF6), Items = () => new List<Item>() },
             new Category { Key = "jour", Icon = "📅", Name = "Ma journée", Tint = Pink, Items = () => DayItems },
+            new Category { Key = "appeler", Icon = "📹", Name = "Appeler", Tint = Color.FromRgb(0xD8, 0xF5, 0xDF), Items = () => new List<Item>() },
             new Category { Key = "phrase", Icon = "🧩", Name = "Je fais une phrase", Tint = Color.FromRgb(0xE0, 0xE8, 0xFF), Items = () => Starters, MinLevel = 2 },
         };
 
@@ -462,9 +463,14 @@ namespace MesPremiersJeux.Views
         private int _tabCount;
         private ColumnDefinition _colTabs;
 
+        /// <summary>L'enfant veut appeler quelqu'un : la fenêtre principale ouvre l'écran des appels.</summary>
+        public static event Action AppelerDemande;
+        /// <summary>« Appeler » n'est là que si la famille a mis quelqu'un dans le carnet.</summary>
+        private static bool Montree(Category c) => c.MinLevel <= Level.Current && (c.Key != "appeler" || Appels.Liste().Count > 0);
+
         private void BuildTabs()
         {
-            var visible = Cats.Where(c => c.MinLevel <= Level.Current).ToList();
+            var visible = Cats.Where(Montree).ToList();
             if (visible.Count == _tabCount && _tabs.Count > 0) return;
             _tabCount = visible.Count;
             _tabsPanel.Children.Clear();
@@ -480,7 +486,7 @@ namespace MesPremiersJeux.Views
                 var t = deux ? TabButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint) : BigButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint);
                 t.Width = double.NaN;
                 t.Height = double.NaN;
-                t.Click += (s, e) => { ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
+                t.Click += (s, e) => { if (Cats[idx].Key == "appeler") { AppelerDemande?.Invoke(); return; } ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
                 _tabsPanel.Children.Add(t);
                 _tabs.Add(t);
             }
@@ -817,7 +823,7 @@ namespace MesPremiersJeux.Views
 
         private void ShowCategory(int i, int page = 0)
         {
-            var visible = Cats.Where(c => c.MinLevel <= Level.Current).ToList();
+            var visible = Cats.Where(Montree).ToList();
             int vi = visible.IndexOf(Cats[i]);
             for (int k = 0; k < _tabs.Count; k++)
             {
