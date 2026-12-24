@@ -43,4 +43,12 @@ attends 0.6
 regarde "On joue" 2.5
 attends 1
 photo page-joue
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Et toi" 2.5
+attends 2
+photo page-toi
 fin
