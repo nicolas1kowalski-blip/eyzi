@@ -236,6 +236,7 @@ namespace MesPremiersJeux
             bool talkOn = _settings == null || _settings.CommButton;
             bool hideYes = inGame && (_settings == null || _settings.HideYesNoInGames);
             bool hideTalk = inGame && _settings != null && _settings.HideTalkInGames;
+            if (_views.TryGetValue("doudou", out var dou) && dou.Visibility == Visibility.Visible) hideYes = true;      // le doudou en 3D passerait devant elles
             _yesNo.Visibility = yesOn && !hideYes ? Visibility.Visible : Visibility.Collapsed;
             _commBtn.Visibility = talkOn && !hideTalk ? Visibility.Visible : Visibility.Collapsed;
             double k = inGame ? 0.6 : 1.0; // Parler réduit pendant le jeu (LayoutTransform : le glisser-déposer garde son RenderTransform)
@@ -2901,7 +2902,7 @@ namespace MesPremiersJeux
             Doudou3DEtat.Text = Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
             Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
             var c = Doudou3D.Calage.De(Doudou3D.LirePose(_settings.DoudouDebout), Doudou3D.LirePose(_settings.DoudouDos));
-            DoudouCalageEtat.Text = c == null ? "Pas encore calé." : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
+            DoudouCalageEtat.Text = c == null ? (string.IsNullOrEmpty(_settings.DoudouDos) ? "Pas encore calé." : "Commencez par la pose « debout ».") : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
         }
 
         private async void Doudou3DCode_Click(object sender, RoutedEventArgs e)

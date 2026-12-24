@@ -1,14 +1,16 @@
 # Mon doudou : la page, le calage du capteur (simulé, cousu de travers), et ce qu'il fait.
 attends 8
-doudou debout 3
+doudou debout 1
 admin maison
-montre Doudou3DCode
-photo admin-doudou
-montre DoudouCalageEtat
+montre-tout DoudouReglages
+doudou debout 2
 doudou-cale debout
-doudou dos 3
+doudou dos 2
 doudou-cale dos
+montre DoudouCalageEtat
 photo admin-calage
+montre Doudou3DBtn
+photo admin-doudou
 ferme-admin
 aller accueil
 attends 1

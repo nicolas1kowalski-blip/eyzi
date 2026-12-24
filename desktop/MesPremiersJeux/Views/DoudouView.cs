@@ -39,8 +39,8 @@ namespace MesPremiersJeux.Views
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             _cadre = new Border { Child = _attente };
             g.Children.Add(_cadre);
-            var cases = new UniformGrid { Columns = 1, Rows = 4, Margin = new Thickness(0, 12, 16, 12) };
-            foreach (var (emoji, texte, dit, geste) in new[] { ("👋", "Coucou", "Coucou !", "coucou"), ("💃", "Danse", "On danse !", "danse"), ("🤗", "Câlin", "Un gros câlin !", "calin"), ("😴", "Dodo", "Chut… il dort.", "dodo") })
+            var cases = new UniformGrid { Columns = 1, Rows = 4, Margin = new Thickness(0, 12, 16, 138) };      // en bas à droite, la place de « Parler »
+            foreach (var (emoji, texte, dit, geste) in new[] { ("👋", "Coucou", "Coucou !", "coucou"), ("🎵", "Danse", "On danse !", "danse"), ("🤗", "Câlin", "Un gros câlin !", "calin"), ("😴", "Dodo", "Chut… il dort.", "dodo") })
             {
                 var st = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 st.Children.Add(new Viewbox { Height = 96, Child = Art.Visual("", emoji, 120), Margin = new Thickness(0, 0, 18, 0) });

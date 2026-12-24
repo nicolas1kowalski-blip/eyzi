@@ -72,9 +72,9 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
   const tache = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tc), transparent: true, depthWrite: false })); tache.rotation.x = -Math.PI / 2; tache.position.y = 0.02; tache.scale.set(13, 9, 1); tache.visible = false; s.add(tache);
   const D = monter(d); s.add(D.racine); D.reglerQualite(q);
 
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300), viseur = V(0, 7.2, 0), o = new OrbitControls(cam, r.domElement); o.enabled = tourner; o.enablePan = false; o.enableDamping = true; o.minDistance = 10; o.maxDistance = 80; o.maxPolarAngle = Math.PI * 0.55; o.minPolarAngle = 0.2;
-  const recul = () => Math.max(35, 27 / Math.max(0.35, cam.aspect)); let trajet = null, sale = 3;
-  const place = (a, k = 1, y = 7.2) => { const t = (a * Math.PI) / 180, D0 = recul() * k; return { p: V(Math.sin(t) * D0, y + D0 * 0.15, Math.cos(t) * D0), c: V(0, y, 0) }; };
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300), viseur = V(0, 6.7, 0), o = new OrbitControls(cam, r.domElement); o.enabled = tourner; o.enablePan = false; o.enableDamping = true; o.minDistance = 10; o.maxDistance = 80; o.maxPolarAngle = Math.PI * 0.55; o.minPolarAngle = 0.2;
+  const recul = () => Math.max(39, 29 / Math.max(0.35, cam.aspect)); let trajet = null, sale = 3;
+  const place = (a, k = 1, y = 6.7) => { const t = (a * Math.PI) / 180, D0 = recul() * k; return { p: V(Math.sin(t) * D0, y + D0 * 0.15, Math.cos(t) * D0), c: V(0, y, 0) }; };
   const taille = () => { const w = boite.clientWidth || innerWidth, h = boite.clientHeight || innerHeight; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setSize(w, h); if (!tourne) { const v = place(0); cam.position.copy(v.p); o.target.copy(v.c); } sale = 3; }; let tourne = false; o.addEventListener('start', () => { tourne = true; trajet = null; });
   new ResizeObserver(taille).observe(boite); taille(); { const v = place(-8); cam.position.copy(v.p); o.target.copy(v.c); o.update(); }
 
