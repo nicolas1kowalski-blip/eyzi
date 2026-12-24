@@ -84,7 +84,9 @@ doudou-etat
 ailleurs
 attends 0.6
 regarde "Oui" 2.5
-attends 5
+attends 1
+doudou-etat
+attends 1
 photo-doudou d-oui
 doudou-etat
 attends 5
@@ -118,8 +120,13 @@ photo tableau-ouvert
 dit-au-tableau "J'ai soif"
 attends 1
 tableau ferme
-attends 9
+attends 3
 doudou-etat
+attends 1
+doudou-etat
+attends 1
+doudou-etat
+photo page-soif
 photo-doudou d-soif
 attends 5
 ailleurs

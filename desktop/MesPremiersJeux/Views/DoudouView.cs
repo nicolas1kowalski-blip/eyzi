@@ -138,14 +138,14 @@ namespace MesPremiersJeux.Views
         /// <summary>Une phrase : son pictogramme à gauche, les mots à droite, sur deux lignes s'il le faut.</summary>
         private static Button CasePhrase(FrameworkElement image, string texte)
         {
-            var g = new Grid { Width = 380 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition());
+            var g = new Grid { Width = 316 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition());
             g.Children.Add(image);
-            var t = new TextBlock { Text = texte, FontSize = 31, FontWeight = FontWeights.Bold, Foreground = Dark, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), LineHeight = 35, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+            var t = new TextBlock { Text = texte, FontSize = 30, FontWeight = FontWeights.Bold, Foreground = Dark, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), LineHeight = 32, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
             Grid.SetColumn(t, 1); g.Children.Add(t);
             return Tuile(g);
         }
 
-        private static Button Tuile(UIElement dedans) => new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(7), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12, 5, 12, 5), Child = dedans } };
+        private static Button Tuile(UIElement dedans) => new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(7), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(8, 4, 8, 4), Child = dedans } };
 
         private static Button Case(UIElement image, string texte, Brush encre = null)
         {
@@ -246,13 +246,14 @@ namespace MesPremiersJeux.Views
             var u = Grille(2, 4, 1.5);
             foreach (var (cle, texte, mot, emoji) in _themes[_theme].Phrases)
             {
-                var c = CasePhrase(Picto(mot, emoji, texte, 104), texte);
+                var c = CasePhrase(Picto(mot, emoji, texte, 108), texte);
                 c.Click += (s, e) => Dire(cle, texte);
                 u.Children.Add(c);
             }
-            var encore = Case(Picto("encore", "🔁", null, 90), "Encore !"); encore.Click += (s, e) => Dire("encore", "Encore !");
-            var stop = Case(Picto("stop", "✋", null, 90), "Stop !"); stop.Click += (s, e) => Dire("stop", "Stop !");
-            EnBas(Retour(() => _theme = -1), encore, stop);
+            var encore = CaseHaute(Picto("encore", "🔁", null, 74), "Encore !"); encore.Click += (s, e) => Dire("encore", "Encore !");
+            var stop = CaseHaute(Picto("stop", "✋", null, 74), "Stop !"); stop.Click += (s, e) => Dire("stop", "Stop !");
+            var retour = CaseHaute(new Viewbox { Height = 74, Child = new TextBlock { Text = "⬅", Foreground = Dark } }, "Retour"); retour.Click += (s, e) => { _theme = -1; Cases(); };
+            EnBas(retour, encore, stop);
         }
 
         /// <summary>Il a posé une question : deux grandes cases.</summary>
