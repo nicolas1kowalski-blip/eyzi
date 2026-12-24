@@ -1,5 +1,13 @@
 # Lui parler, en court : la page, les phrases, une réponse, une question.
 attends 8
+doudou debout 1
+admin maison
+montre-tout DoudouReglages
+doudou debout 2
+doudou-cale debout
+doudou dos 2
+doudou-cale dos
+ferme-admin
 aller accueil
 attends 1
 regarde "Mon doudou" 2.5
@@ -35,3 +43,4 @@ attends 0.6
 regarde "On joue" 2.5
 attends 1
 photo page-joue
+fin
