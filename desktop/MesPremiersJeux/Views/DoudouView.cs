@@ -16,7 +16,8 @@ namespace MesPremiersJeux.Views
     /// <summary>
     /// 🧸 MON DOUDOU : la peluche de l'enfant, en 3D, qui fait ce que fait la vraie. Le capteur glissé dedans dit comment
     /// elle est tenue et ce qui lui arrive. Sans capteur, l'enfant la fait vivre avec ses yeux : la regarder, c'est lui dire
-    /// bonjour ; les quatre cases la font saluer, danser, câliner, dormir. Personne ne la touche : elle ne bouge pas.
+    /// bonjour, puis lui donner une idée ; les cases, quatre à la fois, sont douze choses à lui demander, et chacune montre
+    /// SON doudou en train de la faire. Quand personne ne s'en occupe, tout se pose, même la cape.
     /// </summary>
     public sealed class DoudouView : UserControl
     {
@@ -39,31 +40,64 @@ namespace MesPremiersJeux.Views
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             _cadre = new Border { Child = _attente };
             g.Children.Add(_cadre);
-            var cases = new UniformGrid { Columns = 1, Rows = 4, Margin = new Thickness(0, 12, 16, 138) };      // en bas à droite, la place de « Parler »
-            foreach (var (emoji, texte, dit, geste) in new[] { ("👋", "Coucou", "Coucou !", "coucou"), ("🎵", "Danse", "On danse !", "danse"), ("🤗", "Câlin", "Un gros câlin !", "calin"), ("😴", "Dodo", "Chut… il dort.", "dodo") })
-            {
-                var st = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                st.Children.Add(new Viewbox { Height = 96, Child = Art.Visual("", emoji, 120), Margin = new Thickness(0, 0, 18, 0) });
-                st.Children.Add(new TextBlock { Text = texte, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center });
-                var b = new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(8), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12, 8, 12, 8), Child = st } };
-                b.Click += (s, e) => { Speech.Say(dit); Faire(geste); try { Usage.Count("doudou:" + geste); } catch { } };
-                Emoji.FixTree(st);
-                cases.Children.Add(b);
-            }
-            Grid.SetColumn(cases, 1);
-            g.Children.Add(cases);
+            var droite = new Grid { Margin = new Thickness(0, 12, 16, 12) };
+            droite.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            droite.RowDefinitions.Add(new RowDefinition { Height = new GridLength(122) });
+            droite.Children.Add(_cases);
+            var suite = Case(new TextBlock { Text = "➡", FontSize = 52, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center }, "Encore");
+            suite.Margin = new Thickness(8, 8, 142, 8);      // en bas à droite, la place de « Parler »
+            suite.Click += (s, e) => { _page = (_page + 1) % (Idees.Length / 4); Cases(); Speech.Say("Encore d'autres idées !"); };
+            Grid.SetRow(suite, 1); droite.Children.Add(suite);
+            Grid.SetColumn(droite, 1);
+            g.Children.Add(droite);
             Content = g;
+            Cases();
 
             _temps.Tick += (s, e) => { if (DateTime.Now > _calme) { _calme = DateTime.MaxValue; if (!_dort) Faire("dodo"); } };
-            Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => { if (_vue?.CoreWebView2 != null) Charger(); }));
+            Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => { _portraits = Doudou3D.Portraits(); Cases(); if (_vue?.CoreWebView2 != null) Charger(); }));
             IsVisibleChanged += (s, e) => { if (IsVisible) Entrer(); else Sortir(); };
+        }
+
+        private static readonly (string Geste, string Emoji, string Texte, string Dit)[] Idees =
+        {
+            ("coucou", "👋", "Coucou", "Coucou !"), ("bisou", "😘", "Bisou", "Un gros bisou !"), ("saute", "⭐", "Youpi", "Youpi !"), ("danse", "🎵", "Danse", "On danse !"),
+            ("calin", "🤗", "Câlin", "Un gros câlin !"), ("super", "🚀", "Super-doudou", "Super-doudou s'envole !"), ("tourne", "🌀", "Tourne", "Il tourne, il tourne !"), ("bravo", "👏", "Bravo", "Bravo !"),
+            ("cache", "👀", "Coucou-caché", "Où il est ? Coucou !"), ("galipette", "🎪", "Galipette", "Et hop, une galipette !"), ("rigole", "😂", "Rigole", "Oh, il rigole !"), ("dodo", "😴", "Dodo", "Chut… il dort."),
+        };
+        private readonly UniformGrid _cases = new UniformGrid { Columns = 1, Rows = 4 };
+        private int _page, _surprise;
+        private System.Collections.Generic.Dictionary<string, System.Windows.Media.Imaging.BitmapSource> _portraits = new System.Collections.Generic.Dictionary<string, System.Windows.Media.Imaging.BitmapSource>();
+
+        private static Button Case(UIElement image, string texte)
+        {
+            var st = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            st.Children.Add(image);
+            st.Children.Add(new TextBlock { Text = texte, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) });
+            Emoji.FixTree(st);
+            return new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(8), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12, 5, 12, 5), Child = st } };
+        }
+
+        /// <summary>Les quatre idées de cette page, avec lui en photo (ou un emoji, pour un doudou d'avant).</summary>
+        private void Cases()
+        {
+            _cases.Children.Clear();
+            foreach (var (geste, emoji, texte, dit) in Idees.Skip(_page * 4).Take(4))
+            {
+                var image = _portraits.TryGetValue(geste, out var b)
+                    ? (UIElement)new Border { Width = 150, Height = 132, Child = new Image { Source = b, Stretch = Stretch.Uniform } }
+                    : new Viewbox { Height = 96, Child = Art.Visual("", emoji, 120) };
+                var c = Case(image, texte);
+                c.Click += (s, e) => { Speech.Say(dit); Faire(geste); try { Usage.Count("doudou:" + geste); } catch { } };
+                _cases.Children.Add(c);
+            }
         }
 
         private void Entrer()
         {
             _s = Settings.Load();
             _calage = Doudou3D.Calage.De(Doudou3D.LirePose(_s.DoudouDebout), Doudou3D.LirePose(_s.DoudouDos));
-            _dort = false; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue;
+            _dort = false; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue; _page = 0; _surprise = 0;
+            _portraits = Doudou3D.Portraits(); Cases(); _ = Doudou3D.Actualiser();
             Doudou.Sent += Sentir; Doudou.Arrive += Geste; Gaze.GazeFeed.Sample += Regard; _temps.Start();
             if (_vue == null) Brancher(); else if (_vue.CoreWebView2 != null && !_montre) Charger();
         }
@@ -155,7 +189,9 @@ namespace MesPremiersJeux.Views
             }
         }
 
-        // ------------------------------------------------------------------ le regard posé sur lui : il dit bonjour
+        // ------------------------------------------------------------------ le regard posé sur lui : il dit bonjour, puis il a une idée
+        private static readonly string[] Surprises = { "coucou", "bisou", "saute", "cache", "rigole", "danse", "galipette", "bravo", "super", "calin", "tourne" };
+        private DateTime _regarde = DateTime.MinValue;
         private void Regard(Point ecran, bool valide)
         {
             if (!_montre || !valide) { _vuDepuis = DateTime.MinValue; return; }
@@ -163,9 +199,10 @@ namespace MesPremiersJeux.Views
             try { p = _cadre.PointFromScreen(ecran); } catch { return; }
             if (p.X < 0 || p.Y < 0 || p.X > _cadre.ActualWidth || p.Y > _cadre.ActualHeight) { _vuDepuis = DateTime.MinValue; return; }
             var n = DateTime.Now;
+            if ((n - _regarde).TotalMilliseconds > 140) { _regarde = n; string N(double v) => (2 * v - 1).ToString("0.##", CultureInfo.InvariantCulture); Envoyer("{\"t\":\"regard\",\"x\":" + N(p.X / _cadre.ActualWidth) + ",\"y\":" + N(p.Y / _cadre.ActualHeight) + "}"); }      // il la regarde aussi
             if (_vuDepuis == DateTime.MinValue) { _vuDepuis = n; return; }
             if ((n - _vuDepuis).TotalSeconds < 1.3 || (n - _salue).TotalSeconds < 9 || _dort || Doudou.EnMouvement) return;
-            _salue = n; Faire("coucou");
+            _salue = n; Faire(Surprises[_surprise++ % Surprises.Length]);
         }
     }
 }

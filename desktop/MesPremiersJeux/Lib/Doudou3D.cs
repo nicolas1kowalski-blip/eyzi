@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -18,6 +19,9 @@ namespace MesPremiersJeux.Lib
     {
         public static string Dossier => Path.Combine(UserContent.RootDir, "Doudou");
         private static string LeSien => Path.Combine(Dossier, "doudou.bin");
+        private static string LeCode => Path.Combine(Dossier, "code.txt");      // pour aller chercher ses nouveautés ; à côté du doudou qu'il ouvre
+        /// <summary>Installé avant que le code soit gardé : il faut l'entrer une fois de plus pour qu'il se mette à jour tout seul.</summary>
+        public static bool SansCode { get { try { return ALeSien && !File.Exists(LeCode); } catch { return false; } } }
         private static string Livre => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Doudou3D", "ourson.bin");
         public static bool ALeSien { get { try { return File.Exists(LeSien); } catch { return false; } } }
         public static string Fichier => ALeSien ? LeSien : Livre;
@@ -27,7 +31,19 @@ namespace MesPremiersJeux.Lib
         private static string Normaliser(string c) => new string((c ?? "").ToUpperInvariant().Where(x => (x >= 'A' && x <= 'Z') || (x >= '0' && x <= '9')).ToArray());
 
         /// <summary>Va chercher le doudou d'un code. Rend son nom, ou lève une exception dont le message se lit tel quel.</summary>
-        public static async Task<string> Installer(string code)
+        public static Task<string> Installer(string code) => Installer(code, null);
+
+        private static bool _aJour;
+        /// <summary>Une fois par lancement, sans rien dire : si son doudou a changé sur eyzi.fr, on prend le nouveau.</summary>
+        public static async Task Actualiser()
+        {
+            if (_aJour || !ALeSien || SansCode) return;
+            _aJour = true;
+            try { var l = File.ReadAllLines(LeCode); await Installer(l[0], l.Length > 1 ? l[1] : ""); }
+            catch (Exception ex) { Log.Write("doudou", "Nouveautés : " + ex.Message); }
+        }
+
+        private static async Task<string> Installer(string code, string marque)
         {
             code = Normaliser(code);
             if (code.Length < 12) throw new Exception("Le code est plus long que ça.");
@@ -36,11 +52,17 @@ namespace MesPremiersJeux.Lib
             byte[] tout;
             try
             {
-                using (var r = await Http.GetAsync("https://eyzi.fr/doudous/" + nom + ".bin"))
+                using (var q = new HttpRequestMessage(HttpMethod.Get, "https://eyzi.fr/doudous/" + nom + ".bin"))
                 {
+                    if (!string.IsNullOrEmpty(marque)) q.Headers.TryAddWithoutValidation("If-None-Match", marque);
+                    using (var r = await Http.SendAsync(q))
+                    {
+                    if (r.StatusCode == System.Net.HttpStatusCode.NotModified) return "";
                     if (r.StatusCode == System.Net.HttpStatusCode.NotFound) throw new InvalidDataException("Ce code n'est pas connu. Vérifiez chaque lettre.");
                     if (!r.IsSuccessStatusCode) throw new InvalidDataException("Le site ne répond pas (" + (int)r.StatusCode + "). Réessayez.");
                     tout = await r.Content.ReadAsByteArrayAsync();
+                    marque = r.Headers.ETag?.ToString() ?? "";
+                    }
                 }
             }
             catch (InvalidDataException ex) { throw new Exception(ex.Message); }
@@ -50,12 +72,13 @@ namespace MesPremiersJeux.Lib
             var titre = Nom(clair);
             Directory.CreateDirectory(Dossier);
             File.WriteAllBytes(LeSien, clair);
+            File.WriteAllLines(LeCode, new[] { code, marque ?? "" });
             Log.Write("doudou", "Doudou installé : " + clair.Length / 1024 + " Ko");
             Change?.Invoke();
             return titre;
         }
 
-        public static void Retirer() { try { File.Delete(LeSien); } catch (Exception ex) { Log.Write("doudou", ex.Message); } Change?.Invoke(); }
+        public static void Retirer() { try { File.Delete(LeSien); File.Delete(LeCode); } catch (Exception ex) { Log.Write("doudou", ex.Message); } Change?.Invoke(); }
 
         /// <summary>« EYZC1 », le sel (16), le vecteur (16), le sceau (32), puis le contenu (AES-256). null si le code n'est pas le bon. Même format que site/doudou/coffre.js.</summary>
         internal static byte[] Ouvrir(byte[] tout, string code)
@@ -85,20 +108,28 @@ namespace MesPremiersJeux.Lib
         private static string Nom(byte[] d) => Cloud.JsonGet(Sommaire(d, out _), "nom") ?? "Doudou";
 
         /// <summary>Son portrait, sur fond transparent, pour la tuile de l'accueil.</summary>
-        public static BitmapSource Vignette()
+        public static BitmapSource Vignette() => Images("vignette").Values.FirstOrDefault();
+
+        /// <summary>Lui, en train de faire chaque chose : les images des cases (« bisou », « danse »…). Vide pour un doudou d'avant.</summary>
+        public static Dictionary<string, BitmapSource> Portraits() => Images(null);
+
+        private static Dictionary<string, BitmapSource> Images(string seule)
         {
+            var r = new Dictionary<string, BitmapSource>();
             try
             {
                 var d = File.ReadAllBytes(Fichier);
-                var m = System.Text.RegularExpressions.Regex.Match(Sommaire(d, out int debut), "\"vignette\":\\[(\\d+),(\\d+)\\]");
-                if (!m.Success) return null;
-                using (var s = new MemoryStream(d, debut + int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)))
-                {
-                    var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = s; b.EndInit(); b.Freeze();
-                    return b;
-                }
+                var texte = Sommaire(d, out int debut);
+                if (seule == null) { var p = System.Text.RegularExpressions.Regex.Match(texte, "\"portraits\":\\{([^}]*)\\}"); if (!p.Success) return r; texte = p.Groups[1].Value; }
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(texte, "\"(" + (seule ?? "[a-z]+") + ")\":\\[(\\d+),(\\d+)\\]"))
+                    using (var s = new MemoryStream(d, debut + int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)))
+                    {
+                        var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = s; b.EndInit(); b.Freeze();
+                        r[m.Groups[1].Value] = b;
+                    }
             }
-            catch (Exception ex) { Log.Write("doudou", "Vignette : " + ex.Message); return null; }
+            catch (Exception ex) { Log.Write("doudou", "Images : " + ex.Message); }
+            return r;
         }
 
         // ------------------------------------------------------------------ comment le capteur est placé dans la peluche

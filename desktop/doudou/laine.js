@@ -20,7 +20,8 @@ export function atelier(THREE, { brins = 1, graine = 7 } = {}) {
 
   // ---------- les morceaux : { nom, parent, pivot, bout (vers où il pend), brins: [forme, pos, quat, largeur, longueur, couleur], formes }
   const pieces = [];
-  const piece = (nom, pivot, { parent = '', bout = null } = {}) => { const p = { nom, parent, pivot, bout, brins: [], solides: [] }; pieces.push(p); return p; };
+  const piece = (nom, pivot, { parent = '', bout = null, fin = null } = {}) => { const p = { nom, parent, pivot, bout, fin, brins: [], solides: [] };      // fin : le bout du membre (le poignet, la cheville), pour le poser où l'on veut
+     pieces.push(p); return p; };
   const solide = (p, geo, matrice, mat) => p.solides.push({ geo, matrice, mat });
   function chair(p, volumes, teinte) { for (const o of volumes) { const M = new THREE.Matrix4(); if (o.t === 'e') { M.compose(o.c, o.q || new THREE.Quaternion(), o.r.clone().multiplyScalar(0.985)); solide(p, { s: 1 }, M, { c: teinte, r: 1 }); } else { const L = o.a.distanceTo(o.b); M.compose(o.a.clone().add(o.b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), o.b.clone().sub(o.a).normalize()), V(1, 1, 1)); solide(p, { c: [(o.ra + o.rb) / 2 - 0.02, L] }, M, { c: teinte, r: 1 }); } } }
 
@@ -51,11 +52,16 @@ export function atelier(THREE, { brins = 1, graine = 7 } = {}) {
   /** Un nœud de fil. */
   function pelote(p, c, r, fil) { for (let i = 0; i < 9; i++) { const a = V(R() - 0.5, R() - 0.5, R() - 0.5).normalize().multiplyScalar(r); maille(p, c.clone().add(a), c.clone().add(V(-a.y, a.z, a.x)), r * 0.7, un(fil)); } }
   /** Une étoffe au crochet : forme(u, v) donne le point ; des rangs de mailles en V des deux côtés, et le fond. */
+  // Le tissu est vivant : on garde sa trame (17 × 10 nœuds), et la place de chaque maille dessus. Le moteur le simule et y repose les mailles.
   function etoffe(p, forme, largeur, { rangs, fil, fleche, fond, pas = 0.225 }) {
     const repere = (u, v) => { const e = 0.004, q = forme(u, v), a = forme(u + e, v).sub(forme(u - e, v)).normalize(), b = forme(u, v + e).sub(forme(u, v - e)).normalize(); return { p: q, a, b, n: a.clone().cross(b).normalize() }; };
     for (let i = 0; i < rangs; i++) { const v = (i + 0.5) / rangs, n = Math.round(largeur(v) / pas), h = 0.165; for (let j = 0; j < n; j++) { const u = -1 + (2 * (j + 0.5)) / n, { p: q, a, b, n: N } = repere(u, v); for (const f of [1, -1]) { const o = q.clone().addScaledVector(N, f * 0.075), pied = o.clone().addScaledVector(b, h); for (const s of [-1, 1]) { const t = o.clone().addScaledVector(b, -h).addScaledVector(a, s * 0.14).addScaledVector(N, f * 0.05); maille(p, t, pied, 0.082, un(fil)); if (R() < 0.5) { const d = N.clone().multiplyScalar(f * 0.075).addScaledVector(a, (R() - 0.5) * 0.06); maille(p, t.clone().add(d), pied.clone().add(d).lerp(t, 0.35), 0.024, un(fleche)); } } } } }
     const n = 48, m = 20, pos = [], idx = []; for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) { const q = forme(-1 + (2 * j) / n, i / m); pos.push(q.x, q.y, q.z); } for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j; idx.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1); }
-    solide(p, { m: { pos, idx } }, new THREE.Matrix4(), { c: fond, r: 1, d: 1 });
+    solide(p, { m: { pos, idx }, trame: [n + 1, m + 1] }, new THREE.Matrix4(), { c: fond, r: 1, d: 1 });
+    p.trame = { nu: 17, nv: 10, pts: [] }; for (let j = 0; j < 10; j++) for (let i = 0; i < 17; i++) { const q = forme(-1 + i / 8, j / 9); p.trame.pts.push(q.x, q.y, q.z); }
+    p.forme = forme;
   }
-  return { R, V, mix, lisse, bruit, un, couleur, ell, boudin, union, pente, poser, piece, solide, chair, pelage, maille, cordon, pelote, etoffe, pieces };
+  /** À la fin : où tombe chaque maille sur la trame. */
+  function lier(p) { const f = p.forme, G = []; for (let j = 0; j <= 40; j++) for (let i = 0; i <= 90; i++) { const u = -1 + i / 45, v = j / 40, q = f(u, v); G.push([q.x, q.y, q.z, u, v]); } for (const b of p.brins) { const c = b[1]; let m = 1e9, k = null; for (const x of G) { const d = (x[0] - c.x) ** 2 + (x[1] - c.y) ** 2 + (x[2] - c.z) ** 2; if (d < m) { m = d; k = x; } } b[6] = [k[3], k[4]]; } delete p.forme; }
+  return { R, V, mix, lisse, bruit, un, couleur, ell, boudin, union, pente, poser, piece, solide, chair, pelage, maille, cordon, pelote, etoffe, lier, pieces };
 }

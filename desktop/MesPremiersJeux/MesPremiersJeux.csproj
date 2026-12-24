@@ -50,6 +50,8 @@
     <!-- Les appels vidéo : la page de l'image, et le même moteur que la version web. -->
     <None Update="Doudou3D\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\moteur3d.js" Link="Doudou3D\moteur3d.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\tissu.js" Link="Doudou3D\tissu.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\animations.js" Link="Doudou3D\animations.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\three-lib.js" Link="Doudou3D\three-lib.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\ourson.bin" Link="Doudou3D\ourson.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Appel\**" CopyToOutputDirectory="PreserveNewest" />

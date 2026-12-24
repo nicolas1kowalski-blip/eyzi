@@ -38,13 +38,25 @@ doudou debout 6
 doudou berce 9
 photo-doudou d-berce
 doudou debout 3
-regarde "Coucou" 2.5
+regarde "Bisou" 2.5
+photo-doudou d-bisou
+doudou-etat
+attends 5
+regarde "Encore" 2.5
 attends 1
-photo-doudou d-coucou
-attends 4
+photo page-2
+regarde "Super-doudou" 2.5
+photo-doudou d-super
+doudou-etat
+attends 6
+regarde "Encore" 2.5
+attends 1
+photo page-3
 regarde "Dodo" 2.5
-attends 3
+attends 6
 photo-doudou d-dodo
+doudou-etat
+attends 25
 doudou-etat
 aller accueil
 attends 1

@@ -2899,7 +2899,7 @@ namespace MesPremiersJeux
 
         private void RefreshDoudou3D()
         {
-            Doudou3DEtat.Text = Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
+            Doudou3DEtat.Text = Doudou3D.SansCode ? "✅ Votre doudou est installé. Entrez son code encore une fois : il a appris de nouvelles choses, et il se mettra à jour tout seul ensuite." : Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
             Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
             var c = Doudou3D.Calage.De(Doudou3D.LirePose(_settings.DoudouDebout), Doudou3D.LirePose(_settings.DoudouDos));
             DoudouCalageEtat.Text = c == null ? (string.IsNullOrEmpty(_settings.DoudouDos) ? "Pas encore calé." : "Commencez par la pose « debout ».") : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
