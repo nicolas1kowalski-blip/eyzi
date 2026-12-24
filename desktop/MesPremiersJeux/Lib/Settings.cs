@@ -46,7 +46,7 @@ namespace MesPremiersJeux.Lib
         public string QuickOffset = "";  // décalage du « réglage éclair » (x;y)
         public string ChildName = "Laura"; // prénom de l'enfant (activité « Mon prénom »)
         public int ChildAge = 4;           // âge (réponses proposées adaptées)
-        public bool ChildGarcon = false;   // pour les accords du livre de vie écrit par l'IA (« je suis allée » / « je suis allé »)
+        public bool ChildGarcon = false;   // pour les accords du cahier de vie écrit par l'IA (« je suis allée » / « je suis allé »)
         public string ChildProfile = "";   // ce qu'elle aime, n'aime pas, ses habitudes (pour les réponses proposées)
         public string ContentDir = "";   // dossier du contenu (ex. OneDrive partagé entre tablettes)
         public string SpotifyClientId = "";     // « Client ID » de l'app Spotify du parent

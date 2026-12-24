@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Livre de vie · Eyzi</title>
+<title>Cahier de vie · Eyzi</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#22163F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Livre de vie">
+<meta name="apple-mobile-web-app-title" content="Cahier de vie">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="img/vie-icon-180.png">
 <link rel="icon" type="image/png" href="img/favicon-32.png">
@@ -95,7 +95,7 @@ textarea:focus,input:focus{border-color:var(--violet)}
 <body>
 <header class="top"><div class="in">
   <img src="img/vie-icon-180.png" alt="">
-  <div><small>Eyzi</small><h1 id="titre">Le livre de vie</h1></div>
+  <div><small>Eyzi</small><h1 id="titre">Le cahier de vie</h1></div>
 </div></header>
 
 <main>
@@ -104,9 +104,9 @@ textarea:focus,input:focus{border-color:var(--violet)}
     <div class="card">
       <div class="gros">📱➜📖</div>
       <h2>Relie ton téléphone à la tablette</h2>
-      <p class="muted">Une seule fois. Ensuite, tu envoies tes photos en deux gestes, et la tablette en fait un livre de vie.</p>
+      <p class="muted">Une seule fois. Ensuite, tu envoies tes photos en deux gestes, et la tablette en fait un cahier de vie.</p>
       <ol class="etapes">
-        <li><span>Sur la tablette Eyzi, ouvre l'<b>Admin</b> (appui long sur ⚙), page <b>Livre de vie</b>.</span></li>
+        <li><span>Sur la tablette Eyzi, ouvre l'<b>Admin</b> (appui long sur ⚙), page <b>Cahier de vie</b>.</span></li>
         <li><span>Scanne le <b>QR code</b> avec l'appareil photo de ce téléphone.</span></li>
         <li><span>Cette page s'ouvre, reliée. Ajoute-la à ton écran d'accueil.</span></li>
       </ol>
@@ -119,7 +119,7 @@ textarea:focus,input:focus{border-color:var(--violet)}
       <div class="gros">🤝</div>
       <h2>Ton accord pour l'IA</h2>
       <p class="muted">Pour écrire l'histoire, Eyzi envoie à une intelligence artificielle (Claude, de la société Anthropic), par le serveur eyzi.fr : une copie réduite de tes photos, leur date, la phrase que tu écris, le prénom et l'âge de l'enfant. eyzi.fr ne les garde pas.</p>
-      <p class="muted">Une photo d'enfant peut être une donnée personnelle, parfois une donnée de santé. En acceptant, tu donnes ton accord, comme parent ou représentant légal. Tu peux aussi faire le livre sans l'IA, en écrivant toi-même les phrases.</p>
+      <p class="muted">Une photo d'enfant peut être une donnée personnelle, parfois une donnée de santé. En acceptant, tu donnes ton accord, comme parent ou représentant légal. Tu peux aussi faire la page sans l'IA, en écrivant toi-même les phrases.</p>
       <p class="muted" style="font-size:14px">Détails : <a href="/confidentialite.html">confidentialité</a> · <a href="/conditions.html">conditions</a></p>
     </div>
   </section>
@@ -170,14 +170,14 @@ textarea:focus,input:focus{border-color:var(--violet)}
     <div class="erreur" id="apercu-alerte" hidden></div>
     <div class="card couverture">
       <div class="em" id="ap-emoji">📷</div>
-      <div style="flex:1"><input id="ap-titre" maxlength="60" aria-label="Titre du livre"><div class="aide" id="ap-resume"></div></div>
+      <div style="flex:1"><input id="ap-titre" maxlength="60" aria-label="Titre du souvenir"><div class="aide" id="ap-resume"></div></div>
     </div>
     <div id="ap-pages"></div>
     <div class="card" id="ap-questions-carte">
       <h2 style="font-size:20px">❓ Les questions de la fin</h2>
       <div id="ap-questions"></div>
     </div>
-    <p class="aide" style="text-align:center">Corrige ce que tu veux, puis envoie. Le livre arrive dans « Ma vie », sur la tablette.</p>
+    <p class="aide" style="text-align:center">Corrige ce que tu veux, puis envoie. Le souvenir arrive dans « Ma vie », sur la tablette.</p>
   </section>
 
   <!-- Envoi -->
@@ -195,7 +195,7 @@ textarea:focus,input:focus{border-color:var(--violet)}
     <div class="card" style="text-align:center">
       <div class="gros">✅</div>
       <h2>C'est envoyé !</h2>
-      <p class="muted" id="fini-texte">Le livre arrive dans « Ma vie » sur la tablette dans une minute ou deux, si elle est allumée. Sinon, à son prochain démarrage.</p>
+      <p class="muted" id="fini-texte">Le souvenir arrive dans « Ma vie » sur la tablette dans une minute ou deux, si elle est allumée. Sinon, à son prochain démarrage.</p>
     </div>
   </section>
 
@@ -206,7 +206,7 @@ textarea:focus,input:focus{border-color:var(--violet)}
 
 <script>
 'use strict';
-// LE LIVRE DE VIE, côté téléphone.
+// LE CAHIER DE VIE, côté téléphone.
 // Le QR code de la tablette ouvre cette page avec, APRÈS le « # » (jamais envoyé
 // au serveur), la licence, l'identité du nuage famille et le mot de passe
 // famille. Les photos sont réduites ici, une version de 1024 px part vers
@@ -342,7 +342,7 @@ function ecranChoix(note) {
     g.appendChild(plus);
   }
   $('choix-info').textContent = `${photos.length} photo${photos.length > 1 ? 's' : ''} · ${MAX} au plus.`;
-  montrer('e-choix', [bouton('✨ Créer le livre', 'violet', creer)]);
+  montrer('e-choix', [bouton('✨ Créer la page', 'violet', creer)]);
   if (note) erreur(note);
 }
 
@@ -399,7 +399,7 @@ async function creer(sansIa) {
     avecIa = false;
     livre = livreVide(phrase);
   }
-  ecranApercu(message ? `${message} Écris une petite phrase sous chaque photo, le livre partira quand même.` : '');
+  ecranApercu(message ? `${message} Écris une petite phrase sous chaque photo, le souvenir partira quand même.` : '');
 }
 
 // ---------------------------------------------------------------- aperçu
@@ -523,7 +523,7 @@ async function envoyer() {
   const barre = $('envoi-barre'), sous = $('envoi-sous');
   const etat = (t, f) => { sous.textContent = t; barre.style.width = Math.round(f * 100) + '%'; };
   try {
-    etat('Préparation du livre…', 0.03);
+    etat('Préparation du souvenir…', 0.03);
     const pages = livre.pages.filter((p) => photos[p.photo]);
     const nom = (i) => `p${i + 1}.jpg`;
     const index = new Map(pages.map((p, i) => [p.photo, nom(i)]));
@@ -567,7 +567,7 @@ async function envoyer() {
 // ---------------------------------------------------------------- accueil
 function ecranAccueil() {
   const prenom = config.n || '';
-  $('titre').textContent = prenom ? `Le livre de vie de ${prenom}` : 'Le livre de vie';
+  $('titre').textContent = prenom ? `Le cahier de vie de ${prenom}` : 'Le cahier de vie';
   $('accroche').textContent = prenom ? `Un moment à raconter à ${prenom} ?` : 'Un moment à raconter ?';
   $('ios-astuce').hidden = !(ios && !autonome);
   let h = [];

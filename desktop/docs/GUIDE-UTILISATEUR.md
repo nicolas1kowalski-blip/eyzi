@@ -284,7 +284,7 @@ C'est facultatif. Avec votre clé, l'IA n'a plus de limite de la part d'Eyzi, et
 3. Dans la page des **clés API**, créez une clé, par exemple « Eyzi », et copiez-la tout de suite : elle ne s'affiche qu'une fois. Elle commence par `sk-ant-`.
 4. Dans Eyzi, ouvrez l'administration (⚙), page **Parler & IA**, carte **Votre propre clé Claude**. Collez la clé et appuyez sur **Essayer la clé**.
 
-**Ce que ça coûte.** De l'ordre d'un euro pour mille questions, aux prix de décembre 2026 (c'est une estimation). Une question avec une photo, ou un livre de vie écrit par l'IA, coûte plus cher : compter une dizaine de centimes pour un livre.
+**Ce que ça coûte.** De l'ordre d'un euro pour mille questions, aux prix de décembre 2026 (c'est une estimation). Une question avec une photo, ou un cahier de vie écrit par l'IA, coûte plus cher : compter une dizaine de centimes pour un livre.
 
 **Où va la clé.** Elle reste sur vos tablettes, et chiffrée dans le nuage de la famille pour les autres. Elle passe par eyzi.fr avec chaque question, sans y être enregistrée. Ne la donnez à personne ; si vous avez un doute, supprimez-la sur platform.claude.com et créez-en une autre.
 

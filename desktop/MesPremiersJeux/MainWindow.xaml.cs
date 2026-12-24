@@ -131,7 +131,7 @@ namespace MesPremiersJeux
             tv.BackRequested += () => { (_views["games"] as GamesView)?.ShowRoot(); Select("games"); };
             _views["tv"] = tv;
             _views["humeurs"] = new HumeursView();            // les humeurs animées, ouvertes par le logo
-            _vie = new VieView();                             // 📖 Ma vie : le livre de vie envoyé depuis le téléphone
+            _vie = new VieView();                             // 📖 Ma vie : le cahier de vie envoyé depuis le téléphone
             _views["vie"] = _vie;
 
             foreach (var v in _views.Values)
@@ -2538,7 +2538,7 @@ namespace MesPremiersJeux
         }
 
         // ------------------------------------------------------------------
-        //  📖 Le livre de vie : la boîte aux lettres du téléphone, et sa page d'administration
+        //  📖 Le cahier de vie : la boîte aux lettres du téléphone, et sa page d'administration
         // ------------------------------------------------------------------
         private VieView _vie;
         private System.Windows.Threading.DispatcherTimer _vieReleve;
@@ -2587,7 +2587,7 @@ namespace MesPremiersJeux
                 VieManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
                 VieManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
                 VieRelierInfo.Text = ok
-                    ? "Sur le téléphone d'un adulte de la famille : scanne ce QR code une fois. Ensuite, « Choisir des photos » (ou, sur Android, « Partager → Livre de vie »), une phrase si tu veux, et Envoyer."
+                    ? "Sur le téléphone d'un adulte de la famille : scanne ce QR code une fois. Ensuite, « Choisir des photos » (ou, sur Android, « Partager → Cahier de vie »), une phrase si tu veux, et Envoyer."
                     : TexteManque();
                 VieStatusText.Text = string.IsNullOrEmpty(LivreDeVie.Statut) ? (ok ? "Boîte pas encore relevée." : "") : "Boîte : " + LivreDeVie.Statut;
                 VieListe.Children.Clear();
@@ -2600,7 +2600,7 @@ namespace MesPremiersJeux
                     var suppr = new Button { Content = "🗑  Supprimer", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
                     suppr.Click += (s, e) =>
                     {
-                        if (MessageBox.Show(this, "Supprimer le souvenir « " + souvenir.Titre + " » ?\n\nIl disparaîtra de cette tablette et des autres tablettes de la famille.", "Livre de vie", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                        if (MessageBox.Show(this, "Supprimer le souvenir « " + souvenir.Titre + " » ?\n\nIl disparaîtra de cette tablette et des autres tablettes de la famille.", "Cahier de vie", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
                         LivreDeVie.Supprimer(souvenir);
                         _accueil?.MontrerVie();
                         RefreshVieAdmin();
@@ -2619,12 +2619,12 @@ namespace MesPremiersJeux
             catch (Exception ex) { _remplissage = false; Lib.Log.Write("vie", "Page d'administration : " + ex.Message); }
         }
 
-        /// <summary>Ce qui manque pour le nuage et le livre de vie, dit simplement.</summary>
+        /// <summary>Ce qui manque pour le nuage et le cahier de vie, dit simplement.</summary>
         private string TexteManque()
         {
             switch (FamilyCloud.Manque(_settings))
             {
-                case "motdepasse": return "Il manque le mot de passe famille : il se crée dans « Licence & nuage ». Ensuite, le QR code du téléphone apparaît dans « Livre de vie ».";
+                case "motdepasse": return "Il manque le mot de passe famille : il se crée dans « Licence & nuage ». Ensuite, le QR code du téléphone apparaît dans « Cahier de vie ».";
                 case "licence": return "Il faut d'abord un numéro de licence activé (gratuit, sur eyzi.fr) : l'essai garde tout sur la tablette.";
                 case "maitre": return "Cette tablette a une licence de développement, qui n'a pas de nuage : il faut un numéro de licence de famille (EYZ-…).";
                 case "reseau": return "La licence n'est pas encore reliée au nuage : connecte la tablette à Internet, puis « Licence & nuage » → « Changer la licence… » → « Activer ».";
@@ -2650,8 +2650,8 @@ namespace MesPremiersJeux
             MdpBox.Password = _settings?.FamilyPassphrase ?? "";
             MdpZone.Visibility = possible ? Visibility.Visible : Visibility.Collapsed;
             MdpInfo.Text = !possible ? TexteManque()
-                : manque == "" ? "Il est enregistré sur cette tablette. Il protège les photos et les voix de la famille, et relie le téléphone au livre de vie."
-                : "Pas encore de mot de passe. Invente-le ici : il protège les photos et les voix de la famille, et il est nécessaire pour le livre de vie. Si une autre tablette de la famille en a déjà un, tape le même.";
+                : manque == "" ? "Il est enregistré sur cette tablette. Il protège les photos et les voix de la famille, et relie le téléphone au cahier de vie."
+                : "Pas encore de mot de passe. Invente-le ici : il protège les photos et les voix de la famille, et il est nécessaire pour le cahier de vie. Si une autre tablette de la famille en a déjà un, tape le même.";
             MdpStatut.Text = "";
         }
 
@@ -2694,7 +2694,7 @@ namespace MesPremiersJeux
                 RefreshMotDePasse();
                 RefreshCloudStatus();
                 MdpStatut.Text = ancien.Length == 0
-                    ? "✅ Enregistré. Note-le bien. Le QR code du téléphone est maintenant dans « Livre de vie »."
+                    ? "✅ Enregistré. Note-le bien. Le QR code du téléphone est maintenant dans « Cahier de vie »."
                     : "✅ Changé. Mets le même sur tes autres tablettes, et rescanne le QR code avec le téléphone.";
                 Lib.Log.Write("nuage", "Mot de passe famille " + (ancien.Length == 0 ? "créé" : "changé") + " depuis l'administration");
                 CloudSyncAtStartup(); // ce que les autres tablettes ont déjà mis dans le nuage arrive tout de suite
@@ -2714,7 +2714,7 @@ namespace MesPremiersJeux
                 VieQrBtn.Content = "🙈  Cacher le QR code";
                 Lib.Log.Write("vie", "QR code de liaison affiché");
             }
-            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Livre de vie"); }
+            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Cahier de vie"); }
         }
 
         // 📹 Les appels vidéo
@@ -2965,7 +2965,7 @@ namespace MesPremiersJeux
         private void VieIci_Click(object sender, RoutedEventArgs e)
         {
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
-            OuvrirLien(LivreDeVie.LienTelephone(_settings), "Livre de vie");
+            OuvrirLien(LivreDeVie.LienTelephone(_settings), "Cahier de vie");
         }
 
         private void VieCopier_Click(object sender, RoutedEventArgs e)

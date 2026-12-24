@@ -33,7 +33,7 @@ namespace MesPremiersJeux.Lib
 
         public static string Status = "";
 
-        /// <summary>Ce qui manque pour que le nuage (et le livre de vie) marche : « » si tout est prêt, sinon
+        /// <summary>Ce qui manque pour que le nuage (et le cahier de vie) marche : « » si tout est prêt, sinon
         /// « serveur », « licence » (essai ou licence non valide), « maitre » (licence de développement),
         /// « reseau » (licence jamais reliée en ligne) ou « motdepasse ».</summary>
         public static string Manque(Settings s) =>
@@ -109,7 +109,7 @@ namespace MesPremiersJeux.Lib
         }
 
         // ------------------------------------------------------------------
-        //  Les petits paquets du livre de vie, chiffrés avec le mot de passe
+        //  Les petits paquets du cahier de vie, chiffrés avec le mot de passe
         //  famille, dans le même format que le reste :
         //    · familles/<identité>/boite/ : la boîte aux lettres, où le téléphone
         //      d'un parent dépose un souvenir ;

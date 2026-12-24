@@ -1,5 +1,5 @@
-// Le livre de vie : reçoit les photos PARTAGÉES depuis la galerie d'un téléphone
-// Android (« Partager → Livre de vie »), les range le temps d'ouvrir la page,
+// Le cahier de vie : reçoit les photos PARTAGÉES depuis la galerie d'un téléphone
+// Android (« Partager → Cahier de vie »), les range le temps d'ouvrir la page,
 // puis ouvre vie.html. Rien d'autre : les autres pages du site passent sans arrêt.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

@@ -1,4 +1,4 @@
-// LE LIVRE DE VIE : le téléphone d'un parent envoie les photos d'un moment vécu
+// LE CAHIER DE VIE : le téléphone d'un parent envoie les photos d'un moment vécu
 // (et, s'il veut, une phrase pour le raconter). Claude REGARDE les photos et
 // écrit un petit livre à la première personne de l'enfant : une phrase courte
 // par photo, ce que l'enfant pourra « dire » sur chaque page, et des questions
@@ -87,7 +87,7 @@ const SCHEMA = {
 
 function systemText(prenom, fille, age) {
   const accord = fille ? `${prenom} est une fille : accorde au féminin (« je suis allée », « je suis contente »).` : `${prenom} est un garçon : accorde au masculin (« je suis allé », « je suis content »).`;
-  return `Tu écris une page du LIVRE DE VIE de ${prenom}, ${age} ans. ${prenom} ne parle pas : elle ou il communique avec ses yeux sur une tablette. Un parent t'envoie les photos d'un moment vécu, numérotées, et parfois une phrase pour le raconter. Tu en fais un petit livre que ${prenom} regardera et pourra RACONTER aux autres (à l'école, à sa famille) : la tablette lit chaque page à voix haute, à la PREMIÈRE PERSONNE, comme si c'était ${prenom} qui parlait. ${accord}
+  return `Tu écris une page du CAHIER DE VIE de ${prenom}, ${age} ans. ${prenom} ne parle pas : elle ou il communique avec ses yeux sur une tablette. Un parent t'envoie les photos d'un moment vécu, numérotées, et parfois une phrase pour le raconter. Tu en fais un petit livre que ${prenom} regardera et pourra RACONTER aux autres (à l'école, à sa famille) : la tablette lit chaque page à voix haute, à la PREMIÈRE PERSONNE, comme si c'était ${prenom} qui parlait. ${accord}
 
 ÉCRITURE
 - « Je », à la première personne de ${prenom}. Phrases très courtes et simples (4 à 12 mots), les mots de tous les jours d'un enfant de cet âge, au passé composé pour ce qui s'est passé (« J'ai fait un gâteau. »). Une ou deux phrases par page, pas plus.
@@ -103,7 +103,7 @@ TITRE, EMOJI, RÉSUMÉ
 - "titre" : 2 à 5 mots, simple et parlant (« Le gâteau chez Mamie », « Samedi à la piscine »). "emoji" : un seul emoji qui illustre le moment. "resume" : une phrase à la première personne qui dit le moment (« Samedi, j'ai fait un gâteau chez Mamie. »).
 
 QUESTIONS DE FIN (2 ou 3), pour se souvenir en jouant, dont la réponse est SÛRE :
-- type "photo" : ${prenom} montre la bonne photo du livre (« Montre-moi le gâteau ! », « Où est le toboggan ? »). "photo" = le numéro de la bonne photo : la chose doit être nettement visible sur cette photo et sur aucune autre photo du livre. "choix" = [] et "bonne" = 0. Jamais de question « photo » s'il n'y a qu'une seule photo.
+- type "photo" : ${prenom} montre la bonne photo du souvenir (« Montre-moi le gâteau ! », « Où est le toboggan ? »). "photo" = le numéro de la bonne photo : la chose doit être nettement visible sur cette photo et sur aucune autre photo du livre. "choix" = [] et "bonne" = 0. Jamais de question « photo » s'il n'y a qu'une seule photo.
 - type "choix" : 2 ou 3 réponses courtes (« Où j'étais ? » → « Chez Mamie », « À l'école », « À la piscine ») ; "bonne" = la position de la bonne réponse (0, 1 ou 2) ; les autres réponses sont plausibles mais clairement fausses. "photo" = -1. Chaque réponse a son "mot" (français, à dessiner) et son "emoji".
 - Au moins une question de chaque type quand c'est possible. Les questions parlent du moment vécu, jamais des personnes elles-mêmes (pas de « qui porte un pull rouge ? »).`;
 }
@@ -159,7 +159,7 @@ export default async function handler(req, res) {
   const perso = cleFamille(body.cleClaude);
   if (perso === null) { res.status(402).json({ ok: false, cle: true, message: CLE_MAL_ECRITE }); return; }
   const apiKey = perso || String(process.env.ANTHROPIC_API_KEY || '').trim();
-  if (!apiKey) { res.status(503).json({ ok: false, message: "L'écriture du livre n'est pas configurée (ANTHROPIC_API_KEY)." }); return; }
+  if (!apiKey) { res.status(503).json({ ok: false, message: "L'écriture du souvenir n'est pas configurée (ANTHROPIC_API_KEY)." }); return; }
   const supabase = supabaseAdmin();
   if (!supabase) { res.status(503).json({ ok: false, message: 'Serveur non configuré.' }); return; }
 
@@ -168,11 +168,11 @@ export default async function handler(req, res) {
     if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date())) { res.status(403).json({ ok: false, message: 'Licence inconnue ou terminée.' }); return; }
     if (!perso && !acces(lic).libre) {
       await compter(supabase, key, machine, 'ia:refus', 'IA · refus (licence prod)', 0);
-      res.status(403).json({ ok: false, message: "L'aide de l'IA pour écrire le livre de vie n'est pas ouverte pour cette licence. Vous pouvez l'écrire vous-même, ou mettre votre propre clé Claude dans les réglages de la tablette." }); return;
+      res.status(403).json({ ok: false, message: "L'aide de l'IA pour écrire le cahier de vie n'est pas ouverte pour cette licence. Vous pouvez l'écrire vous-même, ou mettre votre propre clé Claude dans les réglages de la tablette." }); return;
     }
     const { data: act } = await supabase.from('activations').select('machine, enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
     if (!act || act.enabled === false) { res.status(403).json({ ok: false, message: 'Tablette inconnue pour cette licence : scanne à nouveau le QR code.' }); return; }
-    if (tooMany(key)) { res.status(429).json({ ok: false, message: "Beaucoup de livres aujourd'hui : réessaie demain." }); return; }
+    if (tooMany(key)) { res.status(429).json({ ok: false, message: "Beaucoup de souvenirs aujourd'hui : réessaie demain." }); return; }
 
     const workspace = perso ? '' : String(process.env.ANTHROPIC_WORKSPACE_ID || '').trim();
     const client = new Anthropic({ apiKey, ...(workspace ? { defaultHeaders: { 'anthropic-workspace-id': workspace } } : {}) });
@@ -184,7 +184,7 @@ export default async function handler(req, res) {
     });
     content.push({ type: 'text', text: `Nous sommes le ${aujourdhui}.\n` + (phrase
       ? `Le parent raconte : « ${phrase} »`
-      : `Le parent n'a rien écrit : raconte seulement d'après les photos.`) + `\nÉcris le livre de vie de ${prenom} avec ces ${photos.length} photo${photos.length > 1 ? 's' : ''}.` });
+      : `Le parent n'a rien écrit : raconte seulement d'après les photos.`) + `\nÉcris le cahier de vie de ${prenom} avec ces ${photos.length} photo${photos.length > 1 ? 's' : ''}.` });
 
     const model = String(process.env.VIE_MODEL || 'claude-opus-5-5').trim();
     const effort = ['low', 'medium', 'high'].includes(process.env.VIE_EFFORT) ? process.env.VIE_EFFORT : 'low';
@@ -202,7 +202,7 @@ export default async function handler(req, res) {
     const msIa = Date.now() - t0;
     if (final.stop_reason === 'refusal') {
       console.log('vie refus IA', final.stop_details?.category || '?', 'licence …' + key.slice(-6));
-      res.status(422).json({ ok: false, message: "L'IA n'a pas voulu écrire ce livre. Essaie avec d'autres photos." }); return;
+      res.status(422).json({ ok: false, message: "L'IA n'a pas voulu écrire ce souvenir. Essaie avec d'autres photos." }); return;
     }
     const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     let livre;
@@ -213,7 +213,7 @@ export default async function handler(req, res) {
     }
     console.log('vie', photos.length, 'photos', msIa, 'ms', final.model, final.stop_reason, 'pages', livre.pages.length, 'questions', livre.questions.length,
       'jetons', final.usage?.input_tokens, '/', final.usage?.output_tokens, 'licence …' + key.slice(-6));
-    await compter(supabase, key, machine, perso ? 'ia:perso' : 'ia:vie', perso ? 'IA · avec la clé de la famille' : 'IA · livre de vie', msIa);
+    await compter(supabase, key, machine, perso ? 'ia:perso' : 'ia:vie', perso ? 'IA · avec la clé de la famille' : 'IA · cahier de vie', msIa);
     res.status(200).json({ ok: true, livre, ms: { ia: msIa, total: Date.now() - tStart } });
   } catch (e) {
     const deLaCle = perso ? erreurCle(e) : '';

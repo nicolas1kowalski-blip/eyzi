@@ -682,7 +682,7 @@ namespace MesPremiersJeux.Views
         }
 
         // ------------------------------------------------------------------
-        //  📸 Ma vie (le livre de vie) : dès que la famille a envoyé un premier
+        //  📸 Ma vie (le cahier de vie) : dès que la famille a envoyé un premier
         //  souvenir depuis son téléphone, il prend la place de l'histoire du jour
         //  (toujours dans Apprendre) : la photo du dernier souvenir, en polaroïd.
         // ------------------------------------------------------------------

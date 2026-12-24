@@ -1,7 +1,7 @@
 {
-  "name": "Le livre de vie · Eyzi",
-  "short_name": "Livre de vie",
-  "description": "Envoyer les photos d'un moment à la tablette Eyzi : elle en fait un livre de vie.",
+  "name": "Le cahier de vie · Eyzi",
+  "short_name": "Cahier de vie",
+  "description": "Envoyer les photos d'un moment à la tablette Eyzi : elle en fait un cahier de vie.",
   "lang": "fr",
   "start_url": "/vie.html",
   "scope": "/vie",

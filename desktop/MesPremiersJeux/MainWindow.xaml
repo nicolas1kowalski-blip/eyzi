@@ -272,7 +272,7 @@
                             <Button Tag="maison"  Content="🏠   Maison connectée"  Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="voix"    Content="🔊   Voix"              Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="contenu" Content="📁   Contenu"           Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
-                            <Button Tag="vie"     Content="📖   Livre de vie"      Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
+                            <Button Tag="vie"     Content="📖   Cahier de vie"      Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="nuage"   Content="☁️   Licence &amp; nuage" Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="suivi"   Content="📊   Suivi"             Style="{StaticResource AdminNav}" Click="AdminNav_Click" />
                             <Button Tag="avance"  x:Name="NavAvance" Content="🛠   Avancé"  Style="{StaticResource AdminNav}" Click="AdminNav_Click" Visibility="Collapsed" />
@@ -746,7 +746,7 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- 📖 LIVRE DE VIE -->
+                        <!-- 📖 CAHIER DE VIE -->
                         <StackPanel x:Name="PageVie" Style="{StaticResource Page}">
                             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" FontSize="14.5" Text="Les souvenirs de l'enfant en photos. Un adulte les envoie depuis son téléphone, l'IA regarde les photos et écrit l'histoire à la première personne, et le livre arrive dans « Ma vie » (sur l'accueil)." />
                             <Border Style="{StaticResource Card}">

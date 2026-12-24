@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 namespace MesPremiersJeux.Lib
 {
     /// <summary>
-    /// 📖 LE LIVRE DE VIE : les souvenirs de l'enfant, en photos, racontés à la
+    /// 📖 LE CAHIER DE VIE : les souvenirs de l'enfant, en photos, racontés à la
     /// première personne. Un parent les envoie depuis son téléphone (eyzi.fr/vie.html,
     /// relié une fois par le QR code de l'administration) : l'IA regarde les photos
     /// et écrit une phrase par page, ce que l'enfant pourra « dire » sur chaque

@@ -14,7 +14,7 @@ using MesPremiersJeux.Lib;
 namespace MesPremiersJeux.Views
 {
     /// <summary>
-    /// 📖 MA VIE : le livre de vie de l'enfant. D'abord l'étagère de ses souvenirs
+    /// 📖 MA VIE : le cahier de vie de l'enfant. D'abord l'étagère de ses souvenirs
     /// (la photo de couverture, le titre, le jour), puis, souvenir ouvert, une page
     /// par photo : la photo en grand sur son propre fond flouté, la phrase écrite à
     /// la première personne (lue à voix haute, comme si l'enfant racontait), et en
@@ -168,8 +168,8 @@ namespace MesPremiersJeux.Views
                 var vide = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -40, 0, 0) };
                 var em = Art.ForEmoji("📷", 130);
                 if (em != null) { em.HorizontalAlignment = HorizontalAlignment.Center; vide.Children.Add(em); }
-                vide.Children.Add(Texte("Mon livre de vie est encore vide.", 40, Encre, FontWeights.Black, TextAlignment.Center));
-                var aide = Texte("Un adulte peut envoyer des photos depuis son téléphone :\nAdmin → Livre de vie.", 24, Gris, FontWeights.SemiBold, TextAlignment.Center);
+                vide.Children.Add(Texte("Mon cahier de vie est encore vide.", 40, Encre, FontWeights.Black, TextAlignment.Center));
+                var aide = Texte("Un adulte peut envoyer des photos depuis son téléphone :\nAdmin → Cahier de vie.", 24, Gris, FontWeights.SemiBold, TextAlignment.Center);
                 aide.Margin = new Thickness(0, 14, 0, 0);
                 vide.Children.Add(aide);
                 dock.Children.Add(vide);
