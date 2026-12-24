@@ -38,41 +38,72 @@ doudou debout 6
 doudou berce 9
 photo-doudou d-berce
 doudou debout 3
+ailleurs
+attends 0.6
 regarde "Miam" 2.5
 attends 2
 photo-doudou d-miam
+doudou-etat
 attends 8
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
 attends 1
 photo page-2
+ailleurs
+attends 0.6
 regarde "Surf" 2.5
 attends 3
 photo-doudou d-surf
 doudou-etat
 attends 7
+ailleurs
+attends 0.6
 regarde "Le copain" 2.5
 attends 2
 photo-doudou d-copain
 doudou-etat
 attends 7
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
 attends 1
 photo page-5
+ailleurs
+attends 0.6
 regarde "Lunettes" 2.5
 attends 4
+ailleurs
+attends 0.6
 regarde "Chapeau" 2.5
 attends 4
 photo-doudou d-habits
+ailleurs
+attends 0.6
 regarde "Le spectacle" 2.5
 attends 12
 doudou-etat
 photo-doudou d-spectacle
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Encore" 2.5
+ailleurs
+attends 0.6
 regarde "Dodo" 2.5
 attends 7
 photo-doudou d-nuit
