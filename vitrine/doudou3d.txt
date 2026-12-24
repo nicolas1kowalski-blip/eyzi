@@ -1,3 +1,4 @@
+# Le code ESSAI-DOUDOU-GRIS ouvre un doudou d'essai (site/doudous) : l'ourson en gris, en Australie. Pour vérifier la vraie installation.
 # Mon doudou : la page, le calage du capteur (simulé, cousu de travers), et ce qu'il fait.
 attends 8
 doudou debout 1
@@ -38,6 +39,15 @@ doudou debout 6
 doudou berce 9
 photo-doudou d-berce
 doudou debout 3
+photo page-bandeau
+code-doudou "PAS-LE-BON-CODE-DU-TOUT"
+code-doudou "ESSAI-DOUDOU-GRIS"
+attends 9
+photo page-installe
+photo-doudou d-installe
+doudou-etat
+message-parent "👁 Un message pour l'adulte : il se voit au-dessus de l'image, pas derrière."
+photo page-message
 ailleurs
 attends 0.6
 regarde "Tendresse" 2.5
@@ -55,7 +65,7 @@ attends 0.6
 regarde "Retour" 2.5
 ailleurs
 attends 0.6
-regarde "Aventure" 2.5
+regarde "Australie" 2.5
 attends 1
 photo page-aventure
 ailleurs

@@ -8,6 +8,7 @@ import { ANIMATIONS, LISTE, HABITS, FAMILLES } from './animations.js';
 import { Monde, houle } from './monde.js';
 import { crane, lunettes, casquette, chapeau, pendre, planche, boomerang } from './habits.js';
 import { Copain } from './copain.js';
+import { Sons } from './sons.js';
 export { LISTE, HABITS, FAMILLES };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.min(b, Math.max(a, x)), doux = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -31,20 +32,24 @@ function formeBrin(cotes, tranches, courbe) {
 }
 function formeFil() { const f = new THREE.CapsuleGeometry(0.5, 1, 2, 7); f.rotateX(Math.PI / 2); f.setAttribute('color', new THREE.BufferAttribute(new Float32Array(f.attributes.position.count * 3).fill(1), 3)); return f; }
 
-// Le poil vit : il se couche contre le mouvement (chaque brin selon sa vitesse à lui), et une risée le parcourt.
-const POIL_T = 'uniform float uLarge, uVent, uT; uniform vec3 uV, uW, uC;\n', POIL = `#include <begin_vertex>
+// Le poil vit : il se couche contre le mouvement (chaque brin selon sa vitesse à lui), et une risée le parcourt. Quand il file,
+// un vrai poil devient flou : ici, plus un brin va vite, moins il est contrasté. Sans cela, des milliers de points scintillent.
+const POIL_T = 'uniform float uLarge, uVent, uT; uniform vec3 uV, uW, uC;\n', POIL_N = `#include <beginnormal_vertex>
+#ifdef USE_INSTANCING
+{ vec3 vn = uV + cross(uW, instanceMatrix[3].xyz - uC); float fn = smoothstep(0.6, 7.0, length(vn)); objectNormal = normalize(mix(objectNormal, vec3(0.0, 0.0, 1.0), 0.22 + 0.5 * fn)); }
+#endif`, POIL = `#include <begin_vertex>
 transformed.xy *= uLarge;
 #ifdef USE_INSTANCING
-{ vec3 q0 = instanceMatrix[3].xyz, v0 = uV + cross(uW, q0 - uC), e0 = -0.0125 * v0; float l0 = length(e0); if (l0 > 0.2) e0 *= 0.2 / l0;
-  float s0 = sin(q0.x * 0.75 + q0.y * 0.9 - uT * 2.9), s1 = sin(q0.y * 1.7 - q0.z * 1.3 + uT * 2.1), r0 = s0 * 0.65 + s1 * 0.35; e0 += uVent * vec3(0.075 * r0, 0.02 * s1, 0.05 * s0);
+{ vec3 q0 = instanceMatrix[3].xyz, v0 = uV + cross(uW, q0 - uC), e0 = -0.0125 * v0; float l0 = length(e0), f0 = smoothstep(0.6, 7.0, l0 / 0.0125); if (l0 > 0.2) e0 *= 0.2 / l0;
+  float s0 = sin(q0.x * 0.75 + q0.y * 0.9 - uT * 2.9), s1 = sin(q0.y * 1.7 - q0.z * 1.3 + uT * 2.1), r0 = s0 * 0.65 + s1 * 0.35; e0 += uVent * vec3(0.05 * r0, 0.015 * s1, 0.035 * s0);
   float h0 = position.z * position.z; vec3 a0 = instanceMatrix[0].xyz, a1 = instanceMatrix[1].xyz, a2 = instanceMatrix[2].xyz; transformed += h0 * vec3(dot(a0, e0) / dot(a0, a0), dot(a1, e0) / dot(a1, a1), dot(a2, e0) / dot(a2, a2) - 0.35 * dot(e0, e0) / dot(a2, a2));
-  vColor.rgb *= 1.0 + 0.09 * uVent * r0 * position.z; }
+  vColor.rgb *= 1.0 + 0.09 * uVent * r0 * position.z; vColor.rgb = mix(vColor.rgb, vColor.rgb * 0.84 / max(color.r, 0.2), 0.12 + 0.68 * f0); }
 #endif`;
 
 /** Le doudou en morceaux articulés : { racine, monde (ce qui ne suit pas le squelette : la cape), os, appuis, reglerQualite }. */
 export function monter(d) {
   const formes = [formeBrin(3, 3, 1.5), formeBrin(3, 3, 3.2), formeFil()], commun = { uLarge: { value: 1 }, uVent: { value: 0 }, uT: { value: 0 } }, lots = [];
-  const pelage = (u) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, commun, u); s.vertexShader = POIL_T + s.vertexShader.replace('#include <begin_vertex>', POIL); }; m.customProgramCacheKey = () => 'poil'; return m; };
+  const pelage = (u) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, commun, u); s.vertexShader = POIL_T + s.vertexShader.replace('#include <beginnormal_vertex>', POIL_N).replace('#include <begin_vertex>', POIL); }; m.customProgramCacheKey = () => 'poil'; return m; };
   const fil = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
   const os = new Map(), racine = new THREE.Group(), monde = new THREE.Group(), points = [], volumes = []; let tissu = null; const suiveurs = [];
   for (const p of d.pieces) {
@@ -69,10 +74,11 @@ export function monter(d) {
   // les points qui peuvent toucher le sol : l'enveloppe, dans une vingtaine de directions
   const centre = os.get('corps').pivot, appuis = []; for (let i = 0; i < 60; i++) { const y = 1 - (2 * (i + 0.5)) / 60, r = Math.sqrt(1 - y * y), a = i * 2.39996, n = V(r * Math.cos(a), y, r * Math.sin(a)); let m = -1e9, k = null; for (const p of points) { const x = p.dot(n); if (x > m) { m = x; k = p; } } if (k) appuis.push(k.clone().sub(centre).addScaledVector(n, 0.12)); }
   const reglerQualite = (q) => { commun.uLarge.value = Math.pow(q, -0.42); for (const [I, n] of lots) I.count = Math.round(n * q); };
+  const ombrePoil = (oui) => { for (const [I] of lots) I.castShadow = oui; };
   // ce que la cape ne traverse pas, là où c'est maintenant
   const K = new THREE.Matrix4(), S = new THREE.Matrix4(), x = V(), y = V(), corps = volumes.map((v) => (v.c ? { a: [0, 0, 0], b: [0, 0, 0], r: v.c[0] + v.marge, l2: 1 } : { i: null, m: null }));
   const obstacles = () => { volumes.forEach((v, n) => { K.multiplyMatrices(v.ou.matrixWorld, v.M); const o = corps[n]; if (v.c) { x.set(0, v.c[1] / 2, 0).applyMatrix4(K).toArray(o.a); y.set(0, -v.c[1] / 2, 0).applyMatrix4(K).toArray(o.b); o.l2 = Math.max(1e-4, x.distanceToSquared(y)); } else { x.setFromMatrixScale(K); S.makeScale(1 + v.marge / x.x, 1 + v.marge / x.y, 1 + v.marge / x.z); K.multiply(S); o.m = K.elements.slice(); o.i = K.invert().elements.slice(); } }); return corps; };
-  return { formes, racine, monde, os, appuis, reglerQualite, centre, commun, tissu, suiveurs, obstacles };
+  return { formes, racine, monde, os, appuis, reglerQualite, ombrePoil, centre, commun, tissu, suiveurs, obstacles };
 }
 
 // ---------------------------------------------------------------- comme il est mou : raideur, frein, souplesse vers le bas, angle au plus, élan
@@ -108,9 +114,11 @@ class Eclats {
 // ---------------------------------------------------------------- ce qu'une animation peut demander au doudou
 const VIDE = () => ({ tx: 0, ty: 0, tz: 0, cx: 0, cy: 0, cz: 0, bond: 0, bas: 0, ecrase: 0, yeux: 1, rire: 0, replie: 0, px: 0, pz: 0, tourne: 0, avance: 0, ma: 0, recule: 0, vole: 0, vx: 0, vy: 0, vz: 0, dx: 0, dy: 1, dz: 0, vr: 0, pointe: 0, roule: 0, assis: 0, souffle: 0, chute: 0, lat: 0, pan: 0, monde: 0, tient: 0, mange: 0, ox: 0, oy: 1, oz: 0, tire: 0, mache: 0, mer: 0, vague: 0, surf: 0, gh: 0, gx: 0, gz: 0, ecart: 0, nuit: 0, lun: 0, boom: 0, libre: 0, bx: 0, by: 0, bz: 0, bt: 0, bi: 0, copain: 0, kt: 0 });
 class Demandes {
-  constructor(eclat) { this.eclat = (type, n, ou, v) => eclat(type, n, ou, v); this.vider(); this.commencer(); }
+  constructor(eclat, sonner) { this.eclat = (type, n, ou, v) => eclat(type, n, ou, v); this.son = sonner; this.B = {}; this.vider(); this.commencer(); }
   commencer() { this.fait = new Set(); this.rythme = new Map(); }
-  vider() { this.c = VIDE(); this.mp = 0; this.m = { D: { p: V(), w: 0, c: V(1, -0.55, -0.45) }, G: { p: V(), w: 0, c: V(-1, -0.55, -0.45) } }; }
+  /** Un son qui dure tant qu'on le demande : g, son volume ; f, sa force ; pan, son côté. */
+  boucle(nom, g, f = 0, pan = 0) { this.B[nom] = { g, f, pan }; }
+  vider() { this.B = {}; this.c = VIDE(); this.mp = 0; this.m = { D: { p: V(), w: 0, c: V(1, -0.55, -0.45) }, G: { p: V(), w: 0, c: V(-1, -0.55, -0.45) } }; }
   main(k, x, y, z, w, coude) { const m = this.m[k]; m.p.set(x, y, z); m.w = borne(w, 0, 1); if (coude) m.c.set(...coude); }
   tete(x, y, z) { this.c.tx += x; this.c.ty += y; this.c.tz += z; } corps(x, y, z) { this.c.cx += x; this.c.cy += y; this.c.cz += z; }
   bond(h) { this.c.bond += h; } accroupi(h) { this.c.bas += h; } ecrase(e) { this.c.ecrase += e; } yeux(f) { this.c.yeux *= f; } rire(w) { this.c.rire = Math.max(this.c.rire, w); } replie(a) { this.c.replie += a; } pas(x, z) { this.c.px += x; this.c.pz += z; }
@@ -130,9 +138,9 @@ class Demandes {
 }
 
 /** Met le doudou dans la page. options : { q: finesse du pelage (0 à 1), tourner: l'adulte peut tourner autour, fond, toujours: il vit sans arrêt, sinon seulement quand on s'occupe de lui } */
-export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', quandGeste = () => {}, quandFini = () => {}, photo = false, toujours = false, decor = true } = {}) {
+export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', quandGeste = () => {}, quandFini = () => {}, photo = false, toujours = false, decor = true, sons: avecSons = true } = {}) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: !fond, powerPreference: 'high-performance', preserveDrawingBuffer: photo });
-  let dpr = Math.min(devicePixelRatio || 1, 2); r.setPixelRatio(dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.18; boite.prepend(r.domElement); r.domElement.style.display = 'block';
+  const FIN = Math.min(devicePixelRatio || 1, Math.min(screen.width, screen.height) < 820 ? 2 : 1.6); r.setPixelRatio(FIN); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.18; boite.prepend(r.domElement); r.domElement.style.display = 'block';
   const s = new THREE.Scene(); s.background = fond ? new THREE.Color(fond) : null; const ciel = new THREE.HemisphereLight('#FFF6EE', '#B79E94', 1.6); s.add(ciel);
   const cle = new THREE.DirectionalLight('#FFF3E4', 2.6); cle.position.set(-9, 22, 15); cle.target.position.set(0, 6, 0); cle.castShadow = true; cle.shadow.mapSize.set(1536, 1536); Object.assign(cle.shadow.camera, { left: -15, right: 15, top: 16, bottom: -13, near: 1, far: 60 }); cle.shadow.bias = -0.0006; cle.shadow.normalBias = 0.03; s.add(cle, cle.target);
   const dos = new THREE.DirectionalLight('#E4EAFF', 1.1); dos.position.set(11, 9, -12); s.add(dos);
@@ -141,7 +149,7 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
   const tc = document.createElement('canvas'); tc.width = tc.height = 128; { const g = tc.getContext('2d'), a = g.createRadialGradient(64, 64, 4, 64, 64, 62); a.addColorStop(0, 'rgba(70,45,45,.42)'); a.addColorStop(1, 'rgba(70,45,45,0)'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); }
   const tache = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tc), transparent: true, depthWrite: false })); tache.rotation.x = -Math.PI / 2; tache.position.y = 0.02; tache.scale.set(13, 9, 1); tache.visible = false; s.add(tache);
   const pays = fond && decor ? d.pays || '' : '';
-  const D = monter(d), O = (n) => D.os.get(n); s.add(D.racine, D.monde); D.reglerQualite(q);
+  const D = monter(d), O = (n) => D.os.get(n); s.add(D.racine, D.monde); D.reglerQualite(q); D.ombrePoil(photo);
   let M = null, planch = null, boome = null, copain = null, venir = null, plaque = 1;
 
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300), viseur = V(0, 6.7, 0), o = new OrbitControls(cam, r.domElement); o.enabled = tourner; o.enablePan = false; o.enableDamping = true; o.minDistance = 10; o.maxDistance = 80; o.maxPolarAngle = Math.PI * 0.55; o.minPolarAngle = 0.2;
@@ -152,8 +160,8 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
   M = new Monde(s, { aime: d.aime, pays, commun: D.commun, brin: D.formes[0], face: FACE }); if (!fond) M.g.visible = false; M.nu = !fond;
 
   // ---------- l'état
-  const haut = HAUT.clone(), hautBut = HAUT.clone(), solV = V(), eclats = new Eclats(s), ici = V(), qIci = Q4(), P = new Demandes((type, n, ou, v) => { if (geste === 'dodo' && vie < 0.05) return; const c = ou ? V(...ou) : V(0, 7, 0).sub(D.centre).applyQuaternion(qIci); if (ou) c.applyAxisAngle(HAUT, dern.c?.tourne || 0).add(V(ici.x, (dern.c?.bond || 0) + (dern.c?.gh || 0), ici.z)); else c.add(ici); eclats.lancer(type, n, c, v); }), dern = {};
-  const ambiance = { monde: 0, mer: 0, vague: 0, nuit: 0 }; let pan = 0, remous = 0, pause = 0, capteur = 0, agitation = -9, dernierePose = V(0, 1, 0), geste = '', tg = 0, avantC = null, hauteur = 7, temps = 0, fige = false, vie = toujours ? 1 : 0, vifJusque = 0, cligne = 2.5, regardX = 0, regardY = 0, regarde = -9, rx = 0, ry = 0;
+  const haut = HAUT.clone(), hautBut = HAUT.clone(), solV = V(), eclats = new Eclats(s), ici = V(), qIci = Q4(), P = new Demandes((type, n, ou, v) => { if (geste === 'dodo' && vie < 0.05) return; const c = ou ? V(...ou) : V(0, 7, 0).sub(D.centre).applyQuaternion(qIci); if (ou) c.applyAxisAngle(HAUT, dern.c?.tourne || 0).add(V(ici.x, (dern.c?.bond || 0) + (dern.c?.gh || 0), ici.z)); else c.add(ici); eclats.lancer(type, n, c, v); }, (nom, o) => { journal.push(nom); sons?.jouer(nom, o); }), dern = {}, journal = [], sons = photo || !avecSons ? null : new Sons();
+  const ambiance = { monde: 0, mer: 0, vague: 0, nuit: 0 }; let pan = 0, apres = '', attendu = false, remous = 0, pause = 0, capteur = 0, agitation = -9, dernierePose = V(0, 1, 0), geste = '', tg = 0, avantC = null, hauteur = 7, temps = 0, fige = false, vie = toujours ? 1 : 0, vifJusque = 0, cligne = 2.5, regardX = 0, regardY = 0, regarde = -9, rx = 0, ry = 0;
   // ses habits : taillés sur sa tête à la première fois, puis portés ou non
   const TAILLES = { lunettes, casquette, chapeau }, porte = {}; let tour = null;
   const habit = (nom) => { if (porte[nom]) return porte[nom]; tour ??= crane(D, d); const g = TAILLES[nom](tour), dehors = new THREE.Group(), c = tour.C.clone().add(V(0, nom === 'lunettes' ? 0.4 : 1.6, nom === 'lunettes' ? 1.8 : 0)); g.position.copy(c).negate(); dehors.position.copy(c); dehors.add(g); dehors.visible = false; tour.T.dedans.add(dehors); return (porte[nom] = { g, dehors, c, oui: false, k: 0, v: 0 }); };
@@ -165,8 +173,14 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
   const AUTREMENT = { calme: 'dodo', bercer: 'calin' };
   function porter(nom, oui) { if (!TAILLES[nom]) return false; const h = habit(nom); h.oui = oui ?? !h.oui; if (h.oui) for (const x of ['casquette', 'chapeau']) if (nom !== 'lunettes' && x !== nom && porte[x]) porte[x].oui = false; vif(8); return h.oui; }
   /** Le kangourou n'est cherché que si on l'appelle. */
-  const appeler = () => (venir ??= fetch(new URL('./kangourou.bin', import.meta.url)).then((x) => { if (!x.ok) throw new Error('kangourou'); return x.arrayBuffer(); }).then((b) => { const K = monter(lireDoudou(b)); K.reglerQualite(Math.min(1, 0.35 + q * 0.7) * plaque); K.commun.uVent = D.commun.uVent; copain = new Copain(K, s); }));
-  function faire(nom) { nom = AUTREMENT[nom] || nom; if (nom === 'copain' && !copain) { appeler().then(() => faire(nom)).catch(() => faire('saute')); return; } if (TAILLES[nom]) { const o = porter(nom); if (o) nom = 'style'; else return quandGeste(nom); } if (nom === 'reveil' && geste !== 'dodo') return quandGeste(nom); if (!ANIMATIONS[nom] || (nom === 'dodo' && geste === 'dodo')) return; if (dern.c) { avantC = { mp: P.mp, kt: dern.c.kt, c: { ...dern.c }, m: { D: { ...dern.m.D, p: dern.m.D.p.clone(), c: dern.m.D.c.clone() }, G: { ...dern.m.G, p: dern.m.G.p.clone(), c: dern.m.G.c.clone() } } }; for (const k of ['tourne', 'roule']) avantC.c[k] -= Math.round(avantC.c[k] / TOUR) * TOUR; } geste = nom; tg = 0; P.commencer(); vif(Math.min(ANIMATIONS[nom].d, 14) + 6); quandGeste(nom); }
+  const appeler = () => (venir ??= fetch(new URL('./kangourou.bin', import.meta.url)).then((x) => { if (!x.ok) throw new Error('kangourou'); return x.arrayBuffer(); }).then((b) => { const K = monter(lireDoudou(b)); K.reglerQualite(Math.min(1, 0.35 + q * 0.7) * plaque * 0.85); K.ombrePoil(false); K.commun.uVent = D.commun.uVent; copain = new Copain(K, s); }));
+  function faire(nom) { nom = AUTREMENT[nom] || nom; if (nom === 'copain' && !copain) { attendu = true; appeler().then(() => { attendu = false; faire(nom); }).catch(() => { attendu = false; faire('saute'); }); return; } if (TAILLES[nom]) { const o = porter(nom); if (o) nom = 'style'; else return quandGeste(nom); } if (nom === 'reveil' && geste !== 'dodo') return quandGeste(nom); if (!ANIMATIONS[nom] || (nom === 'dodo' && geste === 'dodo')) return; if (dern.c) { avantC = { mp: P.mp, kt: dern.c.kt, c: { ...dern.c }, m: { D: { ...dern.m.D, p: dern.m.D.p.clone(), c: dern.m.D.c.clone() }, G: { ...dern.m.G, p: dern.m.G.p.clone(), c: dern.m.G.c.clone() } } }; for (const k of ['tourne', 'roule']) avantC.c[k] -= Math.round(avantC.c[k] / TOUR) * TOUR; } geste = nom; tg = 0; P.commencer(); vif(Math.min(ANIMATIONS[nom].d, 14) + 6); quandGeste(nom); }
+  /** Il finit toujours ce qu'il fait. Une demande faite entre-temps attend son tour (une seule : la dernière). Rend « fait », « apres », « mis » (un habit) ou « deja ». */
+  const occupe = () => attendu || (geste !== '' && geste !== 'dodo' && geste !== 'style');
+  function demander(nom) {
+    nom = AUTREMENT[nom] || nom; if (TAILLES[nom]) { if (occupe() || geste === 'dodo') porter(nom); else faire(nom); return 'mis'; } if (!ANIMATIONS[nom]) return ''; if (nom === geste) { apres = ''; return 'deja'; }
+    if (geste === 'dodo') { faire('reveil'); apres = nom === 'reveil' ? '' : nom; return 'apres'; } if (occupe()) { apres = nom; return 'apres'; } faire(nom); return 'fait';
+  }
   const regard = (x, y) => { regardX = borne(x, -1, 1); regardY = borne(y, -1, 1); regarde = temps; vif(5); };
   const vent = (x, y, z) => { const t = temps, c = dern.c, a = 0.55 + 0.45 * Math.sin(t * 0.62), f = c?.vole || 0; const w = [vie * (a * (17 * Math.sin(t * 0.71 + z * 0.1) + 6 * Math.sin(t * 2.6 - y * 0.6 + x * 0.3)) + 5), vie * a * (7 + 7 * Math.sin(t * 2.2 + x * 0.5)), vie * a * (-13 + 9 * Math.sin(t * 1.6 + x * 0.45 + y * 0.25))]; const sf = c?.surf || 0; if (sf > 0) { w[0] -= 24 * sf; w[1] += (7 + 7 * Math.sin(t * 8 + x * 0.7)) * sf; w[2] += 5 * Math.sin(t * 6.3 + y * 0.6) * sf; } if (f > 0) { const n = 36 * f, u = Math.sin(t * 9 + x * 0.8 + z * 0.8) * 7 * f; w[0] -= c.dx * n; w[1] -= c.dy * n - 26 * f - u; w[2] -= c.dz * n; } return w; };
 
@@ -175,7 +189,7 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
     if (fige) return false;
     temps += dt; const cible = toujours || temps < vifJusque ? 1 : 0; vie += (cible - vie) * (1 - Math.exp(-dt * 1.3)); if (!cible && vie < 0.012) vie = 0;
     // 1) ce qu'on lui demande
-    P.vider(); P.temps = temps; P.aime = M.aime; const A = geste && ANIMATIONS[geste]; if (A) { tg += dt; if (tg >= A.d) { const g = geste; geste = ''; setTimeout(() => quandFini(g)); } else A.f(tg, P); }
+    P.vider(); P.temps = temps; P.aime = M.aime; const A = geste && ANIMATIONS[geste]; if (A) { tg += dt; if (tg >= A.d) { const g = geste; geste = ''; setTimeout(() => { const n = apres; apres = ''; if (n && !geste) faire(n); else if (!n) quandFini(g); }); } else A.f(tg, P); }
     const c = P.c; if (!A) { c.souffle += vie * Math.sin(temps * 1.9); c.px += 0.1 * vie * Math.sin(temps * 0.7); c.cz += 0.012 * vie * Math.sin(temps * 0.7 + 0.4); c.tz += 0.035 * vie * Math.sin(temps * 0.55); c.ty += 0.05 * vie * Math.sin(temps * 0.41); }
     if (avantC) { const e = doux(0, 0.32, tg); if (e >= 1 || !A) avantC = null; else { if (!c.ma) P.mp = avantC.mp; const garde = !c.copain, lance = !c.boom ? ['bx', 'by', 'bz', 'bt', 'bi', 'libre'].map((n) => [n, avantC.c[n]]) : []; for (const k in c) c[k] = avantC.c[k] + (c[k] - avantC.c[k]) * e; for (const k of ['D', 'G']) { const n = P.m[k], a = avantC.m[k]; if (a.w > 0.02) { if (n.w > 0.02) { n.p.lerpVectors(a.p, n.p.clone(), e); n.c.lerpVectors(a.c, n.c.clone(), e); } else { n.p.copy(a.p); n.c.copy(a.c); } n.w = a.w + (n.w - a.w) * e; } if (garde) c.kt = avantC.kt; for (const [n, v] of lance) c[n] = v; } } }
     dern.c = c; dern.m = P.m;
@@ -237,31 +251,43 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
     return true;
   }
   const poserTissu = () => { if (D.tissu) { D.tissu.lisser(); for (const x of D.suiveurs) x.suivre(); } };
-  const rendre = () => { const p = cam.position.clone(); if (Math.abs(pan) > 1e-3) { cam.updateMatrixWorld(); cam.position.addScaledVector(V().setFromMatrixColumn(cam.matrixWorld, 0), pan); } if (loin) { cam.position.addScaledVector(p.clone().sub(o.target), 0.5 * loin); cam.position.y += 1.6 * loin; } r.render(s, cam); cam.position.copy(p); };
+  // le flou de mouvement : chaque image garde un peu de la précédente
+  let trace = null, traceOk = false; const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { uI: { value: null }, uA: { value: 0 } }, vertexShader: 'varying vec2 vP; void main() { vP = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D uI; uniform float uA; varying vec2 vP; void main() { gl_FragColor = vec4(texture2D(uI, vP).rgb, uA); }', transparent: true, depthTest: false, depthWrite: false })), scene2 = new THREE.Scene(); quad.frustumCulled = false; scene2.add(quad); const zero = new THREE.Vector2(), taille2 = new THREE.Vector2();
+  const filer = (part) => { if (!fond) return; r.getDrawingBufferSize(taille2); if (!trace || trace.image.width !== taille2.x || trace.image.height !== taille2.y) { trace?.dispose(); trace = new THREE.FramebufferTexture(taille2.x, taille2.y); trace.minFilter = trace.magFilter = THREE.LinearFilter; quad.material.uniforms.uI.value = trace; traceOk = false; } if (traceOk && part > 0.02) { quad.material.uniforms.uA.value = part; const a = r.autoClear, o = r.shadowMap.needsUpdate; r.autoClear = false; r.shadowMap.needsUpdate = false; r.render(scene2, cam); r.autoClear = a; r.shadowMap.needsUpdate = o; } r.copyFramebufferToTexture(trace, zero); traceOk = true; };
+  // Ce qui arrivera plus tard (la mer, le copain…) passe une première fois à l'image, minuscule : la carte graphique l'a déjà quand il apparaît, et rien ne saccade.
+  const tiede = [], rechauffer = (o) => { if (o) { tiede.push(o); sale = 3; } };
+  const rendre = () => { const chauds = tiede.splice(0).map((o) => { const v = [o, o.visible, o.scale.clone(), o.material?.opacity]; o.visible = true; if (o.material?.opacity !== undefined && !o.material.uniforms) o.material.opacity = 0.004; else if (!o.material?.uniforms) o.scale.setScalar(1e-4); o.updateMatrixWorld(true); return v; }); rendreVraiment(); for (const [o, v, e, op] of chauds) { o.visible = v; o.scale.copy(e); if (op !== undefined) o.material.opacity = op; } };
+  const rendreVraiment = () => { const p = cam.position.clone(); if (Math.abs(pan) > 1e-3) { cam.updateMatrixWorld(); cam.position.addScaledVector(V().setFromMatrixColumn(cam.matrixWorld, 0), pan); } if (loin) { cam.position.addScaledVector(p.clone().sub(o.target), 0.5 * loin); cam.position.y += 1.6 * loin; } r.render(s, cam); cam.position.copy(p); };
 
   // ---------- la boucle : on ne dessine que ce qui change ; un appareil lent perd d'abord les ombres, puis de la finesse
-  let t0 = performance.now(), lent = 0, niveau = 0, vivant = true, images = 0, pair = 0;
-  const alleger = () => { niveau++; if (niveau === 1) { r.shadowMap.enabled = false; cle.castShadow = false; s.traverse((x) => { if (x.material) x.material.needsUpdate = true; }); } else if (niveau === 2) { dpr = Math.min(dpr, 1); r.setPixelRatio(dpr); plaque = 0.7; } else if (niveau === 3) plaque = 0.42; else if (niveau === 4) { r.setPixelRatio(0.75); plaque = 0.28; } if (niveau > 1) { D.reglerQualite(q * plaque); M.qualite(plaque); copain?.K.reglerQualite(Math.min(1, 0.35 + q * 0.7) * plaque); } sale = 3; };
+  let t0 = performance.now(), niveau = 0, vivant = true, images = 0, moyenne = 16, change = 0, avantMoy = 0, vain = 0;
+  // [finesse de l'image, part des brins, les brins font de l'ombre, il y a des ombres] : du moins visible au plus visible. Seul le passage sans ombre se remarque.
+  const NIVEAUX = [[1, 1, false, true], [0.9, 0.8, false, true], [0.8, 0.62, false, true], [0.7, 0.5, false, true], [0.6, 0.4, false, false], [0.5, 0.28, false, false]];
+  const regler = (n) => { const [f, b, poil, ombre] = NIVEAUX[(niveau = n)]; r.setPixelRatio(Math.max(FIN * f, 0.75)); plaque = b; D.reglerQualite(q * b); D.ombrePoil(poil); M.qualite(b); if (copain) copain.K.reglerQualite(Math.min(1, 0.35 + q * 0.7) * b * 0.85); if (r.shadowMap.enabled !== ombre) { r.shadowMap.enabled = cle.castShadow = ombre; s.traverse((x) => { if (x.material) x.material.needsUpdate = true; }); } sale = 3; };
+  const alleger = () => { if (niveau < NIVEAUX.length - 1) regler(niveau + 1); };
   // Sans carte graphique, tout est dessiné par le processeur : on part tout de suite au plus léger, et à huit images par seconde.
   let sansCarte = false; try { const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); sansCarte = /swiftshader|llvmpipe|basic render|software/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch { /* inconnu */ }
-  if (sansCarte && !photo) for (let i = 0; i < 4; i++) alleger();
+  const CLE = 'eyzi-doudou-niveau'; if (sansCarte && !photo) regler(5); else if (!photo) { try { const [n, d] = (localStorage.getItem(CLE) || '').split('@').map(Number); if (n > 0 && n < 6 && Date.now() - d < 7 * 864e5) regler(n); } catch { /* rien de gardé */ } }
   function image(t) {
     if (!vivant) return; requestAnimationFrame(image); if (photo) return;
     if (sansCarte && t - t0 < 120) return;
     const reel = t - t0; t0 = t; if (document.hidden) return;
     let dt = Math.min(0.5, reel / 1000), bouge = false;       // une image lente rattrape le temps passé : il ne prend pas de retard sur le vrai
-    const pas = Math.max(1, Math.ceil(dt / 0.0175)); for (let i = 0; i < pas; i++) bouge = avancer(dt / pas) || bouge; if (bouge) poserTissu();
+    const pas = Math.max(1, Math.ceil(dt / 0.0175)); for (let i = 0; i < pas; i++) bouge = avancer(dt / pas) || bouge; if (bouge) poserTissu(); sons?.tenir(bouge ? P.B : {});
     if (trajet) { trajet.t = Math.min(1, trajet.t + dt / 0.9); const e = 1 - Math.pow(1 - trajet.t, 3), A = new THREE.Spherical().setFromVector3(trajet.p0.clone().sub(trajet.c0)), B = new THREE.Spherical().setFromVector3(trajet.p.clone().sub(trajet.c)); let x = B.theta - A.theta; x = Math.atan2(Math.sin(x), Math.cos(x)); o.target.copy(trajet.c0).lerp(trajet.c, e); cam.position.setFromSpherical(new THREE.Spherical(A.radius + (B.radius - A.radius) * e, A.phi + (B.phi - A.phi) * e, A.theta + x * e)).add(o.target); if (trajet.t >= 1) trajet = null; sale = 2; }
     const tourneur = o.update();
-    if (bouge) { sale = 2; if (images++ > 4) { lent = reel > 180 ? lent + 4 : reel > 58 ? lent + 1 : Math.max(0, lent - 0.5); if (lent > 9 && niveau < 4) { lent = 0; alleger(); } } } else images = 0;
-    if (sale || tourneur) { if (r.shadowMap.enabled && (bouge || sale)) r.shadowMap.needsUpdate = !bouge || (pair ^= 1) === 0; rendre(); if (sale) sale--; }
+    if (bouge) { sale = 9; if (images++ > 12 && reel < 400) { moyenne += (reel - moyenne) * 0.05;
+      // moins de quarante images par seconde pendant une seconde et demie : on allège d'un cran. Si deux crans n'y font rien, la lenteur vient d'ailleurs : on arrête
+      if (moyenne > 25 && t - change > 1500 && niveau < 5 && vain < 2) { vain = avantMoy && moyenne > avantMoy * 0.93 ? vain + 1 : 0; avantMoy = moyenne; change = t; moyenne = 20; alleger(); try { localStorage.setItem(CLE, niveau + '@' + Date.now()); } catch { /* tant pis */ } } } } else images = 0;
+    if (sale || tourneur) { if (r.shadowMap.enabled && (bouge || sale)) r.shadowMap.needsUpdate = true; rendre(); filer(sale > 1 ? 0.38 * Math.pow(0.6, Math.max(0, reel / 16.7 - 1)) : 0); if (sale) sale--; }
   }
-  requestAnimationFrame(image);
-  // la mer, la nuit et le copain se préparent en silence : à la première demande, tout est prêt
-  if (!photo && pays) setTimeout(() => { if (!vivant) return; try { M.mer(); M.nuit(); r.compile(s, cam); } catch { /* au moment voulu */ } appeler().then(() => { if (vivant) r.compile(s, cam); }).catch(() => { venir = null; }); }, 2600);
-  return { pose, faire, porter, get porte() { return Object.keys(porte).filter((n) => porte[n].oui); }, appeler, regard, vif, alleger, liste: LISTE, vue: (a, k, y) => { tourne = true; const v = place(a, k, y); if (photo) { cam.position.copy(v.p); o.target.copy(v.c); o.update(); } else trajet = { t: 0, p0: cam.position.clone(), c0: o.target.clone(), ...v }; }, get niveau() { return niveau; }, get dort() { return geste === 'dodo'; },
+  const cache = () => sons?.taire(document.hidden); document.addEventListener('visibilitychange', cache); requestAnimationFrame(image);
+  // la mer, la nuit, la planche, le copain : préparés un par un, tout de suite après son arrivée
+  if (!photo && !sansCarte) { const etapes = [() => pays && M.mer(), () => pays && M.toiles.mer, () => pays && M.nuit(), () => { if (!planch) { planch = planche(); planch.visible = false; s.add(planch); } return planch; }, () => { if (!boome) { boome = boomerang(); boome.visible = false; s.add(boome); } return boome; }, () => habit('lunettes').dehors, () => M.tenu, () => appeler().then(() => { copain.g.visible = false; regler(niveau); return copain.g; })];
+    (async () => { for (const e of etapes) { await new Promise((ok) => setTimeout(ok, 260)); if (!vivant) return; try { const o = await e(); if (!o?.isObject3D) continue; await r.compileAsync(s, cam); rechauffer(o); } catch { venir = copain ? venir : null; } } })(); }
+  return { pose, faire, demander, get occupe() { return occupe(); }, get apres() { return apres; }, porter, get porte() { return Object.keys(porte).filter((n) => porte[n].oui); }, appeler, regard, vif, alleger, liste: LISTE, vue: (a, k, y) => { tourne = true; const v = place(a, k, y); if (photo) { cam.position.copy(v.p); o.target.copy(v.c); o.update(); } else trajet = { t: 0, p0: cam.position.clone(), c0: o.target.clone(), ...v }; }, get niveau() { return niveau; }, get dort() { return geste === 'dodo'; },
     get etat() { return { haut: haut.toArray(), geste, bras: O('brasD')?.g.quaternion.toArray(), hauteur, triangles: r.info.render.triangles, niveau, vie, fige, remous, cape: D.tissu ? D.tissu.agite : -1 }; },
-    detruire() { vivant = false; r.dispose(); r.domElement.remove(); }, _avancer: (n, voir = true) => { for (let i = 0; i < Math.round(n * 60); i++) avancer(1 / 60); if (!voir) return; poserTissu(); r.shadowMap.needsUpdate = true; rendre(); }, _film: (dt) => { const n = Math.ceil(dt * 60); for (let i = 0; i < n; i++) avancer(dt / n); poserTissu(); r.shadowMap.needsUpdate = true; rendre(); }, _D: D, _sol: sol, _M: M };
+    taire: (oui) => sons?.taire(oui), detruire() { vivant = false; sons?.taire(true); sons?.c?.close?.(); document.removeEventListener('visibilitychange', cache); r.dispose(); r.domElement.remove(); }, _avancer: (n, voir = true) => { for (let i = 0; i < Math.round(n * 60); i++) avancer(1 / 60); if (!voir) return; poserTissu(); r.shadowMap.needsUpdate = true; rendre(); }, _film: (dt, ombre = true, part = 0.38) => { const n = Math.ceil(dt * 60); for (let i = 0; i < n; i++) avancer(dt / n); poserTissu(); r.shadowMap.needsUpdate = ombre; rendre(); filer(part); }, _regler: (n) => regler(n), _journal: journal, _pretCopain: () => !!copain && !tiede.length, _D: D, _sol: sol, _M: M };
 }
 
 // ---------------------------------------------------------------- les gestes, d'après un accéléromètre (les règles de DoudouMoteur.cs)

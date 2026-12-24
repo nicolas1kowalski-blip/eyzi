@@ -261,6 +261,9 @@ namespace MesPremiersJeux.Lib
                         case "doudou-cale": // comme l'adulte qui touche « 1. debout » puis « 2. sur le dos »
                             typeof(MainWindow).GetMethod("DoudouPose_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(_w, new object[] { new System.Windows.Controls.Button { Tag = mots[1] }, null });
                             Ecrire("   calage : " + ((_w.FindName("DoudouCalageEtat") as System.Windows.Controls.TextBlock)?.Text)); break;
+                        case "code-doudou": // l'adulte entre le code d'un doudou sur la page : le vrai téléchargement, depuis eyzi.fr
+                            { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); if (v == null) { Ecrire("   pas de page"); break; } Ecrire("   CODE : " + await v.EssayerCode(mots.Count > 1 ? mots[1] : "")); break; }
+                        case "message-parent": Appeler("ShowParentNotice", mots.Count > 1 ? mots[1] : "essai"); await Task.Delay(500); break;
                         case "doudou-etat":
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); v?.DemanderEtat(); await Task.Delay(500); Ecrire("   À L'ÉCRAN : " + (v?.Etat ?? "pas de page")); break; }
                         case "photo-doudou":

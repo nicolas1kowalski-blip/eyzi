@@ -19,6 +19,6 @@ export async function ouvrir(tout, code) {
 /** Le doudou d'un code, prêt à lire. */
 export async function doudouDuCode(code, racine = '') {
   if (normaliser(code).length < 12) throw new Error('Le code est plus long que ça.');
-  const r = await fetch(`${racine}/doudous/${await nomDuFichier(code)}.bin`); if (r.status === 404) throw new Error("Ce code n'est pas connu. Vérifiez chaque lettre."); if (!r.ok) throw new Error('Le site ne répond pas. Réessayez.');
+  const r = await fetch(`${racine}/doudous/${await nomDuFichier(code)}.bin`); if (r.status === 404) { const autre = normaliser(code).replace(/0/g, 'O').replace(/1/g, 'I'); if (autre !== normaliser(code)) return doudouDuCode(autre, racine); throw new Error("Ce code n'est pas connu. Vérifiez chaque lettre."); } if (!r.ok) throw new Error('Le site ne répond pas. Réessayez.');
   return ouvrir(new Uint8Array(await r.arrayBuffer()), code);
 }

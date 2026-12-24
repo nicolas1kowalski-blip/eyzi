@@ -16,7 +16,7 @@ const k3 = (t, ...c) => [0, 1, 2].map((i) => k(t, ...c.map(([a, p]) => [a, p[i]]
 const unite = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 
 export const ANIMATIONS = {
-  coucou: { d: 3.4, f(t, P) {
+  coucou: { d: 3.4, f(t, P) { if (P.passe(t, 0.02, 's')) P.son('boing', { h: 1.3, g: 0.5 }); if (P.passe(t, 0.3, 's')) P.son('coucou'); if (P.passe(t, 0.44, 's')) P.son('pof', { g: 0.5 });
     const w = k(t, [0, 0], [0.35, 1], [2.8, 1], [3.3, 0]), a = sin(t * 10.5) * k(t, [0.35, 0], [0.6, 1], [2.6, 1], [2.9, 0]);
     P.main('D', 4.1 + 0.85 * a, 13.3 - 0.25 * abs(a), 1.5, w); P.tete(0.02, 0.1 * w, -0.14 * w + 0.04 * a); P.corps(0, 0, 0.05 * w + 0.015 * a); P.bond(0.9 * vol(t, 0.05, 0.42)); P.accroupi(0.45 * bosse(t, 0.42, 0.75)); P.rire(k(t, [0.5, 0], [0.8, 0.5], [2.6, 0.5], [3, 0]));
   } },
@@ -24,29 +24,30 @@ export const ANIMATIONS = {
     for (const [c, s, t0] of [['D', 1, 0.1], ['G', -1, 2.1]]) { const u = t - t0; if (u < 0 || u > 2.3) continue;
       const w = k(u, [0, 0], [0.4, 1], [1.9, 1], [2.3, 0]), v = k(u, [0.72, 0], [1.12, 1]); P.main(c, s * (0.7 + 2.0 * v), 11.75 + 0.9 * sin(PI * v) - 0.5 * v, 3.35 + 2.6 * v, w);
       P.tete(0.1 * w - 0.16 * v * w, -s * 0.1 * w + s * 0.18 * v * w, s * 0.17 * v * w); P.corps(0.05 * w + 0.07 * v * w, s * 0.09 * v * w, 0); P.ecrase(-0.03 * bosse(u, 0.45, 0.8)); P.yeux(1 - 0.92 * k(u, [0.35, 0], [0.5, 1], [0.8, 1], [0.95, 0]));
+      if (P.passe(u, 0.62, c + 's')) P.son('bisou', { pan: s * 0.2 }); if (P.passe(u, 0.98, c + 's')) { P.son('coeurs', { h: s > 0 ? 0 : 3 }); P.son('bras', { pan: s * 0.4 }); }
       if (P.passe(u, 0.95, c)) P.eclat('coeur', 10, [s * 3, 12, 5], [3.5, 5, 6, s * 5, 3]); }
   } },
   saute: { d: 3.6, f(t, P) {
     // trois bonds : il se ramasse, pousse, vole, amortit ; entre deux bonds, il reste ramassé
     const C = 1.35, T = 0.95, a = 0.25, n = floor((t - a) / T), u = t - a - n * T; let b = 0.3;
     if (n < 0) P.accroupi(C * doux(t / a)); else if (n > 2) P.accroupi(C * (1 - doux((t - a - 3 * T) / 0.4)));
-    else { const l = vol(u, 0.24, 0.82); P.accroupi(u < 0.24 ? pousse(u, 0.05, 0.24, C) : u > 0.82 ? C * sin((PI / 2) * (u - 0.82) / 0.13) : 0); P.bond((n === 1 ? 3.6 : 2.7) * l); P.replie(1.1 * l); P.ecrase(0.05 * l); b = k(u, [0, 0.3], [0.35, 1], [0.7, 1], [0.95, 0.3]); P.tete(-0.14 * l, 0, 0.09 * sin(u * 6.6)); if (P.passe(u, 0.5, n)) P.eclat('confetti', 16, [0, 15, 1], [7, 7, 4]); }
+    else { const l = vol(u, 0.24, 0.82); P.accroupi(u < 0.24 ? pousse(u, 0.05, 0.24, C) : u > 0.82 ? C * sin((PI / 2) * (u - 0.82) / 0.13) : 0); P.bond((n === 1 ? 3.6 : 2.7) * l); P.replie(1.1 * l); P.ecrase(0.05 * l); b = k(u, [0, 0.3], [0.35, 1], [0.7, 1], [0.95, 0.3]); P.tete(-0.14 * l, 0, 0.09 * sin(u * 6.6)); if (P.passe(u, 0.24, n + 's')) P.son('boing', { h: 1 + 0.18 * n }); if (P.passe(u, 0.82, n + 's')) P.son('pof'); if (P.passe(u, 0.5, n)) P.son('confettis', { h: 2 * n }); if (P.passe(u, 0.5, n + 'c')) P.eclat('confetti', 16, [0, 15, 1], [7, 7, 4]); }
     const w = k(t, [0, 0], [0.3, 1], [3.05, 1], [3.55, 0]); P.main('D', 3.6 + 0.8 * b, 8.2 + 5.6 * b, 1.1, w); P.main('G', -3.6 - 0.8 * b, 8.2 + 5.6 * b, 1.1, w); P.rire(w); P.recule(k(t, [0, 0], [0.5, 0.5], [2.8, 0.5], [3.4, 0]));
   } },
-  danse: { d: 7, f(t, P) {
+  danse: { d: 7, f(t, P) { if (P.passe(t, 0.01, 's')) P.son('danse');
     const w = k(t, [0, 0], [0.4, 1], [6.3, 1], [6.9, 0]), b = t * 2.1 * PI, s = sin(b), c = floor((t * 2.1) / 8) % 2; // quatre temps d'un côté, quatre de l'autre
     P.accroupi((0.3 + 0.45 * abs(sin(b))) * w); P.pas(1.0 * s * w, 0); P.corps(0.03 * sin(2 * b) * w, 0.32 * sin(b / 2) * w, -0.13 * s * w);
     const m = k(t, [2.4, 0], [2.9, 1], [4.1, 1], [4.6, 0]), n = 1 - m, h = 0.5 + 0.5 * s;      // les bras en l'air chacun leur tour, puis le moulinet devant le ventre
     P.main('D', 3.9 * n + (1.9 + 0.8 * cos(b)) * m, (8.4 + 5.4 * h) * n + (9.4 + 1.1 * s) * m, 1.6 * n + 3.4 * m, w); P.main('G', -3.9 * n + (-1.9 + 0.8 * cos(b)) * m, (13.8 - 5.4 * h) * n + (9.4 + 1.1 * s) * m, 1.6 * n + 3.4 * m, w); P.tete(0.06 * sin(2 * b) * w * n, 0.15 * sin(b / 2) * w, 0.16 * s * w);
     P.tourne(2 * PI * k(t, [4.6, 0], [5.6, 1])); P.rire(0.6 * w); if (P.chaque(t, 0.48) && t < 6.3) P.eclat('note', 2, [(c ? 1 : -1) * 3.5, 12, 1], [3, 6, 2]);
   } },
-  calin: { d: 5.4, f(t, P) {
+  calin: { d: 5.4, f(t, P) { if (P.passe(t, 0.1, 's')) P.son('bras'); if (P.passe(t, 1.3, 's')) P.son('tendre'); if (P.passe(t, 2.2, 's')) P.son('coeurs', { g: 0.7 }); if (P.passe(t, 1.75, 's')) P.son('miam');
     const o = k(t, [0, 0], [0.5, 1], [1.2, 1], [1.7, 0]), f = k(t, [1.2, 0], [1.75, 1], [4.3, 1], [4.9, 0]), b = sin((t - 1.7) * 2.6) * f, w = k(t, [0, 0], [0.5, 1], [4.3, 1], [4.9, 0]), a = k(t, [1.1, 1], [1.75, 0]);
     P.main('D', 4.8 * a + (1 - a) * 0.75, 10.8 * a + (1 - a) * 9.3, 2.4 * a + (1 - a) * 3.9, w); P.main('G', -4.8 * a - (1 - a) * 0.75, 10.8 * a + (1 - a) * 8.6, 2.4 * a + (1 - a) * 3.5, w);
     P.avance(6.5 * k(t, [0.35, 0], [1.3, 1], [4.4, 1], [5.2, 0])); P.marche(t * 9, 0.5 * (k(t, [0.35, 0], [0.5, 1], [1.2, 1], [1.35, 0]) + k(t, [4.4, 0], [4.6, 1], [5, 1], [5.2, 0]))); P.corps(0.12 * f, 0.03 * b, 0.07 * b); P.tete(0.13 * f - 0.08 * o, 0, 0.24 * f + 0.05 * b); P.ecrase(-0.045 * bosse(t, 1.7, 2.3) - 0.035 * bosse(t, 2.9, 3.5)); P.yeux(1 - 0.93 * k(t, [1.7, 0], [1.95, 1], [4.2, 1], [4.45, 0]));
     if (P.chaque(t, 0.42) && t > 1.8 && t < 4.2) { const c = sin(t * 7.5) > 0 ? 1 : -1; P.eclat('coeur', 2, [c * 3.6, 11, 3], [2, 5, 2, c * 2.5, 0]); };
   } },
-  super: { d: 6.8, f(t, P) {
+  super: { d: 6.8, f(t, P) { if (P.passe(t, 0.7, 's')) { P.son('envol', { d: 0.9 }); P.son('boing', { h: 0.8 }); } if (P.passe(t, 1.0, 's')) P.son('heros'); P.boucle('vent', 0.2 * k(t, [0.8, 0], [1.4, 1], [4.5, 1], [5, 0]), 0.5 + 0.5 * sin(t * 2.4)); if (P.passe(t, 4.6, 's')) P.son('descend'); if (P.passe(t, 5.08, 's')) { P.son('pof', { g: 1.3 }); P.son('etoiles'); }
     // il plie les genoux, décolle, fait un tour en l'air, la cape derrière lui, et se pose les mains sur les hanches
     const v = k(t, [0.75, 0], [1.25, 1], [4.6, 1], [5.05, 0]), a = 2 * PI * k(t, [1.05, 0], [2.9, 0.5], [4.75, 1]), R = 5.6;
     P.accroupi(1.5 * bosse(t, 0.05, 0.75) + 1.35 * bosse(t, 5.02, 5.5)); P.ecrase(0.07 * v - 0.1 * bosse(t, 5.05, 5.4));
@@ -55,43 +56,43 @@ export const ANIMATIONS = {
     if (h > 0) { P.main('D', 2.5, 7.5, 0.7, h, [1, 0, -0.4]); P.main('G', -2.5, 7.5, 0.7, h, [-1, 0, -0.4]); P.tete(-0.1 * h, 0, 0); P.corps(-0.05 * h, 0, 0); } else { P.main('D', 2.1, 14.9, 2.3, p); P.main('G', -2.2, 6.9, 0.2, p); }
     P.tete(-0.75 * v, 0, 0); P.recule(k(t, [0.6, 0], [1.4, 0.6], [4.6, 0.6], [5.4, 0])); if (P.passe(t, 5.12)) P.eclat('etoile', 14, [0, 1, 2], [9, 7, 5]); if (P.chaque(t, 0.16) && v > 0.9) P.eclat('etoile', 1, null, [1.5, 1.5, 1.5]);
   } },
-  tourne: { d: 4.4, f(t, P) {
+  tourne: { d: 4.4, f(t, P) { if (P.passe(t, 0.4, 's')) { P.son('sifflet', { f: 340, f2: 1250, d: 2.2 }); P.son('envol', { d: 1.8, g: 0.7 }); } if (P.passe(t, 2.78, 's')) P.son('tournis');
     const w = k(t, [0, 0], [0.4, 1], [2.7, 1], [3.1, 0]), e = k(t, [2.6, 0], [3, 1], [3.7, 1], [4.3, 0]), x = borne((t - 0.45) / 2.2), g = x * x * (3 - 2 * x);
     P.tourne(-0.35 * bosse(t, 0.05, 0.5) + 6 * PI * g); P.main('D', 4.6, 10.6, 0.6, w); P.main('G', -4.6, 10.6, 0.6, w); P.accroupi(0.5 * bosse(t, 0.05, 0.5)); P.pointe(0.5 * bosse(t, 0.4, 2.7)); P.corps(0.05 * sin(t * 9) * e, 0, 0.13 * sin(t * 6.5) * e); P.tete(0.16 * sin(t * 6.5) * e, 0, 0.18 * cos(t * 6.5) * e);
     if (P.passe(t, 2.75)) P.eclat('etoile', 10, [0, 15.5, 0], [6, 4, 6]);
   } },
   bravo: { d: 4, f(t, P) {
     const w = k(t, [0, 0], [0.3, 1], [3.5, 1], [3.95, 0]), b = t * 3.4, x = b - floor(b), o = 0.3 + 2.5 * (x < 0.35 ? 1 - doux(x / 0.35) : doux((x - 0.35) / 0.65));
-    P.main('D', o, 10.4 + 0.3 * o, 3.4, w); P.main('G', -o, 10.4 + 0.3 * o, 3.4, w); P.bond(0.5 * abs(sin(b * PI)) * w); P.tete(-0.06 * w, 0.1 * sin(t * 3) * w, 0.12 * sin(b * PI) * w); P.corps(0, 0, 0.03 * sin(b * PI) * w); P.rire(0.8 * w); if (P.passe(x, 0.35, floor(b)) && t < 3.5) for (const c of [-1, 1]) P.eclat('etoile', 2, [c * 3, 11.5, 3], [2, 6, 2, c * 5, 0]);
+    P.main('D', o, 10.4 + 0.3 * o, 3.4, w); P.main('G', -o, 10.4 + 0.3 * o, 3.4, w); P.bond(0.5 * abs(sin(b * PI)) * w); P.tete(-0.06 * w, 0.1 * sin(t * 3) * w, 0.12 * sin(b * PI) * w); P.corps(0, 0, 0.03 * sin(b * PI) * w); P.rire(0.8 * w); if (P.passe(x, 0.33, floor(b) + 's') && t < 3.6) P.son('tape'); if (P.passe(t, 2.6, 's')) { P.son('applaudir'); P.son('etoiles', { g: 0.7 }); } if (P.passe(x, 0.35, floor(b)) && t < 3.5) for (const c of [-1, 1]) P.eclat('etoile', 2, [c * 3, 11.5, 3], [2, 6, 2, c * 5, 0]);
   } },
   cache: { d: 5.5, f(t, P) {
     for (const [t0, fin, h] of [[0, 2.1, 1.3], [2.98, 4.5, 2.1]]) { const u = t - t0, F = fin - t0; if (u < 0 || u > F + 0.85) continue;
       const c = k(u, [0, 0], [0.35, 1], [F - 0.12, 1], [F + 0.1, 0]), o = k(u, [F - 0.12, 0], [F + 0.1, 1], [F + 0.45, 1], [F + 0.85, 0]), m = k(u, [F - 0.12, 0], [F + 0.14, 1]), n = 1 - m, w = k(u, [0, 0], [0.35, 1], [F + 0.45, 1], [F + 0.85, 0]);
       P.main('D', 1.35 * n + 4.3 * m, 13.25, 3.1 * n + 2.2 * m, w, [0.8, -0.6, 0.2]); P.main('G', -1.35 * n - 4.3 * m, 13.25, 3.1 * n + 2.2 * m, w, [-0.8, -0.6, 0.2]);
-      P.tete(0.16 * c - 0.1 * o, 0.05 * sin(u * 7) * c, 0.05 * sin(u * 5) * c); P.accroupi(0.55 * c + 0.4 * bosse(u, F + 0.45, F + 0.7)); P.bond(h * vol(u, F - 0.05, F + 0.48)); P.replie(0.5 * vol(u, F - 0.05, F + 0.48)); P.yeux(1 + 0.45 * o); if (P.passe(u, F + 0.05, t0)) P.eclat('etoile', 10, [0, 13.5, 3], [8, 5, 4]); }
+      P.tete(0.16 * c - 0.1 * o, 0.05 * sin(u * 7) * c, 0.05 * sin(u * 5) * c); P.accroupi(0.55 * c + 0.4 * bosse(u, F + 0.45, F + 0.7)); P.bond(h * vol(u, F - 0.05, F + 0.48)); P.replie(0.5 * vol(u, F - 0.05, F + 0.48)); P.yeux(1 + 0.45 * o); if (P.passe(u, 0.12, t0 + 's')) P.son('mystere', { n: t0 ? 4 : 7, h: t0 ? 2 : 0 }); if (P.passe(u, F - 0.04, t0 + 's')) { P.son(t0 ? 'tada' : 'bonjour'); P.son('boing', { h: t0 ? 1.3 : 1.1, g: 0.8 }); } if (P.passe(u, F + 0.05, t0)) P.eclat('etoile', 10, [0, 13.5, 3], [8, 5, 4]); }
   } },
-  galipette: { d: 4, f(t, P) {
+  galipette: { d: 4, f(t, P) { if (P.passe(t, 0.04, 's')) P.son('roulement', { d: 0.42 }); if (P.passe(t, 0.5, 's')) { P.son('boing', { h: 0.9 }); P.son('sifflet', { f: 420, f2: 1500, d: 0.55 }); } if (P.passe(t, 1.05, 's')) P.son('sifflet', { f: 1500, f2: 420, d: 0.5 }); if (P.passe(t, 1.56, 's')) P.son('pof', { g: 1.2 }); if (P.passe(t, 1.72, 's')) P.son('tada');
     // un vrai saut périlleux : il prend son élan, tourne en boule, retombe et salue
     const r = k(t, [0.62, 0], [1.5, 1]), g = k(t, [0.5, 0], [0.75, 1], [1.3, 1], [1.6, 0]), w = k(t, [1.75, 0], [2.1, 1], [3.3, 1], [3.8, 0]), e = k(t, [0, 0], [0.4, 1], [0.8, 1], [1, 0]);
     P.accroupi((t < 0.5 ? pousse(t, 0.34, 0.5, 1.8 * doux((t - 0.02) / 0.3)) : 0) + 1.7 * bosse(t, 1.56, 2.05)); P.ecrase(0.07 * vol(t, 0.5, 0.9) - 0.12 * bosse(t, 1.52, 1.85)); P.bond(6.4 * vol(t, 0.5, 1.58)); P.replie(1.25 * g); P.roule(2 * PI * r); P.recule(k(t, [0.1, 0], [0.6, 0.55], [1.6, 0.55], [2.4, 0])); P.tete(0.4 * g, 0, 0);
     if (w > 0) { P.main('D', 4.5, 13.9, 1, w); P.main('G', -4.5, 13.9, 1, w); P.tete(-0.1 * w, 0, 0.1 * sin(t * 8) * w); } else { const m = k(t, [0.42, 0], [0.75, 1]), n = 1 - m, x = 3.6 * n + 1.7 * m + 1.3 * sin(PI * m), y = 7 * n + 7.4 * m, z = -1.6 * n + 3.6 * m, v = max(e, g, m * k(t, [1.3, 1], [1.7, 0])); P.main('D', x, y, z, v, [1, 0.7 * n - 0.4 * m, 0.2 * n - 0.4 * m]); P.main('G', -x, y, z, v, [-1, 0.7 * n - 0.4 * m, 0.2 * n - 0.4 * m]); }
     P.bond(0.9 * vol(t, 2.0, 2.4)); if (P.passe(t, 1.6)) P.eclat('confetti', 30, [0, 9, 2], [10, 11, 5]); P.rire(w);
   } },
-  rigole: { d: 4.2, f(t, P) {
+  rigole: { d: 4.2, f(t, P) { if (P.passe(t, 0.35, 's')) P.son('rire', { n: 8 }); if (P.passe(t, 1.85, 's')) P.son('rire', { n: 5, h: 0.92 }); if (P.passe(t, 2.75, 's')) P.son('rire', { n: 6, h: 1.08 });
     const w = k(t, [0, 0], [0.4, 1], [3.5, 1], [4.1, 0]), h = sin(t * 17) * w * (0.6 + 0.4 * sin(t * 2.3)), p = k(t, [0.5, 0], [1.2, 1], [2, 0.3], [2.8, 1], [3.5, 0]);
     P.main('D', 1.35, 7.5 + 0.12 * h, 3, w, [1, -0.2, -0.1]); P.main('G', -1.35, 7.1 - 0.12 * h, 3, w, [-1, -0.2, -0.1]); P.bond(0.3 * abs(h)); P.accroupi(0.35 * w + 0.5 * (w - p)); P.corps(-0.17 * p + 0.2 * (w - p) + 0.025 * h, 0, 0.09 * sin(t * 4) * w); P.tete(-0.34 * p + 0.15 * (w - p) + 0.07 * h, 0, 0.2 * sin(t * 4) * w); P.ecrase(0.03 * h); P.rire(w);
   } },
-  dodo: { d: 1e9, f(t, P) {
+  dodo: { d: 1e9, f(t, P) { if (P.passe(t, 0.25, 's')) P.son('baille'); if (P.passe(t, 3, 's')) P.son('berceuse'); if (P.passe(t, 3.9, 's')) P.son('pof', { g: 0.4 }); P.boucle('grillons', 0.01 * k(t, [4, 0], [7, 1])); if (P.chaque(t, 4.19) && t > 18) P.son('souffle');
     // il bâille, s'étire, s'assied, et sa tête tombe doucement
     const y = k(t, [0.1, 0], [0.7, 1], [1.5, 1], [2, 0]), e = k(t, [1.6, 0], [2.2, 1], [2.7, 1], [3.3, 0]), a = k(t, [3, 0], [4.1, 1]), d = k(t, [3.9, 0], [6.2, 1]), s = sin(t * 1.5) * d;
     const m = k(t, [1.45, 0], [2.2, 1]), n = 1 - m; P.main('D', 0.6 * n + 4.4 * m + 1.2 * sin(PI * m), 12 * n + 14 * m, 3.5 * n + 0.6 * m + 0.8 * sin(PI * m), k(t, [0.1, 0], [0.7, 1], [2.7, 1], [3.3, 0])); P.main('G', -4.4, 14, 0.6, e); P.tete(-0.24 * y - 0.12 * e + (0.46 + 0.025 * s) * d, 0.08 * d, 0.05 * y + 0.24 * d); P.yeux(1 - 0.94 * max(k(t, [0.4, 0], [0.8, 1], [1.4, 1], [1.8, 0]), k(t, [3, 0], [3.6, 0.45], [4.6, 0.45], [5.2, 1]))); P.assis(a); P.corps(0.05 * s * 0.4 - 0.05 * a, 0, 0.05 * d); P.souffle(s); P.nuit(k(t, [2.6, 0], [6.4, 1])); if (P.chaque(t, 1.9) && t > 5) P.eclat('z', 1, [2.2, 13, 1.5], [0.6, 3.2, 0.3]);
   } },
-  reveil: { d: 2.4, f(t, P) { P.nuit(1 - k(t, [0, 0], [1.6, 1])); const e = k(t, [0.2, 0], [0.9, 1], [1.4, 1], [2.2, 0]); P.assis(1 - k(t, [0, 0], [0.7, 1])); P.main('D', 4.4, 14, 0.6, e); P.main('G', -4.4, 14, 0.6, e); P.tete(-0.16 * e + 0.4 * (1 - k(t, [0, 0], [0.5, 1])), 0, 0.1 * sin(t * 5) * e); P.yeux(k(t, [0, 0.06], [0.5, 0.5], [0.8, 1])); P.ecrase(0.04 * e); } },
-  tombe: { d: 3.6, f(t, P) { const e = k(t, [2.5, 0], [2.9, 1], [3.2, 1], [3.6, 0]); P.chute(k(t, [0, 0], [0.4, 1], [2.1, 1], [2.7, 0])); P.yeux(1 - 0.9 * k(t, [0.2, 0], [0.4, 1], [1.4, 1], [1.7, 0])); if (P.passe(t, 0.5)) P.eclat('etoile', 9, [0, 4, 6], [7, 6, 5]); P.tete(0, 0.35 * sin(t * 16) * e, 0); } },
+  reveil: { d: 2.4, f(t, P) { if (P.passe(t, 0.05, 's')) P.son('coeurs', { h: -5, g: 0.8 }); if (P.passe(t, 0.6, 's')) P.son('bonjour'); P.nuit(1 - k(t, [0, 0], [1.6, 1])); const e = k(t, [0.2, 0], [0.9, 1], [1.4, 1], [2.2, 0]); P.assis(1 - k(t, [0, 0], [0.7, 1])); P.main('D', 4.4, 14, 0.6, e); P.main('G', -4.4, 14, 0.6, e); P.tete(-0.16 * e + 0.4 * (1 - k(t, [0, 0], [0.5, 1])), 0, 0.1 * sin(t * 5) * e); P.yeux(k(t, [0, 0.06], [0.5, 0.5], [0.8, 1])); P.ecrase(0.04 * e); } },
+  tombe: { d: 3.6, f(t, P) { if (P.passe(t, 0.02, 's')) P.son('chute'); if (P.passe(t, 0.42, 's')) P.son('pof', { g: 1.4, h: 0.85 }); if (P.passe(t, 0.7, 's')) P.son('tournis'); const e = k(t, [2.5, 0], [2.9, 1], [3.2, 1], [3.6, 0]); P.chute(k(t, [0, 0], [0.4, 1], [2.1, 1], [2.7, 0])); P.yeux(1 - 0.9 * k(t, [0.2, 0], [0.4, 1], [1.4, 1], [1.7, 0])); if (P.passe(t, 0.5)) P.eclat('etoile', 9, [0, 4, 6], [7, 6, 5]); P.tete(0, 0.35 * sin(t * 16) * e, 0); } },
 };
 Object.assign(ANIMATIONS, {
   // il cueille une branche d'eucalyptus (ou prend du miel), la mange feuille par feuille, en propose, et finit
-  mange: { d: 12.6, f(t, P) {
+  mange: { d: 12.6, f(t, P) { const mi = P.aime === 'eucalyptus'; if (P.passe(t, 0.35, 's')) P.son(mi ? 'feuilles' : 'bras', { d: 0.9 }); if (P.passe(t, 1.15, 's')) P.son(mi ? 'boing' : 'bras', { h: 0.7, g: 0.4 }); if (P.passe(t, 2.1, 's')) { P.son(mi ? 'crac' : 'leche'); if (mi) P.son('feuilles', { d: 0.6 }); } [3.38, 3.98, 4.58, 9.28, 9.88, 10.43].forEach((x, i) => { if (P.passe(t, x, i + 's')) P.son(mi ? 'croque' : 'leche'); }); if (P.chaque(t, 0.42) && ((t > 3.6 && t < 6.6) || (t > 9.4 && t < 11.2))) P.son(mi ? 'croque' : 'leche', { g: 0.3 }); if (P.passe(t, 5.2, 's')) P.son('miam'); if (P.passe(t, 5.9, 's')) P.son('coeurs', { g: 0.6 }); if (P.passe(t, 7.3, 's')) P.son('bonjour'); if (P.passe(t, 10.85, 's')) P.son('glou'); if (P.passe(t, 11.15, 's')) P.son('coeurs', { h: 4 }); if (!mi) P.boucle('abeille', 0.012 * k(t, [0.8, 0], [1.4, 1], [10.8, 1], [11.6, 0]), 0.5 + 0.5 * sin(t * 1.3));
     const eu = P.aime === 'eucalyptus', A = eu ? [4.0, 12.8, 1.7] : [4.45, 7.7, 1.7], L = eu ? 3.9 : 3.0, m = k(t, [0, 0], [1, 1], [11.2, 1], [12.4, 0]), bouche = [0.15, 11.45, 3.15];
     const e = k(t, [3.35, 0], [3.5, 0.13], [3.95, 0.13], [4.1, 0.27], [4.55, 0.27], [4.7, 0.4], [9.25, 0.4], [9.4, 0.58], [9.85, 0.58], [10, 0.78], [10.4, 0.78], [10.6, 1]), reste = eu ? L * (1 - 0.9 * e) + 0.35 : L, B = [bouche[0] + 0.86 * reste, bouche[1] - 0.46 * reste, bouche[2] + 0.12 * reste];
     const main = k3(t, [0.9, [3.9, 7.5, 1]], [1.8, A], [2.15, A], [2.5, eu ? [4.3, 10.6, 2.4] : [4.2, 9.6, 2.4]], [3.2, B], [4.9, B], [5.5, [3.7, 8.6, 3]], [6.9, [3.7, 8.6, 3]], [7.5, [2.3, 9.6, 4.5]], [8.5, [2.3, 9.6, 4.5]], [9.15, B], [10.7, B], [11.3, [3.6, 8.4, 2]]);
@@ -103,7 +104,7 @@ Object.assign(ANIMATIONS, {
     [3.4, 4, 4.6, 9.3, 9.9, 10.5].forEach((x, i) => { if (P.passe(t, x, i)) P.eclat(eu ? 'feuille' : 'goutte', 5, [0.8, 11.2, 4], [2.2, 2.5, 1.5]); }); if (eu && P.passe(t, 2.12)) P.eclat('feuille', 14, [4.3, 13.6, 1.7], [3.5, 1.5, 3]); if (P.chaque(t, 0.55) && mm > 0.7) { const c = sin(t * 9) > 0 ? 1 : -1; P.eclat('coeur', 1, [c * 3.4, 12, 2], [1, 5, 1, c * 1.5, 0]); } if (P.passe(t, 11.1)) P.eclat('coeur', 8, [0, 15, 1], [6, 5, 3]);
   } },
   // la mer monte, la vague le soulève : il descend, remonte la vague, s'envole avec sa planche, et salue
-  surf: { d: 13, f(t, P) {
+  surf: { d: 13, f(t, P) { if (P.passe(t, 0.42, 's')) { P.son('clic'); P.son('classe'); } if (P.passe(t, 1.75, 's')) P.son('surf'); P.boucle('mer', 0.13 * k(t, [0.6, 0], [1.9, 0.55], [3.4, 1], [9.8, 1], [11.6, 0.5], [12.8, 0]), k(t, [1.7, 0], [3.4, 0.8], [4.5, 1], [5.6, 0.7], [6.7, 1], [9.8, 0.7], [11.4, 0])); [4.3, 6.2].forEach((x, i) => { if (P.passe(t, x, i + 's')) P.son('jet'); }); if (P.passe(t, 6.75, 's')) { P.son('envol', { d: 0.8 }); P.son('sifflet', { f: 500, f2: 1400, d: 0.6, g: 0.7 }); } if (P.passe(t, 7.8, 's')) P.son('plouf'); if (P.passe(t, 8.5, 's')) P.son('etoiles');
     const m = k(t, [0.5, 0], [1.9, 1], [11.4, 1], [12.8, 0]), v = k(t, [1.7, 0], [3.4, 1], [9.8, 1], [11.4, 0]), w = k(t, [0.7, 0], [1.2, 1], [12, 1], [12.6, 0]), z = k(t, [1.7, 0], [3.2, -0.3], [4.7, -2.9], [5.6, -0.7], [6.7, -3.0], [7.8, -0.9], [9.6, -1.6], [11.4, 0]), x = 1.3 * sin(t * 0.7 - 1) * v;
     const a = vol(t, 6.75, 7.8), H = P.houle(x, z, v), pente = (P.houle(x, z - 0.5, v) - P.houle(x, z + 0.5, v)), g = w * min(1, m * 1.4), monte = k(t, [3.8, 0], [4.3, 1], [4.8, 0], [6.1, 0], [6.6, 1], [7, 0]), des = k(t, [4.8, 0], [5.2, 1], [5.7, 0]);
     P.mer(m, v); P.surf(w, g * (H + 0.45) + 4.0 * a, g * Math.atan(max(0, pente)) * 0.55 * (1 - 0.7 * a), g * (0.09 * sin(t * 2.1) + 0.05 + 0.2 * monte - 0.12 * des)); P.avance(z * g); P.cote(x * g); P.tourne(2 * PI * k(t, [6.8, 0], [7.72, 1])); P.recule(0.55 * m + 0.45 * k(t, [6, 0], [7, 1], [7.4, 1], [8.6, 0])); P.cadre(-0.3 * m);
@@ -113,8 +114,9 @@ Object.assign(ANIMATIONS, {
     if (P.chaque(t, 0.055) && v > 0.35 && m > 0.6 && a < 0.05) P.eclat('eau', 2, [-5.2, -0.1, 0.3], [2.5, 7 + 5 * (monte + des), 2, -8, 1.5]); if (P.passe(t, 7.8)) P.eclat('eau', 34, [0, -0.2, 0.8], [11, 11, 5]); if (P.passe(t, 6.75)) P.eclat('eau', 14, [-3, -0.3, 0], [5, 9, 3]); if (P.passe(t, 8.6)) P.eclat('etoile', 10, [0, 15, 0], [8, 5, 3]);
   } },
   // il arme, il lance, il suit des yeux… et il le rattrape
-  boomerang: { d: 9.4, f(t, P) {
+  boomerang: { d: 9.4, f(t, P) { if (P.passe(t, 0.15, 's')) P.son('clic'); if (P.passe(t, 0.95, 's')) P.son('bras', { g: 0.8 }); if (P.passe(t, 1.6, 's')) P.son('envol', { d: 0.4, g: 1.1 }); if (P.passe(t, 3.7, 's')) P.son('mystere', { n: 7 }); if (P.passe(t, 6.1, 's')) { P.son('attrape'); P.son('etoiles'); } [6.95, 7.5].forEach((x, i) => { if (P.passe(t, x, i + 's')) P.son('boing', { h: 1.1 + 0.15 * i }); if (P.passe(t, x + 0.44, i + 'p')) P.son('pof', { g: 0.7 }); }); if (P.passe(t, 6.75, 's')) P.son('tada');
     const T0 = 1.72, T1 = 6.1, u = (t - T0) / (T1 - T0), M0 = [1.4, 12.2, 4.6], M1 = [0.2, 11.4, 4.9], p = courbe(u, M0, [13, 14.5, -1], [15, 18, -17], [2, 19.5, -28], [-14, 17.5, -18], [-14.5, 14.5, -2], M1), l = t < T0 ? 0 : k(t, [T0, 0], [T0 + 0.1, 1], [T1 - 0.06, 1], [T1 + 0.05, 0]);
+    { const loin = borne((p[2] + 28) / 33); P.boucle('boomerang', 0.42 * l * (0.12 + 0.88 * loin * loin), loin, p[0] / 16); }
     const w = k(t, [0.1, 0], [0.5, 1], [8.7, 1], [9.2, 0]), arme = k(t, [0.7, 0], [1.35, 1], [1.5, 1], [1.72, 0]), lance = k(t, [1.5, 0], [1.74, 1], [2.1, 1], [2.6, 0]), vise = k(t, [2.4, 0], [2.9, 1], [5, 1], [5.4, 0]), tend = k(t, [5.2, 0], [5.7, 1], [6.5, 1], [6.9, 0]), joie = k(t, [6.6, 0], [7, 1], [8.3, 1], [8.8, 0]);
     P.boomerang(k(t, [0.1, 0], [0.4, 1], [8.8, 1], [9.2, 0]), l, p, t < T0 ? 0.4 : -21 * (min(t, T1) - T0), -0.5 - 0.7 * sin(PI * borne(u)));
     P.main('D', ...k3(t, [0.1, [3.4, 9.6, 3]], [0.7, [2.7, 10.4, 3.6]], [1.35, [4.0, 12.6, -2.4]], [1.5, [4.0, 12.6, -2.4]], [1.74, M0], [2.1, [0.4, 9.6, 4.4]], [2.8, [4, 8, 1]], [5.2, [4, 8, 1]], [5.7, [1.5, 11.2, 4.4]], [6.15, M1], [6.5, [1, 10.2, 3.9]], [7, [3.9, 14.2, 1]], [8.3, [3.9, 14.2, 1]], [8.9, [3.6, 9, 2]]), w * (1 - 0.6 * k(t, [2.3, 0], [2.8, 1], [5.1, 1], [5.5, 0])), k(t, [0.7, 0], [1.3, 1], [1.5, 1], [1.8, 0]) > 0.5 ? [1, 0.4, -0.4] : undefined);
@@ -123,15 +125,15 @@ Object.assign(ANIMATIONS, {
     P.bond(1.7 * vol(t, 6.95, 7.4) + 1.4 * vol(t, 7.5, 7.92)); P.rire(joie); P.recule(k(t, [0.3, 0], [1.6, 0.55], [6, 0.55], [7.2, 0.15], [9, 0])); if (P.passe(t, 6.12)) P.eclat('etoile', 9, [0.4, 11.6, 5], [8, 5, 3]); if (P.passe(t, 7.1)) P.eclat('confetti', 20, [0, 15, 1], [8, 7, 4]);
   } },
   // un ami arrive en bondissant : on se dit bonjour, on saute ensemble, un bisou sur le nez, et au revoir
-  copain: { d: 11, f(t, P) {
+  copain: { d: 11, f(t, P) { for (let i = 0; i < 5; i++) { if (P.passe(t, 0.104 + 0.52 * i, i + 'k')) P.son('boing', { h: 0.62, g: 0.25 + 0.16 * i }); if (P.passe(t, 0.52 * (i + 1), i + 'l')) P.son('pof', { g: 0.3 + 0.14 * i, h: 0.85 }); } if (P.passe(t, 1.2, 's')) P.son('bonjour'); if (P.passe(t, 5.95, 's')) P.son('bras'); if (P.passe(t, 6.52, 's')) { P.son('bisou', { pan: -0.2 }); P.son('coeurs'); } for (let i = 0; i < 6; i++) { if (P.passe(t, 7.79 + 0.46 * i, i + 'm')) P.son('boing', { h: 0.62, g: 0.8 - 0.12 * i }); if (P.passe(t, 8.16 + 0.46 * i, i + 'n')) P.son('pof', { g: 0.8 - 0.12 * i, h: 0.85 }); } if (P.passe(t, 8.5, 's')) P.son('coucou');
     const la = k(t, [0.2, 0], [1.4, 1], [9.2, 1], [10.6, 0]), hop = [3.3, 4.15, 5.0], bi = k(t, [5.9, 0], [6.5, 1], [6.95, 1], [7.4, 0]), av = k(t, [8.1, 0], [8.4, 1], [9.7, 1], [10.1, 0]), g = k(t, [0.6, 0], [1, 1], [2.6, 1], [3, 0]), x = borne((t - 7.6) / 2.6);
     P.copain(k(t, [0, 0], [0.05, 1], [10.6, 1], [10.75, 0]), t); P.cote(2.5 * la - 0.5 * bi); P.marche(t * 10, 0.45 * (k(t, [0.2, 0], [0.4, 1], [1.2, 1], [1.4, 0]) + k(t, [9.2, 0], [9.4, 1], [10.4, 1], [10.6, 0]))); P.cadre(-1.3 * k(t, [0.2, 0], [1.4, 1], [7.8, 1], [9, 0])); P.recule(0.62 * k(t, [0, 0], [1.2, 1], [9.4, 1], [10.8, 0]));
-    let b = 0; hop.forEach((h, i) => { const u = t - h; if (u < 0 || u >= 0.85) return; const l = vol(u, 0.17, 0.75); P.bond(2.9 * l); P.replie(0.9 * l); P.ecrase(0.05 * l); P.accroupi(u < 0.17 ? pousse(u, 0.03, 0.17, 1.2) : u > 0.75 ? 1.2 * sin((PI / 2) * (u - 0.75) / 0.1) : 0); b = l; if (P.passe(u, 0.45, i)) P.eclat('confetti', 14, [-3.5, 15, 1], [9, 7, 4]); }); P.accroupi(1.2 * (t < 3.3 ? doux((t - 3.05) / 0.25) : t > 5.85 ? 1 - doux((t - 5.85) / 0.4) : 0));
+    let b = 0; hop.forEach((h, i) => { const u = t - h; if (u < 0 || u >= 0.85) return; const l = vol(u, 0.17, 0.75); P.bond(2.9 * l); P.replie(0.9 * l); P.ecrase(0.05 * l); P.accroupi(u < 0.17 ? pousse(u, 0.03, 0.17, 1.2) : u > 0.75 ? 1.2 * sin((PI / 2) * (u - 0.75) / 0.1) : 0); b = l; if (P.passe(u, 0.17, i + 's')) { P.son('boing', { h: 1.05 + 0.12 * i }); P.son('boing', { h: 0.6, g: 0.7 }); } if (P.passe(u, 0.76, i + 's')) P.son('pof'); if (P.passe(u, 0.45, i + 'c')) P.son('confettis', { h: 2 * i }); if (P.passe(u, 0.45, i)) P.eclat('confetti', 14, [-3.5, 15, 1], [9, 7, 4]); }); P.accroupi(1.2 * (t < 3.3 ? doux((t - 3.05) / 0.25) : t > 5.85 ? 1 - doux((t - 5.85) / 0.4) : 0));
     const y = sin(t * 10.5), s = k(t, [3, 0], [3.3, 1], [5.8, 1], [6.1, 0]); P.main('G', ...(t < 3 ? [-4.2 - 0.8 * y, 13.3, 1.5] : [-3.7, 8.6 + 5.4 * b, 1.1]), max(g, s)); P.main('D', ...(t > 7 ? [4.2 + 0.8 * y, 13.3, 1.5] : [3.7, 8.6 + 5.4 * b, 1.1]), max(av, s));
     P.tete(0.05 * bi, -0.62 * k(t, [0.3, 0], [0.8, 1], [2.9, 1], [3.2, 0.45], [5.8, 0.45], [6.2, 1], [7.6, 1], [8.6, 0]) + 0.75 * x * k(t, [8.2, 0], [8.8, 1], [9.9, 1], [10.5, 0]), 0.1 * g + 0.12 * bi); P.corps(0.03 * bi, -0.32 * bi, 0.13 * bi); P.rire(max(s, av)); P.yeux(1 - 0.92 * bi); if (P.passe(t, 6.6)) P.eclat('coeur', 9, [-3.4, 13.2, 3], [4, 6, 2]);
   } },
   // il ajuste ce qu'il vient de mettre, et prend la pose
-  style: { d: 3.6, f(t, P) {
+  style: { d: 3.6, f(t, P) { if (P.passe(t, 0.32, 's')) P.son('clic'); if (P.passe(t, 1.35, 's')) P.son('classe');
     const m = k(t, [0, 0], [0.35, 1], [0.95, 1], [1.35, 0]), h = k(t, [1.05, 0], [1.5, 1], [3, 1], [3.5, 0]), n = 1 - k(t, [1.0, 0], [1.4, 1]); P.main('D', 2.9 * n + 2.6 * (1 - n), 13.5 * n + 7.5 * (1 - n), 2.3 * n + 0.7 * (1 - n), max(m, h), [1, -0.5 * n, -0.3]); P.main('G', -2.9 * n - 2.6 * (1 - n), 13.5 * n + 7.5 * (1 - n), 2.3 * n + 0.7 * (1 - n), max(m, h), [-1, -0.5 * n, -0.3]);
     P.tete(0.08 * m - 0.05 * h + 0.09 * h * max(0, sin((t - 1.5) * 6)), 0.32 * h * sin((t - 1.4) * 2.6), 0.12 * h * sin((t - 1.4) * 1.9)); P.corps(0, 0.12 * h * sin((t - 1.4) * 2.2), 0); P.accroupi(0.25 * bosse(t, 0.3, 0.7)); if (P.passe(t, 1.6)) { P.eclat('etoile', 3, [3.2, 14.6, 2.4], [2, 3, 1, 2, 0]); P.eclat('etoile', 3, [-3.2, 14.6, 2.4], [2, 3, 1, -2, 0]); }
   } },

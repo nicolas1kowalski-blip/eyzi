@@ -465,6 +465,7 @@ namespace MesPremiersJeux
         {
             Views.Splash.Status("Lecture des réglages…");
             _settings = Settings.Load();
+            Views.DoudouView.SansCode += () => _settings.DoudouSansCode = true;
             Views.DoudouView.Habille += h => _settings.DoudouHabits = h;      // la page du doudou l'a déjà écrit : ne pas l'effacer au prochain enregistrement
 
             // Les tuiles Oui/Non et Parler se déplacent à la souris ou au doigt.
@@ -1127,6 +1128,7 @@ namespace MesPremiersJeux
 
         private void ShowParentNotice(string text)
         {
+            if (_views.TryGetValue("doudou", out var dd) && dd.Visibility == Visibility.Visible && dd is DoudouView dv) { dv.Avis(text); return; }      // le doudou en 3D passerait devant
             var note = new Border
             {
                 Background = new SolidColorBrush(Color.FromArgb(0xF0, 0x3B, 0x2A, 0x5A)),
@@ -3505,6 +3507,7 @@ namespace MesPremiersJeux
             }
             if (id == "tv" && _views.TryGetValue("tv", out var tvv) && tvv is TvView tvView && tvView.Visibility != Visibility.Visible) tvView.Enter();
             foreach (var kv in _views) kv.Value.Visibility = kv.Key == id ? Visibility.Visible : Visibility.Collapsed;
+            if (id == "doudou" && _notice != null) { var texte = (_notice.Child as TextBlock)?.Text; RootGrid.Children.Remove(_notice); _notice = null; if (!string.IsNullOrEmpty(texte) && _views["doudou"] is DoudouView dv) dv.Avis(texte); }      // l'image du doudou passerait devant le message
             // Un jeu resté ouvert dans un autre monde attend qu'on y revienne : il n'avance pas tout seul, caché.
             Games.GameControl.Paused = CommBoard.IsOpen || EcouteHost.Visibility == Visibility.Visible
                 || !(id == "games" || id == "edu" || id == "parcours" || id == "stories" || id == "coloring" || id == "music" || id == "creer");

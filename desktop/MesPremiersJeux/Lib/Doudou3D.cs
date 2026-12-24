@@ -51,7 +51,7 @@ namespace MesPremiersJeux.Lib
             if (code.Length < 12) throw new Exception("Le code est plus long que ça.");
             string nom;
             using (var h = SHA256.Create()) nom = BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes("eyzi-doudou:" + code))).Replace("-", "").ToLowerInvariant().Substring(0, 20);
-            byte[] tout;
+            byte[] tout = null; string autre = null;
             try
             {
                 using (var q = new HttpRequestMessage(HttpMethod.Get, "https://eyzi.fr/doudous/" + nom + ".bin"))
@@ -60,15 +60,18 @@ namespace MesPremiersJeux.Lib
                     using (var r = await Http.SendAsync(q))
                     {
                     if (r.StatusCode == System.Net.HttpStatusCode.NotModified) return "";
-                    if (r.StatusCode == System.Net.HttpStatusCode.NotFound) throw new InvalidDataException("Ce code n'est pas connu. Vérifiez chaque lettre.");
+                    if (r.StatusCode == System.Net.HttpStatusCode.NotFound) { autre = code.Replace('0', 'O').Replace('1', 'I'); if (autre == code) throw new InvalidDataException("Ce code n'est pas connu. Vérifiez chaque lettre."); }      // un zéro tapé pour un O
+                    else {
                     if (!r.IsSuccessStatusCode) throw new InvalidDataException("Le site ne répond pas (" + (int)r.StatusCode + "). Réessayez.");
                     tout = await r.Content.ReadAsByteArrayAsync();
                     marque = r.Headers.ETag?.ToString() ?? "";
+                    }
                     }
                 }
             }
             catch (InvalidDataException ex) { throw new Exception(ex.Message); }
             catch (Exception ex) { Log.Write("doudou", "Téléchargement : " + ex.GetBaseException().Message); throw new Exception("Pas de réponse d'eyzi.fr. La tablette a-t-elle Internet ?"); }
+            if (autre != null) return await Installer(autre, null);
             var clair = await Task.Run(() => Ouvrir(tout, code));
             if (clair == null) throw new Exception("Ce code n'est pas le bon.");
             var titre = Nom(clair);

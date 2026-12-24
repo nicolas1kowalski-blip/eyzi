@@ -37,6 +37,7 @@ namespace MesPremiersJeux.Lib
         public string BiasMap = "";      // correction de précision (« étoile »)
         public string DoudouDebout = "", DoudouDos = "";   // ce que sent le capteur quand la peluche est debout, puis couchée sur le dos
         public bool DoudouDecor = true;                    // son pays derrière lui (sinon, un fond uni)
+        public bool DoudouSansCode;                        // « je n'ai pas de code » : ne plus le demander sur la page
         public string DoudouHabits = "";                   // ce qu'il porte : « lunettes,chapeau »
         public bool DoudouOuvre = true;                    // la secouer, depuis l'accueil, ouvre « Mon doudou »
         public bool RecevoirAppels = true; // 📹 la tablette sonne quand un proche appelle (s'il y a des proches)
@@ -158,6 +159,7 @@ namespace MesPremiersJeux.Lib
                         case "DoudouOuvre": s.DoudouOuvre = val != "0"; break;
                         case "DoudouDecor": s.DoudouDecor = val != "0"; break;
                         case "DoudouHabits": s.DoudouHabits = val; break;
+                        case "DoudouSansCode": s.DoudouSansCode = val == "1"; break;
                         case "RecevoirAppels": s.RecevoirAppels = val != "0"; break;
                         case "IaToujours": s.IaToujours = val == "1"; break;
                         case "AuDoigt": s.AuDoigt = val == "1"; break;
@@ -269,6 +271,7 @@ namespace MesPremiersJeux.Lib
                     "DoudouDos=" + DoudouDos,
                     "DoudouOuvre=" + (DoudouOuvre ? "1" : "0"),
                     "DoudouDecor=" + (DoudouDecor ? "1" : "0"),
+                    "DoudouSansCode=" + (DoudouSansCode ? "1" : "0"),
                     "DoudouHabits=" + (DoudouHabits ?? "").Replace("\r", "").Replace("\n", ""),
                     "RecevoirAppels=" + (RecevoirAppels ? "1" : "0"),
                     "IaToujours=" + (IaToujours ? "1" : "0"),

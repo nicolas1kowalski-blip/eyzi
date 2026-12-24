@@ -54,6 +54,7 @@
     <None Include="..\..\site\doudou\habits.js" Link="Doudou3D\habits.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\copain.js" Link="Doudou3D\copain.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\kangourou.bin" Link="Doudou3D\kangourou.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\sons.js" Link="Doudou3D\sons.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\tissu.js" Link="Doudou3D\tissu.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\animations.js" Link="Doudou3D\animations.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\three-lib.js" Link="Doudou3D\three-lib.js" CopyToOutputDirectory="PreserveNewest" />
