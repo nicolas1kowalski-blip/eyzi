@@ -18,7 +18,7 @@ export const ANIMATIONS = {
     for (const [c, s, t0] of [['D', 1, 0.1], ['G', -1, 2.1]]) { const u = t - t0; if (u < 0 || u > 2.3) continue;
       const w = k(u, [0, 0], [0.4, 1], [1.9, 1], [2.3, 0]), v = k(u, [0.72, 0], [1.12, 1]); P.main(c, s * (0.7 + 2.0 * v), 11.75 + 0.9 * sin(PI * v) - 0.5 * v, 3.35 + 2.6 * v, w);
       P.tete(0.1 * w - 0.16 * v * w, -s * 0.1 * w + s * 0.18 * v * w, s * 0.17 * v * w); P.corps(0.05 * w + 0.07 * v * w, s * 0.09 * v * w, 0); P.ecrase(-0.03 * bosse(u, 0.45, 0.8)); P.yeux(1 - 0.92 * k(u, [0.35, 0], [0.5, 1], [0.8, 1], [0.95, 0]));
-      if (P.passe(u, 0.95, c)) P.eclat('coeur', 10, [s * 2.2, 12, 5], [5, 4.5, 8]); }
+      if (P.passe(u, 0.95, c)) P.eclat('coeur', 10, [s * 3, 12, 5], [3.5, 5, 6, s * 5, 3]); }
   } },
   saute: { d: 3.6, f(t, P) {
     // trois bonds : il se ramasse, pousse, vole, amortit ; entre deux bonds, il reste ramassé
@@ -38,7 +38,7 @@ export const ANIMATIONS = {
     const o = k(t, [0, 0], [0.5, 1], [1.2, 1], [1.7, 0]), f = k(t, [1.2, 0], [1.75, 1], [4.3, 1], [4.9, 0]), b = sin((t - 1.7) * 2.6) * f, w = k(t, [0, 0], [0.5, 1], [4.3, 1], [4.9, 0]), a = k(t, [1.1, 1], [1.75, 0]);
     P.main('D', 4.8 * a + (1 - a) * 0.75, 10.8 * a + (1 - a) * 9.3, 2.4 * a + (1 - a) * 3.9, w); P.main('G', -4.8 * a - (1 - a) * 0.75, 10.8 * a + (1 - a) * 8.6, 2.4 * a + (1 - a) * 3.5, w);
     P.avance(6.5 * k(t, [0.35, 0], [1.3, 1], [4.4, 1], [5.2, 0])); P.marche(t * 9, 0.5 * (k(t, [0.35, 0], [0.5, 1], [1.2, 1], [1.35, 0]) + k(t, [4.4, 0], [4.6, 1], [5, 1], [5.2, 0]))); P.corps(0.12 * f, 0.03 * b, 0.07 * b); P.tete(0.13 * f - 0.08 * o, 0, 0.24 * f + 0.05 * b); P.ecrase(-0.045 * bosse(t, 1.7, 2.3) - 0.035 * bosse(t, 2.9, 3.5)); P.yeux(1 - 0.93 * k(t, [1.7, 0], [1.95, 1], [4.2, 1], [4.45, 0]));
-    if (P.chaque(t, 0.42) && t > 1.8 && t < 4.2) P.eclat('coeur', 2, [0, 10.5, 5], [9, 4, 3]);
+    if (P.chaque(t, 0.42) && t > 1.8 && t < 4.2) { const c = sin(t * 7.5) > 0 ? 1 : -1; P.eclat('coeur', 2, [c * 3.6, 11, 3], [2, 5, 2, c * 2.5, 0]); };
   } },
   super: { d: 6.8, f(t, P) {
     // il plie les genoux, décolle, fait un tour en l'air, la cape derrière lui, et se pose les mains sur les hanches
@@ -56,7 +56,7 @@ export const ANIMATIONS = {
   } },
   bravo: { d: 4, f(t, P) {
     const w = k(t, [0, 0], [0.3, 1], [3.5, 1], [3.95, 0]), b = t * 3.4, x = b - floor(b), o = 0.3 + 2.5 * (x < 0.35 ? 1 - doux(x / 0.35) : doux((x - 0.35) / 0.65));
-    P.main('D', o, 10.4 + 0.3 * o, 3.4, w); P.main('G', -o, 10.4 + 0.3 * o, 3.4, w); P.bond(0.5 * abs(sin(b * PI)) * w); P.tete(-0.06 * w, 0.1 * sin(t * 3) * w, 0.12 * sin(b * PI) * w); P.corps(0, 0, 0.03 * sin(b * PI) * w); P.rire(0.8 * w); if (P.passe(x, 0.35, floor(b)) && t < 3.5) P.eclat('etoile', 3, [0, 11.5, 4], [11, 6, 3]);
+    P.main('D', o, 10.4 + 0.3 * o, 3.4, w); P.main('G', -o, 10.4 + 0.3 * o, 3.4, w); P.bond(0.5 * abs(sin(b * PI)) * w); P.tete(-0.06 * w, 0.1 * sin(t * 3) * w, 0.12 * sin(b * PI) * w); P.corps(0, 0, 0.03 * sin(b * PI) * w); P.rire(0.8 * w); if (P.passe(x, 0.35, floor(b)) && t < 3.5) for (const c of [-1, 1]) P.eclat('etoile', 2, [c * 3, 11.5, 3], [2, 6, 2, c * 5, 0]);
   } },
   cache: { d: 5.5, f(t, P) {
     for (const [t0, fin, h] of [[0, 2.1, 1.3], [2.98, 4.5, 2.1]]) { const u = t - t0, F = fin - t0; if (u < 0 || u > F + 0.85) continue;

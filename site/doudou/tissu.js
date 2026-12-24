@@ -21,8 +21,8 @@ export class Tissu {
   poser(M) { const e = M.elements; for (let i = 0; i < this.N; i++) { const a = this.r[i * 3], b = this.r[i * 3 + 1], c = this.r[i * 3 + 2]; for (let k = 0; k < 3; k++) this.x[i * 3 + k] = this.p[i * 3 + k] = e[k] * a + e[4 + k] * b + e[8 + k] * c + e[12 + k]; } }
 
   /** Un pas de temps. M : où est le corps ; corps : les volumes à ne pas traverser ; vent(x, y, z) → [vx, vy, vz]. */
-  pas(h, M, corps, vent, g = 40) {
-    const { x, p, f, N, nu, nv, r, c } = this, e = M.elements, rap = this.h ? Math.min(2, h / this.h) : 1, frein = Math.pow(0.988, h * 60) * rap; this.h = h; f.fill(0);
+  pas(h, M, corps, vent, pose = false, g = 40) {
+    const { x, p, f, N, nu, nv, r, c } = this, e = M.elements, rap = this.h ? Math.min(2, h / this.h) : 1, frein = Math.pow(pose ? 0.86 : 0.988, h * 60) * rap; this.h = h; f.fill(0);
     // l'air : il pousse chaque carreau selon la façon dont il lui fait face
     for (let j = 0; j + 1 < nv; j++) for (let i = 0; i + 1 < nu; i++) {
       const a = (j * nu + i) * 3, b = a + 3, d = a + nu * 3, q = d + 3, ux = x[q] - x[a], uy = x[q + 1] - x[a + 1], uz = x[q + 2] - x[a + 2], vx = x[d] - x[b], vy = x[d + 1] - x[b + 1], vz = x[d + 2] - x[b + 2];
