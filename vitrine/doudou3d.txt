@@ -40,16 +40,24 @@ photo-doudou d-berce
 doudou debout 3
 ailleurs
 attends 0.6
-regarde "Miam" 2.5
-attends 2
-photo-doudou d-miam
-doudou-etat
-attends 8
+regarde "Tendresse" 2.5
+attends 1
+photo page-tendresse
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
+regarde "Câlin" 2.5
 attends 1
-photo page-2
+photo-doudou d-calin
+doudou-etat
+attends 4
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Aventure" 2.5
+attends 1
+photo page-aventure
 ailleurs
 attends 0.6
 regarde "Surf" 2.5
@@ -59,22 +67,35 @@ doudou-etat
 attends 7
 ailleurs
 attends 0.6
-regarde "Le copain" 2.5
-attends 2
-photo-doudou d-copain
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Il bouge" 2.5
+ailleurs
+attends 0.6
+regarde "Galipette" 2.5
 doudou-etat
-attends 7
+attends 3
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
+regarde "Retour" 2.5
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
+regarde "Il rigole" 2.5
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
+regarde "Youpi" 2.5
+doudou-etat
+photo-doudou d-youpi
+attends 3
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Il s'habille" 2.5
 attends 1
-photo page-5
+photo page-habits
 ailleurs
 attends 0.6
 regarde "Lunettes" 2.5
@@ -87,21 +108,14 @@ photo-doudou d-habits
 ailleurs
 attends 0.6
 regarde "Le spectacle" 2.5
-attends 12
+attends 4
 doudou-etat
-photo-doudou d-spectacle
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
+regarde "Retour" 2.5
 ailleurs
 attends 0.6
-regarde "Encore" 2.5
-ailleurs
-attends 0.6
-regarde "Encore" 2.5
-ailleurs
-attends 0.6
-regarde "Encore" 2.5
+regarde "Tendresse" 2.5
 ailleurs
 attends 0.6
 regarde "Dodo" 2.5

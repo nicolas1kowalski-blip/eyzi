@@ -4,11 +4,11 @@
 // (tissu.js), son poil prend le vent. Quand personne ne s'occupe de lui, tout se pose et rien n'est redessiné.
 import { THREE, OrbitControls } from './three-lib.js';
 import { Tissu, Mailles, Fond } from './tissu.js';
-import { ANIMATIONS, LISTE, HABITS } from './animations.js';
+import { ANIMATIONS, LISTE, HABITS, FAMILLES } from './animations.js';
 import { Monde, houle } from './monde.js';
 import { crane, lunettes, casquette, chapeau, pendre, planche, boomerang } from './habits.js';
 import { Copain } from './copain.js';
-export { LISTE, HABITS };
+export { LISTE, HABITS, FAMILLES };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.min(b, Math.max(a, x)), doux = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ---------------------------------------------------------------- le fichier

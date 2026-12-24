@@ -266,7 +266,7 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 ### Mon doudou
 
-La peluche de l'enfant, en 3D, dans son pays. Sur l'accueil, touchez **Mon doudou**. L'enfant lui demande seize choses avec ses yeux : faire coucou, manger ce qu'il aime, surfer sur une vague, lancer un boomerang, sauter avec un copain kangourou, danser, dormir… Il peut aussi lui mettre des lunettes, une casquette ou un chapeau. Les cases vont par quatre ; **Encore** montre les suivantes, et chacune montre son doudou en train de le faire. **Le spectacle** les enchaîne toutes. S'il le regarde un moment, le doudou lui dit bonjour, puis choisit lui-même quelque chose.
+La peluche de l'enfant, en 3D, dans son pays. Sur l'accueil, touchez **Mon doudou**. L'enfant lui demande seize choses avec ses yeux : faire coucou, manger ce qu'il aime, surfer sur une vague, lancer un boomerang, sauter avec un copain kangourou, danser, dormir… Il peut aussi lui mettre des lunettes, une casquette ou un chapeau. Tout est rangé en cinq familles (**Tendresse**, **Aventure** ou **Australie**, **Il bouge**, **Il rigole**, **Il s'habille**), de quatre cases chacune : l'enfant regarde une famille, puis ce qu'il veut voir. Chaque case montre son doudou en train de le faire. **Le spectacle**, dans la dernière famille, les enchaîne toutes. S'il le regarde un moment, le doudou lui dit bonjour, puis choisit lui-même quelque chose.
 
 Tout le monde a l'ourson d'Eyzi. Si vous avez reçu un code pour votre propre doudou, entrez-le dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille, et prend ses nouveautés tout seul. Au même endroit, vous pouvez enlever le décor : un fond uni est plus reposant pour certains enfants.
 

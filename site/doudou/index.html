@@ -20,12 +20,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond);
 header { position: fixed; left: 0; right: 0; top: 0; padding: max(14px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; align-items: start; gap: 12px; pointer-events: none; } header * { pointer-events: auto; }
 #mot { flex: 1; text-align: center; font-weight: 600; pointer-events: none; }
 nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; justify-items: center; padding: 8px 10px max(12px, env(safe-area-inset-bottom)); }
-#gestes { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 92px; gap: 7px; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 3px 4px; scroll-snap-type: x proximity; } #gestes::-webkit-scrollbar { display: none; }
-.vue { padding: 5px 2px 6px; min-height: 74px; border-radius: 16px; font-size: 13px; line-height: 1.1; display: grid; justify-items: center; align-content: end; gap: 3px; overflow: hidden; scroll-snap-align: start; } .vue img { height: 46px; max-width: 78px; object-fit: contain; } .vue i { font-style: normal; font-size: 30px; line-height: 46px; } .vue.la { outline: 3px solid var(--fort); }
-#habits { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; } #habits button { padding: 4px 13px 4px 8px; min-height: 44px; font-size: 14px; display: flex; align-items: center; gap: 6px; } #habits img { height: 34px; } #habits i { font-style: normal; font-size: 22px; } #habits button[aria-pressed=true] { background: #E4DBFF; outline: 2px solid var(--fort); }
-#outils { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } header button[aria-pressed=false] { opacity: .75; }
-@media (max-width: 560px) { nav { gap: 7px; padding-left: 0; padding-right: 0; } #gestes { grid-auto-columns: 82px; gap: 6px; padding: 3px 12px; } .vue { min-height: 64px; font-size: 12.5px; } .vue img { height: 38px; } #habits button { font-size: 13.5px; padding-right: 10px; min-height: 42px; } #outils button { padding: 9px 13px; min-height: 44px; font-size: 15px; } }
-@media (max-height: 480px) and (min-width: 561px) { nav { left: auto; width: 46vw; top: 52px; align-content: start; overflow: auto; } #gestes { grid-auto-columns: 78px; justify-self: stretch; } .vue { min-height: 58px; } .vue img { height: 34px; } #habits button { font-size: 12.5px; padding: 3px 9px 3px 5px; min-height: 40px; gap: 4px; } #habits img { height: 28px; } nav { gap: 7px; } #outils button { padding: 7px 12px; min-height: 40px; font-size: 14px; } #scene { inset: 0 46vw 0 0; } }
+#familles { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px 12px; } #familles::-webkit-scrollbar { display: none; } #familles button { flex: none; padding: 9px 15px; min-height: 44px; font-size: 15px; } #familles [aria-selected=true] { background: var(--fort); color: #fff; }
+#gestes { display: grid; grid-template-columns: repeat(4, minmax(0, 132px)); gap: 8px; width: 100%; justify-content: center; padding: 0 12px; }
+.vue { padding: 7px 2px 8px; min-height: 104px; border-radius: 18px; font-size: 15px; line-height: 1.1; display: grid; justify-items: center; align-content: end; gap: 4px; overflow: hidden; } .vue img { height: 70px; max-width: 94%; object-fit: contain; } .vue i { font-style: normal; font-size: 40px; line-height: 70px; } .vue.la { outline: 3px solid var(--fort); } .vue[aria-pressed=true] { background: #E4DBFF; outline: 2px solid var(--fort); }
+header button[aria-pressed=false] { opacity: .75; }
+@media (max-width: 560px) { nav { gap: 8px; padding-left: 0; padding-right: 0; } #gestes { gap: 6px; padding: 0 8px; } .vue { min-height: 96px; font-size: 13px; } .vue img { height: 62px; } }
+@media (max-height: 480px) and (min-width: 561px) { nav { left: auto; width: 46vw; top: 52px; align-content: start; overflow: auto; } #gestes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vue { min-height: 76px; } .vue img { height: 46px; } .vue i { line-height: 46px; font-size: 30px; } #familles { justify-self: stretch; } #familles button { padding: 6px 12px; min-height: 40px; font-size: 14px; } #scene { inset: 0 46vw 0 0; } }
 button { font: inherit; font-weight: 600; color: inherit; border: 0; border-radius: 999px; background: var(--carte); padding: 12px 17px; min-height: 48px; cursor: pointer; box-shadow: 0 2px 8px rgba(90, 40, 40, .14); } button.fort { background: var(--fort); color: #fff; } button.petit { padding: 8px 14px; min-height: 40px; font-size: 15px; }
 dialog { border: 0; border-radius: 24px; padding: 20px; max-width: 420px; width: calc(100vw - 32px); color: inherit; background: var(--carte); } dialog::backdrop { background: rgba(60, 40, 40, .4); } dialog input { width: 100%; font: inherit; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; border: 2px solid #E3CFC5; border-radius: 14px; padding: 12px; margin: 12px 0; -webkit-user-select: text; user-select: text; } dialog p { margin: 0; } dialog div { display: flex; gap: 8px; justify-content: end; }
 [hidden] { display: none !important; }
@@ -35,32 +35,37 @@ dialog { border: 0; border-radius: 24px; padding: 20px; max-width: 420px; width:
 <div id="scene"></div>
 <header><button class="petit" id="code">🔑 Mon code</button><div id="mot" role="status">J'arrive…</div><button class="petit" id="decor" aria-pressed="true">🏜️ Décor</button></header>
 <nav hidden>
+  <div id="familles" role="tablist"></div>
   <div id="gestes"></div>
-  <div id="habits"></div>
-  <div id="outils"><button class="petit" id="tout">🎬 Tout voir</button><button class="petit fort" id="bouger">📱 Avec le téléphone</button></div>
+  <button class="petit" id="bouger">📱 Avec le téléphone</button>
 </nav>
 <dialog id="feuille"><p><b>Le code de votre doudou</b></p><input id="champ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="NOM-XXXX-XXXX-XXXX" aria-label="Le code"><p id="erreur" role="alert"></p><div><button id="non" class="petit">Fermer</button><button id="oui" class="petit fort">Ouvrir</button></div></dialog>
 <script type="module">
 // Le doudou, seul, sur un téléphone ou un ordinateur : pour l'essayer sans capteur. Le téléphone joue le rôle de la peluche.
-import { lireDoudou, creer, Gestes, LISTE, HABITS } from './moteur3d.js';
+import { lireDoudou, creer, Gestes, LISTE, HABITS, FAMILLES } from './moteur3d.js';
 import { doudouDuCode } from './coffre.js';
 const $ = (s) => document.querySelector(s), petit = Math.min(screen.width, screen.height) < 820, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 let D = null; const dire = (t) => { $('#mot').textContent = t || ''; };
 let suite = null, fichier = null; const noter = (k, v) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } }, lire = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-const marquer = (g) => { document.querySelectorAll('#gestes button').forEach((b) => b.classList.toggle('la', b.dataset.g === g)); document.querySelector('#gestes .la')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); };
-const bouton = (d, [g, emoji, nom], clic) => { const x = document.createElement('button'), i = d.image(g); x.dataset.g = g; if (i) { const m = new Image(); m.src = i; m.alt = ''; x.append(m); } else { const e = document.createElement('i'); e.textContent = emoji; x.append(e); } x.append(nom); x.onclick = () => clic(x); return x; };
-const habille = () => { const l = D.porte; document.querySelectorAll('#habits button').forEach((b) => b.setAttribute('aria-pressed', l.includes(b.dataset.g))); noter('eyzi-doudou-habits', l.join(',')); };
+const NOMS = new Map([...LISTE, ...HABITS, ['tout', '🎬', 'Le spectacle']].map((l) => [l[0], l])); let famille = 0;
+const marquer = (g) => document.querySelectorAll('#gestes .vue').forEach((b) => b.classList.toggle('la', b.dataset.g === g));
+const habille = () => { const l = D.porte; document.querySelectorAll('#gestes .vue').forEach((b) => { if (HABITS.some((h) => h[0] === b.dataset.g)) b.setAttribute('aria-pressed', l.includes(b.dataset.g)); }); noter('eyzi-doudou-habits', l.join(',')); };
+const spectacle = () => { if (suite) return arreter(); suite = LISTE.map((x) => x[0]); cases(); D.faire(suite.shift()); };
+/** Une famille, et ses quatre cases : chacune le montre en train de le faire. */
+function cases(n = famille) {
+  famille = n; const d = doudou0; $('#familles').replaceChildren(...FAMILLES.map(([nom], i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === n); b.textContent = nom === 'Aventure' && d.pays === 'australie' ? 'Australie' : nom; b.onclick = () => cases(i); return b; })); $('#familles [aria-selected=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#gestes').replaceChildren(...FAMILLES[n][2].map((g) => { const [, emoji, nom] = NOMS.get(g), x = document.createElement('button'), i = images[g] ??= d.image(g); x.className = 'vue'; x.dataset.g = g; if (i) { const m = new Image(); m.src = i; m.alt = ''; x.append(m); } else { const e = document.createElement('i'); e.textContent = g === 'tout' && suite ? '✋' : emoji; x.append(e); } x.append(g === 'tout' && suite ? 'Arrêter' : nom); x.onclick = () => { if (g === 'tout') return spectacle(); arreter(); D.faire(g); if (HABITS.some((h) => h[0] === g)) habille(); }; return x; })); if (D) { habille(); marquer(D.etat.geste); }
+}
+let doudou0 = null, images = {};
 function montrer(b) {
   D?.detruire(); fichier = b; const d = lireDoudou(b), decor = lire('eyzi-doudou-decor') !== '0'; suite = null; $('#decor').hidden = !d.pays; $('#decor').setAttribute('aria-pressed', decor); $('#decor').textContent = d.pays === 'foret' ? '🌲 Décor' : '🏜️ Décor'; document.body.classList.toggle('pays', !!d.pays && decor);
-  $('#gestes').replaceChildren(...LISTE.map((l) => { const x = bouton(d, l, () => { arreter(); D.faire(l[0]); }); x.className = 'vue'; return x; })); $('#habits').replaceChildren(...HABITS.map((l) => bouton(d, l, () => { arreter(); D.faire(l[0]); habille(); })));
-  $('nav').hidden = false; place();
+  D = null; doudou0 = d; images = {}; cases(); $('nav').hidden = false; place();
   D = creer($('#scene'), d, { q: petit ? 0.55 : 0.9, toujours: true, decor, quandGeste: marquer, quandFini: (g) => { marquer(''); if (g === 'style' || g === 'reveil') return; if (suite?.length) D.faire(suite.shift()); else if (suite) arreter(); } }); window.doudou = D; for (const n of lire('eyzi-doudou-habits').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); habille(); dire('');
 }
 $('#decor').onclick = () => { noter('eyzi-doudou-decor', lire('eyzi-doudou-decor') === '0' ? '1' : '0'); if (fichier) montrer(fichier); };
 // la scène s'arrête au-dessus des boutons : on le voit en entier
 const place = () => { const n = $('nav'); document.documentElement.style.setProperty('--bas', innerHeight <= 480 && innerWidth > 560 ? '0px' : n.offsetHeight + 'px'); }; addEventListener('resize', place);
-const arreter = () => { suite = null; $('#tout').textContent = '🎬 Tout voir'; };
-$('#tout').onclick = () => { if (suite) return arreter(); suite = LISTE.map((x) => x[0]); $('#tout').textContent = '✋ Arrêter'; D.faire(suite.shift()); };
+const arreter = () => { if (!suite) return; suite = null; cases(); };
 // il suit des yeux le doigt ou la souris ; le toucher lui donne une idée
 { let x0 = 0, y0 = 0, t0 = 0, n = 0; const z = $('#scene'), idees = ['bisou', 'mange', 'surf', 'copain', 'boomerang', 'saute', 'rigole', 'cache', 'coucou', 'galipette', 'bravo', 'tourne', 'super', 'calin', 'danse']; addEventListener('pointermove', (e) => { const r = z.getBoundingClientRect(); D?.regard(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); }); z.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; }); z.addEventListener('pointerup', (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 9 && e.timeStamp - t0 < 400) { arreter(); D?.faire(idees[n++ % idees.length]); } }); }
 async function ouvrirCode(code) { const b = await doudouDuCode(code); montrer(b); try { localStorage.setItem('eyzi-doudou', code); } catch { /* navigation privée */ } D.faire('coucou'); }

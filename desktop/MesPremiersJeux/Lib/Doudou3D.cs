@@ -109,6 +109,9 @@ namespace MesPremiersJeux.Lib
         }
         private static string Nom(byte[] d) => Cloud.JsonGet(Sommaire(d, out _), "nom") ?? "Doudou";
 
+        /// <summary>D'où il vient : « australie », « foret », ou rien pour un doudou d'avant.</summary>
+        public static string Pays { get { try { return Cloud.JsonGet(Sommaire(File.ReadAllBytes(Fichier), out _), "pays") ?? ""; } catch { return ""; } } }
+
         /// <summary>Son portrait, sur fond transparent, pour la tuile de l'accueil.</summary>
         public static BitmapSource Vignette() => Images("vignette").Values.FirstOrDefault();
 

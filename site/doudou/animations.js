@@ -138,5 +138,7 @@ Object.assign(ANIMATIONS, {
 });
 /** Ce qu'il peut porter : on le met, on l'enlève. */
 export const HABITS = [['lunettes', '🕶️', 'Lunettes'], ['casquette', '🧢', 'Casquette'], ['chapeau', '🤠', 'Chapeau']];
-/** Dans l'ordre où on les propose. */
+/** Par familles, quatre dans chacune : ce qu'on choisit d'abord. La même liste que Views/DoudouView.cs. */
+export const FAMILLES = [['Tendresse', 'calin', ['coucou', 'bisou', 'calin', 'dodo']], ['Aventure', 'surf', ['mange', 'surf', 'boomerang', 'copain']], ['Il bouge', 'danse', ['danse', 'tourne', 'galipette', 'super']], ['Il rigole', 'saute', ['saute', 'bravo', 'cache', 'rigole']], ["Il s'habille", 'lunettes', ['lunettes', 'casquette', 'chapeau', 'tout']]];
+/** Dans l'ordre du spectacle. */
 export const LISTE = [['coucou', '👋', 'Coucou'], ['bisou', '😘', 'Bisou'], ['mange', '😋', 'Miam'], ['calin', '🤗', 'Câlin'], ['surf', '🏄', 'Surf'], ['boomerang', '🪃', 'Boomerang'], ['copain', '🦘', 'Le copain'], ['super', '🦸', 'Super-doudou'], ['saute', '🤸', 'Youpi'], ['danse', '🎵', 'Danse'], ['tourne', '🌀', 'Tourne'], ['bravo', '👏', 'Bravo'], ['cache', '🙈', 'Coucou-caché'], ['galipette', '🎪', 'Galipette'], ['rigole', '😂', 'Rigole'], ['dodo', '😴', 'Dodo']];
