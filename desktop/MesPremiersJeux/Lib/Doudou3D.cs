@@ -26,6 +26,22 @@ namespace MesPremiersJeux.Lib
         public static bool ALeSien { get { try { return File.Exists(LeSien); } catch { return false; } } }
         public static string Fichier => ALeSien ? LeSien : Livre;
         public static event Action Change;
+
+        private static bool? _possible;
+        /// <summary>Cette tablette sait-elle l'afficher ? Il lui faut WebView2 de Microsoft (déjà là sur Windows 11, et avec Edge).</summary>
+        public static bool Possible
+        {
+            get
+            {
+                if (_possible == null)
+                    try { _possible = !string.IsNullOrEmpty(Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString()); }
+                    catch (Exception ex) { _possible = false; Log.Write("doudou", "Pas de WebView2 : " + ex.Message); }
+                return _possible.Value;
+            }
+        }
+        /// <summary>Il n'a pas pu s'afficher : jusqu'au prochain démarrage, l'accueil ne propose plus l'ourson (une page vide n'est pas pour un enfant).</summary>
+        public static event Action Panne;
+        public static void EnPanne() { _possible = false; Panne?.Invoke(); }
         /// <summary>Un réglage a changé (son décor) : la page se rouvre.</summary>
         public static void Prevenir() => Change?.Invoke();
 

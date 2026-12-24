@@ -263,6 +263,8 @@ namespace MesPremiersJeux.Lib
                             Ecrire("   calage : " + ((_w.FindName("DoudouCalageEtat") as System.Windows.Controls.TextBlock)?.Text)); break;
                         case "code-doudou": // l'adulte entre le code d'un doudou sur la page : le vrai téléchargement, depuis eyzi.fr
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); if (v == null) { Ecrire("   pas de page"); break; } Ecrire("   CODE : " + await v.EssayerCode(mots.Count > 1 ? mots[1] : "")); break; }
+                        case "doudou-panne": Doudou3D.EnPanne(); await Task.Delay(500); break; // comme sur une tablette qui ne sait pas l'afficher
+                        case "doudou-accueil": Appeler("DoudouSurAccueil", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(500); break; // la case à cocher des réglages
                         case "dit-au-tableau": // l'enfant dit une phrase avec le grand tableau, ouvert par-dessus le doudou
                             Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Entendre(mots.Count > 1 ? mots[1] : ""); break;
                         case "message-parent": Appeler("ShowParentNotice", mots.Count > 1 ? mots[1] : "essai"); await Task.Delay(500); break;

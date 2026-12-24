@@ -746,14 +746,15 @@ namespace MesPremiersJeux.Views
             t.Bouton.Click += (s, e) => { SoundFx.PopSound(); Navigate?.Invoke(_doudouLa ? "doudou" : "humeurs"); };
         }
 
-        // 🧸 Une famille qui a son doudou (en 3D, ou avec un capteur) le trouve ici, à la place de l'humeur : les humeurs restent sous le logo.
+        // 🧸 Le doudou est ici, à la place de l'humeur (les humeurs restent sous le logo) : l'ourson d'Eyzi pour tout le monde, le sien pour qui a son code.
+        // Sauf si l'adulte l'a retiré, ou si cette tablette ne sait pas l'afficher : alors, « Mon humeur ».
         private bool _doudouLa;
         /// <summary>Le doudou a changé (installé, retiré, capteur choisi) : la tuile suit.</summary>
         public void Doudou() { MontrerHumeur(DateTime.Today); }
         private bool MontrerDoudou()
         {
             var s = Settings.Load();
-            _doudouLa = Doudou3D.ALeSien || !string.IsNullOrEmpty(s.DoudouAdresse);
+            _doudouLa = s.DoudouAccueil && (Doudou3D.ALeSien || !string.IsNullOrEmpty(s.DoudouAdresse) || Doudou3D.Possible);
             var nom = _doudouLa ? "Mon doudou" : "Mon humeur";
             _tHumeur.Nommer(nom);
             if (!_doudouLa) return false;

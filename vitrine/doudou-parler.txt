@@ -1,17 +1,12 @@
-# Lui parler, en court : la page, les phrases, une réponse, une question.
+# Une tablette neuve, sans code ni capteur : l'ourson est sur l'accueil. Puis lui parler, en court. Puis la case à cocher, et la panne.
 attends 8
-doudou debout 1
-admin maison
-montre-tout DoudouReglages
-doudou debout 2
-doudou-cale debout
-doudou dos 2
-doudou-cale dos
-ferme-admin
+photo accueil-neuf
 aller accueil
 attends 1
 regarde "Mon doudou" 2.5
 attends 7
+photo page-neuve
+photo-doudou d-ourson
 ailleurs
 attends 0.6
 regarde "Je lui parle" 2.5
@@ -51,4 +46,23 @@ attends 0.6
 regarde "Et toi" 2.5
 attends 2
 photo page-toi
+admin maison
+attends 1
+montre DoudouAccueilCheck
+photo admin-doudou
+ferme-admin
+doudou-accueil non
+aller accueil
+attends 1
+photo accueil-sans
+regarde "Mon humeur" 2.5
+attends 3
+photo humeurs
+doudou-accueil oui
+aller accueil
+attends 1
+photo accueil-remis
+doudou-panne
+attends 1
+photo accueil-panne
 fin

@@ -90,7 +90,7 @@ Le pilote change à chaud, sans redémarrer.
 - **L'ami du jour** : la grande tuile jaune du milieu, son nom en grand sur une plaque blanche ; un regard, et la voix dit qui il est, avec sa petite phrase. Chaque jour de l'année a son ami, et c'est toujours quelqu'un de vivant, jamais un objet : des animaux, des gens (le pompier, la docteure, la factrice…), des héros d'histoires (le pirate, la sirène, le Chat botté, Cendrillon…). Ils suivent le calendrier : le roi le jour de la galette (le 6 janvier), Cupidon le 14 février, l'hirondelle au printemps, l'artificière le 14 juillet, la sorcière à Halloween, saint Nicolas le 6 décembre, le Père Noël le 25 décembre, et le lapin de Pâques le jour de Pâques. De nouveaux amis sont dessinés au fil des versions ; en attendant le sien, un jour peut être tenu par un ami déjà connu, venu en visite.
 - **Le jeu du jour** : un jeu différent chaque jour (les ballons, la pêche, le puzzle, le chamboule-tout, les ombres…), toujours dans le même ordre ; un regard, et il s'ouvre directement.
 - **L'histoire** : le livre du jour, chacun son tour, s'ouvre à sa première page (à l'automne, la petite feuille dorée s'ajoute au tour, et les livres d'Halloween et de la fête des morts ont leur jour).
-- **Mon humeur** : les humeurs animées d'Eyzi (la même page que le logo, en haut à gauche) ; la tuile montre une humeur différente chaque jour.
+- **Mon doudou** : une peluche en 3D qui joue, qui câline et à qui l'enfant peut parler (voir plus bas). Les humeurs animées d'Eyzi sont toujours derrière le logo, en haut à gauche. Si vous préférez les avoir ici, décochez **« Mon doudou » sur l'accueil** dans **⚙ → Maison connectée** : la tuile redevient **Mon humeur**, avec une humeur différente chaque jour.
 - **Le calendrier** et **La lettre**, pendant la saison de Noël (voir plus bas) : la case du jour est écrite sur la tuile du calendrier.
 - **Surprise !** et **La chanson**, le reste de l'année : un regard sur la surprise, et le ciel se remplit (feu d'artifice, confettis, ballons…) ; la chanson du jour s'ouvre au piano de l'école de musique, et l'enfant la joue touche après touche.
 
@@ -272,7 +272,7 @@ La peluche de l'enfant, en 3D, dans son pays. Sur l'accueil, touchez **Mon doudo
 
 Quand l'enfant dit qu'il a mal, faim ou soif, un message le signale aussi à l'adulte. Les phrases dites avec le grand tableau **Parler** pendant qu'on est avec le doudou, il les entend aussi.
 
-Tout le monde a l'ourson d'Eyzi. Si vous avez reçu un code pour votre propre doudou, entrez-le en haut de cette page, ou dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille, et prend ses nouveautés tout seul. Au même endroit, vous pouvez enlever le décor : un fond uni est plus reposant pour certains enfants.
+Tout le monde a l'ourson d'Eyzi, sur l'accueil. Si vous avez reçu un code pour votre propre doudou, touchez **🔑 J'ai un code pour mon doudou** en haut de cette page, ou entrez-le dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille, et prend ses nouveautés tout seul. Au même endroit, vous pouvez enlever le décor (un fond uni est plus reposant pour certains enfants), ou retirer le doudou de l'accueil.
 
 **Avec un capteur** (le K21 de KKM, glissé dans la peluche, à l'essai) : le doudou de l'écran penche, danse, tombe ou s'endort comme le vrai. Choisissez le capteur dans la carte **🧸 Le doudou connecté**, puis faites les deux poses demandées, debout et couché sur le dos : c'est ce qui lui apprend où est sa tête.
 

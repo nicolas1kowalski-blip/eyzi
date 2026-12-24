@@ -36,7 +36,7 @@ joue 8 2
 cibles
 aller accueil
 attends 1.5
-regarde "Mon humeur" 2.2
+regarde "Mes humeurs" 2.2
 attends 4
 cibles
 photo 06-humeurs

@@ -40,7 +40,7 @@ namespace MesPremiersJeux.Views
             _cadre = new Border { Child = _attente };
             // au-dessus de lui, pour l'adulte : le code de son doudou à soi, et les messages (posés sur l'image, ils passeraient derrière)
             var gauche = new Grid(); gauche.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); gauche.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            var haut = new StackPanel(); Gaze.GazeTargets.SetParentOnly(haut, true); haut.Children.Add(_avis); haut.Children.Add(Bandeau()); gauche.Children.Add(haut);
+            var haut = new StackPanel(); Gaze.GazeTargets.SetParentOnly(haut, true); haut.Children.Add(_avis); haut.Children.Add(PetitBouton()); haut.Children.Add(Bandeau()); gauche.Children.Add(haut);
             Grid.SetRow(_cadre, 1); gauche.Children.Add(_cadre);
             g.Children.Add(gauche);
             var droite = new Grid { Margin = new Thickness(0, 12, 16, 12) };
@@ -68,6 +68,16 @@ namespace MesPremiersJeux.Views
         private readonly TextBox _code = new TextBox { FontSize = 20, Width = 330, MaxLength = 40, CharacterCasing = CharacterCasing.Upper, Padding = new Thickness(10, 8, 10, 8), VerticalContentAlignment = VerticalAlignment.Center };
         private Button _mettre;
 
+        private bool _ouvert;
+        private Button _petit;
+        /// <summary>Presque tout le monde a l'ourson : un petit bouton pour l'adulte (le regard ne le voit pas), qui ouvre de quoi taper son code.</summary>
+        private UIElement PetitBouton()
+        {
+            _petit = new Button { Content = new TextBlock { Text = "🔑  J'ai un code pour mon doudou", FontSize = 15, Foreground = Gele(0x7A, 0x5A, 0x66), Margin = new Thickness(12, 5, 12, 5) }, Background = Gele(0xF6, 0xEC, 0xE4), BorderThickness = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(14, 8, 0, 6), Cursor = System.Windows.Input.Cursors.Hand, Visibility = Visibility.Collapsed };
+            _petit.Click += (s, e) => { _ouvert = true; MontrerBandeau(); };
+            return _petit;
+        }
+
         private UIElement Bandeau()
         {
             Button B(string t, Brush fond, Brush encre) => new Button { Content = new TextBlock { Text = t, FontSize = 18, FontWeight = FontWeights.Bold, Foreground = encre, Margin = new Thickness(16, 8, 16, 8) }, Background = fond, BorderThickness = new Thickness(0), Margin = new Thickness(10, 0, 0, 0), Cursor = System.Windows.Input.Cursors.Hand };
@@ -83,20 +93,22 @@ namespace MesPremiersJeux.Views
         private void MontrerBandeau()
         {
             bool vieux = Doudou3D.SansCode;
-            _dit.Text = vieux ? "Votre doudou a appris de nouvelles choses. Entrez son code encore une fois : ensuite, il se mettra à jour tout seul." : "C'est l'ourson d'Eyzi, le doudou de tout le monde. Vous avez reçu un code pour le vôtre ? Entrez-le ici.";
-            _bandeau.Visibility = vieux || (!Doudou3D.ALeSien && !Settings.Load().DoudouSansCode) ? Visibility.Visible : Visibility.Collapsed;
+            _dit.Text = vieux ? "Votre doudou a appris de nouvelles choses. Entrez son code encore une fois : ensuite, il se mettra à jour tout seul." : "C'est l'ourson d'Eyzi, le doudou de tout le monde. Si vous avez reçu un code pour le vôtre, entrez-le ici.";
+            bool demander = !Doudou3D.ALeSien && !Settings.Load().DoudouSansCode;
+            _bandeau.Visibility = vieux || (demander && _ouvert) ? Visibility.Visible : Visibility.Collapsed;
+            _petit.Visibility = demander && !_ouvert ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async System.Threading.Tasks.Task Mettre()
         {
             if (!_mettre.IsEnabled) return;
             _mettre.IsEnabled = false; _dit.Text = "Je vais le chercher…";
-            try { var nom = await Doudou3D.Installer(_code.Text); _code.Text = ""; _bandeau.Visibility = Visibility.Collapsed; Avis("✅ « " + nom + " » est arrivé. Il est aussi sur l'accueil."); }
+            try { var nom = await Doudou3D.Installer(_code.Text); _code.Text = ""; _bandeau.Visibility = Visibility.Collapsed; _ouvert = false; Avis("✅ « " + nom + " » est arrivé." + (Settings.Load().DoudouAccueil ? " Il est aussi sur l'accueil." : "")); }
             catch (Exception ex) { _dit.Text = ex.Message; }
             finally { _mettre.IsEnabled = true; }
         }
         /// <summary>Pour les essais : comme l'adulte qui tape le code et touche le bouton.</summary>
-        internal async System.Threading.Tasks.Task<string> EssayerCode(string code) { _code.Text = code; await Mettre(); return _bandeau.IsVisible ? _dit.Text : ((_avis.Child as TextBlock)?.Text ?? ""); }
+        internal async System.Threading.Tasks.Task<string> EssayerCode(string code) { _ouvert = true; MontrerBandeau(); _code.Text = code; await Mettre(); return _bandeau.IsVisible ? _dit.Text : ((_avis.Child as TextBlock)?.Text ?? ""); }
         /// <summary>« Je n'ai pas de code » : à garder dans les réglages de la fenêtre aussi.</summary>
         internal static event Action SansCode;
 
@@ -336,8 +348,8 @@ namespace MesPremiersJeux.Views
                 _vue = v;
                 Charger();
             }
-            catch (WebView2RuntimeNotFoundException) { _attente.Text = "Pour voir le doudou, il faut « WebView2 Runtime » de Microsoft sur cette tablette."; }
-            catch (Exception ex) { Log.Write("doudou", "Page : " + ex.Message); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; }
+            catch (WebView2RuntimeNotFoundException) { _attente.Text = "Pour voir le doudou, il faut « WebView2 Runtime » de Microsoft sur cette tablette."; Doudou3D.EnPanne(); }
+            catch (Exception ex) { Log.Write("doudou", "Page : " + ex.Message); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; Doudou3D.EnPanne(); }
             finally { _enCours = false; }
         }
 
@@ -371,7 +383,7 @@ namespace MesPremiersJeux.Views
                 case "question": { var o = Cloud.JsonGet(json, "oui") ?? ""; if (o == _oui) break; _oui = o; _non = Cloud.JsonGet(json, "non") ?? ""; Cases(); break; }
                 case "grand": SoundFx.Note(4); Avis("🙋 " + Cloud.JsonGet(json, "quoi")); break;
                 case "montre": _montre = true; Log.Write("doudou", "À l'écran : " + Cloud.JsonGet(json, "nom")); _sourd = null; Ecouter(); if (_aJouer) Spectacle(); else if (Doudou.EnMouvement) Faire("reveil", true); break;
-                case "panne": Log.Write("doudou", "Affichage : " + Cloud.JsonGet(json, "dit")); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; _vue.Visibility = Visibility.Collapsed; break;
+                case "panne": Log.Write("doudou", "Affichage : " + Cloud.JsonGet(json, "dit")); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; _vue.Visibility = Visibility.Collapsed; Doudou3D.EnPanne(); break;
                 case "habits": { var s = Settings.Load(); s.DoudouHabits = Cloud.JsonGet(json, "liste") ?? ""; s.Save(); if (_s != null) _s.DoudouHabits = s.DoudouHabits; Habille?.Invoke(s.DoudouHabits); break; }
                 case "commence": // on le dit quand il commence, pas avant : une demande faite pendant une animation attend qu'elle soit finie
                     { var nom = Cloud.JsonGet(json, "nom"); _joue = nom != "dodo" && !Familles[4].Cases.Any(x => x.Geste == nom); if (_apres == nom) { _apres = ""; if (!_parle) Cases(); } if (nom == "dodo") _dort = true; else if (_joue) _dort = false;

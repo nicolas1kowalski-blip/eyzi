@@ -2832,6 +2832,7 @@ namespace MesPremiersJeux
         private void DemarrerDoudou()
         {
             Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => _accueil?.Doudou()));
+            Doudou3D.Panne += () => Dispatcher.BeginInvoke(new Action(() => _accueil?.Doudou()));
             Lib.Capteurs.Doudou.Arrive += g =>
             {
                 if (g != Lib.Capteurs.Geste.Calme) Lib.Repos.Activite();      // quelqu'un joue avec : l'écran ne s'endort pas
@@ -2899,12 +2900,17 @@ namespace MesPremiersJeux
         }
 
         /// <summary>Un capteur vient d'être choisi : le doudou prend sa place sur l'accueil.</summary>
-        private void DoudouChoisi() => _accueil?.Doudou();
+        private void DoudouChoisi() => DoudouSurAccueil("oui");
+
+        /// <summary>« Mon doudou » sur l'accueil, ou « Mon humeur » à sa place.</summary>
+        private void DoudouSurAccueil(string oui) { _settings.DoudouAccueil = oui == "oui"; _settings.Save(); DoudouAccueilCheck.IsChecked = _settings.DoudouAccueil; _accueil?.Doudou(); }
+        private void DoudouAccueil_Click(object sender, RoutedEventArgs e) => DoudouSurAccueil(DoudouAccueilCheck.IsChecked == true ? "oui" : "non");
 
         private void RefreshDoudou3D()
         {
             Doudou3DEtat.Text = Doudou3D.SansCode ? "✅ Votre doudou est installé. Entrez son code encore une fois : il a appris de nouvelles choses, et il se mettra à jour tout seul ensuite." : Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
             DoudouDecorCheck.IsChecked = _settings.DoudouDecor;
+            DoudouAccueilCheck.IsChecked = _settings.DoudouAccueil;
             Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
             var c = Doudou3D.Calage.De(Doudou3D.LirePose(_settings.DoudouDebout), Doudou3D.LirePose(_settings.DoudouDos));
             DoudouCalageEtat.Text = c == null ? (string.IsNullOrEmpty(_settings.DoudouDos) ? "Pas encore calé." : "Commencez par la pose « debout ».") : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
@@ -2913,7 +2919,7 @@ namespace MesPremiersJeux
         private async void Doudou3DCode_Click(object sender, RoutedEventArgs e)
         {
             Doudou3DBtn.IsEnabled = false; Doudou3DEtat.Text = "Je vais le chercher…";
-            try { var nom = await Doudou3D.Installer(Doudou3DCode.Text); Doudou3DCode.Text = ""; RefreshDoudou3D(); Doudou3DEtat.Text = "✅ « " + nom + " » est arrivé. Il est sur l'accueil."; }
+            try { var nom = await Doudou3D.Installer(Doudou3DCode.Text); Doudou3DCode.Text = ""; DoudouSurAccueil("oui"); RefreshDoudou3D(); Doudou3DEtat.Text = "✅ « " + nom + " » est arrivé. Il est sur l'accueil."; }
             catch (Exception ex) { Doudou3DEtat.Text = ex.Message; }
             finally { Doudou3DBtn.IsEnabled = true; }
         }

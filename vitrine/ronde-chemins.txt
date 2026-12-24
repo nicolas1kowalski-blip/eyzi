@@ -44,7 +44,7 @@ attends 2
 doigt "Accueil"
 attends 2
 photo c-retour-histoire
-regarde "Mon humeur" 2
+regarde "Mes humeurs" 2
 attends 2
 photo c-mon-humeur
 aller creer
