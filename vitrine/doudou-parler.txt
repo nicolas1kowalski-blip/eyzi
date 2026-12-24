@@ -1,0 +1,37 @@
+# Lui parler, en court : la page, les phrases, une réponse, une question.
+attends 8
+aller accueil
+attends 1
+regarde "Mon doudou" 2.5
+attends 7
+ailleurs
+attends 0.6
+regarde "Je lui parle" 2.5
+ailleurs
+attends 0.6
+regarde "Des mots gentils" 2.5
+attends 1
+photo page-gentil
+ailleurs
+attends 0.6
+regarde "Je t'aime" 2.5
+attends 5
+photo-doudou d-aime
+doudou-etat
+attends 6
+ailleurs
+attends 0.6
+regarde "Encore" 2.5
+attends 5
+doudou-etat
+attends 5
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+attends 1
+photo page-themes
+ailleurs
+attends 0.6
+regarde "On joue" 2.5
+attends 1
+photo page-joue

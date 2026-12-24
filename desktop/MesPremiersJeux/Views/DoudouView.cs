@@ -252,7 +252,7 @@ namespace MesPremiersJeux.Views
             }
             var encore = CaseHaute(Picto("encore", "🔁", null, 74), "Encore !"); encore.Click += (s, e) => Dire("encore", "Encore !");
             var stop = CaseHaute(Picto("stop", "✋", null, 74), "Stop !"); stop.Click += (s, e) => Dire("stop", "Stop !");
-            var retour = CaseHaute(new Viewbox { Height = 74, Child = new TextBlock { Text = "⬅", Foreground = Dark } }, "Retour"); retour.Click += (s, e) => { _theme = -1; Cases(); };
+            var retour = CaseHaute(new TextBlock { Text = "⬅", FontSize = 56, Foreground = Dark }, "Retour"); retour.Click += (s, e) => { _theme = -1; Cases(); };
             EnBas(retour, encore, stop);
         }
 
