@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon doudou · Eyzi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#EBD8CD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/web/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/web/img/favicon-32.png">
+<style>
+@font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(/web/fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/web/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+:root { --fond: #EBD8CD; --encre: #3B2A2E; --carte: #FFFAF6; --fort: #5B3FD0; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); color: var(--encre); font: 500 17px/1.35 Fredoka, system-ui, sans-serif; }
+#scene { position: fixed; inset: 0; } #scene canvas { touch-action: none; }
+header { position: fixed; left: 0; right: 0; top: 0; padding: max(14px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; align-items: start; gap: 12px; pointer-events: none; } header * { pointer-events: auto; }
+#mot { flex: 1; text-align: center; font-weight: 600; pointer-events: none; }
+nav { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px; justify-items: center; padding: 0 12px; } nav div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+button { font: inherit; font-weight: 600; color: inherit; border: 0; border-radius: 999px; background: var(--carte); padding: 12px 17px; min-height: 48px; cursor: pointer; box-shadow: 0 2px 8px rgba(90, 40, 40, .14); } button.fort { background: var(--fort); color: #fff; } button.petit { padding: 8px 14px; min-height: 40px; font-size: 15px; }
+#zzz { position: fixed; left: 58%; top: 16%; font: 600 40px Fredoka, sans-serif; opacity: 0; transition: opacity 1.2s; } #zzz.oui { opacity: .75; }
+dialog { border: 0; border-radius: 24px; padding: 20px; max-width: 420px; width: calc(100vw - 32px); color: inherit; background: var(--carte); } dialog::backdrop { background: rgba(60, 40, 40, .4); } dialog input { width: 100%; font: inherit; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; border: 2px solid #E3CFC5; border-radius: 14px; padding: 12px; margin: 12px 0; -webkit-user-select: text; user-select: text; } dialog p { margin: 0; } dialog div { display: flex; gap: 8px; justify-content: end; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="zzz" aria-hidden="true">Zzz</div>
+<header><button class="petit" id="code">🔑 Mon code</button><div id="mot" role="status">J'arrive…</div><span style="width:104px"></span></header>
+<nav hidden>
+  <div><button data-g="coucou">👋 Coucou</button><button data-g="danse">💃 Danse</button><button data-g="calin">🤗 Câlin</button><button data-g="dodo">😴 Dodo</button></div>
+  <button class="fort" id="bouger">📱 Le faire bouger avec le téléphone</button>
+</nav>
+<dialog id="feuille"><p><b>Le code de votre doudou</b></p><input id="champ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="NOM-XXXX-XXXX-XXXX" aria-label="Le code"><p id="erreur" role="alert"></p><div><button id="non" class="petit">Fermer</button><button id="oui" class="petit fort">Ouvrir</button></div></dialog>
+<script type="module">
+// Le doudou, seul, sur un téléphone ou un ordinateur : pour l'essayer sans capteur. Le téléphone joue le rôle de la peluche.
+import { lireDoudou, creer, Gestes } from './moteur3d.js';
+import { doudouDuCode } from './coffre.js';
+const $ = (s) => document.querySelector(s), petit = Math.min(screen.width, screen.height) < 820, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+let D = null; const dire = (t) => { $('#mot').textContent = t || ''; };
+function montrer(b) { D?.detruire(); const d = lireDoudou(b); D = creer($('#scene'), d, { q: petit ? 0.55 : 0.9, quandGeste: (g) => $('#zzz').classList.toggle('oui', g === 'dodo' || g === 'calme') }); window.doudou = D; dire(''); $('nav').hidden = false; }
+async function ouvrirCode(code) { const b = await doudouDuCode(code); montrer(b); try { localStorage.setItem('eyzi-doudou', code); } catch { /* navigation privée */ } D.faire('coucou'); }
+document.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => D.faire(b.dataset.g); });
+$('#code').onclick = () => { $('#erreur').textContent = ''; $('#feuille').showModal(); $('#champ').focus(); }; $('#non').onclick = () => $('#feuille').close();
+const valider = async () => { $('#oui').disabled = true; $('#erreur').textContent = 'Un instant…'; try { await ouvrirCode($('#champ').value); $('#feuille').close(); } catch (e) { $('#erreur').textContent = e.message; } finally { $('#oui').disabled = false; } };
+$('#oui').onclick = valider; $('#champ').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(); } };
+
+// ---------- l'accéléromètre du téléphone : droit devant vous, c'est le doudou debout
+let suivi = null;
+$('#bouger').onclick = async () => {
+  if (suivi) { removeEventListener('devicemotion', suivi); suivi = null; D.pose(0, 1, 0); $('#bouger').textContent = '📱 Le faire bouger avec le téléphone'; dire(''); return; }
+  try { if (typeof DeviceMotionEvent === 'undefined') throw new Error("Cet appareil n'a pas d'accéléromètre : essayez avec un téléphone."); if (DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted') throw new Error('Il faut autoriser le mouvement pour que ça marche.'); } catch (e) { dire(e.message); return; }
+  const sens = new Gestes((g) => { if (g !== 'reveil' || D.dort) D.faire(g); }); let vu = 0, dernier = 0; const s = ios ? -1 : 1;
+  suivi = (e) => { const a = e.accelerationIncludingGravity; if (!a || a.x === null) return; vu++; const t = e.timeStamp / 1000; if (t - dernier < 0.045) return; dernier = t; const x = (s * a.x) / 9.81, y = (s * a.y) / 9.81, z = (s * a.z) / 9.81; D.pose(x, y, z); sens.lire(x, y, z, t); };
+  addEventListener('devicemotion', suivi); $('#bouger').textContent = '✋ Arrêter'; dire('Tenez le téléphone droit, puis penchez-le, bercez-le, secouez-le.');
+  setTimeout(() => { if (suivi && !vu) dire("Je ne reçois rien de l'accéléromètre. Essayez avec un téléphone."); }, 2500);
+};
+let garde = ''; try { garde = localStorage.getItem('eyzi-doudou') || ''; } catch { /* rien */ }
+try { if (garde) await ouvrirCode(garde); else montrer(await (await fetch('/doudou/ourson.bin')).arrayBuffer()); } catch (e) { console.warn('doudou :', e.message); try { montrer(await (await fetch('/doudou/ourson.bin')).arrayBuffer()); } catch (x) { dire("Ce navigateur ne sait pas l'afficher. Essayez avec Chrome, Edge ou Safari."); } }
+</script>
+</body>
+</html>

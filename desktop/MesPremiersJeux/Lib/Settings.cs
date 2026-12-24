@@ -35,6 +35,8 @@ namespace MesPremiersJeux.Lib
         public string SupabaseUrl = "";  // sauvegarde en ligne du contenu
         public string SupabaseKey = "";
         public string BiasMap = "";      // correction de précision (« étoile »)
+        public string DoudouDebout = "", DoudouDos = "";   // ce que sent le capteur quand la peluche est debout, puis couchée sur le dos
+        public bool DoudouOuvre = true;                    // la secouer, depuis l'accueil, ouvre « Mon doudou »
         public bool RecevoirAppels = true; // 📹 la tablette sonne quand un proche appelle (s'il y a des proches)
         public bool IaToujours;          // ✨ pour montrer Eyzi : toujours l'IA, même lente, même pour un oui ou non (réglage de CETTE tablette)
         public bool AuDoigt;             // l'enfant choisit au doigt ou à la souris : le regard ne choisit rien (réglage de CETTE tablette)
@@ -149,6 +151,9 @@ namespace MesPremiersJeux.Lib
                         case "DoudouAdresse": s.DoudouAdresse = val; break;
                         case "DoudouNom": s.DoudouNom = val; break;
                         case "DoudouParle": s.DoudouParle = val == "1"; break;
+                        case "DoudouDebout": s.DoudouDebout = val; break;
+                        case "DoudouDos": s.DoudouDos = val; break;
+                        case "DoudouOuvre": s.DoudouOuvre = val != "0"; break;
                         case "RecevoirAppels": s.RecevoirAppels = val != "0"; break;
                         case "IaToujours": s.IaToujours = val == "1"; break;
                         case "AuDoigt": s.AuDoigt = val == "1"; break;
@@ -256,6 +261,9 @@ namespace MesPremiersJeux.Lib
                     "DoudouAdresse=" + (DoudouAdresse ?? ""),
                     "DoudouNom=" + (DoudouNom ?? "").Replace("\r", " ").Replace("\n", " "),
                     "DoudouParle=" + (DoudouParle ? "1" : "0"),
+                    "DoudouDebout=" + DoudouDebout,
+                    "DoudouDos=" + DoudouDos,
+                    "DoudouOuvre=" + (DoudouOuvre ? "1" : "0"),
                     "RecevoirAppels=" + (RecevoirAppels ? "1" : "0"),
                     "IaToujours=" + (IaToujours ? "1" : "0"),
                     "AuDoigt=" + (AuDoigt ? "1" : "0"),

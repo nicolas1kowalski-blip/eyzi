@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon doudou</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #EBD8CD; }
+#scene { position: fixed; inset: 0; }
+#zzz { position: fixed; left: 62%; top: 14%; font: 600 64px "Fredoka One", "Segoe UI", sans-serif; color: #7A5A66; opacity: 0; transition: opacity 1.2s; } #zzz.oui { opacity: .8; }
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="zzz">Zzz</div>
+<script type="module">
+// 🧸 Le doudou dans l'application Windows : le même moteur que eyzi.fr/doudou (copié à la compilation). L'application lui dit
+// quel fichier ouvrir, ce que sent le capteur (« pose ») et ce qui arrive (« geste ») ; lui ne fait que se dessiner.
+import { lireDoudou, creer } from './moteur3d.js';
+const app = window.chrome.webview, dire = (o) => app.postMessage(JSON.stringify(o)); let D = null;
+async function ouvrir(m) {
+  try {
+    const r = await fetch(m.adresse); if (!r.ok) throw new Error('fichier absent (' + r.status + ')');
+    const d = lireDoudou(await r.arrayBuffer()); D?.detruire(); D = creer(document.querySelector('#scene'), d, { q: +m.q || 0.7, tourner: false, quandGeste: (g) => document.querySelector('#zzz').classList.toggle('oui', g === 'dodo' || g === 'calme') });
+    window.doudou = D; dire({ t: 'montre', nom: d.nom });
+  } catch (e) { dire({ t: 'panne', dit: e.message }); }
+}
+app.addEventListener('message', (e) => { const m = e.data || {}; if (m.t === 'ouvrir') ouvrir(m); else if (!D) return; else if (m.t === 'pose') D.pose(m.x, m.y, m.z); else if (m.t === 'geste') D.faire(m.nom); else if (m.t === 'etat') dire({ t: 'etat', etat: JSON.stringify(D.etat) }); });
+dire({ t: 'pret' });
+</script>
+</body>
+</html>

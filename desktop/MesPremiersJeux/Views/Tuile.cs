@@ -81,7 +81,7 @@ namespace MesPremiersJeux.Views
             haut.Children.Add(reflet);
             haut.Children.Add(anneau);
             haut.Children.Add(Scene);
-            if (!string.IsNullOrEmpty(nom)) haut.Children.Add(Plaque(nom));
+            if (!string.IsNullOrEmpty(nom)) haut.Children.Add(Plaque(nom, out _nom));
 
             var racine = new Grid { Width = largeur, Height = hauteur, Background = Brushes.Transparent };
             racine.Children.Add(levre);
@@ -107,14 +107,19 @@ namespace MesPremiersJeux.Views
             Bouton = Fabriquer(racine, largeur, hauteur, nomPourLAccessibilite);
         }
 
+        private readonly TextBlock _nom;
+        /// <summary>La tuile change de nom (la même place sert à autre chose).</summary>
+        public void Nommer(string nom) { if (_nom == null || _nom.Text == nom) return; _nom.Text = nom; System.Windows.Automation.AutomationProperties.SetName(Bouton, nom); }
+
         /// <summary>La couleur du voile du bonjour (plus discret la nuit, sur le fond sombre).</summary>
         public void TeinteDuVoile(Color c) { if (_voile != null) _voile.Background = new SolidColorBrush(c); }
 
         private static double Distance(double x1, double y1, double x2, double y2) => Math.Sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
 
         /// <summary>La plaque blanche du nom, à 10 des bords et du bas de la face, avec son ombre à plat (4 plus bas).</summary>
-        private static UIElement Plaque(string nom)
+        private static UIElement Plaque(string nom, out TextBlock texte)
         {
+            texte = new TextBlock { Text = nom, FontSize = 25, Foreground = new SolidColorBrush(Mondes.Sombre) };
             var g = new Grid { Height = 50, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 10, 6), IsHitTestVisible = false };
             g.Children.Add(new Border { CornerRadius = new CornerRadius(18), Background = new SolidColorBrush(Color.FromArgb(0x29, 0x2A, 0x1C, 0x4E)), Margin = new Thickness(0, 4, 0, 0) });
             g.Children.Add(new Border
@@ -123,7 +128,7 @@ namespace MesPremiersJeux.Views
                 Child = new Viewbox
                 {
                     Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-                    Child = new TextBlock { Text = nom, FontSize = 25, Foreground = new SolidColorBrush(Mondes.Sombre) },
+                    Child = texte,
                 },
             });
             return g;

@@ -264,6 +264,16 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 **Si ça ne marche pas** : vérifiez que la région saisie est bien celle de la ressource (une clé de France Central ne marche pas avec une autre région), que la clé est complète (32 caractères, sans espace) et que la tablette a Internet. Si l'écoute est allumée, la ligne grise en bas de l'écran d'écoute affiche l'erreur Azure en clair.
 
+### Mon doudou
+
+La peluche de l'enfant, en 3D. Sur l'accueil, touchez **Mon doudou** : l'enfant la fait saluer, danser, câliner ou dormir avec ses yeux. S'il la regarde un moment, elle lui dit bonjour.
+
+Tout le monde a l'ourson d'Eyzi. Si vous avez reçu un code pour votre propre doudou, entrez-le dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille.
+
+**Avec un capteur** (le K21 de KKM, glissé dans la peluche, à l'essai) : le doudou de l'écran penche, danse, tombe ou s'endort comme le vrai. Choisissez le capteur dans la carte **🧸 Le doudou connecté**, puis faites les deux poses demandées, debout et couché sur le dos : c'est ce qui lui apprend où est sa tête.
+
+**Sans capteur**, pour essayer : ouvrez **eyzi.fr/doudou** sur un téléphone et touchez **Le faire bouger avec le téléphone**. Le téléphone joue le rôle de la peluche.
+
 ### L'accès famille
 
 Un seul QR code pour les parents. Il ouvre trois choses, sur un téléphone, un iPad ou un ordinateur : **Communiquer** (les cases), **Appeler** (la vidéo) et le **Cahier de vie** (envoyer des photos).

@@ -637,6 +637,19 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <TextBlock Text="🐻 Mon doudou, en 3D" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0"
+                                               Text="Une page de l'accueil où la peluche salue, danse, fait un câlin ou s'endort quand l'enfant le lui demande avec ses yeux. Avec un capteur (carte suivante), elle fait en plus ce que fait la vraie. Si vous avez reçu un code pour votre doudou, entrez-le ici : il reste à votre famille." />
+                                    <TextBlock Text="Le code de votre doudou" Style="{StaticResource Label}" />
+                                    <TextBox x:Name="Doudou3DCode" Style="{StaticResource Field}" MaxLength="40" CharacterCasing="Upper" />
+                                    <Button x:Name="Doudou3DBtn" Content="⬇  Installer mon doudou" Style="{StaticResource AdminPrimary}" Click="Doudou3DCode_Click" />
+                                    <TextBlock x:Name="Doudou3DEtat" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
+                                    <Button Content="👀  Le voir" Style="{StaticResource AdminBtn}" Click="Doudou3DVoir_Click" />
+                                    <Button x:Name="Doudou3DRetirer" Content="✕  Remettre l'ourson" Style="{StaticResource AdminBtn}" Click="Doudou3DRetirer_Click" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
                                     <TextBlock Text="🧸 Le doudou connecté (à l'essai)" Style="{StaticResource CardTitle}" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0"
                                                Text="Un petit capteur Bluetooth glissé dans une peluche dit à la tablette qu'elle bouge, qu'on la secoue ou qu'elle tombe. Prévu pour le K21 de KKM (avec accéléromètre), pas encore essayé avec un vrai capteur." />
@@ -647,6 +660,11 @@
                                     <StackPanel x:Name="DoudouReglages" Visibility="Collapsed">
                                         <TextBlock Text="Son nom, comme on le dit" Style="{StaticResource Label}" />
                                         <TextBox x:Name="DoudouNomBox" Style="{StaticResource Field}" MaxLength="24" LostFocus="Doudou_Changed" />
+                                        <CheckBox x:Name="DoudouOuvreCheck" Content="Depuis l'accueil, le secouer ouvre « Mon doudou »" Style="{StaticResource Check}" Click="Doudou_Changed" />
+                                        <TextBlock Text="Pour qu'il penche du bon côté (à faire une fois, capteur en place)" Style="{StaticResource Label}" />
+                                        <Button Content="1.  Tenez-le debout, puis touchez ici" Tag="debout" Style="{StaticResource AdminBtn}" Click="DoudouPose_Click" />
+                                        <Button Content="2.  Couchez-le sur le dos, puis touchez ici" Tag="dos" Style="{StaticResource AdminBtn}" Click="DoudouPose_Click" />
+                                        <TextBlock x:Name="DoudouCalageEtat" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
                                         <CheckBox x:Name="DoudouParleCheck" Content="La tablette dit quand il tombe ou qu'on le secoue" Style="{StaticResource Check}" Click="Doudou_Changed" />
                                         <Button Content="✕  Oublier ce capteur" Style="{StaticResource AdminBtn}" Click="DoudouOublier_Click" />
                                     </StackPanel>

@@ -743,13 +743,30 @@ namespace MesPremiersJeux.Views
             Rond(t, -44, 70, 130, 0.15);
             Rond(t, 150, -40, 110, 0.14);
             _humeurSaut = Saut(t);
-            t.Bouton.Click += (s, e) => { SoundFx.PopSound(); Navigate?.Invoke("humeurs"); };
+            t.Bouton.Click += (s, e) => { SoundFx.PopSound(); Navigate?.Invoke(_doudouLa ? "doudou" : "humeurs"); };
+        }
+
+        // 🧸 Une famille qui a son doudou (en 3D, ou avec un capteur) le trouve ici, à la place de l'humeur : les humeurs restent sous le logo.
+        private bool _doudouLa;
+        /// <summary>Le doudou a changé (installé, retiré, capteur choisi) : la tuile suit.</summary>
+        public void Doudou() { MontrerHumeur(DateTime.Today); }
+        private bool MontrerDoudou()
+        {
+            var s = Settings.Load();
+            _doudouLa = Doudou3D.ALeSien || !string.IsNullOrEmpty(s.DoudouAdresse);
+            var nom = _doudouLa ? "Mon doudou" : "Mon humeur";
+            _tHumeur.Nommer(nom);
+            if (!_doudouLa) return false;
+            var im = Doudou3D.Vignette();
+            if (im != null) Placer(_humeurSaut, new Image { Source = im, Width = 158, Height = 158, Stretch = Stretch.Uniform }, 27, -6);
+            return im != null;
         }
 
         /// <summary>Une humeur d'Eyzi différente chaque jour (Images\accueil\humeur-*.png) ; à défaut, une vignette des humeurs.</summary>
         private void MontrerHumeur(DateTime d)
         {
             _humeurSaut.Children.Clear();
+            if (MontrerDoudou()) return;
             var noms = Fichiers(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "accueil"), "humeur-*.png");
             if (noms.Length > 0)
             {

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="module">
+// Fabrique un fichier de doudou : ?m=ourson.js (le modèle). Appelée par fabrique.js.
+import { THREE } from '/doudou/three-lib.js';
+const { modele } = await import('/modele/' + new URLSearchParams(location.search).get('m')), f16 = THREE.DataUtils.toHalfFloat;
+window.fabriquer = (brins, vignette) => {
+  const { nom, pieces } = modele(THREE, { brins }), blocs = []; let taille = 0; const ajoute = (u) => { const o = taille; blocs.push([o, u]); taille += (u.byteLength + 3) & ~3; return o; };
+  const tete = { v: 1, nom, pieces: pieces.map((p) => {
+    const solides = p.solides.map(({ geo, matrice, mat }) => { const r = { M: matrice.elements.map((x) => +x.toFixed(4)), mat }; if (geo.m) { const pos = new Float32Array(geo.m.pos), idx = new Uint16Array(geo.m.idx); r.m = [ajoute(pos), pos.length / 3, ajoute(idx), idx.length]; } else Object.assign(r, geo.s ? { s: 1 } : { c: geo.c.map((x) => +x.toFixed(4)) }); return r; });
+    for (let i = p.brins.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p.brins[i], p.brins[j]] = [p.brins[j], p.brins[i]]; }   // mélangés : en garder la moitié les enlève partout pareil
+    const brins2 = [0, 1, 2].map((f) => { const l = p.brins.filter((b) => b[0] === f), n = l.length; if (!n) return null; const u = new ArrayBuffer(n * 21 + 3), P = new Uint16Array(u, 0, n * 5), Q = new Int16Array(u, n * 10, n * 4), C = new Uint8Array(u, n * 18, n * 3);
+      l.forEach(([, q, Z, w, h, K], i) => { P.set([q.x, q.y, q.z, w, h].map((x) => f16(x)), i * 5); Q.set([Z.x, Z.y, Z.z, Z.w].map((x) => Math.round(x * 32767)), i * 4); C.set([K.r, K.g, K.b].map((x) => Math.min(255, Math.max(0, Math.round(x * 255)))), i * 3); }); return { f, n, o: ajoute(new Uint8Array(u, 0, n * 21)) }; }).filter(Boolean);
+    return { nom: p.nom, parent: p.parent, pivot: p.pivot.toArray(), bout: p.bout ? p.bout.toArray() : null, solides, brins: brins2 }; }) };
+  if (vignette) { const u = Uint8Array.from(atob(vignette), (c) => c.charCodeAt(0)); tete.vignette = [ajoute(u), u.length]; }
+  const j = new TextEncoder().encode(JSON.stringify(tete)), base = (12 + j.length + 3) & ~3, tout = new Uint8Array(base + taille); tout.set(new TextEncoder().encode('EYZD1')); new DataView(tout.buffer).setUint32(8, j.length, true); tout.set(j, 12); for (const [o, u] of blocs) tout.set(new Uint8Array(u.buffer, u.byteOffset, u.byteLength), base + o);
+  let t = ''; for (let i = 0; i < tout.length; i += 32768) t += String.fromCharCode(...tout.subarray(i, i + 32768)); return { octets: btoa(t), brins: tete.pieces.reduce((a, p) => a + p.brins.reduce((x, b) => x + b.n, 0), 0) };
+};
+// la vignette : lui, sur fond transparent, pour la tuile de l'accueil
+window.portrait = async (octets) => { const { lireDoudou, creer } = await import('/doudou/moteur3d.js'); const u = Uint8Array.from(atob(octets), (c) => c.charCodeAt(0)), b = document.createElement('div'); b.style.cssText = 'width:512px;height:512px'; document.body.append(b); const D = creer(b, lireDoudou(u.buffer), { q: 1, fond: null, photo: true }); D.vue(-8, 0.9, 7.9); await new Promise((ok) => setTimeout(ok, 1500)); D.faire('coucou'); D._avancer(1.4); const t = b.querySelector('canvas').toDataURL('image/png').split(',')[1]; D.detruire(); b.remove(); return t; };
+</script>

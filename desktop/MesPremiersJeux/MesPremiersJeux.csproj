@@ -48,6 +48,10 @@
     <!-- Lots de contenu chiffrés : ils ne s'ouvrent qu'avec le code de la famille à qui ils appartiennent. -->
     <None Update="Lots\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Les appels vidéo : la page de l'image, et le même moteur que la version web. -->
+    <None Update="Doudou3D\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\moteur3d.js" Link="Doudou3D\moteur3d.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\three-lib.js" Link="Doudou3D\three-lib.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\ourson.bin" Link="Doudou3D\ourson.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Appel\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\visio.js" Link="Appel\visio.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\ia.js" Link="Appel\ia.js" CopyToOutputDirectory="PreserveNewest" />

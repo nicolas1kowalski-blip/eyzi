@@ -1,0 +1,9 @@
+// node fabrique.js <modele.js> <sortie.bin> [densité 0..1] : fabrique un fichier de doudou, et sa vignette à côté.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const [, , modele, sortie, densite = '0.75'] = process.argv, SITE = path.join(__dirname, '../../site/doudou'), M = path.dirname(path.resolve(modele)), P = 47000 + Math.floor(Math.random() * 5000);
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/doudou/') ? path.join(SITE, u.slice(8)) : u.startsWith('/modele/') ? path.join(M, u.slice(8)) : u === '/sortie.bin' ? path.resolve(sortie) : path.join(__dirname, u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript' }[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(P);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 700, height: 760 } }); p.on('pageerror', (e) => console.log('erreur', e.message));
+  await p.goto(`http://localhost:${P}/fabrique.html?m=${path.basename(modele)}`); await p.waitForFunction(() => window.fabriquer); const r = await p.evaluate(async (d) => { const a = window.fabriquer(0.35), v = await window.portrait(a.octets); return { ...window.fabriquer(d, v), v }; }, +densite); fs.writeFileSync(sortie.replace(/\.bin$/, '') + '.vignette.png', Buffer.from(r.v, 'base64')); fs.writeFileSync(sortie, Buffer.from(r.octets, 'base64')); console.log(path.basename(sortie), r.brins, 'brins', Math.round(fs.statSync(sortie).size / 1024), 'Ko');
+  await b.close(); srv.close();
+})().catch((e) => { console.log('ARRÊT', e.message.slice(0, 300)); process.exit(1); });

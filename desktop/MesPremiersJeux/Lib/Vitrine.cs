@@ -258,6 +258,13 @@ namespace MesPremiersJeux.Lib
                         case "proche-clic": await Proche("document.querySelector('" + mots[1] + "').click()"); break;
                         case "proche-ecrit": await Proche("document.querySelector('#question').value=" + JsTexte(mots[1]) + ";document.querySelector('#poser button').click()"); break;
                         case "proche-voit": Ecrire("   LE PROCHE VOIT : " + await Proche("(()=>{const t=s=>{const e=document.querySelector(s);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.replace(/\\n+/g,' / '):'-'};const v=document.querySelector('#eux');return 'présence « '+(document.querySelector('#presence')||{}).textContent+' » · message « '+t('#message')+' » · réponse « '+t('#reponse')+' » · image '+(v?v.videoWidth+'x'+v.videoHeight+' à '+v.currentTime.toFixed(1)+' s':'?')+' · écran '+(document.querySelector('#appel').hidden?'accueil':'appel')})()")); break;
+                        case "doudou-cale": // comme l'adulte qui touche « 1. debout » puis « 2. sur le dos »
+                            typeof(MainWindow).GetMethod("DoudouPose_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(_w, new object[] { new System.Windows.Controls.Button { Tag = mots[1] }, null });
+                            Ecrire("   calage : " + ((_w.FindName("DoudouCalageEtat") as System.Windows.Controls.TextBlock)?.Text)); break;
+                        case "doudou-etat":
+                            { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); v?.DemanderEtat(); await Task.Delay(500); Ecrire("   À L'ÉCRAN : " + (v?.Etat ?? "pas de page")); break; }
+                        case "photo-doudou":
+                            { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Vue; if (v?.CoreWebView2 == null) { Ecrire("   pas de page"); break; } using (var s = File.Create(Path.Combine(_dir, "photos", mots[1] + ".png"))) await v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s); Ecrire("   image " + mots[1]); break; }
                         case "photo-appel": await PhotoAppel(mots.Count > 1 ? mots[1] : "appel"); break;
                         case "montre": // fait défiler jusqu'à un élément nommé
                             (_w.FindName(mots.Count > 1 ? mots[1] : "") as FrameworkElement)?.BringIntoView(); await Task.Delay(500); break;
@@ -387,6 +394,7 @@ namespace MesPremiersJeux.Lib
         }
 
         /// <summary>Un K21 qui n'existe pas : ses octets passent par le vrai décodeur, comme s'ils venaient du Bluetooth.</summary>
+        private static bool _cale;
         private static async Task SimulerDoudou(string scene, double secondes)
         {
             var debut = Stopwatch.StartNew();
@@ -399,6 +407,16 @@ namespace MesPremiersJeux.Lib
                 if (scene == "bouge") { x = 0.35 * Math.Sin(3 * t); y = 0.3 * Math.Cos(2.3 * t); }
                 else if (scene == "secoue") { x = 1.6 * Math.Sin(19 * t); z = 1 + 0.8 * Math.Cos(23 * t); }
                 else if (scene == "tombe") { if (t < 1) { } else if (t < 1.45) { z = 0.1; } else if (t < 1.75) { x = 1.5; y = 2.1; z = 1.8; } else { x = 0.98; z = 0.15; } }
+                else if (scene == "dos") { y = 0; z = 1; }
+                else if (scene == "penche") { x = 0.5; y = 0.866; z = 0; }
+                else if (scene == "tete-en-bas") { y = -1; z = 0; }
+                else if (scene == "debout") { y = 1; z = 0; }
+                else if (scene == "berce") { double a = 0.14 * Math.Sin(2.4 * t); x = Math.Sin(a); y = Math.Cos(a); z = 0; }
+                if (scene == "dos" || scene == "penche" || scene == "tete-en-bas" || scene == "debout" || scene == "berce" || scene == "secoue" && _cale)
+                {   // le capteur n'est jamais cousu droit : on tourne ce qu'il sent (0,7 puis -1,1 puis 0,4 radian)
+                    void T(ref double p, ref double q, double an) { double c = Math.Cos(an), s = Math.Sin(an), u = c * p - s * q; q = s * p + c * q; p = u; }
+                    T(ref y, ref z, 0.7); T(ref z, ref x, -1.1); T(ref x, ref y, 0.4); _cale = true;
+                }
                 byte[] o(double v) { int n = (int)(v * 1000 + _rng.Next(-12, 12)); return new[] { (byte)(n >> 8), (byte)n }; }
                 var trame = new byte[] { 0x24, 0x15, 0x0B, 0xA9, 22, 7, 4 }.Concat(o(x)).Concat(o(y)).Concat(o(z)).ToArray();
                 Capteurs.Doudou.Recevoir("A1B2C3D4E5F6", -48, Capteurs.TrameKkm.LireFabricant(trame));

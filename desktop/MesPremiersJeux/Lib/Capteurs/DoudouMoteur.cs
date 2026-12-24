@@ -65,7 +65,7 @@ namespace MesPremiersJeux.Lib.Capteurs
         private static void Position(Mesure m, byte[] d, int i) { m.AAcceleration = true; m.X = Signe(d, i); m.Y = Signe(d, i + 2); m.Z = Signe(d, i + 4); }
     }
 
-    public enum Geste { Aucun, Bouge, Secoue, Tombe, Calme }
+    public enum Geste { Aucun, Bouge, Secoue, Tombe, Calme, Berce }
 
     /// <summary>
     /// 🧸 CE QUI ARRIVE AU DOUDOU, d'après la suite des mesures : il bouge, on le secoue, il tombe, il se repose. Sans
@@ -81,6 +81,11 @@ namespace MesPremiersJeux.Lib.Capteurs
         private readonly Queue<double> _secousses = new Queue<double>();
         private readonly List<double> _normesAuRepos = new List<double>();
         private double _g = 1000, _t = -1, _x, _y, _z, _dernierMouvement = -1000, _choc = -1000, _reposDepuis = -1, _derniereTrame = -1000, _secoueDit = -1000, _secoueVu = -1000;
+
+        private readonly Queue<double[]> _balance = new Queue<double[]>();   // les six dernières secondes : date, direction du haut, longueur
+        private double _berceDit = -1000;
+        /// <summary>Ce que le capteur mesure quand il ne sent que la pesanteur.</summary>
+        public double G => _g;
 
         public bool EnMouvement { get; private set; }
         /// <summary>La force du dernier mouvement (0 au repos, 1 : un g de différence), pour l'afficher.</summary>
@@ -126,6 +131,13 @@ namespace MesPremiersJeux.Lib.Capteurs
                 if (t - _secoueDit > 6) { _secoueDit = t; return Geste.Secoue; }
             }
 
+            if (Bercement(m, norme, t))
+            {
+                _dernierMouvement = t;
+                if (t - _berceDit > 20) { _berceDit = t; EnMouvement = true; return Geste.Berce; }
+                return Geste.Aucun;
+            }
+
             if (ecart > Math.Max(SeuilBouge, 1.5 * repos))
             {
                 bool nouveau = !EnMouvement;
@@ -133,6 +145,26 @@ namespace MesPremiersJeux.Lib.Capteurs
                 return nouveau ? Geste.Bouge : Geste.Aucun;
             }
             return Passe(t);
+        }
+
+        /// <summary>
+        /// Bercé : il penche d'un côté, puis de l'autre, lentement, plusieurs fois. Porté en marchant, il est aussi soulevé à
+        /// chaque pas (la longueur du vecteur change) : ce n'est pas la même chose. Ne dépend pas de la cadence du capteur.
+        /// </summary>
+        private bool Bercement(Mesure m, double norme, double t)
+        {
+            if (norme < 1) return false;
+            _balance.Enqueue(new[] { t, m.X / norme, m.Y / norme, m.Z / norme, norme / _g });
+            while (_balance.Count > 0 && t - _balance.Peek()[0] > 6.5) _balance.Dequeue();
+            if (_balance.Count < 12 || t - _balance.Peek()[0] < 5.8) return false;
+            var l = _balance.ToArray();
+            if (l.Any(v => Math.Abs(v[4] - 1) > 0.22)) return false;
+            double x = l.Average(v => v[1]), y = l.Average(v => v[2]), z = l.Average(v => v[3]), ampl = 0; var axe = new double[3];
+            foreach (var v in l) { double a = v[1] - x, b = v[2] - y, c = v[3] - z, n = Math.Sqrt(a * a + b * b + c * c); if (n > ampl) { ampl = n; axe = new[] { a / n, b / n, c / n }; } }
+            if (ampl < 0.05 || ampl > 0.6) return false;
+            int cote = 0, retours = 0;
+            foreach (var v in l) { double s = (v[1] - x) * axe[0] + (v[2] - y) * axe[1] + (v[3] - z) * axe[2]; int c = s > 0.35 * ampl ? 1 : s < -0.35 * ampl ? -1 : 0; if (c != 0 && c != cote) { if (cote != 0) retours++; cote = c; } }
+            return retours >= 3;
         }
 
         /// <summary>Le temps passe, avec ou sans trame : le doudou finit par se reposer.</summary>

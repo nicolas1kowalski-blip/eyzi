@@ -21,6 +21,9 @@ namespace MesPremiersJeux.Lib.Capteurs
         /// <summary>Un geste du doudou choisi, sur le fil de l'interface.</summary>
         public static event Action<Geste> Arrive;
 
+        /// <summary>Ce que sent le capteur choisi, à chaque trame, en g sur ses trois axes (fil de l'interface).</summary>
+        public static event Action<double, double, double> Sent;
+
         private static readonly object _verrou = new object();
         private static readonly Dictionary<string, Vu> _vus = new Dictionary<string, Vu>();
         private static readonly Stopwatch _montre = Stopwatch.StartNew();
@@ -117,7 +120,10 @@ namespace MesPremiersJeux.Lib.Capteurs
         public static void Recevoir(string adresse, int force, Mesure m)
         {
             lock (_verrou) _vus[adresse] = new Vu { Adresse = adresse, Force = force, Quand = DateTime.Now, Derniere = m };
-            if (_choisi != "" && adresse == _choisi) Dire(_moteur.Lire(m, _montre.Elapsed.TotalSeconds));
+            if (_choisi == "" || adresse != _choisi) return;
+            var g = _moteur.Lire(m, _montre.Elapsed.TotalSeconds);
+            if (m.AAcceleration) try { Sent?.Invoke(m.X / _moteur.G, m.Y / _moteur.G, m.Z / _moteur.G); } catch (Exception ex) { if (_pannes++ < 3) Log.Write("doudou", ex.Message); }
+            Dire(g);
         }
 
         private static void Dire(Geste g)

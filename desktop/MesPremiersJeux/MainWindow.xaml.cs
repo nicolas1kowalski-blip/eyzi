@@ -131,6 +131,7 @@ namespace MesPremiersJeux
             tv.BackRequested += () => { (_views["games"] as GamesView)?.ShowRoot(); Select("games"); };
             _views["tv"] = tv;
             _views["humeurs"] = new HumeursView();            // les humeurs animées, ouvertes par le logo
+            _views["doudou"] = new DoudouView();              // 🧸 Mon doudou : la peluche en 3D, qui suit la vraie
             _vie = new VieView();                             // 📖 Ma vie : le cahier de vie envoyé depuis le téléphone
             _views["vie"] = _vie;
 
@@ -2825,8 +2826,12 @@ namespace MesPremiersJeux
 
         private void DemarrerDoudou()
         {
+            Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => _accueil?.Doudou()));
             Lib.Capteurs.Doudou.Arrive += g =>
             {
+                if (g != Lib.Capteurs.Geste.Calme) Lib.Repos.Activite();      // quelqu'un joue avec : l'écran ne s'endort pas
+                // la secouer depuis l'accueil, c'est l'appeler : sa page s'ouvre
+                if (g == Lib.Capteurs.Geste.Secoue && _settings.DoudouOuvre && AdminHost.Visibility != Visibility.Visible && EcouteHost.Visibility != Visibility.Visible && AppelHost.Visibility != Visibility.Visible && !CommBoard.IsOpen && _views["accueil"].Visibility == Visibility.Visible) { SortirDuRepos(); Select("doudou"); }
                 if (!_settings.DoudouParle || Speech.IsBusy || AdminHost.Visibility == Visibility.Visible || (DateTime.Now - _doudouDit).TotalSeconds < 20) return;
                 string nom = string.IsNullOrWhiteSpace(_settings.DoudouNom) ? "Doudou" : _settings.DoudouNom.Trim();
                 string dit = g == Lib.Capteurs.Geste.Tombe ? "Oh ! " + nom + " est tombé !" : g == Lib.Capteurs.Geste.Secoue ? "Hihi ! " + nom + " danse !" : null;
@@ -2844,6 +2849,8 @@ namespace MesPremiersJeux
             if (!visible) { _doudouCherche = false; if (string.IsNullOrEmpty(_settings.DoudouAdresse)) Lib.Capteurs.Doudou.Arreter(); return; }
             DoudouNomBox.Text = _settings.DoudouNom;
             DoudouParleCheck.IsChecked = _settings.DoudouParle;
+            DoudouOuvreCheck.IsChecked = _settings.DoudouOuvre;
+            RefreshDoudou3D();
             if (_doudouVue == null) { _doudouVue = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; _doudouVue.Tick += (s, e) => { if (AdminHost.Visibility != Visibility.Visible) SuivreDoudou(false); else RefreshDoudou(); }; }
             _doudouVue.Start();
             RefreshDoudou();
@@ -2881,9 +2888,39 @@ namespace MesPremiersJeux
             foreach (var x in l)
             {
                 var b = new Button { Content = "🧸  Choisir le capteur " + x.Adresse.Substring(6) + (x.Force > -60 ? " (tout près)" : ""), Style = (Style)DoudouListe.FindResource("AdminBtn"), Tag = x.Adresse };
-                b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
+                b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; _accueil?.Doudou(); Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
                 DoudouListe.Children.Add(b);
             }
+        }
+
+        private void RefreshDoudou3D()
+        {
+            Doudou3DEtat.Text = Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
+            Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
+            var c = Doudou3D.Calage.De(Doudou3D.LirePose(_settings.DoudouDebout), Doudou3D.LirePose(_settings.DoudouDos));
+            DoudouCalageEtat.Text = c == null ? "Pas encore calé." : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
+        }
+
+        private async void Doudou3DCode_Click(object sender, RoutedEventArgs e)
+        {
+            Doudou3DBtn.IsEnabled = false; Doudou3DEtat.Text = "Je vais le chercher…";
+            try { var nom = await Doudou3D.Installer(Doudou3DCode.Text); Doudou3DCode.Text = ""; RefreshDoudou3D(); Doudou3DEtat.Text = "✅ « " + nom + " » est arrivé. Il est sur l'accueil."; }
+            catch (Exception ex) { Doudou3DEtat.Text = ex.Message; }
+            finally { Doudou3DBtn.IsEnabled = true; }
+        }
+        private void Doudou3DRetirer_Click(object sender, RoutedEventArgs e) { Doudou3D.Retirer(); RefreshDoudou3D(); }
+        private void Doudou3DVoir_Click(object sender, RoutedEventArgs e) { CloseAdmin(); Select("doudou"); }
+
+        /// <summary>Le calage : la peluche tenue dans une pose connue, on note ce que sent le capteur.</summary>
+        private void DoudouPose_Click(object sender, RoutedEventArgs e)
+        {
+            var v = Lib.Capteurs.Doudou.Celui(_settings.DoudouAdresse);
+            if (v == null || v.Derniere == null || !v.Derniere.AAcceleration || (DateTime.Now - v.Quand).TotalSeconds > 5) { DoudouCalageEtat.Text = "Je n'entends pas le capteur. Bougez un peu la peluche, puis réessayez."; return; }
+            if (Lib.Capteurs.Doudou.Force > 0.12) { DoudouCalageEtat.Text = "Il bouge encore : tenez-le immobile, puis touchez à nouveau."; return; }
+            var pose = Doudou3D.EcrirePose(new double[] { v.Derniere.X, v.Derniere.Y, v.Derniere.Z });
+            if ((sender as FrameworkElement)?.Tag as string == "dos") _settings.DoudouDos = pose; else { _settings.DoudouDebout = pose; _settings.DoudouDos = ""; }
+            _settings.Save();
+            RefreshDoudou3D();
         }
 
         private void DoudouChercher_Click(object sender, RoutedEventArgs e) { _doudouCherche = true; Lib.Capteurs.Doudou.Demarrer(""); RefreshDoudou(); }
@@ -2892,13 +2929,15 @@ namespace MesPremiersJeux
         {
             _settings.DoudouNom = DoudouNomBox.Text.Trim();
             _settings.DoudouParle = DoudouParleCheck.IsChecked == true;
+            _settings.DoudouOuvre = DoudouOuvreCheck.IsChecked == true;
             _settings.Save();
         }
 
         private void DoudouOublier_Click(object sender, RoutedEventArgs e)
         {
-            _settings.DoudouAdresse = "";
+            _settings.DoudouAdresse = _settings.DoudouDebout = _settings.DoudouDos = "";
             _settings.Save();
+            _accueil?.Doudou();
             Lib.Capteurs.Doudou.Arreter();
             RefreshDoudou();
         }

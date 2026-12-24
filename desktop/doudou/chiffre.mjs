@@ -1,0 +1,4 @@
+// node chiffre.mjs <code> <doudou.bin> [source.js] : range le doudou d'une famille, chiffré, dans site/doudous. Le code ne s'écrit nulle part.
+import fs from 'node:fs'; import { fermer, ouvrir, nomDuFichier } from '../../site/doudou/coffre.js';
+const [, , code, fichier, source] = process.argv, dossier = new URL('../../site/doudous/', import.meta.url); fs.mkdirSync(dossier, { recursive: true }); const nom = await nomDuFichier(code);
+for (const [f, fin] of [[fichier, '.bin'], [source, '-source.bin']]) if (f) { const clair = new Uint8Array(fs.readFileSync(f)), c = await fermer(clair, code); fs.writeFileSync(new URL(nom + fin, dossier), c); if (Buffer.compare(Buffer.from(await ouvrir(c, code)), Buffer.from(clair))) throw new Error('relecture'); console.log(nom + fin, Math.round(c.length / 1024), 'Ko'); }
