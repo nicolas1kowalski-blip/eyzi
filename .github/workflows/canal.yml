@@ -1,0 +1,32 @@
+# Ce qu'une tablette reçoit vraiment : la même liste que l'application (Lib/Updater.cs), lue SANS compte, puis
+# l'installeur téléchargé et son empreinte vérifiée. Lancé à la main, après une mise en prod. Ne change rien.
+name: canal
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tablette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: La liste, sans compte
+        run: |
+          set -eu
+          for i in 1 2 3 4 5; do c=$(curl -s -o liste.json -w '%{http_code}' -H 'User-Agent: Eyzi' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=50"); echo "réponse $c"; [ "$c" = 200 ] && break; sleep 20; done
+          python3 - <<'PY'
+          import json
+          l = json.load(open('liste.json')); v = lambda x: tuple(map(int, x['tag_name'].lstrip('v').split('.')))
+          p = [x for x in l if not x['draft'] and x['tag_name'].startswith('v')]
+          print('::notice::liste publique :', len(l), 'lignes, dont', sum(x['draft'] for x in l), 'brouillons')
+          prod = max((x for x in p if not x['prerelease']), key=v, default=None); test = max(p, key=v, default=None)
+          print('::notice::tablette en prod →', prod and prod['tag_name'], '; tablette en test →', test and test['tag_name'])
+          assert prod, 'aucune version prod visible pour une tablette'
+          a = {x['name']: x['browser_download_url'] for x in prod['assets']}; n = next(k for k in a if k.startswith('Eyzi-Setup-') and k.endswith('.exe'))
+          open('u.txt', 'w').write(a[n] + '\n' + a[n + '.sha256'] + '\n')
+          PY
+      - name: L'installeur et son empreinte
+        run: |
+          set -eu
+          curl -sL --fail --retry 3 -o setup.exe "$(sed -n 1p u.txt)"; voulu=$(curl -sL --fail --retry 3 "$(sed -n 2p u.txt)" | cut -d' ' -f1 | tr 'A-Z' 'a-z' | tr -d '\r'); eu=$(sha256sum setup.exe | cut -d' ' -f1)
+          echo "::notice::installeur $(stat -c %s setup.exe) octets, empreinte $([ "$voulu" = "$eu" ] && echo bonne || echo FAUSSE)"; [ "$voulu" = "$eu" ]
+          curl -sIL -o /dev/null -w '::notice::bouton du site → %{http_code} %{url_effective}\n' "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Eyzi-Setup.exe" | cut -c1-120
