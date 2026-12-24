@@ -2888,10 +2888,13 @@ namespace MesPremiersJeux
             foreach (var x in l)
             {
                 var b = new Button { Content = "🧸  Choisir le capteur " + x.Adresse.Substring(6) + (x.Force > -60 ? " (tout près)" : ""), Style = (Style)DoudouListe.FindResource("AdminBtn"), Tag = x.Adresse };
-                b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; _accueil?.Doudou(); Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
+                b.Click += (s, e) => { _settings.DoudouAdresse = (string)((Button)s).Tag; _settings.Save(); _doudouCherche = false; DoudouChoisi(); Lib.Capteurs.Doudou.Demarrer(_settings.DoudouAdresse); RefreshDoudou(); };
                 DoudouListe.Children.Add(b);
             }
         }
+
+        /// <summary>Un capteur vient d'être choisi : le doudou prend sa place sur l'accueil.</summary>
+        private void DoudouChoisi() => _accueil?.Doudou();
 
         private void RefreshDoudou3D()
         {

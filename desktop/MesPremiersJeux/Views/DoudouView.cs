@@ -55,7 +55,7 @@ namespace MesPremiersJeux.Views
             Content = g;
 
             _temps.Tick += (s, e) => { if (DateTime.Now > _calme) { _calme = DateTime.MaxValue; if (!_dort) Faire("dodo"); } };
-            Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => { if (_pret && IsVisible) Ouvrir(); else _montre = false; }));
+            Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => { if (_vue?.CoreWebView2 != null) Charger(); }));
             IsVisibleChanged += (s, e) => { if (IsVisible) Entrer(); else Sortir(); };
         }
 
@@ -65,7 +65,7 @@ namespace MesPremiersJeux.Views
             _calage = Doudou3D.Calage.De(Doudou3D.LirePose(_s.DoudouDebout), Doudou3D.LirePose(_s.DoudouDos));
             _dort = false; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue;
             Doudou.Sent += Sentir; Doudou.Arrive += Geste; Gaze.GazeFeed.Sample += Regard; _temps.Start();
-            if (_vue == null) Brancher(); else if (_pret && !_montre) Ouvrir();
+            if (_vue == null) Brancher(); else if (_vue.CoreWebView2 != null && !_montre) Charger();
         }
 
         private void Sortir() { Doudou.Sent -= Sentir; Doudou.Arrive -= Geste; Gaze.GazeFeed.Sample -= Regard; _temps.Stop(); }
@@ -88,23 +88,28 @@ namespace MesPremiersJeux.Views
                 c.ProcessFailed += (o, e) => { Log.Write("doudou", "La page s'est arrêtée : " + e.ProcessFailedKind); _pret = _montre = false; Dispatcher.BeginInvoke(new Action(() => { try { c.Reload(); } catch { } }), DispatcherPriority.Background); };
                 c.SetVirtualHostNameToFolderMapping("doudou.eyzi", System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Doudou3D"), CoreWebView2HostResourceAccessKind.Allow);
                 _vue = v;
-                c.Navigate("https://doudou.eyzi/app.html");
+                Charger();
             }
             catch (WebView2RuntimeNotFoundException) { _attente.Text = "Pour voir le doudou, il faut « WebView2 Runtime » de Microsoft sur cette tablette."; }
             catch (Exception ex) { Log.Write("doudou", "Page : " + ex.Message); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; }
             finally { _enCours = false; }
         }
 
-        private void Ouvrir()
+        /// <summary>Le dossier du fichier se donne AVANT d'ouvrir la page : une page déjà ouverte ne voit pas un dossier ajouté après.</summary>
+        private void Charger()
         {
             try
             {
-                var f = Doudou3D.Fichier;
-                _vue.CoreWebView2.SetVirtualHostNameToFolderMapping("fichier.eyzi", System.IO.Path.GetDirectoryName(f), CoreWebView2HostResourceAccessKind.Allow);
-                Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(f) + "?" + System.IO.File.GetLastWriteTimeUtc(f).Ticks + "\"}");
+                _pret = _montre = false; _attente.Text = "Il arrive…"; _vue.Visibility = Visibility.Visible;
+                _fichier = Doudou3D.Fichier;
+                _vue.CoreWebView2.SetVirtualHostNameToFolderMapping("fichier.eyzi", System.IO.Path.GetDirectoryName(_fichier), CoreWebView2HostResourceAccessKind.Allow);
+                _vue.CoreWebView2.Navigate("https://doudou.eyzi/app.html?" + DateTime.Now.Ticks);
             }
-            catch (Exception ex) { Log.Write("doudou", "Fichier : " + ex.Message); }
+            catch (Exception ex) { Log.Write("doudou", "Page : " + ex.Message); }
         }
+        private string _fichier = "";
+
+        private void Ouvrir() => Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(_fichier) + "\"}");
 
         private void Envoyer(string json) { if (_pret && _vue?.CoreWebView2 != null) try { _vue.CoreWebView2.PostWebMessageAsJson(json); } catch (Exception ex) { Log.Write("doudou", ex.Message); } }
 

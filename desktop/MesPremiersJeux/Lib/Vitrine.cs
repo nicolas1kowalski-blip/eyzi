@@ -264,7 +264,7 @@ namespace MesPremiersJeux.Lib
                         case "doudou-etat":
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); v?.DemanderEtat(); await Task.Delay(500); Ecrire("   À L'ÉCRAN : " + (v?.Etat ?? "pas de page")); break; }
                         case "photo-doudou":
-                            { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Vue; if (v?.CoreWebView2 == null) { Ecrire("   pas de page"); break; } using (var s = File.Create(Path.Combine(_dir, "photos", mots[1] + ".png"))) await v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s); Ecrire("   image " + mots[1]); break; }
+                            { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Vue; if (v?.CoreWebView2 == null) { Ecrire("   pas de page"); break; } using (var s = File.Create(Path.Combine(_dir, "photos", mots[1] + ".png"))) { var prise = v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s); if (await Task.WhenAny(prise, Task.Delay(15000)) == prise) Ecrire("   image " + mots[1]); else { Ecrire("   image " + mots[1] + " : pas de réponse"); break; } } break; }
                         case "photo-appel": await PhotoAppel(mots.Count > 1 ? mots[1] : "appel"); break;
                         case "montre": // fait défiler jusqu'à un élément nommé
                             (_w.FindName(mots.Count > 1 ? mots[1] : "") as FrameworkElement)?.BringIntoView(); await Task.Delay(500); break;
@@ -398,8 +398,8 @@ namespace MesPremiersJeux.Lib
         private static async Task SimulerDoudou(string scene, double secondes)
         {
             var debut = Stopwatch.StartNew();
-            var reglages = Settings.Load();
-            if (string.IsNullOrEmpty(reglages.DoudouAdresse)) { reglages.DoudouAdresse = "A1B2C3D4E5F6"; Capteurs.Doudou.Demarrer(reglages.DoudouAdresse); await Task.Delay(1500); Ecrire("   Bluetooth de cette machine : " + Capteurs.Doudou.Etat); debut.Restart(); }
+            var reglages = (Settings)typeof(MainWindow).GetField("_settings", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(_w);
+            if (string.IsNullOrEmpty(reglages.DoudouAdresse)) { reglages.DoudouAdresse = "A1B2C3D4E5F6"; reglages.Save(); Appeler("DoudouChoisi", null); Capteurs.Doudou.Demarrer(reglages.DoudouAdresse); await Task.Delay(1500); Ecrire("   Bluetooth de cette machine : " + Capteurs.Doudou.Etat); debut.Restart(); }
             while (debut.Elapsed.TotalSeconds < secondes)
             {
                 Capteurs.Doudou.Etat = "ecoute"; // la machine de test n'a pas de Bluetooth
