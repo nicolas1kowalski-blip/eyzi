@@ -122,8 +122,12 @@ export function creer(boite, d, { q = 0.8, tourner = true, fond = '#EBD8CD', qua
   // ---------- la boucle : on ne dessine que ce qui change ; un appareil lent perd d'abord les ombres, puis de la finesse
   let t0 = performance.now(), lent = 0, niveau = 0, vivant = true, images = 0, pair = 0;
   const alleger = () => { niveau++; if (niveau === 1) { r.shadowMap.enabled = false; cle.castShadow = false; sol.visible = false; tache.visible = true; s.traverse((x) => { if (x.material) x.material.needsUpdate = true; }); } else if (niveau === 2) { dpr = Math.min(dpr, 1); r.setPixelRatio(dpr); D.reglerQualite(q * 0.7); } else if (niveau === 3) D.reglerQualite(q * 0.42); else if (niveau === 4) { r.setPixelRatio(0.75); D.reglerQualite(q * 0.28); } sale = 3; };
+  // Sans carte graphique, tout est dessiné par le processeur : on part tout de suite au plus léger, et à huit images par seconde.
+  let sansCarte = false; try { const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); sansCarte = /swiftshader|llvmpipe|basic render|software/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch { /* inconnu */ }
+  if (sansCarte && !photo) for (let i = 0; i < 4; i++) alleger();
   function image(t) {
     if (!vivant) return; requestAnimationFrame(image);
+    if (sansCarte && !photo && t - t0 < 120) return;
     const reel = t - t0; t0 = t; if (document.hidden) return;
     let dt = Math.min(0.5, reel / 1000), bouge = false;       // une image lente rattrape le temps passé : il ne prend pas de retard sur le vrai
     const pas = Math.max(1, Math.ceil(dt / 0.017)); for (let i = 0; i < pas; i++) bouge = avancer(dt / pas) || bouge;
