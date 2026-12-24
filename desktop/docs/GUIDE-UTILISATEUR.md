@@ -264,6 +264,17 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 **Si ça ne marche pas** : vérifiez que la région saisie est bien celle de la ressource (une clé de France Central ne marche pas avec une autre région), que la clé est complète (32 caractères, sans espace) et que la tablette a Internet. Si l'écoute est allumée, la ligne grise en bas de l'écran d'écoute affiche l'erreur Azure en clair.
 
+### L'accès famille
+
+Un seul QR code pour les parents. Il ouvre trois choses, sur un téléphone, un iPad ou un ordinateur : **Communiquer** (les cases), **Appeler** (la vidéo) et le **Cahier de vie** (envoyer des photos).
+
+1. Sur la tablette : **⚙ → Parler & IA → 📱 L'accès famille → Montrer le QR code**. Il faut une licence et un mot de passe famille.
+2. Scannez-le avec l'appareil. Sans appareil photo, ouvrez **eyzi.fr/famille** et entrez le numéro de licence et le mot de passe famille. Sur la tablette elle-même, touchez **L'ouvrir sur cette tablette**.
+3. Dites qui se sert de l'appareil : **l'enfant** (Eyzi s'ouvre sur ses cases, et l'appareil sonne quand un proche l'appelle) ou **un parent**.
+4. Ajoutez la page à l'écran d'accueil. Pour appeler, touchez **Appeler** et donnez votre nom une fois : la tablette vous ajoute toute seule en deux minutes environ.
+
+**Ne donnez cet accès qu'aux parents** : il contient le mot de passe de la famille. Mamie, un ami ou l'école reçoivent plutôt leur lien personnel, qui n'ouvre que les appels (juste après).
+
 ### Appeler un proche en vidéo
 
 Un proche peut voir l'enfant et lui parler depuis son téléphone, sans rien installer. L'enfant appelle, répond et parle avec ses yeux (ou son doigt).

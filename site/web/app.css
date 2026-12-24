@@ -139,8 +139,9 @@ button { cursor: pointer; }
   padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: var(--adulte); color: var(--doux); font-size: 16px;
 }
-.adulte button { border: 0; background: transparent; padding: 8px 12px; border-radius: 12px; color: var(--doux); font-weight: 700; }
+.adulte button, .adulte .bouton-famille { border: 0; background: transparent; padding: 8px 12px; border-radius: 12px; color: var(--doux); font-weight: 700; }
 .adulte button:active, .adulte button.actif { background: #DCE3EE; color: var(--encre); }
+.adulte .bouton-famille { text-decoration: none; background: #E7E0FA; color: var(--violet); }
 .adulte .espace { flex: 1; }
 .adulte .info { font-size: 14px; }
 

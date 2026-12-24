@@ -95,7 +95,7 @@ textarea:focus,input:focus{border-color:var(--violet)}
 <body>
 <header class="top"><div class="in">
   <img src="img/vie-icon-180.png" alt="">
-  <div><small>Eyzi</small><h1 id="titre">Le cahier de vie</h1></div>
+  <div><small><a id="vers-famille" href="/famille/" style="color:inherit" hidden>← Accès famille</a><span id="sans-famille">Eyzi</span></small><h1 id="titre">Le cahier de vie</h1></div>
 </div></header>
 
 <main>
@@ -106,9 +106,9 @@ textarea:focus,input:focus{border-color:var(--violet)}
       <h2>Relie ton téléphone à la tablette</h2>
       <p class="muted">Une seule fois. Ensuite, tu envoies tes photos en deux gestes, et la tablette en fait un cahier de vie.</p>
       <ol class="etapes">
-        <li><span>Sur la tablette Eyzi, ouvre l'<b>Admin</b> (appui long sur ⚙), page <b>Cahier de vie</b>.</span></li>
+        <li><span>Sur la tablette Eyzi, ouvre l'<b>Admin</b> (appui long sur ⚙), page <b>Cahier de vie</b>, « L'accès famille ».</span></li>
         <li><span>Scanne le <b>QR code</b> avec l'appareil photo de ce téléphone.</span></li>
-        <li><span>Cette page s'ouvre, reliée. Ajoute-la à ton écran d'accueil.</span></li>
+        <li><span>L'accès famille s'ouvre, relié : les photos, les appels et les cases sont là. Ajoute-le à ton écran d'accueil.</span></li>
       </ol>
     </div>
   </section>
@@ -625,6 +625,7 @@ $('choisir').addEventListener('change', (e) => { const f = e.target.files; ajout
 
 (async () => {
   config = lireConfig();
+  try { if (JSON.parse(localStorage.getItem('eyzi-famille') || '{}').role) { $('vers-famille').hidden = false; $('sans-famille').hidden = true; } } catch (e) {}
   if (!ios) {
     const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/vie-manifest.json'; document.head.appendChild(l);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vie-sw.js', { scope: '/vie' }).catch(() => {});

@@ -574,10 +574,10 @@
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock Text="🌐 Eyzi sur un téléphone, un iPad ou un ordinateur" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="📱 L'accès famille (téléphone, iPad, ordinateur)" Style="{StaticResource CardTitle}" />
                                     <TextBlock x:Name="WebInfo" Style="{StaticResource Hint}" Margin="0" FontSize="14.5" />
                                     <Button x:Name="WebManqueBtn" Style="{StaticResource AdminPrimary}" Visibility="Collapsed" Click="VieManque_Click" />
-                                    <Button x:Name="WebQrBtn" Content="📷  Relier la version web (QR code)" Style="{StaticResource AdminPrimary}" Click="WebQr_Click" />
+                                    <Button x:Name="WebQrBtn" Content="📷  Montrer le QR code" Style="{StaticResource AdminPrimary}" Click="WebQr_Click" />
                                     <Button x:Name="WebIciBtn" Content="🌐  L'ouvrir sur cette tablette" Style="{StaticResource AdminBtn}" Click="WebIci_Click" />
                                     <Button x:Name="WebCopierBtn" Content="📋  Copier le lien" Style="{StaticResource AdminBtn}" Click="WebCopier_Click" />
                                     <TextBlock x:Name="WebLienInfo" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" Visibility="Collapsed" />
@@ -585,7 +585,7 @@
                                         <Image x:Name="WebQrImage" Width="320" Height="320" RenderOptions.BitmapScalingMode="NearestNeighbor" />
                                     </Border>
                                     <TextBlock Style="{StaticResource Hint}"
-                                               Text="Le QR code et le lien contiennent le mot de passe famille : ne les donnez qu'aux adultes de la famille. Il disparaît quand l'administration se ferme. Sur un ordinateur sans appareil photo : eyzi.fr/web → Réglages → numéro de licence et mot de passe famille." />
+                                               Text="Le QR code et le lien contiennent le mot de passe famille : ne les donnez qu'aux adultes de la famille. Il disparaît quand l'administration se ferme. Sur un ordinateur sans appareil photo : eyzi.fr/famille, puis le numéro de licence et le mot de passe famille. Un proche (Mamie, un ami, l'école) reçoit plutôt son lien à lui, dans « Les appels vidéo » : il n'ouvre que les appels." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">
@@ -751,7 +751,7 @@
                             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" FontSize="14.5" Text="Les souvenirs de l'enfant en photos. Un adulte les envoie depuis son téléphone, l'IA regarde les photos et écrit l'histoire à la première personne, et le livre arrive dans « Ma vie » (sur l'accueil)." />
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock Text="📱 Relier un téléphone" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="📱 L'accès famille" Style="{StaticResource CardTitle}" />
                                     <TextBlock x:Name="VieRelierInfo" Style="{StaticResource Hint}" Margin="0" FontSize="14.5" />
                                     <Button x:Name="VieManqueBtn" Style="{StaticResource AdminPrimary}" Visibility="Collapsed" Click="VieManque_Click" />
                                     <TextBlock Text="Pour les accords du texte (à choisir avant de scanner)" Style="{StaticResource Label}" />
@@ -759,7 +759,7 @@
                                         <RadioButton x:Name="VieFilleRadio" Content="Une fille (« je suis allée »)" GroupName="VieGenre" FontSize="15" Margin="0,0,22,0" Checked="VieGenre_Changed" />
                                         <RadioButton x:Name="VieGarconRadio" Content="Un garçon (« je suis allé »)" GroupName="VieGenre" FontSize="15" Checked="VieGenre_Changed" />
                                     </StackPanel>
-                                    <Button x:Name="VieQrBtn" Content="📷  Montrer le QR code du téléphone" Style="{StaticResource AdminBtn}" Click="VieQr_Click" />
+                                    <Button x:Name="VieQrBtn" Content="📷  Montrer le QR code" Style="{StaticResource AdminBtn}" Click="VieQr_Click" />
                                     <Button x:Name="VieIciBtn" Content="🌐  L'ouvrir sur cette tablette" Style="{StaticResource AdminBtn}" Click="VieIci_Click" />
                                     <Button x:Name="VieCopierBtn" Content="📋  Copier le lien" Style="{StaticResource AdminBtn}" Click="VieCopier_Click" />
                                     <TextBlock x:Name="VieLienInfo" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" Visibility="Collapsed" />

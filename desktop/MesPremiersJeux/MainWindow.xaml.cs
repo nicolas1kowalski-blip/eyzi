@@ -2557,6 +2557,7 @@ namespace MesPremiersJeux
         {
             if (_settings == null || !FamilyCloud.Available(_settings)) return;
             Appels.Relire(); // quelqu'un a pu être ajouté sur une autre tablette
+            try { if (await Appels.ReleverAsync(_settings) > 0 && _settings.RecevoirAppels && Licence.HasModule(_settings, "parler")) ConnecterAppels(); } catch (Exception ex) { Lib.Log.Write("appel", "Nuage : " + ex.Message); }
             await ProfilWeb.EnvoyerAsync(_settings); // la version web suit ce qui change ici
             int n = await LivreDeVie.ReleverAsync(_settings);
             if (n > 0 || LivreDeVie.Retires)
@@ -2587,7 +2588,7 @@ namespace MesPremiersJeux
                 VieManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
                 VieManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
                 VieRelierInfo.Text = ok
-                    ? "Sur le téléphone d'un adulte de la famille : scanne ce QR code une fois. Ensuite, « Choisir des photos » (ou, sur Android, « Partager → Cahier de vie »), une phrase si tu veux, et Envoyer."
+                    ? "Le même QR code que dans « Parler & IA » : si ce téléphone est déjà relié, il n'y a rien à refaire. Sinon, scanne-le une fois avec le téléphone d'un parent. Ensuite, « Cahier de vie », « Choisir des photos » (ou, sur Android, « Partager → Cahier de vie »), une phrase si tu veux, et Envoyer."
                     : TexteManque();
                 VieStatusText.Text = string.IsNullOrEmpty(LivreDeVie.Statut) ? (ok ? "Boîte pas encore relevée." : "") : "Boîte : " + LivreDeVie.Statut;
                 VieListe.Children.Clear();
@@ -2709,7 +2710,7 @@ namespace MesPremiersJeux
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
             try
             {
-                VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienTelephone(_settings));
+                VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienFamille(_settings));
                 VieQrCadre.Visibility = Visibility.Visible;
                 VieQrBtn.Content = "🙈  Cacher le QR code";
                 Lib.Log.Write("vie", "QR code de liaison affiché");
@@ -2793,7 +2794,7 @@ namespace MesPremiersJeux
                 });
                 B("✉️  L'envoyer par e-mail", () => OuvrirLien("mailto:?subject=" + Uri.EscapeDataString("Pour s'appeler en vidéo") + "&body=" + Uri.EscapeDataString("Voici le lien pour s'appeler en vidéo. Ouvrez-le sur votre téléphone, puis touchez Appeler. Gardez-le, il marchera à chaque fois.\n\n" + Appels.Lien(qui, _settings) + "\n\nCe lien est personnel, ne le donnez à personne."), "Appels vidéo"));
                 B("📋  Copier le lien", () => CopierLien(Appels.Lien(qui, _settings), ProcheInfo, "Le lien de " + qui.Nom + " est copié : collez-le dans un message.", secret: false));
-                B("✕  Retirer", () => { if (MessageBox.Show(this, "Retirer " + qui.Nom + " ? Son lien ne marchera plus.", "Appels vidéo", MessageBoxButton.YesNo) == MessageBoxResult.Yes) { Appels.Retirer(qui.Id); ProcheInfo.Text = ""; } });
+                B("✕  Retirer", () => { if (MessageBox.Show(this, "Retirer " + qui.Nom + " ? Son lien ne marchera plus.", "Appels vidéo", MessageBoxButton.YesNo) == MessageBoxResult.Yes) { Appels.Retirer(qui.Id, _settings); ProcheInfo.Text = ""; } });
                 ProchesListe.Children.Add(l);
             }
             Emoji.FixTree(ProchesListe);
@@ -2911,7 +2912,7 @@ namespace MesPremiersJeux
             WebManqueBtn.Visibility = manque == "motdepasse" || manque == "licence" || manque == "maitre" ? Visibility.Visible : Visibility.Collapsed;
             WebManqueBtn.Content = manque == "motdepasse" ? "🔐  Créer le mot de passe famille" : "🔑  Entrer le numéro de licence";
             WebInfo.Text = ok
-                ? "La communication d'Eyzi dans un navigateur (eyzi.fr/web), avec le prénom, le profil et les habitudes réglés ici, et la même écoute. Scannez ce QR code une fois avec l'appareil : tout est repris, puis suivi tout seul."
+                ? "Un seul lien pour tout : communiquer avec les cases, appeler en vidéo et envoyer des photos au cahier de vie. Scannez ce QR code une fois avec l'appareil d'un parent, ou celui dont l'enfant se sert : tout ce qui est réglé ici est repris."
                 : TexteManque();
         }
 
@@ -2923,9 +2924,9 @@ namespace MesPremiersJeux
             try
             {
                 await ProfilWeb.EnvoyerAsync(_settings, force: true);
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LivreDeVie.LienWeb(_settings)) { UseShellExecute = true });
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LivreDeVie.LienFamille(_settings)) { UseShellExecute = true });
             }
-            catch (Exception ex) { MessageBox.Show(this, "Le navigateur ne s'ouvre pas : " + ex.Message, "Version web"); }
+            catch (Exception ex) { MessageBox.Show(this, "Le navigateur ne s'ouvre pas : " + ex.Message, "Accès famille"); }
             WebIciBtn.IsEnabled = true;
         }
 
@@ -2958,20 +2959,20 @@ namespace MesPremiersJeux
         private async void WebCopier_Click(object sender, RoutedEventArgs e)
         {
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshWeb(); return; }
-            CopierLien(LivreDeVie.LienWeb(_settings), WebLienInfo, "Le lien est copié. Collez-le dans la barre d'adresse d'un navigateur : Eyzi s'ouvre, déjà relié.");
+            CopierLien(LivreDeVie.LienFamille(_settings), WebLienInfo, "Le lien est copié. Collez-le dans la barre d'adresse d'un navigateur : Eyzi s'ouvre, déjà relié.");
             await ProfilWeb.EnvoyerAsync(_settings, force: true);
         }
 
         private void VieIci_Click(object sender, RoutedEventArgs e)
         {
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
-            OuvrirLien(LivreDeVie.LienTelephone(_settings), "Cahier de vie");
+            OuvrirLien(LivreDeVie.LienFamille(_settings), "Cahier de vie");
         }
 
         private void VieCopier_Click(object sender, RoutedEventArgs e)
         {
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshVieAdmin(); return; }
-            CopierLien(LivreDeVie.LienTelephone(_settings), VieLienInfo, "Le lien est copié. Colle-le dans la barre d'adresse d'un navigateur : la page s'ouvre, déjà reliée.");
+            CopierLien(LivreDeVie.LienFamille(_settings), VieLienInfo, "Le lien est copié. Colle-le dans la barre d'adresse d'un navigateur : la page s'ouvre, déjà reliée.");
         }
 
         private async void WebQr_Click(object sender, RoutedEventArgs e)
@@ -2980,12 +2981,12 @@ namespace MesPremiersJeux
             if (!LivreDeVie.PeutRelier(_settings)) { RefreshWeb(); return; }
             try
             {
-                WebQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienWeb(_settings));
+                WebQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienFamille(_settings));
                 WebQrCadre.Visibility = Visibility.Visible;
                 WebQrBtn.Content = "🙈  Cacher le QR code";
                 await ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand l'appareil le demande
             }
-            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Version web"); }
+            catch (Exception ex) { MessageBox.Show(this, "QR code impossible : " + ex.Message, "Accès famille"); }
         }
 
         private void CacherQrVie()
@@ -2997,12 +2998,12 @@ namespace MesPremiersJeux
             {
                 WebQrImage.Source = null;
                 WebQrCadre.Visibility = Visibility.Collapsed;
-                WebQrBtn.Content = "📷  Relier la version web (QR code)";
+                WebQrBtn.Content = "📷  Montrer le QR code";
             }
             if (VieQrCadre == null) return;
             VieQrImage.Source = null;
             VieQrCadre.Visibility = Visibility.Collapsed;
-            VieQrBtn.Content = "📷  Montrer le QR code du téléphone";
+            VieQrBtn.Content = "📷  Montrer le QR code";
         }
 
         private void VieGenre_Changed(object sender, RoutedEventArgs e)
@@ -3012,7 +3013,7 @@ namespace MesPremiersJeux
             if (garcon == _settings.ChildGarcon) return;
             _settings.ChildGarcon = garcon;
             _settings.Save();
-            if (VieQrCadre.Visibility == Visibility.Visible) VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienTelephone(_settings));
+            if (VieQrCadre.Visibility == Visibility.Visible) VieQrImage.Source = LivreDeVie.QrImage(LivreDeVie.LienFamille(_settings));
         }
 
         private async void VieReleve_Click(object sender, RoutedEventArgs e)

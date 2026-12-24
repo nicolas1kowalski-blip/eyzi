@@ -57,6 +57,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
   </div>
   <div id="sonne" class="deux" hidden><button id="repondre" class="gros oui">📹 Répondre</button><button id="refuser" class="gros non">Pas maintenant</button></div>
   <div id="appelle" hidden><button id="arreter" class="gros non">✕ Arrêter</button></div>
+  <a id="vers-famille" class="doux" href="/famille/" hidden>← Accès famille</a>
   <p class="doux">L'image va directement d'un appareil à l'autre, chiffrée. Rien n'est enregistré. Ce lien est personnel : ne le transmettez pas. <a href="/confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
 </section>
 
@@ -136,6 +137,7 @@ else {
     },
   });
   if (repondreAvant) dire(`J'ouvre l'appel de ${enfant}…`);
+  try { const f = JSON.parse(localStorage.getItem('eyzi-famille') || '{}'); $('#vers-famille').hidden = !(f.role === 'parent' && f.moi && f.moi.secret === secret); } catch { /* rien */ }
   $('#toucher').onclick = () => { $('#eux').play(); $('#toucher').hidden = true; };
 
   // ---------- 🔔 faire sonner ce téléphone, même en veille

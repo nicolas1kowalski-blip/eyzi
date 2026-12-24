@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accès famille · Eyzi</title>
+<meta name="description" content="L'accès famille d'Eyzi : communiquer, appeler et tenir le cahier de vie, avec un seul lien.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22163F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eyzi famille">
+<link rel="apple-touch-icon" href="/web/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/web/img/favicon-32.png">
+<style>
+@font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(/web/fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/web/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+:root { --bg: #F4F1FB; --carte: #fff; --encre: #1D1736; --doux: #625D7E; --trait: #E6E0F3; --violet: #5B3FD0; --ok: #2E9E4F; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--encre); font: 500 18px/1.4 Fredoka, system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; } [hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } header img { height: 38px; }
+h1 { font-weight: 600; font-size: 30px; line-height: 1.15; margin: 6px 0 0; } h2 { font-weight: 600; font-size: 21px; margin: 0; } p { margin: 0; } .doux { color: var(--doux); font-size: 16px; }
+.porte { display: grid; grid-template-columns: 76px 1fr; gap: 4px 16px; align-items: center; width: 100%; text-align: left; text-decoration: none; color: inherit; background: var(--carte); border: 2px solid var(--trait); border-radius: 26px; padding: 18px; }
+.porte:active { border-color: var(--violet); } .porte .emoji { grid-row: 1 / 3; width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; font-size: 40px; background: var(--fond, #EDE8FA); }
+.porte strong { font-weight: 600; font-size: 22px; line-height: 1.15; align-self: end; } .porte span.doux { align-self: start; }
+.carte { background: var(--carte); border: 2px solid var(--trait); border-radius: 24px; padding: 18px; display: grid; gap: 12px; }
+.pastille::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #B9B3CC; margin-right: 8px; } .pastille.la::before { background: var(--ok); }
+.btn { border: 2px solid var(--trait); background: #fff; border-radius: 999px; padding: 12px 20px; font-weight: 600; } .btn.principal { border-color: var(--violet); background: var(--violet); color: #fff; }
+.puces { display: flex; flex-wrap: wrap; gap: 10px; } input { width: 100%; border: 2px solid var(--trait); border-radius: 16px; padding: 12px 14px; font-size: 18px; background: #fff; }
+.mot { background: #FFF6D6; border-radius: 18px; padding: 12px 16px; } ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; } summary { cursor: pointer; font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--doux); } footer a, footer button, .lien { color: inherit; background: none; border: 0; padding: 4px 0; text-decoration: underline; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/web/img/eyzi-logo.png" alt="Eyzi"><button class="lien" id="retour" type="button" hidden>← Retour</button></header>
+  <h1 id="titre"></h1>
+  <p id="mot" class="mot" role="status" hidden></p>
+  <div id="corps" style="display:grid;gap:16px"></div>
+</main>
+
+<script type="module">
+// 📱 L'ACCÈS FAMILLE : un seul QR code, une seule icône, et derrière : communiquer, appeler, cahier de vie.
+// Le lien (après le « # », jamais envoyé au serveur) contient le mot de passe famille : il est pour les parents. Un proche
+// a son propre lien (visio.html), qui n'ouvre que les appels.
+import * as F from '/web/js/famille.js';
+import { nomAppareil } from '/web/js/ia.js';
+
+const $ = (s) => document.querySelector(s);
+const el = (t, p = {}, ...e) => { const x = document.createElement(t); Object.entries(p).forEach(([k, v]) => (k === 'class' ? x.className = v : k === 'style' ? x.style.cssText = v : x[k] = v)); x.append(...e); return x; };
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const seule = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const menu = new URLSearchParams(location.search).has('menu');
+const alea = (n) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dire = (t) => { $('#mot').textContent = t || ''; $('#mot').hidden = !t; };
+
+let acces = null, moi = F.appareil(), proches = [], installer = null, veille = null;
+
+// ---------- le lien
+const CHAMPS = ['k', 'm', 'e', 's', 'p', 'f'];
+function lireAdresse() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!CHAMPS.every((c) => h.get(c))) return false;
+  const a = Object.fromEntries([...CHAMPS, 'n', 'g', 'a'].map((c) => [c, h.get(c) || '']));
+  a.g = a.g === 'm' ? 'm' : 'f'; a.a = a.a || '4';
+  const avant = F.accesRange();
+  if (avant && avant.f !== a.f) moi = {};           // une autre famille : on repart de zéro
+  ranger(a);
+  // L'icône d'un iPhone a sa propre mémoire, vide au départ : elle se souvient par la fin de son adresse.
+  const role = h.get('r');
+  if (!moi.role && (role === 'parent' || role === 'enfant')) garder({ role, ...(h.get('ms') ? { moi: { id: h.get('mi') || '', nom: h.get('mn') || '', secret: h.get('ms') } } : {}) });
+  return true;
+}
+function ranger(a) { acces = a; try { localStorage.setItem('eyzi-vie', JSON.stringify(a)); } catch { dire("Ce navigateur est en navigation privée : il oubliera l'accès en se fermant."); } }
+function garder(m) { moi = m; F.garderAppareil(m); adresse(); }
+function adresse() {
+  let fin = '';
+  if (ios && !seule && acces) { const h = new URLSearchParams(acces); if (moi.role) h.set('r', moi.role); if (moi.moi) { h.set('mi', moi.moi.id); h.set('mn', moi.moi.nom); h.set('ms', moi.moi.secret); } fin = '#' + h; }
+  history.replaceState(null, '', '/famille/' + fin);
+}
+
+const prenom = () => (acces && acces.n) || "l'enfant";
+const elle = () => (acces && acces.g === 'm' ? 'il' : 'elle');
+const page = (titre, ...x) => { $('#titre').textContent = titre; $('#corps').replaceChildren(...x.filter(Boolean)); $('#retour').hidden = true; scrollTo(0, 0); };
+const retour = (f) => { $('#retour').hidden = false; $('#retour').onclick = f; };
+const porte = (emoji, fond, titre, sous, faire) => {
+  const s = el('span', { class: 'doux' }); s.append(sous);
+  const p = el(typeof faire === 'string' ? 'a' : 'button', { class: 'porte', ...(typeof faire === 'string' ? { href: faire } : { type: 'button', onclick: faire }) }, el('span', { class: 'emoji', textContent: emoji, style: '--fond:' + fond }), el('strong', { textContent: titre }), s);
+  return p;
+};
+
+// ---------- pas encore relié
+function pageRelier() {
+  const cle = el('input', { placeholder: 'EYZ-XXXX-XXXX-XXXX-XXXX', maxLength: 30, spellcheck: false, autocapitalize: 'characters', ariaLabel: 'Numéro de licence' });
+  const passe = el('input', { type: 'password', placeholder: 'Mot de passe famille', maxLength: 64, autocomplete: 'off', ariaLabel: 'Mot de passe famille' });
+  const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'Ouvrir' });
+  ok.onclick = async () => {
+    ok.disabled = true; dire('Je relie…');
+    try {
+      const l = await F.lienParCode(cle.value, passe.value, nomAppareil()), p = await F.lireProfil(l);
+      ranger({ k: l.licence, m: l.machine, e: l.email, s: l.secret, p: l.passe, f: l.famille, n: (p && p.prenom) || '', g: p && p.genre === 'garcon' ? 'm' : 'f', a: String((p && p.age) || 4) });
+      dire(''); adresse(); ouvrir();
+    } catch (e) { dire(e.message || 'Le lien a échoué.'); } finally { ok.disabled = false; }
+  };
+  page("L'accès famille",
+    el('p', { class: 'doux', textContent: 'Un seul lien pour communiquer, appeler et tenir le cahier de vie. À faire une seule fois.' }),
+    el('div', { class: 'carte' }, el('h2', { textContent: '📷 Avec la tablette' }), el('ol', {},
+      el('li', { textContent: 'Sur la tablette Eyzi, restez appuyé sur ⚙, puis ouvrez « Parler & IA ».' }),
+      el('li', { textContent: 'Touchez « L’accès famille » et scannez le QR code avec cet appareil.' }))),
+    el('details', { class: 'carte' }, el('summary', { textContent: '⌨️ Sans appareil photo' }),
+      el('p', { class: 'doux', textContent: 'Le numéro de licence et le mot de passe famille créés sur la tablette. Ne le faites pas sur un ordinateur partagé.' }), cle, passe, ok),
+    el('p', { class: 'doux' }, 'Vous êtes un proche ? Demandez votre lien personnel à la famille. ', el('a', { href: '/licence.html', textContent: 'Pas encore de licence ?' })));
+}
+
+// ---------- qui s'en sert ?
+function pageRole() {
+  page('Qui se sert de cet appareil ?',
+    porte('🧒', '#D8F5DF', prenom()[0].toUpperCase() + prenom().slice(1), `Eyzi s'ouvre directement sur ses cases, et l'appareil sonne quand un proche l'appelle.`, () => { garder({ role: 'enfant' }); location.href = '/web/'; }),
+    porte('🧑', '#EDE8FA', 'Un parent', `Pour appeler ${prenom()}, lui envoyer des photos, et répondre avec ${elle() === 'il' ? 'lui' : 'elle'}.`, () => { garder({ role: 'parent', ...(moi.moi ? { moi: moi.moi } : {}) }); pageAccueil(); }),
+    el('p', { class: 'doux', textContent: 'Vous pourrez changer plus tard.' }));
+  if (moi.role) retour(pageAccueil);
+}
+
+// ---------- l'accueil d'un parent
+const presence = el('span', { class: 'pastille' });
+function direPresence(oui) { presence.className = 'pastille' + (oui ? ' la' : ''); presence.textContent = oui ? `${prenom()[0].toUpperCase() + prenom().slice(1)} est là` : `Eyzi n'est pas ouvert chez ${prenom()}`; }
+function pageAccueil() {
+  direPresence(!!(veille && veille.la));
+  const enfant = moi.role === 'enfant';
+  page(moi.moi ? `Bonjour ${moi.moi.nom} !` : 'Bonjour !',
+    porte('💬', '#EDE8FA', 'Communiquer', `Poser une question à ${prenom()}, ses cases, ses mots`, '/web/'),
+    enfant ? null : porte('📹', '#D8F5DF', `Appeler ${prenom()}`, moi.moi ? presence : 'En vidéo, sur sa tablette', () => (moi.moi ? appeler() : pageMoi())),
+    porte('📔', '#FFF0C9', 'Cahier de vie', 'Envoyer les photos d’un moment', '/vie.html'),
+    installer ? el('button', { type: 'button', class: 'btn principal', textContent: '📲 Mettre Eyzi sur l’écran d’accueil', onclick: () => { installer.prompt(); installer = null; pageAccueil(); } }) : null,
+    ios && !seule ? el('p', { class: 'mot', textContent: "📲 Pour retrouver Eyzi d'un doigt, et que l'iPhone sonne même en veille : touchez Partager (le carré avec une flèche), puis «\u00a0Sur l'écran d'accueil\u00a0»." }) : null,
+    el('footer', {},
+      el('button', { type: 'button', textContent: enfant ? `Cet appareil est celui de ${prenom()} · changer` : "Cet appareil est celui d'un parent · changer", onclick: pageRole }),
+      moi.moi && !enfant ? el('button', { type: 'button', textContent: `Je ne suis pas ${moi.moi.nom}`, onclick: pageMoi }) : '',
+      el('a', { href: '/guide.html', textContent: 'Guide' }), el('a', { href: '/confidentialite.html', textContent: 'Confidentialité' }),
+      el('button', { type: 'button', textContent: 'Oublier cet accès', onclick: oublier })));
+  if (!enfant) veiller();
+}
+
+function oublier() {
+  if (!confirm(`Retirer l'accès famille de cet appareil ? Rien n'est effacé sur la tablette. Pour le remettre, il faudra scanner à nouveau le QR code.`)) return;
+  ['eyzi-famille', 'eyzi-vie', 'eyzi-vie-envois', 'eyzi-visio'].forEach((k) => localStorage.removeItem(k));
+  try { const w = JSON.parse(localStorage.getItem('eyzi-web-v1') || 'null'); if (w) { w.lien = null; w.profil = null; w.proches = (w.proches || []).filter((x) => !x.tablette); Object.assign(w.reglages || {}, { licence: '', licenceOk: false, ia: false, iaTexte: 0 }); localStorage.setItem('eyzi-web-v1', JSON.stringify(w)); } } catch { /* rien à effacer */ }
+  arreterVeille(); acces = null; moi = {}; proches = []; adresse(); pageRelier();
+}
+
+// ---------- appeler : le parent a son nom dans le carnet de la tablette
+const lienAppel = () => '/visio.html#' + new URLSearchParams({ s: moi.moi.secret, n: acces.n || '', q: moi.moi.nom });
+function appeler() { arreterVeille(); location.href = lienAppel(); }
+
+function pageMoi() {
+  const prendre = (p) => { garder({ role: 'parent', moi: { id: p.id, nom: p.nom, secret: p.secret } }); arreterVeille(); pageAccueil(); };
+  const nom = el('input', { placeholder: 'Papa, Maman, un prénom…', maxLength: 24, ariaLabel: 'Votre nom' });
+  const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'C’est moi' });
+  ok.onclick = async () => {
+    const n = nom.value.replace(/[|\r\n]+/g, ' ').trim();
+    if (!n) { nom.focus(); return; }
+    const deja = proches.find((p) => p.nom.toLowerCase() === n.toLowerCase());
+    if (deja) { prendre(deja); return; }
+    ok.disabled = true; dire('Un instant…');
+    try {
+      const p = { id: alea(6), nom: n, secret: alea(16) };
+      await F.deposerProche(F.enLien(acces), p);
+      proches.push(p); prendre(p);
+      dire(`C'est noté, ${n}. La tablette vous ajoute toute seule en deux minutes environ, si Eyzi y est ouvert (version 343 ou plus).`);
+    } catch (e) { dire(e.message || "L'inscription n'est pas passée. Réessayez."); } finally { ok.disabled = false; }
+  };
+  page('Qui êtes-vous ?',
+    el('p', { class: 'doux', textContent: `C'est le nom que ${prenom()} verra quand vous appelez.` }),
+    proches.length ? el('div', { class: 'puces' }, ...proches.map((p) => el('button', { type: 'button', class: 'btn', textContent: p.nom, onclick: () => prendre(p) }))) : null,
+    el('div', { class: 'carte' }, nom, ok));
+  retour(pageAccueil);
+}
+
+// ---------- savoir si l'enfant est là, et ouvrir l'appel s'il appelle pendant que cette page est ouverte
+async function veiller() {
+  if (!moi.moi || veille) return;
+  const v = veille = { la: false, vu: 0 };
+  try {
+    const { Ligne } = await import('/web/js/visio.js');
+    if (veille !== v) return;
+    v.ligne = new Ligne(); v.nom = alea(6);
+    const dire1 = (plus) => v.salon && v.ligne.envoyer(v.salon, { type: 'la', de: 'proche', moi: v.nom, ...plus });
+    v.salon = await v.ligne.ajouter(moi.moi.secret, (m) => {
+      if (veille !== v || !m || m.de !== 'enfant') return;
+      if (m.type === 'appel') { appeler(); return; }                        // la page d'appel prend la suite, et sonne
+      const la = !(m.type === 'parti' || m.parti); v.vu = la ? Date.now() : 0;
+      if (m.type === 'la' && m.rep) dire1();
+      if (la !== v.la) { v.la = la; direPresence(la); }
+    });
+    v.salon.quandDedans = () => dire1({ rep: true });
+    if (v.salon.dedans) dire1({ rep: true });
+    v.pouls = setInterval(() => { dire1(); if (v.la && Date.now() - v.vu > 100000) { v.la = false; direPresence(false); } }, 45000);
+  } catch (e) { console.warn('famille : présence,', e.message); if (veille === v) veille = null; }
+}
+function arreterVeille() { const v = veille; veille = null; if (!v) return; clearInterval(v.pouls); v.ligne?.fermer(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) veille?.ligne?.reveiller(); });
+addEventListener('online', () => veille?.ligne?.reveiller());
+addEventListener('pageshow', (e) => { if (e.persisted && moi.role === 'parent') { arreterVeille(); pageAccueil(); } });
+
+// ---------- les nouvelles de la tablette
+async function nouvelles() {
+  if (!acces || navigator.onLine === false) return;
+  try {
+    const p = await F.lireTout(F.enLien(acces));
+    if (!p) return;
+    const avant = acces.n;
+    if (p.prenom) { ranger({ ...acces, n: p.prenom, g: p.genre === 'garcon' ? 'm' : 'f', a: String(p.age || acces.a) }); adresse(); }
+    proches = p.proches || [];
+    if (moi.moi && !proches.some((x) => x.id === moi.moi.id)) { arreterVeille(); garder({ role: moi.role }); if (moi.role === 'parent') { pageAccueil(); dire('Votre nom a été retiré des appels sur la tablette. Touchez « Appeler » pour vous inscrire à nouveau.'); } }
+    else if (avant !== acces.n && moi.role === 'parent' && !$('#corps input')) pageAccueil();
+  } catch (e) { console.warn('famille :', e.message); if (/mot de passe/i.test(e.message)) dire("Le mot de passe famille a changé sur la tablette : scannez à nouveau son QR code."); }
+}
+
+function ouvrir() {
+  if (!acces) { pageRelier(); return; }
+  if (!moi.role) pageRole();
+  else if (moi.role === 'enfant' && !menu) { location.replace('/web/'); return; }
+  else pageAccueil();
+  nouvelles();
+}
+
+document.head.append(el('link', { rel: 'manifest', href: ios ? '/famille/manifest-ios.json' : '/famille/manifest.json' }));
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/famille/sw.js', { scope: '/famille/' }).catch(() => {});
+  if (!ios) navigator.serviceWorker.register('/vie-sw.js', { scope: '/vie' }).catch(() => {});   // les photos partagées depuis la galerie (Android)
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; if (acces && moi.role && !$('#corps input')) pageAccueil(); });
+if (!lireAdresse()) acces = F.accesRange();
+if (acces) adresse();
+ouvrir();
+</script>
+</body>
+</html>

@@ -150,9 +150,10 @@ function montrerAccueil() {
     [{ texte: 'Mes mots', emoji: '⭐', picto: 'emoji' }, () => pageMesMots(0)],
     [{ texte: 'Autre chose', emoji: '💭', picto: 'emoji' }, () => pageThemes()],
   ];
-  if (etat.proches.length && V.visioPossible()) liste.splice(3, 0, [{ texte: 'Appeler', emoji: '📹', picto: 'emoji' }, pageAppeler]);
+  if (etat.proches.length && V.visioPossible() && !parent()) liste.splice(3, 0, [{ texte: 'Appeler', emoji: '📹', picto: 'emoji' }, pageAppeler]);
   liste.forEach(([c, f]) => { const b = caseEl(c, { classe: 'porte' }); b.onclick = f; portes.append(b); });
   disposer(portes, liste.length, { max: 5 });
+  $('#vers-famille').hidden = !parent();
   regard.nouvellePage($('#accueil'));
 }
 
@@ -686,11 +687,14 @@ function pageJournee(decalage = 0) {
 }
 
 // ---------------------------------------------------------------- 📹 les appels vidéo
+/** Cet appareil est celui d'un parent (choisi dans l'accès famille), pas celui de l'enfant. */
+function parent() { return F.appareil().role === 'parent'; }
 const contacts = new Map(); // id du proche → son contact (présence, appel)
 let ligne = null, appel = null;
 
 /** Ouvre la ligne pour chaque proche enregistré : c'est ce qui permet de recevoir leurs appels. */
 function ouvrirLaLigne() {
+  if (parent()) return;      // le téléphone d'un parent n'est pas celui de l'enfant : il ne sonne pas quand Mamie appelle l'enfant
   if (!V.visioPossible()) return;
   ligne = ligne || new V.Ligne();
   etat.proches.forEach((p) => {
@@ -856,6 +860,7 @@ function sectionProches() {
     boite.textContent = '';
     boite.append(el('h3', { textContent: '📹 Les appels vidéo' }));
     if (!V.visioPossible()) { boite.append(el('p', { class: 'aide', textContent: 'Ce navigateur ne permet pas les appels vidéo.' })); return; }
+    if (parent()) { boite.append(el('p', { class: 'aide' }, "Cet appareil est celui d'un parent : pour appeler l'enfant, passez par ", el('a', { href: '/famille/', textContent: "l'accès famille" }), '.')); return; }
     boite.append(el('p', { class: 'aide', textContent: "Chaque proche reçoit son lien. Il l'ouvre sur son téléphone, sans rien installer, et vous vous voyez. L'image va directement d'un appareil à l'autre, chiffrée ; rien n'est enregistré. Ne donnez un lien qu'à la personne concernée : qui a le lien peut appeler." }));
     etat.proches.forEach((p) => {
       const photo = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => { if (photo.files[0]) { p.photo = await D.garderPhoto(photo.files[0]); D.ecrire(); dessiner(); montrerAccueil(); } } });
@@ -1074,7 +1079,7 @@ function ouvrirChoixMode() {
 // ---------- 👨‍👩‍👧 Le lien avec la tablette
 /** Relie ce navigateur, puis reprend le prénom, l'âge, le profil, les habitudes et la clé Azure de la tablette. */
 async function relier(lien) {
-  const profil = await F.lireProfil(lien);
+  const profil = await F.lireTout(lien);
   etat.lien = lien;
   Object.assign(R(), { licence: lien.licence, licenceOk: true, machine: lien.machine, iaModule: lien.parler !== false, ...(lien.nom ? { famille: lien.nom } : {}) });
   prendreProfil(profil);
@@ -1102,7 +1107,10 @@ const TABLETTE_A_JOUR = "La tablette n'a pas encore envoyé le profil. Mettez Ey
 
 /** À l'ouverture : le lien du QR code s'il y en a un, sinon les nouvelles de la tablette. */
 async function nouvellesDeLaTablette() {
-  const recu = F.lienDeLAdresse();
+  // l'accès famille a déjà relié cet appareil : on reprend son lien, sans rien redemander
+  const range = F.lienDeLaFamille(), neuf = range && (!etat.lien || ['licence', 'email', 'secret', 'passe', 'famille'].some((k) => etat.lien[k] !== range[k]));
+  const recu = F.lienDeLAdresse() || (neuf ? range : null);
+  if (parent() && !R().modeChoisi) Object.assign(R(), { mode: 'toucher', modeChoisi: true });
   if (recu) {
     try {
       const p = await relier(recu);
@@ -1113,7 +1121,7 @@ async function nouvellesDeLaTablette() {
     return;
   }
   if (!etat.lien || navigator.onLine === false) return;
-  try { prendreProfil(await F.lireProfil(etat.lien)); } catch (e) { console.warn('profil :', e.message); }
+  try { prendreProfil(await F.lireTout(etat.lien)); } catch (e) { console.warn('profil :', e.message); }
 }
 
 /** L'accord pour l'IA, en entier, sur une seule page. */
@@ -1243,7 +1251,8 @@ function sectionTablette() {
   const boite = el('div', { class: 'section-ia', id: 'reglage-tablette' });
   const dessiner = () => {
     boite.textContent = '';
-    boite.append(el('h3', { textContent: '🔗 La tablette de l’enfant' }));
+    boite.append(el('h3', { textContent: '📱 L’accès famille' }));
+    if (F.appareil().role) boite.append(el('p', { class: 'aide' }, `Cet appareil est celui ${parent() ? "d'un parent" : "de l'enfant"}. `, el('a', { href: '/famille/?menu', textContent: 'Changer, ou ouvrir l’accès famille' })));
     const message = el('p', { class: 'aide message' });
     if (etat.lien) {
       const p = etat.profil;
@@ -1255,7 +1264,7 @@ function sectionTablette() {
         el('div', { class: 'boutons' },
           el('button', { type: 'button', class: 'btn', textContent: '↻ Reprendre maintenant', onclick: async () => {
             message.textContent = 'Je regarde…';
-            try { const n = await F.lireProfil(etat.lien); prendreProfil(n); dessiner(); if (n) note('Le profil est à jour.'); } catch (e) { message.textContent = e.message; }
+            try { const n = await F.lireTout(etat.lien); prendreProfil(n); dessiner(); if (n) note('Le profil est à jour.'); } catch (e) { message.textContent = e.message; }
           } }),
           el('button', { type: 'button', class: 'btn', textContent: 'Oublier la tablette', onclick: () => {
             if (!confirm("Oublier le profil, les habitudes et la clé Azure sur cet appareil ? La tablette, elle, ne change pas.")) return;
@@ -1277,7 +1286,7 @@ function sectionTablette() {
     };
     boite.append(
       el('p', { class: 'aide', textContent: "Eyzi reprend alors tout seul le prénom, l'âge, le profil et les habitudes de l'enfant, et la clé Azure pour bien entendre votre voix." }),
-      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « Relier la version web » (version 332 ou plus). Scannez le QR code avec ce téléphone ou cet iPad. Vous êtes sur la tablette elle-même ? Au même endroit : « L’ouvrir sur cette tablette ».'),
+      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « L’accès famille ». Scannez le QR code avec ce téléphone ou cet iPad : il ouvre tout, les cases, les appels et le cahier de vie. Vous êtes sur la tablette elle-même ? Au même endroit : « L’ouvrir sur cette tablette ».'),
       el('p', {}, el('strong', { textContent: 'Sur un ordinateur : ' })),
       el('div', { class: 'boutons' }, cle, passe, ok), message,
       el('p', { class: 'aide', textContent: "Ces informations sont gardées dans ce navigateur : ne le faites pas sur un ordinateur partagé. Avec le numéro de licence, l'ordinateur compte comme une tablette ; avec le QR code, non." }));

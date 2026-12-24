@@ -26,6 +26,7 @@ namespace MesPremiersJeux.Lib
         public const string Hote = "appel.eyzi";
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
         private static readonly List<Proche> _proches = new List<Proche>();
+        private static readonly HashSet<string> _retires = new HashSet<string>();   // retirés ici : on ne les reprend pas dans le nuage
         private static bool _lu, _pret, _enCours;
         private static WebView2 _vue;
         private static Settings _s;
@@ -65,6 +66,7 @@ namespace MesPremiersJeux.Lib
                     foreach (var l in File.ReadAllLines(Fichier, Encoding.UTF8))
                     {
                         var m = l.Split(new[] { '|' }, 3);
+                        if (m.Length == 3 && m[0].Length > 0 && m[1].Length == 0) { _retires.Add(m[0]); continue; }   // « id|| » : retiré
                         if (m.Length == 3 && m[1].Length >= 20 && m[2].Trim().Length > 0 && neufs.All(p => p.Id != m[0]))
                             neufs.Add(new Proche { Id = m[0], Secret = m[1], Nom = m[2].Trim(), Present = _proches.Any(p => p.Id == m[0] && p.Present) });
                     }
@@ -76,7 +78,7 @@ namespace MesPremiersJeux.Lib
 
         private static void Ecrire()
         {
-            try { Directory.CreateDirectory(UserContent.RootDir); File.WriteAllLines(Fichier, _proches.Select(p => p.Id + "|" + p.Secret + "|" + p.Nom), new UTF8Encoding(false)); }
+            try { Directory.CreateDirectory(UserContent.RootDir); File.WriteAllLines(Fichier, _proches.Select(p => p.Id + "|" + p.Secret + "|" + p.Nom).Concat(_retires.Skip(Math.Max(0, _retires.Count - 60)).Select(id => id + "||")), new UTF8Encoding(false)); }
             catch (Exception ex) { Log.Write("appel", "Carnet : " + ex.Message); }
             EnvoyerCarnet();
             CarnetChange?.Invoke();
@@ -100,7 +102,38 @@ namespace MesPremiersJeux.Lib
             return p;
         }
 
-        public static void Retirer(string id) { Liste(); if (_proches.RemoveAll(p => p.Id == id) > 0) Ecrire(); }
+        public static void Retirer(string id, Settings s)
+        {
+            Liste();
+            if (_proches.RemoveAll(p => p.Id == id) == 0) return;
+            _retires.Add(id);
+            Ecrire();
+            _ = Task.Run(async () => { try { if (FamilyCloud.Available(s)) await FamilyCloud.EffacerAsync(s, "appels/" + id + ".enc"); } catch { /* il n'y était pas, ou pas de réseau : la marque « retiré » suffit */ } });
+        }
+
+        /// <summary>Un parent s'est inscrit depuis son téléphone (eyzi.fr/famille → « Appeler ») : on l'ajoute au carnet. Rend combien sont nouveaux.</summary>
+        public static async Task<int> ReleverAsync(Settings s)
+        {
+            Liste();
+            int n = 0;
+            foreach (var nom in (await FamilyCloud.ListeAsync(s, "appels")).Where(x => x.EndsWith(".enc", StringComparison.Ordinal)).Take(20))
+            {
+                var id = nom.Substring(0, nom.Length - 4);
+                if (_retires.Contains(id) || _proches.Any(p => p.Id == id)) continue;
+                try
+                {
+                    var json = Encoding.UTF8.GetString(await FamilyCloud.LireAsync(s, "appels/" + nom));
+                    var qui = (Cloud.JsonGet(json, "nom") ?? "").Replace("|", " ").Replace("\r", " ").Replace("\n", " ").Trim();
+                    var secret = Cloud.JsonGet(json, "secret") ?? "";
+                    if (qui.Length == 0 || !System.Text.RegularExpressions.Regex.IsMatch(secret, "^[A-Za-z0-9_-]{20,30}$") || _proches.Any(p => p.Id == id)) continue;
+                    _proches.Add(new Proche { Id = id, Secret = secret, Nom = qui.Length > 24 ? qui.Substring(0, 24) : qui });
+                    n++;
+                }
+                catch (Exception ex) { Log.Write("appel", "Inscription illisible : " + ex.Message); }
+            }
+            if (n > 0) { Log.Write("appel", n + " parent(s) ajouté(s) depuis un téléphone"); Ecrire(); }
+            return n;
+        }
 
         /// <summary>Le lien à donner au proche. Le secret est après le « # » : il n'est jamais envoyé à un serveur.</summary>
         public static string Lien(Proche p, Settings s) => "https://eyzi.fr/visio.html#s=" + p.Secret + "&n=" + Uri.EscapeDataString((s?.ChildName ?? "").Trim()) + "&q=" + Uri.EscapeDataString(p.Nom);

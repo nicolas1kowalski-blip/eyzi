@@ -1,0 +1,26 @@
+{
+  "name": "Eyzi, l'accès famille",
+  "short_name": "Eyzi famille",
+  "description": "Communiquer, appeler, cahier de vie : tout Eyzi pour la famille, sur un téléphone, un iPad ou un ordinateur.",
+  "lang": "fr",
+  "id": "/famille/",
+  "start_url": "/famille/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F1FB",
+  "theme_color": "#22163F",
+  "icons": [
+    { "src": "/web/img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/web/img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "/vie-partage",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [{ "name": "photos", "accept": ["image/*", "image/jpeg", "image/png", "image/heic", "image/webp"] }]
+    }
+  }
+}
