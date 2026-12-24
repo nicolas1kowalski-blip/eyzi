@@ -14,7 +14,7 @@ let chargement = null;
 export function chargerPictos() {
   if (MOTS) return Promise.resolve();
   if (!chargement) {
-    chargement = fetch('data/pictos-fr.json')
+    chargement = fetch(new URL('../data/pictos-fr.json', import.meta.url))
       .then((r) => r.json())
       .then((d) => { MOTS = d.mots || {}; TETES = d.tetes || {}; })
       .catch(() => { MOTS = {}; TETES = {}; chargement = null; });

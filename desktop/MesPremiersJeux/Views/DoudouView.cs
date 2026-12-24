@@ -36,8 +36,7 @@ namespace MesPremiersJeux.Views
         {
             Background = Gele(0xEB, 0xD8, 0xCD);
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.1, GridUnitType.Star) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(_colG); g.ColumnDefinitions.Add(_colD);
             _cadre = new Border { Child = _attente };
             // au-dessus de lui, pour l'adulte : le code de son doudou à soi, et les messages (posés sur l'image, ils passeraient derrière)
             var gauche = new Grid(); gauche.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); gauche.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -47,7 +46,7 @@ namespace MesPremiersJeux.Views
             var droite = new Grid { Margin = new Thickness(0, 12, 16, 12) };
             droite.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             droite.RowDefinitions.Add(new RowDefinition { Height = new GridLength(122) });
-            droite.Children.Add(_cases);
+            droite.Children.Add(_zone);
             _bas.Margin = new Thickness(0, 0, 134, 0);      // en bas à droite, la place de « Parler »
             Grid.SetRow(_bas, 1); droite.Children.Add(_bas);
             Grid.SetColumn(droite, 1);
@@ -55,7 +54,8 @@ namespace MesPremiersJeux.Views
             Content = g;
             Cases();
 
-            _temps.Tick += (s, e) => Ecouter();
+            _guet.Tick += (s, e) => Guetter();
+            CommBoard.Dite += Entendre;
             _temps.Tick += (s, e) => { if (DateTime.Now > _calme) { _calme = DateTime.MaxValue; if (!_dort) Faire("dodo"); } };
             Doudou3D.Change += () => Dispatcher.BeginInvoke(new Action(() => { _portraits = Doudou3D.Portraits(); Cases(); MontrerBandeau(); if (_vue?.CoreWebView2 != null) Charger(); }));
             IsVisibleChanged += (s, e) => { if (IsVisible) Entrer(); else Sortir(); };
@@ -118,16 +118,40 @@ namespace MesPremiersJeux.Views
             ("Il rigole", "saute", "😂", "Il rigole !", new[] { ("saute", "⭐", "Youpi", "Youpi !"), ("bravo", "👏", "Bravo", "Bravo !"), ("cache", "👀", "Coucou-caché", "Où il est ? Coucou !"), ("rigole", "😂", "Rigole", "Oh, il rigole !") }),
             ("Il s'habille", "lunettes", "👕", "On l'habille !", new[] { ("lunettes", "😎", "Lunettes", "Ses lunettes de soleil !"), ("casquette", "🧢", "Casquette", "Sa casquette !"), ("chapeau", "⭐", "Chapeau", "Son chapeau !"), ("tout", "🎬", "Le spectacle", "Le spectacle commence !") }),
         };
-        private readonly UniformGrid _cases = new UniformGrid { Columns = 1, Rows = 4 };
+        private readonly ColumnDefinition _colG = new ColumnDefinition { Width = new GridLength(2.1, GridUnitType.Star) }, _colD = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+        private readonly Grid _zone = new Grid();
         private readonly Grid _bas = new Grid();
         private int _famille = -1, _surprise;
         private System.Collections.Generic.Dictionary<string, System.Windows.Media.Imaging.BitmapSource> _portraits = new System.Collections.Generic.Dictionary<string, System.Windows.Media.Imaging.BitmapSource>();
 
-        private static Button Case(UIElement image, string texte)
+        /// <summary>L'image au-dessus, le mot dessous.</summary>
+        private static Button CaseHaute(UIElement image, string texte)
+        {
+            var st = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            if (image is FrameworkElement fe) fe.HorizontalAlignment = HorizontalAlignment.Center;
+            st.Children.Add(image);
+            st.Children.Add(new TextBlock { Text = texte, FontSize = 32, FontWeight = FontWeights.Bold, Foreground = Dark, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
+            Emoji.FixTree(st);
+            return Tuile(st);
+        }
+
+        /// <summary>Une phrase : son pictogramme à gauche, les mots à droite, sur deux lignes s'il le faut.</summary>
+        private static Button CasePhrase(FrameworkElement image, string texte)
+        {
+            var g = new Grid { Width = 380 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition());
+            g.Children.Add(image);
+            var t = new TextBlock { Text = texte, FontSize = 31, FontWeight = FontWeights.Bold, Foreground = Dark, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), LineHeight = 35, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+            Grid.SetColumn(t, 1); g.Children.Add(t);
+            return Tuile(g);
+        }
+
+        private static Button Tuile(UIElement dedans) => new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(7), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12, 5, 12, 5), Child = dedans } };
+
+        private static Button Case(UIElement image, string texte, Brush encre = null)
         {
             var st = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             st.Children.Add(image);
-            st.Children.Add(new TextBlock { Text = texte, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) });
+            st.Children.Add(new TextBlock { Text = texte, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = encre ?? Dark, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) });
             Emoji.FixTree(st);
             return new Button { Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(8), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12, 5, 12, 5), Child = st } };
         }
@@ -136,39 +160,150 @@ namespace MesPremiersJeux.Views
             ? (UIElement)new Border { Width = 150, Height = 132, Child = new Image { Source = b, Stretch = Stretch.Uniform } }
             : new Viewbox { Height = 96, Child = Art.Visual("", emoji, 120) };
 
-        /// <summary>Les familles, ou les quatre cases de l'une d'elles ; toujours avec lui en photo (ou un emoji, pour un doudou d'avant).</summary>
+        /// <summary>Une grille de « colonnes » sur « lignes », et la place qu'elle prend à côté du doudou.</summary>
+        private UniformGrid Grille(int colonnes, int lignes, double part = 1)
+        {
+            _zone.Children.Clear(); _zone.RowDefinitions.Clear(); _bas.Children.Clear(); _bas.ColumnDefinitions.Clear();
+            if (Math.Abs(_colD.Width.Value - part) > 0.01) _colD.Width = new GridLength(part, GridUnitType.Star);
+            var u = new UniformGrid { Columns = colonnes, Rows = lignes }; _zone.Children.Add(u);
+            return u;
+        }
+
+        private void EnBas(params Button[] l) { for (int i = 0; i < l.Length; i++) { _bas.ColumnDefinitions.Add(new ColumnDefinition()); Grid.SetColumn(l[i], i); _bas.Children.Add(l[i]); } }
+
+        private Button Retour(Action ou)
+        {
+            var c = Case(new TextBlock { Text = "⬅", FontSize = 52, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center }, "Retour");
+            c.Click += (s, e) => { ou(); Cases(); };
+            return c;
+        }
+
+        /// <summary>Où on en est : l'accueil du doudou, une famille d'animations, ou la conversation (ses thèmes, ses phrases, une question).</summary>
         private void Cases()
         {
-            _cases.Children.Clear(); _bas.Children.Clear();
-            if (_famille < 0)
-            {
-                for (int i = 0; i < Familles.Length; i++)
-                {
-                    var f = Familles[i]; int n = i;
-                    bool australie = f.Nom == "Aventure" && Doudou3D.Pays == "australie";
-                    var c = Case(Photo(f.Photo, f.Emoji), australie ? "Australie" : f.Nom);
-                    c.Click += (s, e) => { Speech.Say(australie ? "En Australie !" : f.Dit); _famille = n; Cases(); };
-                    if (i < 4) _cases.Children.Add(c); else _bas.Children.Add(c);
-                }
-                return;
-            }
+            if (_oui != "") { Question(); return; }
+            if (_parle) { if (_theme < 0) LesThemes(); else LesPhrases(); return; }
+            if (_famille < 0) { Accueil(); return; }
+            var u = Grille(1, 4);
             foreach (var (geste, emoji, texte, dit) in Familles[_famille].Cases)
             {
                 var c = Case(Photo(geste, emoji), texte);
                 if (_apres == geste) c.Opacity = 0.55;
                 c.Click += (s, e) => { _demande = geste; if (geste == "tout") { Speech.Say(dit); Spectacle(); } else Faire(geste); try { Usage.Count("doudou:" + geste); } catch { } };
-                _cases.Children.Add(c);
+                u.Children.Add(c);
             }
-            var retour = Case(new TextBlock { Text = "⬅", FontSize = 52, Foreground = Dark, VerticalAlignment = VerticalAlignment.Center }, "Retour");
-            retour.Click += (s, e) => { _famille = -1; Cases(); };
-            _bas.Children.Add(retour);
+            EnBas(Retour(() => _famille = -1));
+        }
+
+        /// <summary>En haut, en grand : lui parler. Dessous, ce qu'il sait faire, par familles, avec lui en photo.</summary>
+        private void Accueil()
+        {
+            var u = Grille(2, 2);
+            _zone.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _zone.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2.4, GridUnitType.Star) }); Grid.SetRow(u, 1);
+            var p = Case(Photo("ecoute", "💬"), "Je lui parle", Brushes.White);
+            p.Background = Gele(0x6C, 0x4F, 0xD8);
+            p.Click += (s, e) => { Speech.Say("Je veux te parler !"); _parle = true; _theme = -1; Cases(); };
+            _zone.Children.Add(p);
+            for (int i = 0; i < Familles.Length; i++)
+            {
+                var f = Familles[i]; int n = i;
+                bool australie = f.Nom == "Aventure" && Doudou3D.Pays == "australie";
+                var nom = australie ? "Australie" : f.Nom;
+                var c = i < 4 ? CaseHaute(Photo(f.Photo, f.Emoji), nom) : Case(Photo(f.Photo, f.Emoji), nom);
+                c.Click += (s, e) => { Speech.Say(australie ? "En Australie !" : f.Dit); _famille = n; Cases(); };
+                if (i < 4) u.Children.Add(c); else EnBas(c);
+            }
+        }
+
+        // ------------------------------------------------------------------ la conversation (site/doudou/paroles.js en décide ; ici on montre et on parle)
+        private sealed class Theme { public string Cle, Nom, Mot, Emoji; public readonly System.Collections.Generic.List<(string Cle, string Texte, string Mot, string Emoji)> Phrases = new System.Collections.Generic.List<(string, string, string, string)>(); }
+        private readonly System.Collections.Generic.List<Theme> _themes = new System.Collections.Generic.List<Theme>();
+        private bool _parle;
+        private int _theme = -1;
+        private string _oui = "", _non = "", _entendu = "";
+
+        private static FrameworkElement Picto(string mot, string emoji, string phrase, double taille)
+        {
+            FrameworkElement Secours() => new Viewbox { Width = taille, Height = taille, Child = Art.Visual("", emoji, 120) };
+            try { return Arasaac.Picture(mot, taille, Secours(), null, phrase) ?? Secours(); } catch { return Secours(); }
+        }
+
+        private void LesThemes()
+        {
+            var u = Grille(2, 3, 1.5);
+            for (int i = 0; i < _themes.Count; i++)
+            {
+                var t = _themes[i]; int n = i;
+                var c = CaseHaute(Picto(t.Mot, t.Emoji, null, 120), t.Nom);
+                c.Click += (s, e) => { Speech.Say(t.Nom); _theme = n; Cases(); };
+                u.Children.Add(c);
+            }
+            EnBas(Retour(() => _parle = false));
+        }
+
+        private void LesPhrases()
+        {
+            var u = Grille(2, 4, 1.5);
+            foreach (var (cle, texte, mot, emoji) in _themes[_theme].Phrases)
+            {
+                var c = CasePhrase(Picto(mot, emoji, texte, 104), texte);
+                c.Click += (s, e) => Dire(cle, texte);
+                u.Children.Add(c);
+            }
+            var encore = Case(Picto("encore", "🔁", null, 90), "Encore !"); encore.Click += (s, e) => Dire("encore", "Encore !");
+            var stop = Case(Picto("stop", "✋", null, 90), "Stop !"); stop.Click += (s, e) => Dire("stop", "Stop !");
+            EnBas(Retour(() => _theme = -1), encore, stop);
+        }
+
+        /// <summary>Il a posé une question : deux grandes cases.</summary>
+        private void Question()
+        {
+            var u = Grille(1, 2, _parle ? 1.5 : 1);
+            foreach (var (texte, cle, fond) in new[] { ("Oui", _oui, Gele(0xD9, 0xF4, 0xDD)), ("Non", _non, Gele(0xFB, 0xDD, 0xDD)) })
+            {
+                var c = Case(Picto(texte.ToLowerInvariant(), texte == "Oui" ? "✅" : "❌", null, 130), texte); c.Background = fond;
+                c.Click += (s, e) => Dire(cle, texte + " !");
+                u.Children.Add(c);
+            }
+            EnBas(Retour(() => _oui = _non = ""));
+        }
+
+        /// <summary>
+        /// L'enfant dit une phrase : la tablette la dit avec sa voix à elle, tout de suite (elle passe devant le doudou). Lui
+        /// écoute ; quand c'est dit, il répond.
+        /// </summary>
+        private void Dire(string cle, string texte)
+        {
+            _oui = _non = ""; _demande = ""; _spectacle = false; _calme = DateTime.MaxValue;
+            Speech.Stop();
+            Envoyer("{\"t\":\"dit\",\"cle\":\"" + cle + "\"}");
+            if (!VoiceBank.Play("doudou-" + cle)) Speech.Say(texte);
+            FinDeLaPhrase();
+            try { Usage.Count("doudou-dit:" + cle); } catch { }
+            Cases();
+        }
+        private void FinDeLaPhrase() => Speech.WhenQuiet(() => Envoyer("{\"t\":\"enfantfini\"}"), Math.Max(0.6, VoiceBank.RemainingSeconds()), 6);
+
+        /// <summary>Une phrase dite avec le grand tableau « Parler », ouvert par-dessus : il l'a entendue, et il y répond quand on revient à lui.</summary>
+        internal void Entendre(string texte) { if (IsVisible) _entendu = texte; }
+        private void RepondreAuTableau() { var t = _entendu; _entendu = ""; if (t != "" && _montre) { Envoyer("{\"t\":\"libre\",\"texte\":" + Json(t) + "}"); Speech.WhenQuiet(() => Envoyer("{\"t\":\"enfantfini\"}"), 0.4, 4); } }
+        private static string Json(string t) => "\"" + (t ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ").Replace("\t", " ") + "\"";
+
+        /// <summary>Quelque chose est ouvert par-dessus (le tableau, les réglages, un appel…) : l'image du doudou, qui passerait devant, se retire.</summary>
+        internal static Func<bool> Couvert = () => false;
+        private readonly DispatcherTimer _guet = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        private void Guetter()
+        {
+            bool c = Couvert();
+            if (_vue != null) { var v = c ? Visibility.Hidden : Visibility.Visible; if (_vue.Visibility != v && _vue.Visibility != Visibility.Collapsed) { _vue.Visibility = v; if (!c) RepondreAuTableau(); } }
+            Ecouter();
         }
 
         private void Entrer()
         {
             _s = Settings.Load();
             _calage = Doudou3D.Calage.De(Doudou3D.LirePose(_s.DoudouDebout), Doudou3D.LirePose(_s.DoudouDos));
-            Ecouter(); _joue = _spectacle = _dort = false; _apres = _demande = ""; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue; _famille = -1; _surprise = 0;
+            Ecouter(); _joue = _spectacle = _dort = false; _apres = _demande = ""; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue; _famille = _theme = -1; _parle = false; _oui = _non = _entendu = ""; _surprise = 0; _guet.Start();
             _portraits = Doudou3D.Portraits(); Cases(); MontrerBandeau(); _ = Doudou3D.Actualiser();
             Doudou.Sent += Sentir; Doudou.Arrive += Geste; Gaze.GazeFeed.Sample += Regard; _temps.Start();
             if (_vue == null) Brancher(); else if (_vue.CoreWebView2 != null && !_montre) Charger();
@@ -178,7 +313,7 @@ namespace MesPremiersJeux.Views
         /// <summary>Ses sons se taisent quand Eyzi se tait (un appel, la tablette qui écoute, le tableau de communication), et quand on s'en va.</summary>
         private void Ecouter() { var tais = !IsVisible || SoundFx.Hold; if (tais == _sourd || _vue?.CoreWebView2 == null) return; _sourd = tais; try { _vue.CoreWebView2.IsMuted = tais; } catch { } Envoyer("{\"t\":\"silence\",\"oui\":\"" + (tais ? "1" : "0") + "\"}"); }
 
-        private void Sortir() { Ecouter(); _apres = _demande = ""; Doudou.Sent -= Sentir; Doudou.Arrive -= Geste; Gaze.GazeFeed.Sample -= Regard; _temps.Stop(); }
+        private void Sortir() { _guet.Stop(); Ecouter(); _apres = _demande = ""; Doudou.Sent -= Sentir; Doudou.Arrive -= Geste; Gaze.GazeFeed.Sample -= Regard; _temps.Stop(); }
 
         private async void Brancher()
         {
@@ -219,7 +354,7 @@ namespace MesPremiersJeux.Views
         }
         private string _fichier = "";
 
-        private void Ouvrir() => Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"decor\":\"" + (Settings.Load().DoudouDecor ? "1" : "0") + "\",\"habits\":\"" + new string((Settings.Load().DoudouHabits ?? "").Where(x => x == ',' || (x >= 'a' && x <= 'z')).ToArray()) + "\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(_fichier) + "\"}");
+        private void Ouvrir() => Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"prenom\":" + Json(Settings.Load().ChildName) + ",\"garcon\":\"" + (Settings.Load().ChildGarcon ? "1" : "0") + "\",\"nom\":" + Json(Settings.Load().DoudouNom) + ",\"decor\":\"" + (Settings.Load().DoudouDecor ? "1" : "0") + "\",\"habits\":\"" + new string((Settings.Load().DoudouHabits ?? "").Where(x => x == ',' || (x >= 'a' && x <= 'z')).ToArray()) + "\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(_fichier) + "\"}");
 
         private void Envoyer(string json) { if (_pret && _vue?.CoreWebView2 != null) try { _vue.CoreWebView2.PostWebMessageAsJson(json); } catch (Exception ex) { Log.Write("doudou", ex.Message); } }
 
@@ -227,12 +362,18 @@ namespace MesPremiersJeux.Views
         {
             switch (Cloud.JsonGet(json, "t"))
             {
-                case "pret": _pret = true; Ouvrir(); break;
+                case "pret": _pret = true; _themes.Clear(); Ouvrir(); break;
+                case "theme": _themes.Add(new Theme { Cle = Cloud.JsonGet(json, "cle"), Nom = Cloud.JsonGet(json, "nom"), Mot = Cloud.JsonGet(json, "mot"), Emoji = Cloud.JsonGet(json, "emoji") }); break;
+                case "phrase": _themes.LastOrDefault()?.Phrases.Add((Cloud.JsonGet(json, "cle"), Cloud.JsonGet(json, "texte"), Cloud.JsonGet(json, "mot"), Cloud.JsonGet(json, "emoji"))); break;
+                case "replique": // il parle : la tablette le dit avec sa voix à lui, et le prévient quand c'est fini
+                    { var n = System.Text.RegularExpressions.Regex.Match(json, "\"n\":(\\d+)").Groups[1].Value; Speech.SayDoudou(Cloud.JsonGet(json, "texte")); Speech.WhenQuiet(() => Envoyer("{\"t\":\"dite\",\"n\":" + n + "}"), 0.9, 14); break; }
+                case "question": { var o = Cloud.JsonGet(json, "oui") ?? ""; if (o == _oui) break; _oui = o; _non = Cloud.JsonGet(json, "non") ?? ""; Cases(); break; }
+                case "grand": SoundFx.Note(4); Avis("🙋 " + Cloud.JsonGet(json, "quoi")); break;
                 case "montre": _montre = true; Log.Write("doudou", "À l'écran : " + Cloud.JsonGet(json, "nom")); _sourd = null; Ecouter(); if (_aJouer) Spectacle(); else if (Doudou.EnMouvement) Faire("reveil", true); break;
                 case "panne": Log.Write("doudou", "Affichage : " + Cloud.JsonGet(json, "dit")); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; _vue.Visibility = Visibility.Collapsed; break;
                 case "habits": { var s = Settings.Load(); s.DoudouHabits = Cloud.JsonGet(json, "liste") ?? ""; s.Save(); if (_s != null) _s.DoudouHabits = s.DoudouHabits; Habille?.Invoke(s.DoudouHabits); break; }
                 case "commence": // on le dit quand il commence, pas avant : une demande faite pendant une animation attend qu'elle soit finie
-                    { var nom = Cloud.JsonGet(json, "nom"); _joue = nom != "dodo" && !Familles[4].Cases.Any(x => x.Geste == nom); if (_apres == nom) { _apres = ""; Cases(); } if (nom == "dodo") _dort = true; else if (_joue) _dort = false;
+                    { var nom = Cloud.JsonGet(json, "nom"); _joue = nom != "dodo" && !Familles[4].Cases.Any(x => x.Geste == nom); if (_apres == nom) { _apres = ""; if (!_parle) Cases(); } if (nom == "dodo") _dort = true; else if (_joue) _dort = false;
                       if (_demande == nom || _spectacle) { _demande = ""; var dit = Familles.SelectMany(f => f.Cases).Where(x => x.Geste == nom).Select(x => x.Dit).FirstOrDefault(); if (dit != null) Speech.Say(dit); } break; }
                 case "apres": { var nom = Cloud.JsonGet(json, "nom"); if (_demande == nom || nom == "tout") { _apres = nom; Cases(); if (nom != "tout") Speech.Say(_dort ? "Il se réveille…" : "Il finit, et après !"); } break; }
                 case "fini": _joue = false; _salue = DateTime.Now; break;
@@ -293,7 +434,7 @@ namespace MesPremiersJeux.Views
             var n = DateTime.Now;
             if ((n - _regarde).TotalMilliseconds > 140) { _regarde = n; string N(double v) => (2 * v - 1).ToString("0.##", CultureInfo.InvariantCulture); Envoyer("{\"t\":\"regard\",\"x\":" + N(p.X / _cadre.ActualWidth) + ",\"y\":" + N(p.Y / _cadre.ActualHeight) + "}"); }      // il la regarde aussi
             if (_vuDepuis == DateTime.MinValue) { _vuDepuis = n; return; }
-            if ((n - _vuDepuis).TotalSeconds < 1.3 || (n - _salue).TotalSeconds < 9 || _dort || _spectacle || _joue || Doudou.EnMouvement) return;
+            if ((n - _vuDepuis).TotalSeconds < 1.3 || (n - _salue).TotalSeconds < 9 || _dort || _spectacle || _joue || _parle || _oui != "" || Doudou.EnMouvement) return;
             _salue = n; _demande = ""; Faire(Surprises[_surprise++ % Surprises.Length]);
         }
     }

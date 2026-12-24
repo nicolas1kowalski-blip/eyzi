@@ -466,6 +466,7 @@ namespace MesPremiersJeux
             Views.Splash.Status("Lecture des réglages…");
             _settings = Settings.Load();
             Views.DoudouView.SansCode += () => _settings.DoudouSansCode = true;
+            Views.DoudouView.Couvert = () => (_comm != null && _comm.Visibility == Visibility.Visible) || new FrameworkElement[] { ShopHost, BookHost, EcouteHost, ChoiceHost, PauseHost, ReposHost, AppelHost, AdminHost }.Any(h => h.Visibility == Visibility.Visible);
             Views.DoudouView.Habille += h => _settings.DoudouHabits = h;      // la page du doudou l'a déjà écrit : ne pas l'effacer au prochain enregistrement
 
             // Les tuiles Oui/Non et Parler se déplacent à la souris ou au doigt.

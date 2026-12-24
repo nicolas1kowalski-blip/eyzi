@@ -6,27 +6,34 @@
 <style>
 html, body { margin: 0; height: 100%; overflow: hidden; background: #EBD8CD; }
 #scene { position: fixed; inset: 0; }
+@font-face { font-family: Fredoka; src: url(FredokaOne-Regular.ttf); }
+#bulle { position: fixed; left: 50%; bottom: 3.5%; translate: -50% 0; width: max-content; max-width: 90%; text-align: center; padding: 16px 28px 18px; background: #fff; color: #3B2A5A; border-radius: 30px; font: 400 clamp(20px, 3.3vw, 38px)/1.18 Fredoka, "Segoe UI", sans-serif; box-shadow: 0 6px 22px rgba(60, 40, 60, .22); opacity: 0; transform: scale(.7); transform-origin: 50% 0; transition: opacity .22s, transform .32s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; } #bulle.oui { opacity: 1; transform: none; } #bulle::before { content: ''; position: absolute; left: 50%; top: -17px; margin-left: -13px; border: 13px solid transparent; border-top-width: 0; border-bottom: 18px solid #fff; }
 </style>
 </head>
 <body>
-<div id="scene"></div>
+<div id="scene"></div><div id="bulle" role="status"></div>
 <script type="module">
 // 🧸 Le doudou dans l'application Windows : le même moteur que eyzi.fr/doudou (copié à la compilation). L'application lui dit
 // quel fichier ouvrir, ce que sent le capteur (« pose »), ce qui arrive (« geste ») et où l'enfant le regarde (« regard ») ; lui ne
 // fait que se dessiner. Personne ne le regarde ni ne le touche : au bout de quelques secondes, tout se pose, même sa cape.
 import { lireDoudou, creer, LISTE, HABITS } from './moteur3d.js';
-const app = window.chrome.webview, dire = (o) => app.postMessage(JSON.stringify(o)); let D = null, suite = null;
+import { Dialogue, themes, comprendre } from './paroles.js';
+const app = window.chrome.webview, dire = (o) => app.postMessage(JSON.stringify(o)); let D = null, suite = null, G = null, moi = {}, tour = 0, enfantFini = null; const dits = new Map();
+// ce qu'il dit s'écrit dans une bulle ; c'est la tablette qui parle (« replique »), et qui prévient quand c'est dit (« dite »)
+const bulle = (t) => { const b = document.querySelector('#bulle'); if (t) b.textContent = t; b.classList.toggle('oui', !!t); };
+const dire1 = (texte) => new Promise((ok) => { const n = ++tour; dits.set(n, ok); dire({ t: 'replique', n, texte }); setTimeout(() => { dits.delete(n); ok(); }, 16000); });
+const parole = (cle) => { finir(); G.dit(cle, new Promise((ok) => { enfantFini = ok; setTimeout(ok, 7000); })); };
 const finir = () => { if (suite) { suite = null; dire({ t: 'spectacle', fini: '1' }); } };
 // une animation après l'autre ; la dernière est le dodo : il dort un peu, puis se réveille
 const jouer = () => { if (!suite || D.occupe) return; const g = suite.shift(); if (!g) return finir(); D.faire(g); if (g === 'dodo') { const moi = suite; setTimeout(() => { if (suite === moi && D.dort) { D.faire('reveil'); finir(); } }, 11000); } };
 async function ouvrir(m) {
   try {
     const r = await fetch(m.adresse); if (!r.ok) throw new Error('fichier absent (' + r.status + ')');
-    const d = lireDoudou(await r.arrayBuffer()); D?.detruire(); D = creer(document.querySelector('#scene'), d, { q: +m.q || 0.7, tourner: false, decor: m.decor !== '0', quandGeste: (g) => { if (g !== 'style') dire({ t: 'commence', nom: g }); }, quandFini: (g) => { dire({ t: 'fini', nom: g }); if (g !== 'style') jouer(); } }); suite = null; for (const n of String(m.habits || '').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); D.vif(12);
-    window.doudou = D; dire({ t: 'montre', nom: d.nom });
+    const d = lireDoudou(await r.arrayBuffer()); D?.detruire(); D = creer(document.querySelector('#scene'), d, { q: +m.q || 0.7, tourner: false, decor: m.decor !== '0', quandGeste: (g) => { if (g !== 'style') dire({ t: 'commence', nom: g }); }, quandFini: (g) => { dire({ t: 'fini', nom: g }); if (g !== 'style') jouer(); } }); moi = { prenom: m.prenom || '', garcon: m.garcon === '1', nom: m.nom && m.nom !== 'Doudou' ? m.nom : d.nom, pays: d.pays, aime: d.aime }; bulle(''); G = new Dialogue({ D, contexte: () => moi, bulle, dire: dire1, question: (oui = '', non = '') => dire({ t: 'question', oui, non }), grand: (quoi) => dire({ t: 'grand', quoi }), habits: () => dire({ t: 'habits', liste: D.porte.join(',') }) }); suite = null; for (const n of String(m.habits || '').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); D.vif(12);
+    window.doudou = D; for (const [cle, nom, mot, emoji, l] of themes(moi)) { dire({ t: 'theme', cle, nom, mot, emoji }); for (const [k, texte, w, e] of l) dire({ t: 'phrase', cle: k, texte, mot: w, emoji: e }); } dire({ t: 'montre', nom: d.nom });
   } catch (e) { dire({ t: 'panne', dit: e.message }); }
 }
-app.addEventListener('message', (e) => { const m = e.data || {}; if (m.t === 'ouvrir') ouvrir(m); else if (!D) return; else if (m.t === 'pose') D.pose(m.x, m.y, m.z); else if (m.t === 'geste') { const vrai = m.direct === '1'; if (!vrai) finir(); if (vrai) D.faire(m.nom); else { const x = D.demander(m.nom); if (x === 'apres') dire({ t: 'apres', nom: m.nom }); else if (x === 'mis') { dire({ t: 'commence', nom: m.nom }); dire({ t: 'habits', liste: D.porte.join(',') }); } } } else if (m.t === 'spectacle') { suite = LISTE.map((x) => x[0]); if (D.dort) D.faire('reveil'); jouer(); if (D.occupe && D.etat.geste !== suite[0]) dire({ t: 'apres', nom: 'tout' }); } else if (m.t === 'silence') D.taire(m.oui === '1'); else if (m.t === 'regard') D.regard(m.x, m.y); else if (m.t === 'etat') dire({ t: 'etat', etat: JSON.stringify(D.etat) }); });
+app.addEventListener('message', (e) => { const m = e.data || {}; if (m.t === 'ouvrir') ouvrir(m); else if (!D) return; else if (m.t === 'pose') D.pose(m.x, m.y, m.z); else if (m.t === 'geste') { const vrai = m.direct === '1'; if (!vrai) finir(); if (vrai) D.faire(m.nom); else { const x = D.demander(m.nom); if (x === 'apres') dire({ t: 'apres', nom: m.nom }); else if (x === 'mis') { dire({ t: 'commence', nom: m.nom }); dire({ t: 'habits', liste: D.porte.join(',') }); } } } else if (m.t === 'spectacle') { suite = LISTE.map((x) => x[0]); if (D.dort) D.faire('reveil'); jouer(); if (D.occupe && D.etat.geste !== suite[0]) dire({ t: 'apres', nom: 'tout' }); } else if (m.t === 'dit') parole(m.cle); else if (m.t === 'enfantfini') enfantFini?.(); else if (m.t === 'dite') { const f = dits.get(+m.n); dits.delete(+m.n); f?.(); } else if (m.t === 'libre') parole(comprendre(m.texte) || 'ecoute'); else if (m.t === 'silence') D.taire(m.oui === '1'); else if (m.t === 'regard') D.regard(m.x, m.y); else if (m.t === 'etat') dire({ t: 'etat', etat: JSON.stringify({ ...D.etat, bulle: document.querySelector('#bulle').classList.contains('oui') ? document.querySelector('#bulle').textContent : '' }) }); });
 dire({ t: 'pret' });
 </script>
 </body>

@@ -48,6 +48,86 @@ photo-doudou d-installe
 doudou-etat
 message-parent "👁 Un message pour l'adulte : il se voit au-dessus de l'image, pas derrière."
 photo page-message
+photo page-accueil
+ailleurs
+attends 0.6
+regarde "Je lui parle" 2.5
+attends 1
+photo page-themes
+ailleurs
+attends 0.6
+regarde "Bonjour" 2.5
+attends 1.5
+photo page-bonjour
+ailleurs
+attends 0.6
+regarde "Joyeux Noël" 2.5
+attends 6
+photo-doudou d-noel
+doudou-etat
+attends 10
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Moi, je suis" 2.5
+attends 1
+photo page-moi
+ailleurs
+attends 0.6
+regarde "Je suis triste" 2.5
+attends 4
+photo page-question
+photo-doudou d-triste
+doudou-etat
+ailleurs
+attends 0.6
+regarde "Oui" 2.5
+attends 5
+photo-doudou d-oui
+doudou-etat
+attends 5
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Je voudrais" 2.5
+ailleurs
+attends 0.6
+regarde "Je voudrais une chanson" 2.5
+attends 7
+photo-doudou d-chanson
+doudou-etat
+attends 9
+ailleurs
+attends 0.6
+regarde "Je voudrais une histoire" 2.5
+attends 14
+photo-doudou d-histoire
+doudou-etat
+ailleurs
+attends 0.6
+regarde "Stop" 2.5
+attends 2
+doudou-etat
+tableau
+attends 2
+photo tableau-ouvert
+dit-au-tableau "J'ai soif"
+attends 1
+tableau ferme
+attends 9
+doudou-etat
+photo-doudou d-soif
+attends 5
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
 ailleurs
 attends 0.6
 regarde "Tendresse" 2.5

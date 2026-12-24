@@ -35,13 +35,13 @@ export const voixActuelle = () => voixChoisie || choisir();
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', choisir);
 
 /** Dire une phrase. Renvoie une promesse résolue quand c'est dit (ou tout de suite sans voix). */
-export function dire(texte) {
+export function dire(texte, { hauteur = 1.05, debit = 0.95 } = {}) {
   return new Promise((ok) => {
     const v = voixActuelle();
     if (!v || !texte) { ok(false); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(texte);
-    u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.05;
+    u.voice = v; u.lang = v.lang; u.rate = debit; u.pitch = hauteur;
     u.onend = () => ok(true); u.onerror = () => ok(false);
     speechSynthesis.speak(u);
     setTimeout(() => ok(true), 12000);

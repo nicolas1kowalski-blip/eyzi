@@ -524,6 +524,24 @@ namespace MesPremiersJeux.Lib
             t.Start();
         }
 
+        /// <summary>
+        /// La voix du DOUDOU : pas celle de l'enfant, pour qu'on sache qui parle. Une autre voix de femme avec Azure, sinon la
+        /// même, plus haute (ou plus basse si celle de l'enfant l'est déjà).
+        /// </summary>
+        public static void SayDoudou(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text) || Hold) return;
+            double avant = Pitch, h = Pitch >= 25 ? Pitch - 22 : Pitch + 24;
+            if (UseAzure)
+            {
+                _gate = false; CouperPage(); _pendingText = null; LocalStop(); _currentText = text; _busyStart = DateTime.Now; MarkBusy(2.5);
+                AzureTts.SpeakLang(Fix(text), "fr-FR", AzureTts.Voice == "fr-FR-CoralieNeural" ? "fr-FR-BrigitteNeural" : "fr-FR-CoralieNeural", 24, () => { double p = Pitch; Pitch = h; try { LocalSay(text); } finally { Pitch = p; } });
+                return;
+            }
+            Pitch = h;
+            try { Say(text); } finally { Pitch = avant; }
+        }
+
         public static void Say(string text)
         {
             if (string.IsNullOrWhiteSpace(text) || Hold) return;

@@ -23,6 +23,12 @@ nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; j
 #familles { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px 12px; } #familles::-webkit-scrollbar { display: none; } #familles button { flex: none; padding: 9px 15px; min-height: 44px; font-size: 15px; } #familles [aria-selected=true] { background: var(--fort); color: #fff; }
 #gestes { display: grid; grid-template-columns: repeat(4, minmax(0, 132px)); gap: 8px; width: 100%; justify-content: center; padding: 0 12px; }
 .vue { padding: 7px 2px 8px; min-height: 104px; border-radius: 18px; font-size: 15px; line-height: 1.1; display: grid; justify-items: center; align-content: end; gap: 4px; overflow: hidden; } .vue img { height: 70px; max-width: 94%; object-fit: contain; } .vue i { font-style: normal; font-size: 40px; line-height: 70px; } .vue.la { outline: 3px solid var(--fort); } .vue.apres { outline: 3px dashed var(--fort); } .vue[aria-pressed=true] { background: #E4DBFF; outline: 2px solid var(--fort); }
+#themes { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0 12px; } #themes::-webkit-scrollbar { display: none; } #themes button { flex: none; padding: 7px 13px; min-height: 40px; font-size: 14px; } #themes [aria-selected=true] { background: #3B2A5A; color: #fff; }
+#familles .parler { background: #6C4FD8; color: #fff; } #familles .parler[aria-selected=true] { outline: 3px solid #fff; outline-offset: -5px; }
+#phrases { display: grid; grid-template-columns: repeat(4, minmax(0, 270px)); gap: 7px; width: 100%; justify-content: center; padding: 0 12px; } #phrases button { display: flex; align-items: center; gap: 9px; text-align: left; border-radius: 16px; padding: 5px 11px 5px 7px; min-height: 58px; font-size: 16px; line-height: 1.12; } #phrases img { width: 46px; height: 46px; flex: none; } #phrases i { font-style: normal; font-size: 32px; width: 46px; text-align: center; flex: none; } #phrases .oui { background: #D9F4DD; } #phrases .non { background: #FBDDDD; } #phrases.question { grid-template-columns: repeat(2, minmax(0, 270px)); } #phrases.question button { min-height: 92px; font-size: 24px; justify-content: center; }
+#bulle { position: fixed; left: 50%; bottom: calc(var(--bas, 0px) + 12px); translate: -50% 0; transform-origin: 50% 0; width: max-content; max-width: min(88vw, 620px); padding: 13px 20px; background: #fff; border-radius: 24px; font-size: clamp(18px, 2.4vw, 27px); line-height: 1.2; text-align: center; box-shadow: 0 5px 18px rgba(60, 40, 60, .22); opacity: 0; transform: scale(.75); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; } #bulle.oui { opacity: 1; transform: none; }
+@media (max-width: 760px) { #phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 8px; } #phrases button { min-height: 52px; font-size: 14.5px; } #phrases img, #phrases i { width: 40px; height: 40px; font-size: 27px; line-height: 40px; } }
+@media (max-height: 480px) and (min-width: 561px) { #phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 8px; } #phrases button { min-height: 46px; font-size: 13.5px; } #phrases img, #phrases i { width: 32px; height: 32px; font-size: 22px; line-height: 32px; } #themes button { min-height: 34px; padding: 5px 11px; font-size: 13px; } #bulle { left: 27vw; max-width: 50vw; bottom: 12px; font-size: 16px; } }
 header button[aria-pressed=false] { opacity: .75; }
 @media (max-width: 560px) { nav { gap: 8px; padding-left: 0; padding-right: 0; } #gestes { gap: 6px; padding: 0 8px; } .vue { min-height: 96px; font-size: 13px; } .vue img { height: 62px; } }
 @media (max-height: 480px) and (min-width: 561px) { nav { left: auto; width: 46vw; top: 52px; align-content: start; overflow: auto; } #gestes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vue { min-height: 76px; } .vue img { height: 46px; } .vue i { line-height: 46px; font-size: 30px; } #familles { justify-self: stretch; } #familles button { padding: 6px 12px; min-height: 40px; font-size: 14px; } #scene { inset: 0 46vw 0 0; } }
@@ -33,17 +39,23 @@ dialog { border: 0; border-radius: 24px; padding: 20px; max-width: 420px; width:
 </head>
 <body>
 <div id="scene"></div>
+<div id="bulle" role="status"></div>
 <header><button class="petit" id="code">🔑 Mon code</button><div id="mot" role="status">J'arrive…</div><button class="petit" id="decor" aria-pressed="true">🏜️ Décor</button></header>
 <nav hidden>
   <div id="familles" role="tablist"></div>
   <div id="gestes"></div>
+  <div id="themes" role="tablist" hidden></div>
+  <div id="phrases" hidden></div>
   <button class="petit" id="bouger">📱 Avec le téléphone</button>
 </nav>
-<dialog id="feuille"><p><b>Le code de votre doudou</b></p><input id="champ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="NOM-XXXX-XXXX-XXXX" aria-label="Le code"><p id="erreur" role="alert"></p><div><button id="non" class="petit">Fermer</button><button id="oui" class="petit fort">Ouvrir</button></div></dialog>
+<dialog id="feuille"><p><b>Le code de votre doudou</b></p><input id="champ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="NOM-XXXX-XXXX-XXXX" aria-label="Le code"><p id="erreur" role="alert"></p><p style="font-size:13px;opacity:.75;margin-bottom:12px">Pictogrammes : Sergio Palao, ARASAAC (Gouvernement d'Aragon), licence CC BY-NC-SA.</p><div><button id="non" class="petit">Fermer</button><button id="oui" class="petit fort">Ouvrir</button></div></dialog>
 <script type="module">
 // Le doudou, seul, sur un téléphone ou un ordinateur : pour l'essayer sans capteur. Le téléphone joue le rôle de la peluche.
 import { lireDoudou, creer, Gestes, LISTE, HABITS, FAMILLES } from './moteur3d.js';
 import { doudouDuCode } from './coffre.js';
+import { Dialogue, themes } from './paroles.js';
+import { dire as direVoix } from '/web/js/voix.js';
+import { chargerPictos, trouver, urlPicto } from '/web/js/pictos.js';
 const $ = (s) => document.querySelector(s), petit = Math.min(screen.width, screen.height) < 820, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 let D = null; const dire = (t) => { $('#mot').textContent = t || ''; };
 let suite = null, fichier = null; const noter = (k, v) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } }, lire = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
@@ -51,20 +63,31 @@ const NOMS = new Map([...LISTE, ...HABITS, ['tout', '🎬', 'Le spectacle']].map
 const marquer = (g) => document.querySelectorAll('#gestes .vue').forEach((b) => { b.classList.toggle('la', b.dataset.g === g); b.classList.toggle('apres', !!D?.apres && b.dataset.g === D.apres); });      // celui qui joue, et celui qui attend son tour
 const habille = () => { const l = D.porte; document.querySelectorAll('#gestes .vue').forEach((b) => { if (HABITS.some((h) => h[0] === b.dataset.g)) b.setAttribute('aria-pressed', l.includes(b.dataset.g)); }); noter('eyzi-doudou-habits', l.join(',')); };
 const spectacle = () => { if (suite) return arreter(); suite = LISTE.map((x) => x[0]); cases(); if (D.dort) D.faire('reveil'); else if (!D.occupe) D.faire(suite.shift()); };
-/** Une famille, et ses quatre cases : chacune le montre en train de le faire. */
+// ---------- lui parler : l'enfant (ou vous) choisit une phrase, le téléphone la dit, il écoute et répond
+let theme = 0, G = null, question = null; const bulle = (t) => { if (t) $('#bulle').textContent = t; $('#bulle').classList.toggle('oui', !!t); }, moi = () => ({ prenom: '', nom: doudou0?.nom, pays: doudou0?.pays, aime: doudou0?.aime });
+const parole = (cle, texte) => { arreter(); question = null; G.dit(cle, direVoix(texte)); if (famille < 0) phrases(); };
+const picto = (mot, emoji) => { const e = document.createElement('i'); e.textContent = emoji; const r = trouver(mot); if (!r.id || r.barre) return e; const m = new Image(); m.alt = ''; m.onerror = () => m.replaceWith(e); m.src = urlPicto(r.id); return m; };
+function phrases(n = theme) {
+  theme = n; const T = themes(moi()), q = !!question; $('#themes').replaceChildren(...T.map((t, i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === n); b.textContent = t[1]; b.onclick = () => { question = null; phrases(i); }; return b; })); $('#themes [aria-selected=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  const l = q ? [[question.oui, 'Oui !', 'oui', '✅', 'oui'], [question.non, 'Non !', 'non', '❌', 'non']] : T[n][4]; $('#phrases').classList.toggle('question', q);
+  $('#phrases').replaceChildren(...l.map(([cle, texte, mot, emoji, c]) => { const b = document.createElement('button'); if (c) b.className = c; b.dataset.p = cle; b.append(picto(mot, emoji), texte); b.onclick = () => parole(cle, texte); return b; }));
+}
+/** Une famille, et ses quatre cases : chacune le montre en train de le faire. La première, c'est lui parler. */
 function cases(n = famille) {
-  famille = n; const d = doudou0; $('#familles').replaceChildren(...FAMILLES.map(([nom], i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === n); b.textContent = nom === 'Aventure' && d.pays === 'australie' ? 'Australie' : nom; b.onclick = () => cases(i); return b; })); $('#familles [aria-selected=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
-  $('#gestes').replaceChildren(...FAMILLES[n][2].map((g) => { const [, emoji, nom] = NOMS.get(g), x = document.createElement('button'), i = images[g] ??= d.image(g); x.className = 'vue'; x.dataset.g = g; if (i) { const m = new Image(); m.src = i; m.alt = ''; x.append(m); } else { const e = document.createElement('i'); e.textContent = g === 'tout' && suite ? '✋' : emoji; x.append(e); } x.append(g === 'tout' && suite ? 'Arrêter' : nom); x.onclick = () => { if (g === 'tout') return spectacle(); arreter(); D.demander(g); if (HABITS.some((h) => h[0] === g)) habille(); marquer(D.etat.geste); }; return x; })); if (D) { habille(); marquer(D.etat.geste); }
+  famille = n; const d = doudou0, parle = document.createElement('button'); parle.className = 'parler'; parle.textContent = '💬 Lui parler'; parle.setAttribute('role', 'tab'); parle.setAttribute('aria-selected', n < 0); parle.onclick = () => cases(-1);
+  $('#familles').replaceChildren(parle, ...FAMILLES.map(([nom], i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === n); b.textContent = nom === 'Aventure' && d.pays === 'australie' ? 'Australie' : nom; b.onclick = () => cases(i); return b; })); $('#familles [aria-selected=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#gestes').hidden = n < 0; $('#themes').hidden = $('#phrases').hidden = n >= 0; if (n < 0) { phrases(); chargerPictos().then(() => { if (famille < 0) { phrases(); place(); } }); place(); return; }
+  $('#gestes').replaceChildren(...FAMILLES[n][2].map((g) => { const [, emoji, nom] = NOMS.get(g), x = document.createElement('button'), i = images[g] ??= d.image(g); x.className = 'vue'; x.dataset.g = g; if (i) { const m = new Image(); m.src = i; m.alt = ''; x.append(m); } else { const e = document.createElement('i'); e.textContent = g === 'tout' && suite ? '✋' : emoji; x.append(e); } x.append(g === 'tout' && suite ? 'Arrêter' : nom); x.onclick = () => { if (g === 'tout') return spectacle(); arreter(); D.demander(g); if (HABITS.some((h) => h[0] === g)) habille(); marquer(D.etat.geste); }; return x; })); if (D) { habille(); marquer(D.etat.geste); } place();
 }
 let doudou0 = null, images = {};
 function montrer(b) {
   D?.detruire(); fichier = b; const d = lireDoudou(b), decor = lire('eyzi-doudou-decor') !== '0'; suite = null; $('#decor').hidden = !d.pays; $('#decor').setAttribute('aria-pressed', decor); $('#decor').textContent = d.pays === 'foret' ? '🌲 Décor' : '🏜️ Décor'; document.body.classList.toggle('pays', !!d.pays && decor);
-  D = null; doudou0 = d; images = {}; cases(); $('nav').hidden = false; place();
-  D = creer($('#scene'), d, { q: petit ? 0.55 : 0.8, toujours: true, decor, quandGeste: marquer, quandFini: (g) => { marquer(''); if (g === 'style') return; if (suite?.length) D.faire(suite.shift()); else if (suite) arreter(); } }); window.doudou = D; for (const n of lire('eyzi-doudou-habits').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); habille(); dire('');
+  D = null; doudou0 = d; images = {}; $('nav').hidden = false; cases();
+  D = creer($('#scene'), d, { q: petit ? 0.55 : 0.8, toujours: true, decor, quandGeste: marquer, quandFini: (g) => { marquer(''); if (g === 'style') return; if (suite?.length) D.faire(suite.shift()); else if (suite) arreter(); } }); window.doudou = D; G = new Dialogue({ D, contexte: moi, bulle, dire: async (t) => { const t0 = performance.now(); if (!await direVoix(t, { hauteur: 1.45, debit: 1 })) await new Promise((ok) => setTimeout(ok, 900 + t.length * 60 - Math.min(400, performance.now() - t0))); }, question: (oui, non) => { question = oui ? { oui, non } : null; if (oui && famille >= 0) cases(-1); else if (famille < 0) phrases(); }, grand: () => {}, habits: habille }); window.dialogue = G; bulle(''); for (const n of lire('eyzi-doudou-habits').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); habille(); dire('');
 }
 $('#decor').onclick = () => { noter('eyzi-doudou-decor', lire('eyzi-doudou-decor') === '0' ? '1' : '0'); if (fichier) montrer(fichier); };
 // la scène s'arrête au-dessus des boutons : on le voit en entier
-const place = () => { const n = $('nav'); document.documentElement.style.setProperty('--bas', innerHeight <= 480 && innerWidth > 560 ? '0px' : n.offsetHeight + 'px'); }; addEventListener('resize', place);
+const place = () => { if ($('nav').hidden) return; const n = $('nav'); document.documentElement.style.setProperty('--bas', innerHeight <= 480 && innerWidth > 560 ? '0px' : n.offsetHeight + 'px'); }; addEventListener('resize', place);
 const arreter = () => { if (!suite) return; suite = null; cases(); };
 // il suit des yeux le doigt ou la souris ; le toucher lui donne une idée
 { let x0 = 0, y0 = 0, t0 = 0, n = 0; const z = $('#scene'), idees = ['bisou', 'mange', 'surf', 'copain', 'boomerang', 'saute', 'rigole', 'cache', 'coucou', 'galipette', 'bravo', 'tourne', 'super', 'calin', 'danse']; addEventListener('pointermove', (e) => { const r = z.getBoundingClientRect(); D?.regard(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); }); z.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; }); z.addEventListener('pointerup', (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 9 && e.timeStamp - t0 < 400) { arreter(); D?.demander(idees[n++ % idees.length]); } }); }

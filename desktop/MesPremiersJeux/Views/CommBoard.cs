@@ -32,6 +32,8 @@ namespace MesPremiersJeux.Views
 
         /// <summary>Demande de fermeture (bouton « Retour au jeu »).</summary>
         public event Action CloseRequested;
+        /// <summary>Une phrase vient d'être dite avec le tableau (le doudou en 3D l'écoute).</summary>
+        public static event Action<string> Dite;
 
         private sealed class Item
         {
@@ -1024,6 +1026,7 @@ namespace MesPremiersJeux.Views
             _msgText.Text = it.Say;
             _msgPic.Content = Pic(it, 80);
             if (record) GazeStats.RecordComm(it.Key);
+            if (record) Dite?.Invoke(it.Say);
 
             // Appel, douleur, peur : une petite sonnerie d'abord, pour que
             // l'adulte tourne la tête.
