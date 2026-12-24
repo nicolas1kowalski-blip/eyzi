@@ -266,13 +266,13 @@ La voix naturelle en ligne et l'écoute passent par le service **Azure Speech** 
 
 ### Mon doudou
 
-La peluche de l'enfant, en 3D, avec une vraie cape de tissu et un poil qui bouge. Sur l'accueil, touchez **Mon doudou**. L'enfant lui demande douze choses avec ses yeux : coucou, bisou, youpi, danse, câlin, super-doudou, tourne, bravo, coucou-caché, galipette, rigole et dodo. Elles vont par quatre ; **Encore** montre les suivantes, et chaque case montre son doudou en train de le faire. S'il le regarde un moment, le doudou lui dit bonjour, puis choisit lui-même quelque chose.
+La peluche de l'enfant, en 3D, dans son pays. Sur l'accueil, touchez **Mon doudou**. L'enfant lui demande seize choses avec ses yeux : faire coucou, manger ce qu'il aime, surfer sur une vague, lancer un boomerang, sauter avec un copain kangourou, danser, dormir… Il peut aussi lui mettre des lunettes, une casquette ou un chapeau. Les cases vont par quatre ; **Encore** montre les suivantes, et chacune montre son doudou en train de le faire. **Le spectacle** les enchaîne toutes. S'il le regarde un moment, le doudou lui dit bonjour, puis choisit lui-même quelque chose.
 
-Tout le monde a l'ourson d'Eyzi. Si vous avez reçu un code pour votre propre doudou, entrez-le dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille, et prend ses nouveautés tout seul.
+Tout le monde a l'ourson d'Eyzi. Si vous avez reçu un code pour votre propre doudou, entrez-le dans **⚙ → Maison connectée → 🐻 Mon doudou, en 3D**. Il reste à votre famille, et prend ses nouveautés tout seul. Au même endroit, vous pouvez enlever le décor : un fond uni est plus reposant pour certains enfants.
 
 **Avec un capteur** (le K21 de KKM, glissé dans la peluche, à l'essai) : le doudou de l'écran penche, danse, tombe ou s'endort comme le vrai. Choisissez le capteur dans la carte **🧸 Le doudou connecté**, puis faites les deux poses demandées, debout et couché sur le dos : c'est ce qui lui apprend où est sa tête.
 
-**Sans capteur**, pour essayer : ouvrez **eyzi.fr/doudou** sur un téléphone et touchez **Le faire bouger avec le téléphone**. Le téléphone joue le rôle de la peluche.
+**Sans capteur**, pour essayer : ouvrez **eyzi.fr/doudou** sur un téléphone et touchez **📱 Avec le téléphone**. Le téléphone joue le rôle de la peluche.
 
 ### L'accès famille
 

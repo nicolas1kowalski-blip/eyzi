@@ -16,7 +16,7 @@ namespace MesPremiersJeux.Views
     /// <summary>
     /// 🧸 MON DOUDOU : la peluche de l'enfant, en 3D, qui fait ce que fait la vraie. Le capteur glissé dedans dit comment
     /// elle est tenue et ce qui lui arrive. Sans capteur, l'enfant la fait vivre avec ses yeux : la regarder, c'est lui dire
-    /// bonjour, puis lui donner une idée ; les cases, quatre à la fois, sont douze choses à lui demander, et chacune montre
+    /// bonjour, puis lui donner une idée ; les cases, quatre à la fois, sont ce qu'on peut lui demander (saluer, manger, surfer, mettre ses lunettes…), et chacune montre
     /// SON doudou en train de la faire. Quand personne ne s'en occupe, tout se pose, même la cape.
     /// </summary>
     public sealed class DoudouView : UserControl
@@ -60,9 +60,11 @@ namespace MesPremiersJeux.Views
 
         private static readonly (string Geste, string Emoji, string Texte, string Dit)[] Idees =
         {
-            ("coucou", "👋", "Coucou", "Coucou !"), ("bisou", "😘", "Bisou", "Un gros bisou !"), ("saute", "⭐", "Youpi", "Youpi !"), ("danse", "🎵", "Danse", "On danse !"),
-            ("calin", "🤗", "Câlin", "Un gros câlin !"), ("super", "🚀", "Super-doudou", "Super-doudou s'envole !"), ("tourne", "🌀", "Tourne", "Il tourne, il tourne !"), ("bravo", "👏", "Bravo", "Bravo !"),
+            ("coucou", "👋", "Coucou", "Coucou !"), ("bisou", "😘", "Bisou", "Un gros bisou !"), ("mange", "😋", "Miam", "Miam, il a faim !"), ("calin", "🤗", "Câlin", "Un gros câlin !"),
+            ("surf", "😎", "Surf", "Il va surfer sur la vague !"), ("boomerang", "🌀", "Boomerang", "Le boomerang… il revient !"), ("copain", "🐾", "Le copain", "Oh, un kangourou !"), ("super", "🚀", "Super-doudou", "Super-doudou s'envole !"),
+            ("saute", "⭐", "Youpi", "Youpi !"), ("danse", "🎵", "Danse", "On danse !"), ("tourne", "🌀", "Tourne", "Il tourne, il tourne !"), ("bravo", "👏", "Bravo", "Bravo !"),
             ("cache", "👀", "Coucou-caché", "Où il est ? Coucou !"), ("galipette", "🎪", "Galipette", "Et hop, une galipette !"), ("rigole", "😂", "Rigole", "Oh, il rigole !"), ("dodo", "😴", "Dodo", "Chut… il dort."),
+            ("lunettes", "😎", "Lunettes", "Ses lunettes de soleil !"), ("casquette", "🧢", "Casquette", "Sa casquette !"), ("chapeau", "⭐", "Chapeau", "Son chapeau !"), ("tout", "🎬", "Le spectacle", "Le spectacle commence !"),
         };
         private readonly UniformGrid _cases = new UniformGrid { Columns = 1, Rows = 4 };
         private int _page, _surprise;
@@ -87,7 +89,7 @@ namespace MesPremiersJeux.Views
                     ? (UIElement)new Border { Width = 150, Height = 132, Child = new Image { Source = b, Stretch = Stretch.Uniform } }
                     : new Viewbox { Height = 96, Child = Art.Visual("", emoji, 120) };
                 var c = Case(image, texte);
-                c.Click += (s, e) => { Speech.Say(dit); Faire(geste); try { Usage.Count("doudou:" + geste); } catch { } };
+                c.Click += (s, e) => { Speech.Say(dit); if (geste == "tout") Spectacle(); else Faire(geste); try { Usage.Count("doudou:" + geste); } catch { } };
                 _cases.Children.Add(c);
             }
         }
@@ -96,7 +98,7 @@ namespace MesPremiersJeux.Views
         {
             _s = Settings.Load();
             _calage = Doudou3D.Calage.De(Doudou3D.LirePose(_s.DoudouDebout), Doudou3D.LirePose(_s.DoudouDos));
-            _dort = false; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue; _page = 0; _surprise = 0;
+            _spectacle = _dort = false; _calme = DateTime.MaxValue; _vuDepuis = DateTime.MinValue; _page = 0; _surprise = 0;
             _portraits = Doudou3D.Portraits(); Cases(); _ = Doudou3D.Actualiser();
             Doudou.Sent += Sentir; Doudou.Arrive += Geste; Gaze.GazeFeed.Sample += Regard; _temps.Start();
             if (_vue == null) Brancher(); else if (_vue.CoreWebView2 != null && !_montre) Charger();
@@ -143,7 +145,7 @@ namespace MesPremiersJeux.Views
         }
         private string _fichier = "";
 
-        private void Ouvrir() => Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(_fichier) + "\"}");
+        private void Ouvrir() => Envoyer("{\"t\":\"ouvrir\",\"q\":\"0.7\",\"decor\":\"" + (Settings.Load().DoudouDecor ? "1" : "0") + "\",\"habits\":\"" + new string((Settings.Load().DoudouHabits ?? "").Where(x => x == ',' || (x >= 'a' && x <= 'z')).ToArray()) + "\",\"adresse\":\"https://fichier.eyzi/" + System.IO.Path.GetFileName(_fichier) + "\"}");
 
         private void Envoyer(string json) { if (_pret && _vue?.CoreWebView2 != null) try { _vue.CoreWebView2.PostWebMessageAsJson(json); } catch (Exception ex) { Log.Write("doudou", ex.Message); } }
 
@@ -152,8 +154,10 @@ namespace MesPremiersJeux.Views
             switch (Cloud.JsonGet(json, "t"))
             {
                 case "pret": _pret = true; Ouvrir(); break;
-                case "montre": _montre = true; Log.Write("doudou", "À l'écran : " + Cloud.JsonGet(json, "nom")); if (Doudou.EnMouvement) Faire("reveil"); break;
+                case "montre": _montre = true; Log.Write("doudou", "À l'écran : " + Cloud.JsonGet(json, "nom")); if (_aJouer) Spectacle(); else if (Doudou.EnMouvement) Faire("reveil"); break;
                 case "panne": Log.Write("doudou", "Affichage : " + Cloud.JsonGet(json, "dit")); _attente.Text = "Le doudou ne peut pas s'afficher sur cette tablette."; _vue.Visibility = Visibility.Collapsed; break;
+                case "habits": { var s = Settings.Load(); s.DoudouHabits = Cloud.JsonGet(json, "liste") ?? ""; s.Save(); if (_s != null) _s.DoudouHabits = s.DoudouHabits; Habille?.Invoke(s.DoudouHabits); break; }
+                case "spectacle": _spectacle = false; _salue = DateTime.Now; break;
                 case "etat": Etat = Cloud.JsonGet(json, "etat"); break;
             }
         }
@@ -162,7 +166,13 @@ namespace MesPremiersJeux.Views
         internal void DemanderEtat() => Envoyer("{\"t\":\"etat\"}");
         internal WebView2 Vue => _vue;
 
-        private void Faire(string geste) { _dort = geste == "dodo"; _calme = DateTime.MaxValue; Envoyer("{\"t\":\"geste\",\"nom\":\"" + geste + "\"}"); }
+        /// <summary>Toutes ses animations, l'une après l'autre. Une autre case, et il s'arrête.</summary>
+        internal void Spectacle() { if (!_montre) { _aJouer = true; return; } _aJouer = false; _dort = false; _spectacle = true; _calme = DateTime.MaxValue; Envoyer("{\"t\":\"spectacle\"}"); }
+        private bool _spectacle, _aJouer;
+        /// <summary>Ce qu'il porte a changé : à garder dans les réglages de la fenêtre aussi.</summary>
+        internal static event Action<string> Habille;
+
+        private void Faire(string geste) { _spectacle = false; _dort = geste == "dodo"; _calme = DateTime.MaxValue; Envoyer("{\"t\":\"geste\",\"nom\":\"" + geste + "\"}"); }
 
         // ------------------------------------------------------------------ la vraie peluche
         private void Sentir(double x, double y, double z)
@@ -190,7 +200,7 @@ namespace MesPremiersJeux.Views
         }
 
         // ------------------------------------------------------------------ le regard posé sur lui : il dit bonjour, puis il a une idée
-        private static readonly string[] Surprises = { "coucou", "bisou", "saute", "cache", "rigole", "danse", "galipette", "bravo", "super", "calin", "tourne" };
+        private static readonly string[] Surprises = { "coucou", "bisou", "saute", "mange", "cache", "surf", "rigole", "copain", "danse", "boomerang", "galipette", "bravo", "super", "calin", "tourne" };
         private DateTime _regarde = DateTime.MinValue;
         private void Regard(Point ecran, bool valide)
         {
@@ -201,7 +211,7 @@ namespace MesPremiersJeux.Views
             var n = DateTime.Now;
             if ((n - _regarde).TotalMilliseconds > 140) { _regarde = n; string N(double v) => (2 * v - 1).ToString("0.##", CultureInfo.InvariantCulture); Envoyer("{\"t\":\"regard\",\"x\":" + N(p.X / _cadre.ActualWidth) + ",\"y\":" + N(p.Y / _cadre.ActualHeight) + "}"); }      // il la regarde aussi
             if (_vuDepuis == DateTime.MinValue) { _vuDepuis = n; return; }
-            if ((n - _vuDepuis).TotalSeconds < 1.3 || (n - _salue).TotalSeconds < 9 || _dort || Doudou.EnMouvement) return;
+            if ((n - _vuDepuis).TotalSeconds < 1.3 || (n - _salue).TotalSeconds < 9 || _dort || _spectacle || Doudou.EnMouvement) return;
             _salue = n; Faire(Surprises[_surprise++ % Surprises.Length]);
         }
     }

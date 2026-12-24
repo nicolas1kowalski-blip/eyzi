@@ -639,12 +639,14 @@
                                 <StackPanel>
                                     <TextBlock Text="🐻 Mon doudou, en 3D" Style="{StaticResource CardTitle}" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0"
-                                               Text="Une page de l'accueil où la peluche salue, danse, fait un câlin ou s'endort quand l'enfant le lui demande avec ses yeux. Avec un capteur (carte suivante), elle fait en plus ce que fait la vraie. Si vous avez reçu un code pour votre doudou, entrez-le ici : il reste à votre famille." />
+                                               Text="Une page de l'accueil où la peluche salue, danse, mange, surfe ou s'endort quand l'enfant le lui demande avec ses yeux. Avec un capteur (carte suivante), elle fait en plus ce que fait la vraie. Si vous avez reçu un code pour votre doudou, entrez-le ici : il reste à votre famille." />
                                     <TextBlock Text="Le code de votre doudou" Style="{StaticResource Label}" />
                                     <TextBox x:Name="Doudou3DCode" Style="{StaticResource Field}" MaxLength="40" CharacterCasing="Upper" />
                                     <Button x:Name="Doudou3DBtn" Content="⬇  Installer mon doudou" Style="{StaticResource AdminPrimary}" Click="Doudou3DCode_Click" />
                                     <TextBlock x:Name="Doudou3DEtat" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
                                     <Button Content="👀  Le voir" Style="{StaticResource AdminBtn}" Click="Doudou3DVoir_Click" />
+                                    <Button Content="🎬  Voir toutes ses animations" Tag="tout" Style="{StaticResource AdminBtn}" Click="Doudou3DVoir_Click" />
+                                    <CheckBox x:Name="DoudouDecorCheck" Content="Un décor derrière lui (décochez pour un fond uni, plus reposant)" Style="{StaticResource Check}" Click="DoudouDecor_Click" />
                                     <Button x:Name="Doudou3DRetirer" Content="✕  Remettre l'ourson" Style="{StaticResource AdminBtn}" Click="Doudou3DRetirer_Click" />
                                 </StackPanel>
                             </Border>

@@ -26,6 +26,8 @@ namespace MesPremiersJeux.Lib
         public static bool ALeSien { get { try { return File.Exists(LeSien); } catch { return false; } } }
         public static string Fichier => ALeSien ? LeSien : Livre;
         public static event Action Change;
+        /// <summary>Un réglage a changé (son décor) : la page se rouvre.</summary>
+        public static void Prevenir() => Change?.Invoke();
 
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         private static string Normaliser(string c) => new string((c ?? "").ToUpperInvariant().Where(x => (x >= 'A' && x <= 'Z') || (x >= '0' && x <= '9')).ToArray());

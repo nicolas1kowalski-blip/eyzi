@@ -14,16 +14,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #EBD8CD; }
 // 🧸 Le doudou dans l'application Windows : le même moteur que eyzi.fr/doudou (copié à la compilation). L'application lui dit
 // quel fichier ouvrir, ce que sent le capteur (« pose »), ce qui arrive (« geste ») et où l'enfant le regarde (« regard ») ; lui ne
 // fait que se dessiner. Personne ne le regarde ni ne le touche : au bout de quelques secondes, tout se pose, même sa cape.
-import { lireDoudou, creer } from './moteur3d.js';
-const app = window.chrome.webview, dire = (o) => app.postMessage(JSON.stringify(o)); let D = null;
+import { lireDoudou, creer, LISTE, HABITS } from './moteur3d.js';
+const app = window.chrome.webview, dire = (o) => app.postMessage(JSON.stringify(o)); let D = null, suite = null;
+const finir = () => { if (suite) { suite = null; dire({ t: 'spectacle', fini: '1' }); } };
+// une animation après l'autre ; la dernière est le dodo : il dort un peu, puis se réveille
+const jouer = () => { if (!suite) return; const g = suite.shift(); if (!g) return finir(); D.faire(g); if (g === 'dodo') { const moi = suite; setTimeout(() => { if (suite === moi && D.dort) { D.faire('reveil'); finir(); } }, 11000); } };
 async function ouvrir(m) {
   try {
     const r = await fetch(m.adresse); if (!r.ok) throw new Error('fichier absent (' + r.status + ')');
-    const d = lireDoudou(await r.arrayBuffer()); D?.detruire(); D = creer(document.querySelector('#scene'), d, { q: +m.q || 0.7, tourner: false }); D.vif(12);
+    const d = lireDoudou(await r.arrayBuffer()); D?.detruire(); D = creer(document.querySelector('#scene'), d, { q: +m.q || 0.7, tourner: false, decor: m.decor !== '0', quandFini: (g) => { if (g !== 'reveil' && g !== 'style') jouer(); } }); suite = null; for (const n of String(m.habits || '').split(',')) if (HABITS.some((h) => h[0] === n)) D.porter(n, true); D.vif(12);
     window.doudou = D; dire({ t: 'montre', nom: d.nom });
   } catch (e) { dire({ t: 'panne', dit: e.message }); }
 }
-app.addEventListener('message', (e) => { const m = e.data || {}; if (m.t === 'ouvrir') ouvrir(m); else if (!D) return; else if (m.t === 'pose') D.pose(m.x, m.y, m.z); else if (m.t === 'geste') D.faire(m.nom); else if (m.t === 'regard') D.regard(m.x, m.y); else if (m.t === 'etat') dire({ t: 'etat', etat: JSON.stringify(D.etat) }); });
+app.addEventListener('message', (e) => { const m = e.data || {}; if (m.t === 'ouvrir') ouvrir(m); else if (!D) return; else if (m.t === 'pose') D.pose(m.x, m.y, m.z); else if (m.t === 'geste') { finir(); D.faire(m.nom); if (HABITS.some((h) => h[0] === m.nom)) dire({ t: 'habits', liste: D.porte.join(',') }); } else if (m.t === 'spectacle') { suite = LISTE.map((x) => x[0]); jouer(); } else if (m.t === 'regard') D.regard(m.x, m.y); else if (m.t === 'etat') dire({ t: 'etat', etat: JSON.stringify(D.etat) }); });
 dire({ t: 'pret' });
 </script>
 </body>

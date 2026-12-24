@@ -465,6 +465,7 @@ namespace MesPremiersJeux
         {
             Views.Splash.Status("Lecture des réglages…");
             _settings = Settings.Load();
+            Views.DoudouView.Habille += h => _settings.DoudouHabits = h;      // la page du doudou l'a déjà écrit : ne pas l'effacer au prochain enregistrement
 
             // Les tuiles Oui/Non et Parler se déplacent à la souris ou au doigt.
             Draggable.Attach(_yesNo, "ouinon", _settings);
@@ -2900,6 +2901,7 @@ namespace MesPremiersJeux
         private void RefreshDoudou3D()
         {
             Doudou3DEtat.Text = Doudou3D.SansCode ? "✅ Votre doudou est installé. Entrez son code encore une fois : il a appris de nouvelles choses, et il se mettra à jour tout seul ensuite." : Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
+            DoudouDecorCheck.IsChecked = _settings.DoudouDecor;
             Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
             var c = Doudou3D.Calage.De(Doudou3D.LirePose(_settings.DoudouDebout), Doudou3D.LirePose(_settings.DoudouDos));
             DoudouCalageEtat.Text = c == null ? (string.IsNullOrEmpty(_settings.DoudouDos) ? "Pas encore calé." : "Commencez par la pose « debout ».") : c.Complet ? "✅ Calé : il penchera du bon côté." : "Il reste la pose « couché sur le dos ».";
@@ -2913,7 +2915,12 @@ namespace MesPremiersJeux
             finally { Doudou3DBtn.IsEnabled = true; }
         }
         private void Doudou3DRetirer_Click(object sender, RoutedEventArgs e) { Doudou3D.Retirer(); RefreshDoudou3D(); }
-        private void Doudou3DVoir_Click(object sender, RoutedEventArgs e) { CloseAdmin(); Select("doudou"); }
+        private void Doudou3DVoir_Click(object sender, RoutedEventArgs e)
+        {
+            CloseAdmin(); Select("doudou");
+            if ((sender as FrameworkElement)?.Tag as string == "tout" && _views.TryGetValue("doudou", out var v)) (v as DoudouView)?.Spectacle();
+        }
+        private void DoudouDecor_Click(object sender, RoutedEventArgs e) { _settings.DoudouDecor = DoudouDecorCheck.IsChecked == true; _settings.Save(); Doudou3D.Prevenir(); }
 
         /// <summary>Le calage : la peluche tenue dans une pose connue, on note ce que sent le capteur.</summary>
         private void DoudouPose_Click(object sender, RoutedEventArgs e)

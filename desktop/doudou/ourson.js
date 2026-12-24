@@ -23,5 +23,5 @@ export function modele(THREE, options) {
   const BLEU = pal(['#4F86C6', '#6A9BD4', '#3F74B4', '#7FACDD']), BLANC = pal(['#EEF4FB', '#DCE8F5']), devant = [...torse, ...tete];
   for (const [r, y] of [[0.17, 10.75], [0.17, 10.45]]) { const pts = []; for (let i = 0; i <= 28; i++) { const a = (i / 28) * Math.PI * 2; pts.push(A.poser(V(Math.sin(a) * 1.9, y, Math.cos(a) * 1.7), devant, 0.36)); } A.cordon(c, pts, r, BLEU, BLANC); }
   const n = A.poser(V(0.55, 10.5, 1.9), devant, 0.5); A.pelote(c, n, 0.24, BLEU); const pan = A.piece('echarpe', n, { parent: 'corps', bout: V(0.05, -1, 0) }); for (const [dx, dy] of [[-0.25, -1.9], [0.45, -1.6]]) A.cordon(pan, [n, A.poser(V(0.55 + dx * 0.6, 10.5 + dy * 0.5, 2.2), devant, 0.42), A.poser(V(0.55 + dx, 10.5 + dy, 2.4), devant, 0.42)], 0.17, BLEU, BLANC);
-  return { nom: 'Ourson', pieces: A.pieces };
+  return { nom: 'Ourson', pays: 'foret', aime: 'miel', pieces: A.pieces };
 }
