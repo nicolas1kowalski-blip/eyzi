@@ -266,8 +266,16 @@ namespace MesPremiersJeux.Lib
                         case "vie-exemple": // un souvenir d'exemple (vitrine/vie-exemple), comme s'il arrivait du téléphone
                             {
                                 var de = Path.Combine(Path.GetDirectoryName(Environment.GetEnvironmentVariable("EYZI_VITRINE_PARCOURS") ?? "") ?? "", "vie-exemple");
-                                var vers = Path.Combine(LivreDeVie.Dir, "exemple-lapin"); Directory.CreateDirectory(vers);
-                                foreach (var f in Directory.GetFiles(de)) File.Copy(f, Path.Combine(vers, Path.GetFileName(f)), true);
+                                var vers = Path.Combine(LivreDeVie.Dir, "exemple-coeur"); Directory.CreateDirectory(vers);
+                                File.Copy(Path.Combine(de, "souvenir.json"), Path.Combine(vers, "souvenir.json"), true);
+                                // ses photos : des images d'une vidéo libre, prises sur place (elles ne sont pas dans le dépôt)
+                                foreach (var li in File.ReadAllLines(Path.Combine(de, "images.txt")).Where(x => x.Length > 0 && x[0] != '#'))
+                                {
+                                    var c = li.Split(' ');
+                                    using (var p = Process.Start(new ProcessStartInfo(Environment.GetEnvironmentVariable("EYZI_FFMPEG") ?? "ffmpeg", "-y -loglevel error -ss " + c[1] + " -i " + c[2] + " -frames:v 1 -vf scale=1440:-1 -q:v 2 \"" + Path.Combine(vers, c[0]) + "\"") { UseShellExecute = false, CreateNoWindow = true }))
+                                        await Task.Run(() => p.WaitForExit(60000));
+                                    Ecrire("   " + c[0] + " : " + (File.Exists(Path.Combine(vers, c[0])) ? new FileInfo(Path.Combine(vers, c[0])).Length + " octets" : "absente"));
+                                }
                                 Descendants(_w).OfType<VieView>().FirstOrDefault()?.Recharger(); break;
                             }
                         case "voix": // voix siwis "Bonjour" : une phrase avec une voix de l'application (gardée dans son/ pendant le film)

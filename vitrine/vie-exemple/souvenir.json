@@ -1,64 +1,64 @@
 {
- "id": "exemple-lapin",
+ "id": "exemple-coeur",
  "date": "2026-12-26T15:00:00Z",
  "cree": "2026-12-26T18:00:00Z",
- "titre": "Mon lapin à la mer",
- "emoji": "🏖️",
- "resume": "Une journée à la mer avec mon lapin.",
+ "titre": "Un cœur pour Mamie",
+ "emoji": "💗",
+ "resume": "Un grand cœur, pour l'anniversaire de Mamie.",
  "pages": [
   {
    "image": "p1.jpg",
-   "texte": "Aujourd'hui, j'ai emmené mon lapin à la mer. Il a surfé sur une grande vague !",
-   "mot": "mer",
+   "texte": "Aujourd'hui, avec Maman, j'ai fait un grand cœur pour Mamie.",
+   "mot": "cœur",
    "je_dis": [
     {
-     "texte": "C'était super !",
-     "mot": "content",
+     "texte": "Je t'aime Mamie !",
+     "mot": "amour",
+     "emoji": "❤️"
+    },
+    {
+     "texte": "C'est beau !",
+     "mot": "beau",
      "emoji": "🤩"
     },
     {
      "texte": "Encore !",
      "mot": "encore",
      "emoji": "🔁"
-    },
-    {
-     "texte": "J'ai eu un peu peur",
-     "mot": "peur",
-     "emoji": "😨"
     }
    ]
   },
   {
    "image": "p2.jpg",
-   "texte": "Après, on avait soif. Il a bu une noix de coco avec une paille.",
-   "mot": "boire",
+   "texte": "J'ai choisi du rose, du rouge et du jaune.",
+   "mot": "couleurs",
    "je_dis": [
     {
-     "texte": "Moi aussi, j'ai soif",
-     "mot": "soif",
-     "emoji": "🥤"
+     "texte": "J'aime le rose",
+     "mot": "rose",
+     "emoji": "🌸"
     },
     {
-     "texte": "C'est rigolo",
-     "mot": "rire",
-     "emoji": "😂"
+     "texte": "C'est joli",
+     "mot": "beau",
+     "emoji": "🤩"
     }
    ]
   },
   {
    "image": "p3.jpg",
-   "texte": "Le soir, il s'est endormi avant moi. Chut !",
-   "mot": "dormir",
+   "texte": "C'est pour son anniversaire !",
+   "mot": "anniversaire",
    "je_dis": [
     {
-     "texte": "Bonne nuit",
-     "mot": "bonne nuit",
-     "emoji": "🌙"
+     "texte": "Joyeux anniversaire !",
+     "mot": "anniversaire",
+     "emoji": "🎂"
     },
     {
-     "texte": "Un câlin",
-     "mot": "câlin",
-     "emoji": "🤗"
+     "texte": "Un bisou",
+     "mot": "bisou",
+     "emoji": "😘"
     }
    ]
   }
@@ -66,8 +66,8 @@
  "questions": [
   {
    "type": "photo",
-   "question": "Où est la photo de la mer ?",
-   "image": "p1.jpg"
+   "question": "Où est le cœur tout fini ?",
+   "image": "p2.jpg"
   }
  ]
 }

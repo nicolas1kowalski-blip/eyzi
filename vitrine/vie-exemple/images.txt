@@ -1,0 +1,4 @@
+# Les trois photos de l'exemple, prises dans une vidéo libre (Mixkit, n° 52237, licence gratuite) au moment de la vitrine : fichier, instant, adresse.
+p1.jpg 0.35 https://assets.mixkit.co/videos/52237/52237-1080.mp4
+p2.jpg 3.1 https://assets.mixkit.co/videos/52237/52237-1080.mp4
+p3.jpg 5.35 https://assets.mixkit.co/videos/52237/52237-1080.mp4

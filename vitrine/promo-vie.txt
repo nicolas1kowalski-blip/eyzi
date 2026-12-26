@@ -1,30 +1,32 @@
-# Les écrans de la vidéo des nouveautés, le regard ailleurs (aucune case surlignée) : « Je lui parle », et le cahier de vie.
+# Le cahier de vie arrive du téléphone : l'accueil avant, puis « Ma vie, Nouveau ! », la page, et les phrases de la vidéo.
 attends 9
-regarde "Mon doudou" 2.5
-attends 6
 ailleurs
 attends 1
-photo n-doudou
-regarde "Je lui parle" 2.5
-attends 1
-ailleurs
-attends 1
-photo n-themes
-regarde "Moi, je suis" 2.5
-attends 1
-ailleurs
-attends 1
-photo n-moi
+photo n-accueil
 vie-exemple
-aller vie
+aller creer
+attends 1
+aller accueil
 attends 2
-regarde "Mon lapin" 2.5
+ailleurs
+attends 1
+photo n-accueil-vie
+cibles
+regarde "Ma vie" 2.5
+attends 3
+photo n-etagere
+regarde "Un cœur" 2.5
 attends 3
 ailleurs
-attends 1
-cibles
+attends 0.8
 photo n-vie-1c
-regarde "C'était super" 2.5
+cibles
+aller accueil
 attends 1
-photo n-vie-1b
+filme
+attends 2
+voix siwis "Aujourd'hui, avec Maman, j'ai fait un grand cœur pour Mamie."
+voix siwis "Je t'aime Mamie !"
+voix siwis "C'est pour son anniversaire !"
+attends 1
 fin
