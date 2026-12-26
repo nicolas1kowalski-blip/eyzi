@@ -1,0 +1,15 @@
+# Le relais des appels vidéo est-il branché ? Le site répond oui ou non, sans jamais montrer la clé. Lancé à la main.
+name: relais
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -u
+          for i in $(seq 1 12); do r=$(curl -s --max-time 20 -X POST -H 'Content-Type: application/json' -d '{"etat":true}' https://eyzi.fr/api/visio); case "$r" in *'"regle"'*) break;; esac; sleep 10; done
+          echo "::notice::relais → $(echo "$r" | cut -c1-200)"
+          case "$r" in *'"marche":true'*) ;; *) exit 1;; esac

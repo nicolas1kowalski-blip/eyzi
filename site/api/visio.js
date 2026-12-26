@@ -29,6 +29,22 @@ export function nettoyer(reponse) {
   return l.map((s) => ({ ...s, urls: [].concat(s.urls || []).filter((u) => !/:53(\?|$)/.test(u)) })).filter((s) => s.urls.length);
 }
 
+const demander = (id, token, ttl) => fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
+  method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl }),
+});
+
+/** Le relais est-il branché, et Cloudflare accepte-t-il la clé ? Oui ou non seulement : jamais la clé ni un accès. Gardé dix minutes. */
+let vu = null; // { quand, etat }
+async function etatDuRelais(id, token) {
+  if (vu && Date.now() - vu.quand < 600000) return vu.etat;
+  const etat = { ok: true, regle: !!(id && token), marche: false, code: 0 };
+  if (etat.regle && /^[A-Za-z0-9_-]+$/.test(id)) {
+    try { const r = await demander(id, token, 60); etat.code = r.status; etat.marche = r.ok && nettoyer(await r.json()).some((s) => s.urls.some((u) => /^turns?:/.test(u))); } catch { etat.marche = false; }
+  }
+  vu = { quand: Date.now(), etat };
+  return etat;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.status(405).json({ ok: false, message: 'Méthode non autorisée.' }); return; }
@@ -36,6 +52,7 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { body = {}; }
   const key = clean(body.key, 40).toUpperCase(), machine = clean(body.machine, 80);
   const id = String(process.env.CLOUDFLARE_TURN_ID || '').trim(), token = String(process.env.CLOUDFLARE_TURN_TOKEN || '').trim();
+  if (body.etat === true) { res.status(200).json(await etatDuRelais(id, token)); return; }
   const sansRelais = () => res.status(200).json({ ok: true, relais: false, iceServers: STUN });
   if (!id || !token || !/^EYZ-[A-Z0-9-]{10,}$/.test(key) || !machine || !/^[A-Za-z0-9_-]+$/.test(id)) { sansRelais(); return; }
   try {
@@ -44,9 +61,7 @@ export default async function handler(req, res) {
     const { data: lic } = await supabase.from('licences').select('enabled, expires_at').eq('key', key).maybeSingle();
     const { data: act } = await supabase.from('activations').select('enabled').eq('licence_key', key).eq('machine', machine).maybeSingle();
     if (!lic || !lic.enabled || (lic.expires_at && new Date(lic.expires_at) < new Date()) || !act || act.enabled === false) { sansRelais(); return; }
-    const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 3 * 3600 }),
-    });
+    const r = await demander(id, token, 3 * 3600);
     if (!r.ok) { console.error('visio relais refusé', r.status); sansRelais(); return; }
     const l = nettoyer(await r.json());
     if (!l.length) { sansRelais(); return; }
