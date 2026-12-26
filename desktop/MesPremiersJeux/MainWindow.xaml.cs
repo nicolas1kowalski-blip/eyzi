@@ -237,6 +237,7 @@ namespace MesPremiersJeux
             bool hideYes = inGame && (_settings == null || _settings.HideYesNoInGames);
             bool hideTalk = inGame && _settings != null && _settings.HideTalkInGames;
             if (_views.TryGetValue("doudou", out var dou) && dou.Visibility == Visibility.Visible) hideYes = true;      // le doudou en 3D passerait devant elles
+            if (_vie != null && _vie.Visibility == Visibility.Visible) hideYes = true;      // elles couvraient « Je dis », et le titre des souvenirs
             _yesNo.Visibility = yesOn && !hideYes ? Visibility.Visible : Visibility.Collapsed;
             _commBtn.Visibility = talkOn && !hideTalk ? Visibility.Visible : Visibility.Collapsed;
             double k = inGame ? 0.6 : 1.0; // Parler réduit pendant le jeu (LayoutTransform : le glisser-déposer garde son RenderTransform)

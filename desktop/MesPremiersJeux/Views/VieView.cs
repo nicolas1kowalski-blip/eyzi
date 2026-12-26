@@ -290,7 +290,7 @@ namespace MesPremiersJeux.Views
             // En bas : « Je dis », ce que l'enfant peut dire de cette page.
             if (p.JeDis.Count > 0)
             {
-                var bas = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+                var bas = new DockPanel { Margin = new Thickness(0, 10, 124, 0) };      // à droite, la place de « Parler »
                 var dis = Texte("💬\nJe dis", 22, Colors.White, FontWeights.Bold, TextAlignment.Center);
                 dis.VerticalAlignment = VerticalAlignment.Center; dis.Margin = new Thickness(0, 0, 12, 0);
                 DockPanel.SetDock(dis, Dock.Left);

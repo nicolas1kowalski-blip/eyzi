@@ -1,0 +1,17 @@
+# Le cahier de vie, pour la vidéo des nouveautés : l'étagère et les pages, sans Oui / Non par-dessus.
+attends 9
+vie-exemple
+aller vie
+attends 2
+photo n-etagere
+regarde "Mon lapin" 2.5
+attends 3
+photo n-vie-1
+regarde "C'était super" 2.5
+attends 2
+photo n-vie-1b
+ailleurs
+attends 1
+cibles
+photo n-vie-1c
+fin
