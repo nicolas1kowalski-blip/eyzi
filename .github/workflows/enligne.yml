@@ -1,0 +1,25 @@
+# Ce que le site donne vraiment, vu de dehors : pour chaque adresse, la réponse, la taille et le type. Lancé à la main.
+name: enligne
+on:
+  workflow_dispatch:
+    inputs:
+      chemins:
+        description: "les adresses, séparées par des espaces"
+        default: "/"
+      contient:
+        description: "un morceau de texte attendu dans la page d'accueil (facultatif)"
+        default: ""
+permissions: {}
+jobs:
+  voir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHEMINS: ${{ inputs.chemins }}
+      CONTIENT: ${{ inputs.contient }}
+    steps:
+      - run: |
+          set -u; ko=0
+          if [ -n "$CONTIENT" ]; then for i in $(seq 1 14); do curl -s --max-time 20 https://eyzi.fr/ | grep -qF -- "$CONTIENT" && break; sleep 8; done; curl -s --max-time 20 https://eyzi.fr/ | grep -qF -- "$CONTIENT" && echo "::notice::accueil → texte trouvé" || { echo "::notice::accueil → texte ABSENT"; ko=1; }; fi
+          for c in $CHEMINS; do l=$(curl -s --max-time 60 -o f -w '%{http_code} %{size_download} octets %{content_type}' "https://eyzi.fr$c"); m=$(curl -s --max-time 20 -r 0-99 -o /dev/null -w '%{http_code}' "https://eyzi.fr$c"); echo "::notice::$c → $l, morceau $m, $(sha256sum f | cut -c1-12)"; case "$l" in 200*) ;; *) ko=1;; esac; done
+          exit $ko

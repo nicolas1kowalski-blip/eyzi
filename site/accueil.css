@@ -68,6 +68,7 @@ body.accueil{background:var(--bg)}
 /* ---------- la vidéo ---------- */
 .film{max-width:980px;margin:22px auto 0}
 .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:clamp(12px,2vw,22px);box-shadow:0 24px 60px rgba(42,28,78,.22);background:#FFF8EE}
+.film.haut video{aspect-ratio:9/16;max-width:380px;margin:0 auto}
 .film p{color:var(--muted);font-size:14px;text-align:center;margin:10px 0 0}
 
 /* ---------- l'accueil de l'application ---------- */

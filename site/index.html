@@ -81,6 +81,17 @@
 
 <div class="wrap">
 
+  <!-- ============ LA VIDÉO : EYZI AUJOURD'HUI ============ -->
+  <section id="video" class="center">
+    <div class="kicker"><i></i>Nouveau</div>
+    <h2>Eyzi aujourd'hui, en deux minutes</h2>
+    <p class="sub">Jouer, apprendre, créer, parler. Et maintenant : un doudou qui l'écoute et lui répond, un cahier de vie rempli depuis votre téléphone, des appels vidéo avec ses proches, et des réponses proposées par l'IA.</p>
+    <div class="film" id="film"><video controls preload="none" playsinline poster="img/app/nouveautes-affiche.jpg" width="1280" height="720" src="video/eyzi-nouveautes.mp4" aria-label="La vidéo des nouveautés d'Eyzi, deux minutes, avec le son"></video>
+    <script>// sur un téléphone tenu droit : la version en hauteur
+    (function(){ try{ if(window.matchMedia('(max-width:640px) and (orientation:portrait)').matches){ var f=document.getElementById('film'), v=f.querySelector('video'); f.classList.add('haut'); v.width=720; v.height=1280; v.poster='img/app/nouveautes-affiche-telephone.jpg'; v.src='video/eyzi-nouveautes-telephone.mp4'; } }catch(e){} })();</script>
+    <p>Les écrans sont ceux d'Eyzi, et les réponses de l'IA sont des exemples. Les personnes filmées viennent d'une banque de vidéos libres.</p></div>
+  </section>
+
   <!-- ============ LE REGARD EN TROIS TEMPS ============ -->
   <section id="regard" class="center">
     <div class="kicker"><i></i>Avec les yeux</div>
@@ -93,8 +104,8 @@
     </div>
   </section>
 
-  <!-- ============ LA VIDÉO ============ -->
-  <section id="video" class="center">
+  <!-- ============ LA VISITE ============ -->
+  <section id="visite" class="center">
     <div class="kicker"><i></i>En images</div>
     <h2>Une visite de l'application</h2>
     <p class="sub">Deux minutes dans la vraie application : l'accueil, Gloup le jeu du jour, l'histoire du jour, les humeurs, les quatre mondes, les paires, les oiseaux chanteurs, les petits chevaux, la peinture, la statue, le tour de potier et le tableau de communication.</p>
