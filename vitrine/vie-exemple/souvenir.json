@@ -1,0 +1,73 @@
+{
+ "id": "exemple-lapin",
+ "date": "2026-12-26T15:00:00Z",
+ "cree": "2026-12-26T18:00:00Z",
+ "titre": "Mon lapin à la mer",
+ "emoji": "🏖️",
+ "resume": "Une journée à la mer avec mon lapin.",
+ "pages": [
+  {
+   "image": "p1.jpg",
+   "texte": "Aujourd'hui, j'ai emmené mon lapin à la mer. Il a surfé sur une grande vague !",
+   "mot": "mer",
+   "je_dis": [
+    {
+     "texte": "C'était super !",
+     "mot": "content",
+     "emoji": "🤩"
+    },
+    {
+     "texte": "Encore !",
+     "mot": "encore",
+     "emoji": "🔁"
+    },
+    {
+     "texte": "J'ai eu un peu peur",
+     "mot": "peur",
+     "emoji": "😨"
+    }
+   ]
+  },
+  {
+   "image": "p2.jpg",
+   "texte": "Après, on avait soif. Il a bu une noix de coco avec une paille.",
+   "mot": "boire",
+   "je_dis": [
+    {
+     "texte": "Moi aussi, j'ai soif",
+     "mot": "soif",
+     "emoji": "🥤"
+    },
+    {
+     "texte": "C'est rigolo",
+     "mot": "rire",
+     "emoji": "😂"
+    }
+   ]
+  },
+  {
+   "image": "p3.jpg",
+   "texte": "Le soir, il s'est endormi avant moi. Chut !",
+   "mot": "dormir",
+   "je_dis": [
+    {
+     "texte": "Bonne nuit",
+     "mot": "bonne nuit",
+     "emoji": "🌙"
+    },
+    {
+     "texte": "Un câlin",
+     "mot": "câlin",
+     "emoji": "🤗"
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "type": "photo",
+   "question": "Où est la photo de la mer ?",
+   "image": "p1.jpg"
+  }
+ ]
+}

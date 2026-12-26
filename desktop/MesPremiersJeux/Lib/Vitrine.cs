@@ -263,6 +263,17 @@ namespace MesPremiersJeux.Lib
                             Ecrire("   calage : " + ((_w.FindName("DoudouCalageEtat") as System.Windows.Controls.TextBlock)?.Text)); break;
                         case "code-doudou": // l'adulte entre le code d'un doudou sur la page : le vrai téléchargement, depuis eyzi.fr
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); if (v == null) { Ecrire("   pas de page"); break; } Ecrire("   CODE : " + await v.EssayerCode(mots.Count > 1 ? mots[1] : "")); break; }
+                        case "vie-exemple": // un souvenir d'exemple (vitrine/vie-exemple), comme s'il arrivait du téléphone
+                            {
+                                var de = Path.Combine(Path.GetDirectoryName(Environment.GetEnvironmentVariable("EYZI_VITRINE_PARCOURS") ?? "") ?? "", "vie-exemple");
+                                var vers = Path.Combine(LivreDeVie.Dir, "exemple-lapin"); Directory.CreateDirectory(vers);
+                                foreach (var f in Directory.GetFiles(de)) File.Copy(f, Path.Combine(vers, Path.GetFileName(f)), true);
+                                Descendants(_w).OfType<VieView>().FirstOrDefault()?.Recharger(); break;
+                            }
+                        case "voix": // voix siwis "Bonjour" : une phrase avec une voix de l'application (gardée dans son/ pendant le film)
+                            PiperTts.Voice = mots[1]; await Task.Delay(1500); Speech.SayAlways(mots[2]); await Task.Delay(1500);
+                            for (int k = 0; k < 60 && Speech.IsBusy; k++) await Task.Delay(150);
+                            Ecrire("   VOIX " + mots[1] + " : " + mots[2]); await Task.Delay(700); break;
                         case "doudou-panne": Doudou3D.EnPanne(); await Task.Delay(500); break; // comme sur une tablette qui ne sait pas l'afficher
                         case "doudou-accueil": Appeler("DoudouSurAccueil", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(500); break; // la case à cocher des réglages
                         case "dit-au-tableau": // l'enfant dit une phrase avec le grand tableau, ouvert par-dessus le doudou

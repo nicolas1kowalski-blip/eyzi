@@ -1,0 +1,80 @@
+# Les images et les voix pour la vidéo des nouveautés (promo) : l'accueil, « Je lui parle », le cahier de vie, puis les phrases.
+attends 9
+photo n-accueil
+vie-exemple
+aller accueil
+attends 2
+photo n-accueil-vie
+regarde "Mon doudou" 2.5
+attends 6
+photo n-doudou
+ailleurs
+attends 0.6
+regarde "Je lui parle" 2.5
+attends 1
+photo n-themes
+ailleurs
+attends 0.6
+regarde "Moi, je suis" 2.5
+attends 1
+photo n-moi
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Je voudrais" 2.5
+attends 1
+photo n-voudrais
+ailleurs
+attends 0.6
+regarde "Retour" 2.5
+ailleurs
+attends 0.6
+regarde "Des mots gentils" 2.5
+attends 1
+photo n-gentils
+aller vie
+attends 2
+photo n-etagere
+regarde "Mon lapin" 2.5
+attends 3
+photo n-vie-1
+cibles
+regarde "Suivant" 2.5
+attends 3
+photo n-vie-2
+regarde "Suivant" 2.5
+attends 3
+photo n-vie-3
+regarde "Suivant" 2.5
+attends 3
+photo n-vie-question
+aller accueil
+attends 1
+filme
+attends 2
+voix siwis "Je t'aime."
+voix siwis "Je suis triste."
+voix siwis "Oui !"
+voix siwis "Je voudrais une chanson."
+voix siwis "Je voudrais une histoire."
+voix siwis "Je voudrais aller à la mer."
+voix siwis "Aujourd'hui, j'ai emmené mon lapin à la mer. Il a surfé sur une grande vague !"
+voix siwis "C'était super !"
+voix siwis "Tu veux un bisou, ou une chanson ?"
+voix siwis "Une chanson !"
+voix siwis "Je voudrais des crêpes !"
+voix siwis "Des crêpes !"
+voix siwis "Qu'est-ce que tu veux pour le goûter ?"
+voix jessica "Oh ! Moi aussi, je t'aime. Très, très fort."
+voix jessica "Moi aussi, je t'aime. Très, très fort."
+voix jessica "Je suis là. Tu veux un câlin ?"
+voix jessica "Viens dans mes bras !"
+voix jessica "Je prends mon ukulélé. Écoute !"
+voix jessica "Il était une fois, une petite étoile."
+voix jessica "À l'eau !"
+voix jessica "Coucou ! C'est moi !"
+voix jessica "Coucou Laura ! C'est moi !"
+attends 1
+fin
