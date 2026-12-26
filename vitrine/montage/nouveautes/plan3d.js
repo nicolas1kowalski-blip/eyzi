@@ -3,11 +3,12 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const PLANS = {
   accroche: ['ourson.bin', 1600, 900, [['ecouter', 1], ['timide', 4.6]]],
   triste: ['ourson.bin', 1600, 900, [['ecouter', 0.8], ['console', 4.4]]],
-  chanson: ['essai.bin', 1600, 900, [['ecouter', 0.6], ['chanson', 4.4]]],
+  chanson: ['filou.bin', 1600, 900, [['ecouter', 0.6], ['chanson', 4.4]]],
   histoire: ['ourson.bin', 1600, 900, [['histoire', 4.6, 1.2]]],
-  surf: ['essai.bin', 1600, 900, [['surf', 4.4, 2.2]]],
+  surf: ['filou.bin', 1600, 900, [['surf', 4.4, 2.2]]],
   lapin: ['lapin.bin', 1600, 900, [['coucou', 3.2], ['bisou', 3.4], ['danse', 2.4]]],
-  fin1: ['essai.bin', 560, 760, [['coucou', 3.2], ['danse', 4.5]]], fin2: ['lapin.bin', 560, 760, [['saute', 2.6], ['coucou', 5]]], fin3: ['ourson.bin', 560, 760, [['danse', 4], ['coucou', 3.6]]],
+  fetes: ['ourson.bin', 1600, 900, [['noel', 5.3, 3.5]]],
+  fin1: ['filou.bin', 560, 760, [['coucou', 3.2], ['danse', 4.5]]], fin2: ['lapin.bin', 560, 760, [['saute', 2.6], ['coucou', 5]]], fin3: ['ourson.bin', 560, 760, [['danse', 4], ['coucou', 3.6]]],
 };
 http.createServer((rq, r) => { const u = decodeURIComponent(rq.url.split('?')[0]), x = u.startsWith('/doudou/') ? '/home/user/eyzi/site' + u : u.startsWith('/f/') ? path.join(A, '../doudous-3d', u.slice(3)) : path.join(A, u); if (!fs.existsSync(x)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript' }[path.extname(x)] || 'application/octet-stream' }); r.end(fs.readFileSync(x)); }).listen(P);
 (async () => { for (const n of process.argv.slice(2)) {

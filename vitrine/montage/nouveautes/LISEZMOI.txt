@@ -1,9 +1,11 @@
-La vidéo « Les nouveautés d'Eyzi » (décembre 2026, 1 min 47, 1920×1080, 25 images par seconde).
+La vidéo « Les nouveautés d'Eyzi » (décembre 2026, 2 minutes, 25 images par seconde), en large (1920×1080) et en hauteur (1080×1920, Facebook et Instagram).
 
-Tout est dans compo.html : une page dont rendre(t) dessine l'image de l'instant t. rendu.js en fait les images, ffmpeg les assemble.
- - lapin.js : Pompon, une peluche inventée pour le film (desktop/doudou/fabrique.js en fait un fichier de doudou).
- - plan3d.js : les scènes 3D, image par image, dans clips/ ; angles.js et page2.html : les trois « photos » de la peluche.
+Règle : tout ce qu'on y voit existe dans l'application (les écrans, les phrases, les voix, les doudous, les notes pendant un appel).
+
+Tout est dans compo.html : une page dont rendre(t) dessine l'image de l'instant t (?v=1 : la version en hauteur). rendu.js en fait les images (VERT=1).
+ - plan3d.js, plan3dv.js : les scènes 3D, image par image, avec les doudous d'Eyzi (site/doudou/*.bin) ; angles.js et page2.html : les « photos » de la peluche.
  - ecrans.js : la version web et le cahier de vie sur téléphone, les vraies pages, avec un serveur de remplacement (réponses d'exemple).
- - les écrans Windows (win/) et les voix (voix/) : vitrine/promo-nouveautes.txt, vitrine/promo-vie.txt et vitrine/appel.txt.
+ - les écrans Windows (win/) et les voix (voix/) : vitrine/promo-*.txt et vitrine/appel.txt ; les quatre mondes (mondes/) : les films de la vitrine.
+ - les personnes filmées viennent de Mixkit (licence vidéo gratuite, usage commercial compris) : n° 4781 (l'anniversaire de Mamie), n° 52237 (le cœur). Elles ne sont pas dans le dépôt.
  - musique.py : la musique, composée ici (96 à la noire, une mesure = 2,5 s, les scènes tombent dessus) ; son.py : le mixage.
-Puis : node rendu.js 0 107.52 images ; ffmpeg -framerate 25 -i images/%05d.jpg -i mixn.wav … eyzi-nouveautes.mp4
+Puis : node rendu.js 0 120 imH ; ffmpeg -framerate 25 -i imH/%05d.jpg -i mixn.wav … eyzi-nouveautes.mp4
