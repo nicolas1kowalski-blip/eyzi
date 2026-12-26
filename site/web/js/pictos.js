@@ -49,7 +49,7 @@ const ALIAS = {
   smoothie: 'milk-shake', 'ne pas savoir': 'je ne sais pas', 'ne pas comprendre': 'je ne comprends pas', rigolo: 'drole', mieux: 'bien',
 };
 
-const PREFERE = { "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 2420, poulet: 4952, 'un peu': 5546 };
+const PREFERE = { "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 2420, poulet: 4952, 'un peu': 5546, coeur: 8020 };
 const SANS = new Set(['de rien', 'pas ca', 'pas du tout', 'tout de suite', 'nulle part']);  // « nulle part » : sinon une part de gâteau
 
 const NEGATIONS = [

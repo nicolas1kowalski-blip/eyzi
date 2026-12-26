@@ -88,6 +88,7 @@ namespace MesPremiersJeux.Lib
         private static readonly Dictionary<string, int> Prefere = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             ["pas d'accord"] = 37182, ["plus"] = 5508, ["bon"] = 32340, ["avocat"] = 8009, ["glace"] = 2420, ["poulet"] = 4952, ["un peu"] = 5546,
+            ["coeur"] = 8020,      // le cœur qu'on dessine, pas celui du médecin
         };
 
         /// <summary>Des phrases toutes faites qui n'ont pas de picto juste : mieux vaut l'emoji ou l'image de la tuile qu'un picto à côté.</summary>
