@@ -538,9 +538,10 @@ namespace MesPremiersJeux.Lib
                 AzureTts.SpeakLang(Fix(text), "fr-FR", AzureTts.Voice == "fr-FR-CoralieNeural" ? "fr-FR-BrigitteNeural" : "fr-FR-CoralieNeural", 24, () => { double p = Pitch; Pitch = h; try { LocalSay(text); } finally { Pitch = p; } });
                 return;
             }
-            Pitch = h;
-            try { Say(text); } finally { Pitch = avant; }
+            Pitch = h; _peluche = 1.17;
+            try { Say(text); } finally { Pitch = avant; _peluche = 1; }
         }
+        private static double _peluche = 1;      // la voix hors ligne (Piper) n'a pas de réglage de hauteur : on relit le son un peu plus vite
 
         public static void Say(string text)
         {
@@ -585,7 +586,7 @@ namespace MesPremiersJeux.Lib
             {
                 LocalStop();
                 MarkBusy(2.0);
-                PiperTts.Speak(text, () => { if (phon) LocalSayPhon(raw, 0); else LocalSay(text); });
+                PiperTts.Speak(text, () => { if (phon) LocalSayPhon(raw, 0); else LocalSay(text); }, _peluche);
                 return;
             }
             if (phon) LocalSayPhon(raw, 0); else LocalSay(text);

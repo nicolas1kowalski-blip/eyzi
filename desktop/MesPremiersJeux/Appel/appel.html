@@ -20,6 +20,7 @@ video { display: block; background: #1B1430; }
 // 📹 L'IMAGE DE L'APPEL dans l'application Windows. Le moteur est celui de la version web (site/web/js/visio.js, copié à la
 // compilation) ; les cases, elles, sont celles de l'application, choisies au regard. Les deux se parlent par messages.
 import { Ligne, Contact, visioPossible, STUN } from './visio.js';
+import { effet } from './effets.js';
 
 const app = window.chrome.webview, $ = (s) => document.querySelector(s);
 const dire = (o) => app.postMessage(JSON.stringify(o));
@@ -73,7 +74,7 @@ app.addEventListener('message', (e) => {
   else if (m.t === 'accepter') c.accepter();
   else if (m.t === 'refuser') c.refuser();
   else if (m.t === 'raccrocher') c.raccrocher();
-  else if (m.t === 'mot') c.mot({ t: 'reponse', texte: m.texte, q: m.q || '' });
+  else if (m.t === 'mot') { c.mot({ t: 'reponse', texte: m.texte, q: m.q || '' }); effet(m.texte, document.body); }
   else if (m.t === 'basculer') dire({ t: 'bascule', genre: m.genre, oui: c.basculer(m.genre) ? 'oui' : 'non' });
 });
 addEventListener('online', () => ligne.reveiller());

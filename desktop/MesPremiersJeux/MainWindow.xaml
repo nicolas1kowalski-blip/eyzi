@@ -644,11 +644,15 @@
                                     <TextBox x:Name="Doudou3DCode" Style="{StaticResource Field}" MaxLength="40" CharacterCasing="Upper" />
                                     <Button x:Name="Doudou3DBtn" Content="⬇  Installer mon doudou" Style="{StaticResource AdminPrimary}" Click="Doudou3DCode_Click" />
                                     <TextBlock x:Name="Doudou3DEtat" Style="{StaticResource Hint}" FontSize="14.5" Foreground="#FF0B1A33" />
+                                    <StackPanel x:Name="DoudouChoixBloc">
+                                        <TextBlock Text="Ou choisissez un doudou d'Eyzi" Style="{StaticResource Label}" />
+                                        <WrapPanel x:Name="DoudouChoixListe" />
+                                    </StackPanel>
                                     <Button Content="👀  Le voir" Style="{StaticResource AdminBtn}" Click="Doudou3DVoir_Click" />
                                     <Button Content="🎬  Voir toutes ses animations" Tag="tout" Style="{StaticResource AdminBtn}" Click="Doudou3DVoir_Click" />
                                     <CheckBox x:Name="DoudouAccueilCheck" Content="« Mon doudou » sur l'accueil (décochez pour y remettre « Mon humeur »)" Style="{StaticResource Check}" Click="DoudouAccueil_Click" />
                                     <CheckBox x:Name="DoudouDecorCheck" Content="Un décor derrière lui (décochez pour un fond uni, plus reposant)" Style="{StaticResource Check}" Click="DoudouDecor_Click" />
-                                    <Button x:Name="Doudou3DRetirer" Content="✕  Remettre l'ourson" Style="{StaticResource AdminBtn}" Click="Doudou3DRetirer_Click" />
+                                    <Button x:Name="Doudou3DRetirer" Content="✕  Revenir aux doudous d'Eyzi" Style="{StaticResource AdminBtn}" Click="Doudou3DRetirer_Click" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

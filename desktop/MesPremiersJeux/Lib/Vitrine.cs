@@ -271,10 +271,11 @@ namespace MesPremiersJeux.Lib
                                 Descendants(_w).OfType<VieView>().FirstOrDefault()?.Recharger(); break;
                             }
                         case "voix": // voix siwis "Bonjour" : une phrase avec une voix de l'application (gardée dans son/ pendant le film)
-                            PiperTts.Voice = mots[1]; await Task.Delay(1500); Speech.SayAlways(mots[2]); await Task.Delay(1500);
+                            if (mots[1] == "doudou") Speech.SayDoudou(mots[2]); else { PiperTts.Voice = mots[1]; await Task.Delay(1500); Speech.SayAlways(mots[2]); } await Task.Delay(1500);
                             for (int k = 0; k < 60 && Speech.IsBusy; k++) await Task.Delay(150);
                             Ecrire("   VOIX " + mots[1] + " : " + mots[2]); await Task.Delay(700); break;
                         case "doudou-panne": Doudou3D.EnPanne(); await Task.Delay(500); break; // comme sur une tablette qui ne sait pas l'afficher
+                        case "doudou-choix": Appeler("DoudouChoisir", mots[1]); await Task.Delay(800); break; // la photo touchée dans les réglages
                         case "doudou-accueil": Appeler("DoudouSurAccueil", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(500); break; // la case à cocher des réglages
                         case "dit-au-tableau": // l'enfant dit une phrase avec le grand tableau, ouvert par-dessus le doudou
                             Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Entendre(mots.Count > 1 ? mots[1] : ""); break;

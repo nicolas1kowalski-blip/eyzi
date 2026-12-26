@@ -1,0 +1,35 @@
+# Les trois doudous d'Eyzi au choix, puis les phrases du doudou dans la vidéo, avec sa voix dans l'application (toutes sont dans site/doudou/paroles.js).
+attends 9
+admin maison
+montre DoudouChoixListe
+photo admin-choix
+doudou-choix pompon
+montre DoudouChoixListe
+photo admin-pompon
+ferme-admin
+aller accueil
+attends 1
+photo accueil-pompon
+regarde "Mon doudou" 2.5
+attends 7
+photo page-pompon
+photo-doudou d-pompon
+doudou-choix filou
+attends 6
+photo page-filou
+photo-doudou d-filou
+aller accueil
+attends 1
+filme
+attends 2
+voix doudou "Oh ! Moi aussi, je t'aime. Très, très fort."
+voix doudou "Je suis là. Tu veux un câlin ?"
+voix doudou "Je prends mon ukulélé. Écoute !"
+voix doudou "Il était une fois, une petite étoile."
+voix doudou "À l'eau !"
+voix doudou "Coucou Laura ! C'est moi !"
+voix doudou "Nous vous souhaitons de très jolies fêtes !"
+voix siwis "Je veux des crêpes."
+voix siwis "Une chanson."
+attends 1
+fin

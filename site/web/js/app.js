@@ -2,6 +2,7 @@
 // l'enfant répond en regardant ou en touchant une grande case. Même esprit que le monde Parler de l'application Windows.
 import { chargerPictos, trouver, trouverCase, urlPicto, chercher } from './pictos.js';
 import { reponsesDevinees, estSimple, reglerPrenom, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
+import { effet } from './effets.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
 import * as D from './donnees.js';
@@ -804,7 +805,7 @@ function pageAppel(p, c) {
     b.classList.add('choisie');
     const phrase = acc(phraseDe(cas, question));
     dire(phrase);
-    c.mot({ t: 'reponse', texte: phrase, q: question || '' });
+    c.mot({ t: 'reponse', texte: phrase, q: question || '' }); effet(phrase, eux.parentElement);
     if (question && page) { page.choix[cas.texte] = (page.choix[cas.texte] || 0) + 1; D.ecrire(); noterFil(question, page.type, page.cases, cas.texte); }
   };
   const poserCases = (cases, question = '', page = null) => {

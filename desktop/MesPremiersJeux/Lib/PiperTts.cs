@@ -191,13 +191,34 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         //  Lecture
         // ------------------------------------------------------------------
-        public static async void Speak(string text, Action onFail)
+        /// <summary>
+        /// La même phrase, plus haute (1,17 : une petite voix de peluche) : on relit le même son un peu plus vite. Piper n'a pas de
+        /// réglage de hauteur ; le fichier, à côté de l'original dans le cache, n'est fait qu'une fois.
+        /// </summary>
+        private static string PlusHaut(string file, double k)
+        {
+            try
+            {
+                var sortie = Path.Combine(CacheDir, Path.GetFileNameWithoutExtension(file) + "-h" + (int)Math.Round(k * 100) + ".wav");
+                if (File.Exists(sortie)) return sortie;
+                var d = File.ReadAllBytes(file);
+                if (d.Length < 44 || Encoding.ASCII.GetString(d, 12, 4) != "fmt ") return file;
+                int debit = (int)Math.Round(BitConverter.ToInt32(d, 24) * k), bloc = BitConverter.ToInt16(d, 32);
+                BitConverter.GetBytes(debit).CopyTo(d, 24); BitConverter.GetBytes(debit * bloc).CopyTo(d, 28);
+                File.WriteAllBytes(sortie, d);
+                return sortie;
+            }
+            catch (Exception ex) { Log.Write("voix", "Voix plus haute : " + ex.Message); return file; }
+        }
+
+        public static async void Speak(string text, Action onFail, double hauteur = 1)
         {
             int moi = _demande;
             try
             {
                 var file = await SynthesizeAsync(text);
                 if (file == null) { if (moi == _demande) onFail?.Invoke(); return; }
+                if (hauteur != 1) file = PlusHaut(file, hauteur);
                 if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait
                 StopPlayback();
                 Speech.MarkBusyExact(WavDurationSeconds(file) + 0.2);

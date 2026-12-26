@@ -61,8 +61,11 @@
     <None Include="..\..\site\doudou\animations.js" Link="Doudou3D\animations.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\three-lib.js" Link="Doudou3D\three-lib.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\ourson.bin" Link="Doudou3D\ourson.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\pompon.bin" Link="Doudou3D\pompon.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\doudou\filou.bin" Link="Doudou3D\filou.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Appel\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\visio.js" Link="Appel\visio.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\web\js\effets.js" Link="Appel\effets.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\ia.js" Link="Appel\ia.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

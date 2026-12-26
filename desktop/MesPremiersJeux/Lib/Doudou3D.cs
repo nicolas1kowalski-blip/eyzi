@@ -22,7 +22,11 @@ namespace MesPremiersJeux.Lib
         private static string LeCode => Path.Combine(Dossier, "code.txt");      // pour aller chercher ses nouveautés ; à côté du doudou qu'il ouvre
         /// <summary>Installé avant que le code soit gardé : il faut l'entrer une fois de plus pour qu'il se mette à jour tout seul.</summary>
         public static bool SansCode { get { try { return ALeSien && !File.Exists(LeCode); } catch { return false; } } }
-        private static string Livre => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Doudou3D", "ourson.bin");
+        /// <summary>Les doudous d'Eyzi, au choix, pour tout le monde.</summary>
+        public static readonly (string Id, string Nom)[] Tous = { ("ourson", "L'ourson"), ("pompon", "Pompon, le lapin"), ("filou", "Filou, l'ours gris") };
+        private static string Celui(string id) { var f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Doudou3D", (Tous.Any(x => x.Id == id) ? id : "ourson") + ".bin"); return File.Exists(f) ? f : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Doudou3D", "ourson.bin"); }
+        private static string Livre => Celui(Settings.Load().DoudouChoix);
+        public static BitmapSource VignetteDe(string id) => Images("vignette", Celui(id)).Values.FirstOrDefault();
         public static bool ALeSien { get { try { return File.Exists(LeSien); } catch { return false; } } }
         public static string Fichier => ALeSien ? LeSien : Livre;
         public static event Action Change;
@@ -137,12 +141,12 @@ namespace MesPremiersJeux.Lib
         /// <summary>Lui, en train de faire chaque chose : les images des cases (« bisou », « danse »…). Vide pour un doudou d'avant.</summary>
         public static Dictionary<string, BitmapSource> Portraits() => Images(null);
 
-        private static Dictionary<string, BitmapSource> Images(string seule)
+        private static Dictionary<string, BitmapSource> Images(string seule, string fichier = null)
         {
             var r = new Dictionary<string, BitmapSource>();
             try
             {
-                var d = File.ReadAllBytes(Fichier);
+                var d = File.ReadAllBytes(fichier ?? Fichier);
                 var texte = Sommaire(d, out int debut);
                 if (seule == null) { var p = System.Text.RegularExpressions.Regex.Match(texte, "\"portraits\":\\{([^}]*)\\}"); if (!p.Success) return r; texte = p.Groups[1].Value; }
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(texte, "\"(" + (seule ?? "[a-z]+") + ")\":\\[(\\d+),(\\d+)\\]"))

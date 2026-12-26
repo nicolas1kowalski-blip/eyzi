@@ -40,7 +40,9 @@ proche-ecrit "Mamie demande : tu veux un bisou ou une chanson ?"
 attends 5
 photo question
 regarde "Une chanson" 2.5
-attends 1.5
+attends 0.8
+photo-appel notes
+attends 0.7
 proche-voit
 proche-clic #raccrocher
 attends 2

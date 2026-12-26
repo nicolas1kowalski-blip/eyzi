@@ -80,6 +80,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
 // 📹 LA PAGE D'UN PROCHE : il voit l'enfant, lui parle, et peut écrire une question. Les réponses possibles s'affichent
 // alors en grandes cases chez l'enfant, qui en choisit une avec ses yeux ou son doigt ; la réponse revient ici, en grand.
 import { Ligne, Contact, secretValide, visioPossible, raisonDite, boiteDe, abonnementDe, garderTelephone, oublierTelephone, sonnerTelephones } from '/web/js/visio.js';
+import { effet } from '/web/js/effets.js';
 
 const $ = (s) => document.querySelector(s);
 // L'icône de l'écran d'accueil peut s'ouvrir sans la fin du lien : ce téléphone s'en souvient.
@@ -119,7 +120,7 @@ else {
       if (!m || m.t !== 'reponse') return;
       const r = $('#reponse'); r.textContent = '';
       const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
-      r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false;
+      r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false; effet(m.texte, document.querySelector('.image'));
     },
     quandEtat(e, raison, detail) {
       clearInterval(sonnerie);

@@ -93,7 +93,7 @@ namespace MesPremiersJeux.Views
         private void MontrerBandeau()
         {
             bool vieux = Doudou3D.SansCode;
-            _dit.Text = vieux ? "Votre doudou a appris de nouvelles choses. Entrez son code encore une fois : ensuite, il se mettra à jour tout seul." : "C'est l'ourson d'Eyzi, le doudou de tout le monde. Si vous avez reçu un code pour le vôtre, entrez-le ici.";
+            _dit.Text = vieux ? "Votre doudou a appris de nouvelles choses. Entrez son code encore une fois : ensuite, il se mettra à jour tout seul." : "C'est un doudou d'Eyzi. Si vous avez reçu un code pour le vôtre, entrez-le ici.";
             bool demander = !Doudou3D.ALeSien && !Settings.Load().DoudouSansCode;
             _bandeau.Visibility = vieux || (demander && _ouvert) ? Visibility.Visible : Visibility.Collapsed;
             _petit.Visibility = demander && !_ouvert ? Visibility.Visible : Visibility.Collapsed;

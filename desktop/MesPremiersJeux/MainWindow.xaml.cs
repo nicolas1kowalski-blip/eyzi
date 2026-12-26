@@ -2912,9 +2912,32 @@ namespace MesPremiersJeux
         private void DoudouSurAccueil(string oui) { _settings.DoudouAccueil = oui == "oui"; _settings.Save(); DoudouAccueilCheck.IsChecked = _settings.DoudouAccueil; _accueil?.Doudou(); }
         private void DoudouAccueil_Click(object sender, RoutedEventArgs e) => DoudouSurAccueil(DoudouAccueilCheck.IsChecked == true ? "oui" : "non");
 
+        /// <summary>Les trois doudous d'Eyzi, en photo ; celui de la famille, s'il y en a un, passe devant.</summary>
+        private void DoudouChoix()
+        {
+            if (!Doudou3D.Tous.Any(x => x.Id == _settings.DoudouChoix)) _settings.DoudouChoix = "ourson";
+            DoudouChoixBloc.Visibility = Doudou3D.ALeSien ? Visibility.Collapsed : Visibility.Visible;
+            DoudouChoixListe.Children.Clear();
+            if (Doudou3D.ALeSien) return;
+            foreach (var (id, nom) in Doudou3D.Tous)
+            {
+                var qui = id; bool lui = _settings.DoudouChoix == id;
+                var pile = new StackPanel { Width = 150 };
+                pile.Children.Add(new Image { Source = Doudou3D.VignetteDe(id), Height = 120, Stretch = Stretch.Uniform });
+                pile.Children.Add(new TextBlock { Text = (lui ? "✅ " : "") + nom, FontSize = 14, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap });
+                var b = new Button { Content = pile, Style = (Style)DoudouChoixListe.FindResource("AdminBtn"), Margin = new Thickness(0, 6, 8, 0) };
+                if (lui) b.BorderBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x5E, 0xFF));
+                b.Click += (s, e) => DoudouChoisir(qui);
+                DoudouChoixListe.Children.Add(b);
+            }
+            Emoji.FixTree(DoudouChoixListe);
+        }
+        private void DoudouChoisir(string id) { _settings.DoudouChoix = id; _settings.Save(); Doudou3D.Prevenir(); RefreshDoudou3D(); }
+
         private void RefreshDoudou3D()
         {
-            Doudou3DEtat.Text = Doudou3D.SansCode ? "✅ Votre doudou est installé. Entrez son code encore une fois : il a appris de nouvelles choses, et il se mettra à jour tout seul ensuite." : Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est l'ourson d'Eyzi.";
+            Doudou3DEtat.Text = Doudou3D.SansCode ? "✅ Votre doudou est installé. Entrez son code encore une fois : il a appris de nouvelles choses, et il se mettra à jour tout seul ensuite." : Doudou3D.ALeSien ? "✅ Votre doudou est installé." : "Pour l'instant, c'est un doudou d'Eyzi : " + Doudou3D.Tous.FirstOrDefault(x => x.Id == _settings.DoudouChoix).Nom + ".";
+            DoudouChoix();
             DoudouDecorCheck.IsChecked = _settings.DoudouDecor;
             DoudouAccueilCheck.IsChecked = _settings.DoudouAccueil;
             Doudou3DRetirer.Visibility = Doudou3D.ALeSien ? Visibility.Visible : Visibility.Collapsed;
