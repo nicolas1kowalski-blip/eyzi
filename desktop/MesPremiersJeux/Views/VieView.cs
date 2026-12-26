@@ -304,7 +304,7 @@ namespace MesPremiersJeux.Views
                     var t = Texte(d.Texte, 26, Encre, FontWeights.Bold);
                     t.MaxWidth = pd != null ? 220 : 300; t.VerticalAlignment = VerticalAlignment.Center;
                     contenu.Children.Add(t);
-                    var b = Bouton(contenu, Lavande);
+                    var b = Bouton(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(6, 2, 6, 2), Child = contenu }, Lavande);      // une phrase longue rapetisse, elle n'est pas coupée
                     b.Click += (s, e) => Speech.SayAlways(d.Texte);
                     AutomationProperties.SetName(b, d.Texte);
                     rang.Children.Add(b);
