@@ -138,6 +138,9 @@ namespace MesPremiersJeux.Lib
         /// <summary>Le lien à donner au proche. Le secret est après le « # » : il n'est jamais envoyé à un serveur.</summary>
         public static string Lien(Proche p, Settings s) => "https://eyzi.fr/visio.html#s=" + p.Secret + "&n=" + Uri.EscapeDataString((s?.ChildName ?? "").Trim()) + "&q=" + Uri.EscapeDataString(p.Nom);
 
+        /// <summary>La page qui prépare le message (SMS, WhatsApp…) sur le téléphone du parent : la tablette la montre en QR code.</summary>
+        public static string LienMessage(Proche p, Settings s) => Lien(p, s).Replace("/visio.html#", "/envoyer.html#");
+
         // ------------------------------------------------------------------ la page de l'image
         /// <summary>Prépare la page (une seule fois). « vue » doit déjà être posée dans la fenêtre.</summary>
         public static async Task Brancher(WebView2 vue, Settings s)

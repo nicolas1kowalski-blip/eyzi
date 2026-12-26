@@ -49,7 +49,9 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: 
 // a son propre lien (visio.html), qui n'ouvre que les appels.
 import * as F from '/web/js/famille.js';
 import { nomAppareil } from '/web/js/ia.js';
+import { boutonsMessage, leLien, lePetitMot, titreLien, STYLE_MESSAGE } from '/web/js/message.js';
 
+document.head.append(Object.assign(document.createElement('style'), { textContent: STYLE_MESSAGE }));
 const $ = (s) => document.querySelector(s);
 const el = (t, p = {}, ...e) => { const x = document.createElement(t); Object.entries(p).forEach(([k, v]) => (k === 'class' ? x.className = v : k === 'style' ? x.style.cssText = v : x[k] = v)); x.append(...e); return x; };
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
@@ -135,6 +137,7 @@ function pageAccueil() {
     porte('💬', '#EDE8FA', 'Communiquer', `Poser une question à ${prenom()}, ses cases, ses mots`, '/web/'),
     enfant ? null : porte('📹', '#D8F5DF', `Appeler ${prenom()}`, moi.moi ? presence : 'En vidéo, sur sa tablette', () => (moi.moi ? appeler() : pageMoi())),
     porte('📔', '#FFF0C9', 'Cahier de vie', 'Envoyer les photos d’un moment', '/vie.html'),
+    enfant ? null : porte('📨', '#FFE3EC', 'Inviter un proche', 'Lui envoyer son lien par SMS ou WhatsApp', pageInviter),
     installer ? el('button', { type: 'button', class: 'btn principal', textContent: '📲 Mettre Eyzi sur l’écran d’accueil', onclick: () => { installer.prompt(); installer = null; pageAccueil(); } }) : null,
     ios && !seule ? el('p', { class: 'mot', textContent: "📲 Pour retrouver Eyzi d'un doigt, et que l'iPhone sonne même en veille : touchez Partager (le carré avec une flèche), puis «\u00a0Sur l'écran d'accueil\u00a0»." }) : null,
     el('footer', {},
@@ -178,6 +181,35 @@ function pageMoi() {
     proches.length ? el('div', { class: 'puces' }, ...proches.map((p) => el('button', { type: 'button', class: 'btn', textContent: p.nom, onclick: () => prendre(p) }))) : null,
     el('div', { class: 'carte' }, nom, ok));
   retour(pageAccueil);
+}
+
+// ---------- inviter : le lien d'un proche (il n'ouvre que les appels), par un message déjà écrit
+function pageInviter() {
+  dire('');
+  const nom = el('input', { placeholder: 'Mamie, Tata Lucie, la maîtresse…', maxLength: 24, ariaLabel: 'Le nom du proche' });
+  const ok = el('button', { type: 'button', class: 'btn principal', textContent: 'Préparer son message' });
+  ok.onclick = async () => {
+    const n = nom.value.replace(/[|\r\n]+/g, ' ').trim();
+    if (!n) { nom.focus(); return; }
+    const deja = proches.find((p) => p.nom.toLowerCase() === n.toLowerCase());
+    if (deja) { pageMessage(deja); return; }
+    ok.disabled = true; dire('Un instant…');
+    try { const p = { id: alea(6), nom: n, secret: alea(16) }; await F.deposerProche(F.enLien(acces), p); proches.push(p); pageMessage(p, true); } catch (e) { dire(e.message || "L'ajout n'est pas passé. Réessayez."); } finally { ok.disabled = false; }
+  };
+  const autres = proches.filter((p) => !moi.moi || p.id !== moi.moi.id);
+  page('Inviter un proche',
+    el('p', { class: 'doux', textContent: `Son lien sert à appeler ${prenom()} en vidéo, et à rien d'autre. Vous l'envoyez depuis votre téléphone.` }),
+    autres.length ? el('div', { class: 'carte' }, el('h2', { textContent: 'À qui ?' }), el('div', { class: 'puces' }, ...autres.map((p) => el('button', { type: 'button', class: 'btn', textContent: p.nom, onclick: () => pageMessage(p) })))) : null,
+    el('div', { class: 'carte' }, el('h2', { textContent: autres.length ? "Quelqu'un d'autre" : 'Son nom' }), el('p', { class: 'doux', textContent: `C'est le nom que ${prenom()} verra.` }), nom, ok));
+  retour(pageAccueil);
+}
+function pageMessage(p, neuf = false) {
+  const enfant = (acces && acces.n) || '', texte = lePetitMot(enfant, p.nom), url = leLien(p.secret, enfant, p.nom);
+  dire(neuf ? `${p.nom} est dans la liste. La tablette l'ajoute toute seule en deux minutes environ, si Eyzi y est ouvert.` : '');
+  page(titreLien(p.nom), el('p', { class: 'doux', textContent: 'Le message est prêt :' }), el('div', { class: 'apercu-message', textContent: texte }),
+    el('div', { class: 'carte' }, boutonsMessage({ texte, url, dire })),
+    el('p', { class: 'doux', textContent: `Ce lien est personnel : qui l'a peut appeler ${prenom()}. Pour l'annuler, retirez ${p.nom} sur la tablette (Parler & IA, « Les appels vidéo »).` }));
+  retour(pageInviter);
 }
 
 // ---------- savoir si l'enfant est là, et ouvrir l'appel s'il appelle pendant que cette page est ouverte

@@ -558,7 +558,7 @@
                                 <StackPanel>
                                     <TextBlock Text="📹 Les appels vidéo" Style="{StaticResource CardTitle}" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0" FontSize="14.5"
-                                               Text="Le proche ouvre son lien sur son téléphone, sans rien installer, et vous vous voyez. Envoyez-lui ce lien par e-mail, ou scannez son QR code avec votre téléphone et partagez la page par SMS. L'enfant appelle et répond avec ses yeux ; il peut aussi répondre par des cases aux questions que le proche écrit." />
+                                               Text="Le proche ouvre son lien sur son téléphone, sans rien installer, et vous vous voyez. Touchez « L'envoyer par message » et scannez avec votre téléphone : le SMS ou le message WhatsApp est déjà écrit. L'enfant appelle et répond avec ses yeux ; il peut aussi répondre par des cases aux questions que le proche écrit." />
                                     <StackPanel x:Name="ProchesListe" Margin="0,8,0,0" />
                                     <Border x:Name="ProcheQrCadre" Background="White" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="6" CornerRadius="10" Visibility="Collapsed">
                                         <Image x:Name="ProcheQrImage" Width="300" Height="300" RenderOptions.BitmapScalingMode="NearestNeighbor" />

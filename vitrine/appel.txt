@@ -7,6 +7,10 @@ proche-voit
 admin parler
 montre ProchesListe
 photo admin-appels
+doigt "envoyer par message"
+attends 1
+montre ProcheQrCadre
+photo admin-message
 montre-tout WebQrBtn WebIciBtn WebCopierBtn
 copie
 photo admin-web

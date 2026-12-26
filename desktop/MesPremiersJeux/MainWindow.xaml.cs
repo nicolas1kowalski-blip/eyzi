@@ -2797,7 +2797,12 @@ namespace MesPremiersJeux
                 B("📷  Son QR code", () =>
                 {
                     ProcheQrImage.Source = LivreDeVie.QrImage(Appels.Lien(qui, _settings)); ProcheQrCadre.Visibility = Visibility.Visible;
-                    ProcheInfo.Text = "Le lien de " + qui.Nom + " : scannez-le avec votre téléphone, puis partagez la page avec " + qui.Nom + " (SMS, WhatsApp, e-mail).";
+                    ProcheInfo.Text = "Le lien de " + qui.Nom + " : scannez-le avec votre téléphone, puis partagez la page avec " + qui.Nom + ".";
+                });
+                B("💬  L'envoyer par message", () =>
+                {
+                    ProcheQrImage.Source = LivreDeVie.QrImage(Appels.LienMessage(qui, _settings)); ProcheQrCadre.Visibility = Visibility.Visible;
+                    ProcheInfo.Text = "Scannez ce QR code avec VOTRE téléphone : le message pour " + qui.Nom + " s'ouvre, déjà écrit. Il reste à choisir SMS ou WhatsApp, puis à l'envoyer.";
                 });
                 B("✉️  L'envoyer par e-mail", () => OuvrirLien("mailto:?subject=" + Uri.EscapeDataString("Pour s'appeler en vidéo") + "&body=" + Uri.EscapeDataString("Voici le lien pour s'appeler en vidéo. Ouvrez-le sur votre téléphone, puis touchez Appeler. Gardez-le, il marchera à chaque fois.\n\n" + Appels.Lien(qui, _settings) + "\n\nCe lien est personnel, ne le donnez à personne."), "Appels vidéo"));
                 B("📋  Copier le lien", () => CopierLien(Appels.Lien(qui, _settings), ProcheInfo, "Le lien de " + qui.Nom + " est copié : collez-le dans un message.", secret: false));
@@ -2814,7 +2819,7 @@ namespace MesPremiersJeux
             ProcheNomBox.Text = "";
             RefreshProches();
             if (_settings.RecevoirAppels) ConnecterAppels();
-            ProcheInfo.Text = p.Nom + " est dans la liste. Envoyez-lui maintenant son lien, par e-mail ou avec son QR code.";
+            ProcheInfo.Text = p.Nom + " est dans la liste. Envoyez-lui maintenant son lien, par message ou par e-mail.";
         }
 
         private void RecevoirAppels_Changed(object sender, RoutedEventArgs e)
