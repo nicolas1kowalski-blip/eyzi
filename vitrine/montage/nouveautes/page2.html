@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}#b{position:fixed;inset:0}</style><div id="b"></div><script type="module">
+import { lireDoudou, creer } from '/doudou/moteur3d.js';
+const u=new URLSearchParams(location.search),d=lireDoudou(await (await fetch('/f/'+u.get('f'))).arrayBuffer());window.D=creer(document.querySelector('#b'),d,{q:.9,photo:true,toujours:true,decor:false,fond:'#'+(u.get('c')||'E9DCCB')});window.pret=1;
+</script>
