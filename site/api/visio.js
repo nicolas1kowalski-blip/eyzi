@@ -39,7 +39,7 @@ async function etatDuRelais(id, token) {
   if (vu && Date.now() - vu.quand < 600000) return vu.etat;
   // (un nom voisin : une variable qui parle de TURN, mais écrite autrement ; ni son nom ni sa valeur ne sont dits)
   const voisin = Object.keys(process.env).some((n) => /turn|cloudflare/i.test(n) && n !== 'CLOUDFLARE_TURN_ID' && n !== 'CLOUDFLARE_TURN_TOKEN');
-  const etat = { ok: true, regle: !!(id && token), identifiant: !!id, jeton: !!token, voisin, marche: false, code: 0 };
+  const etat = { ok: true, regle: !!(id && token), identifiant: !!id, jeton: !!token, voisin, marche: false, code: 0, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), ou: process.env.VERCEL_ENV || '' };
   if (etat.regle && /^[A-Za-z0-9_-]+$/.test(id)) {
     try { const r = await demander(id, token, 60); etat.code = r.status; etat.marche = r.ok && nettoyer(await r.json()).some((s) => s.urls.some((u) => /^turns?:/.test(u))); } catch { etat.marche = false; }
   }
