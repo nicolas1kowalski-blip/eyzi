@@ -1,0 +1,12 @@
+# Les quatre mondes, dits par la voix de l'application, pour la vidéo des nouveautés.
+attends 9
+filme
+attends 2
+voix siwis "Jouer !"
+voix siwis "Apprendre !"
+voix siwis "Créer !"
+voix siwis "Parler !"
+voix jessica "Mais c'est aussi…"
+voix siwis "Je veux jouer !"
+attends 1
+fin
