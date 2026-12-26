@@ -1,0 +1,9 @@
+# « Joyeuses fêtes », dit par les voix de l'application, pour la fin de la vidéo.
+attends 9
+filme
+attends 2
+voix jessica "Joyeuses fêtes !"
+voix siwis "Joyeuses fêtes !"
+voix jessica "Nous vous souhaitons de très jolies fêtes !"
+attends 1
+fin
