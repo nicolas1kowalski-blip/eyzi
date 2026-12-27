@@ -32,7 +32,7 @@ import { boutonsMessage, leLien, lePetitMot, titreLien, STYLE_MESSAGE } from '/w
 document.head.append(Object.assign(document.createElement('style'), { textContent: STYLE_MESSAGE }));
 const $ = (s) => document.querySelector(s), h = new URLSearchParams(location.hash.slice(1)), s = h.get('s') || '', n = (h.get('n') || '').slice(0, 40), q = (h.get('q') || '').slice(0, 24);
 const p = (t, c = 'doux') => Object.assign(document.createElement('p'), { className: c, textContent: t }), dire = (t) => { $('#mot').textContent = t || ''; $('#mot').hidden = !t; };
-if (!/^[A-Za-z0-9_-]{20,30}$/.test(s) || !q) { $('#corps').append(p("Ce lien n'est pas complet. Sur la tablette, ouvrez « Parler & IA », puis « Les appels vidéo », et touchez « L'envoyer par message »."));
+if (!/^[A-Za-z0-9_-]{20,30}$/.test(s) || !q) { $('#corps').append(p("Ce lien n'est pas complet. Sur la tablette, touchez ⚙, puis « Ajouter un proche », et « Son message »."));
 } else {
   $('#titre').textContent = titreLien(q); const texte = lePetitMot(n, q), vu = p(texte, 'apercu-message'), c = document.createElement('div'); c.className = 'carte'; c.append(boutonsMessage({ texte, url: leLien(s, n, q), dire }));
   $('#corps').append(p('Le message est prêt :'), vu, c, p(`Ce lien est personnel : qui l'a peut appeler ${n || "l'enfant"}. Il s'envoie depuis votre téléphone ; Eyzi ne garde ni le message ni le numéro.`));

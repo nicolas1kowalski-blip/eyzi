@@ -66,7 +66,7 @@ Ce qui est en train d'être lu reste **surligné en doré** jusqu'à la fin de l
 Si le capteur envoie bien ses échantillons mais **ne voit aucun œil** pendant douze secondes (diodes allumées, enfant hors de la zone, trop haut, trop près, lunettes qui reflètent), un bandeau le dit en bas de l'écran : « Le capteur ne voit pas les yeux ». Ce n'est pas une panne de l'application : il faut placer l'enfant bien en face, à 50 cm environ. Le message revient au plus toutes les deux minutes.
 
 ### Les pilotes
-Dans l'administration (appui long sur **⚙**, page « Regard »), « Source du regard » propose :
+Dans l'administration (deux appuis sur **⚙**, page « Regard »), « Source du regard » propose :
 
 - **Auto** : l'application choisit le meilleur pilote disponible (conseillé).
 - **Moteur Tobii direct** : Eyzi parle directement au capteur, sans autre logiciel ; c'est celui qui marche le mieux sur les tablettes TD I-13 et PCEye 5.
@@ -282,8 +282,8 @@ Tout le monde a un doudou, sur l'accueil : l'ourson d'Eyzi, **Pompon** le lapin 
 
 Un seul QR code pour les parents. Il ouvre trois choses, sur un téléphone, un iPad ou un ordinateur : **Communiquer** (les cases), **Appeler** (la vidéo) et le **Cahier de vie** (envoyer des photos).
 
-1. Sur la tablette : **⚙ → Parler & IA → 📱 L'accès famille → Montrer le QR code**. Il faut une licence et un mot de passe famille.
-2. Scannez-le avec l'appareil. Sans appareil photo, ouvrez **eyzi.fr/famille** et entrez le numéro de licence et le mot de passe famille. Sur la tablette elle-même, touchez **L'ouvrir sur cette tablette**.
+1. Sur la tablette, touchez **⚙** (en haut à droite), puis **📱 Eyzi sur mon téléphone** : le QR code s'affiche. Il faut une licence et un mot de passe famille.
+2. Scannez-le avec l'appareil. Sans appareil photo, ouvrez **eyzi.fr/famille** et entrez le numéro de licence et le mot de passe famille. Sur la tablette elle-même : **⚙ → Tous les réglages → Parler & IA → L'ouvrir sur cette tablette**.
 3. Dites qui se sert de l'appareil : **l'enfant** (Eyzi s'ouvre sur ses cases, et l'appareil sonne quand un proche l'appelle) ou **un parent**.
 4. Ajoutez la page à l'écran d'accueil. Pour appeler, touchez **Appeler** et donnez votre nom une fois : la tablette vous ajoute toute seule en deux minutes environ.
 
@@ -293,9 +293,10 @@ Un seul QR code pour les parents. Il ouvre trois choses, sur un téléphone, un 
 
 Un proche peut voir l'enfant et lui parler depuis son téléphone, sans rien installer. L'enfant appelle, répond et parle avec ses yeux (ou son doigt).
 
-1. Sur la tablette : **⚙ → Parler & IA → 📹 Les appels vidéo**. Écrivez le nom du proche, puis **Ajouter**.
-2. Envoyez-lui son lien. Le plus simple : touchez **L'envoyer par message** et scannez le QR code avec votre téléphone ; le SMS ou le message WhatsApp s'ouvre, déjà écrit, il ne reste qu'à l'envoyer. Il y a aussi **L'envoyer par e-mail**. Depuis votre téléphone, c'est encore plus direct : dans l'accès famille, touchez **Inviter un proche**, choisissez son nom (ou ajoutez-le), puis **Par SMS** ou **Par WhatsApp**. Le message part de votre téléphone ; Eyzi ne garde ni le texte ni le numéro. Le lien est toujours le même : il peut le garder sur son écran d'accueil.
+1. Sur la tablette, touchez **⚙**, puis **👵 Ajouter un proche**. Touchez un nom (Mamie, Papi…) ou écrivez le sien, puis **Ajouter**.
+2. Envoyez-lui son lien. Le QR code du message apparaît à côté : scannez-le avec votre téléphone ; le SMS ou le message WhatsApp s'ouvre, déjà écrit, il ne reste qu'à l'envoyer. Pour l'envoyer par e-mail : **⚙ → Tous les réglages → Parler & IA**. Depuis votre téléphone, c'est encore plus direct : dans l'accès famille, touchez **Inviter un proche**, choisissez son nom (ou ajoutez-le), puis **Par SMS** ou **Par WhatsApp**. Le message part de votre téléphone ; Eyzi ne garde ni le texte ni le numéro. Le lien est toujours le même : il peut le garder sur son écran d'accueil.
 3. Le proche ouvre son lien et touche **Appeler**. La tablette sonne si Eyzi est ouvert.
+4. **Sa photo, à la place du bonhomme jaune** : sur sa page, le proche touche **Ma photo**, cadre son visage et envoie. La tablette la prend toute seule, et l'enfant le reconnaît dans ses appels et dans « Les gens ». Un parent peut aussi la mettre : dans l'accès famille (**Inviter un proche**, puis son nom), ou sur la tablette (**⚙ → Ajouter un proche → Sa photo**). La photo est chiffrée avec le lien : l'éditeur ne peut pas la voir. **Retirer** l'efface partout.
 
 Pour appeler depuis la tablette : la case **Appeler** du monde Parler, ou le bouton 📹 en haut de l'écran. Pendant l'appel, le proche peut écrire une question : les réponses possibles deviennent des cases, et celle que l'enfant choisit s'affiche en grand chez lui. S'il choisit une chanson, des notes montent dans l'image ; un bisou ou « Je t'aime », des cœurs, des deux côtés.
 
@@ -336,7 +337,9 @@ Après 10 minutes de jeu (réglable : jamais, 5, 10, 15, 20), l'application dema
 
 ## 5. L'administration (bouton ⚙, réservée à l'accompagnant)
 
-**Ouvrir** : maintenez le bouton **⚙** (en haut à droite) **appuyé une seconde**, à la souris ou avec le doigt sur l'écran tactile. Un clic bref ne l'ouvre pas, et le regard ne peut jamais l'ouvrir : la commande oculaire ignore ce bouton, et un clic injecté par une commande oculaire (TD Control compris) est toujours trop court. Tant que le panneau est ouvert, **le regard est en pause** : seuls la souris et le doigt agissent. **✕ Fermer** (en haut à droite du panneau) rend la main à l'enfant.
+**Le petit menu** : touchez le bouton **⚙** (en haut à droite), à la souris ou avec le doigt. Il propose **Ajouter un souvenir** (des photos pour le cahier de vie), **Ajouter un proche** (les appels vidéo), **Eyzi sur mon téléphone** et **Tous les réglages**. Il se referme tout seul. On trouve aussi un petit **＋ Ajouter** dans « Ma vie ».
+
+**Ouvrir l'administration** : touchez **⚙ deux fois** (ou restez appuyé une seconde). Le regard ne peut jamais ouvrir ni l'un ni l'autre : la commande oculaire d'Eyzi ignore ce bouton, et les clics faits par un logiciel de commande oculaire (TD Control compris) sont ignorés. Tant que le panneau est ouvert, **le regard est en pause** : seuls la souris et le doigt agissent. **✕ Fermer** (en haut à droite du panneau) rend la main à l'enfant.
 
 Le panneau est rangé en huit pages (menu à gauche), chacune ouverte par une ligne qui dit à quoi elle sert :
 
@@ -346,7 +349,7 @@ Le panneau est rangé en huit pages (menu à gauche), chacune ouverte par une li
 - **💬 Parler & IA** : l'écoute « Dis Eyzi » (mode, réponses proposées par l'IA), la caméra pour « regarde », la veille fatigue, les habitudes apprises, le lieu d'après le Wi-Fi. La clé Azure qui sert à l'écoute se règle dans la page Voix.
 - **🔊 Voix** : voix Windows et hauteur, voix naturelle Azure, écouter un exemple, **🎙 Enregistrer vos voix**.
 - **📁 Contenu** : **🔧 outils d'édition** (une fois le panneau fermé, les outils pour ajouter, modifier ou supprimer les livres, coloriages et photos apparaissent dans les activités ; le regard reste en pause tant que la case est cochée), photos de famille, dossier du contenu, exporter / importer.
-- **☁️ Licence & nuage** : **🔒 code d'accès** à l'administration (4 chiffres, optionnel : une fois réglé, l'appui long sur ⚙ demande ce code, à taper à la souris ou au doigt, le regard étant en pause ; trois erreurs ferment la fenêtre), licence, mises à jour, version précédente, libérer la tablette, synchronisation entre tablettes.
+- **☁️ Licence & nuage** : **🔒 code d'accès** à l'administration (4 chiffres, optionnel : une fois réglé, il est demandé avant l'administration, et avant d'ajouter un souvenir ou un proche ou de relier un téléphone ; il est à taper à la souris ou au doigt, le regard étant en pause ; trois erreurs ferment la fenêtre), licence, mises à jour, version précédente, libérer la tablette, synchronisation entre tablettes.
 - **📊 Suivi** : bilan de la semaine, bilan de la session, rapport du regard.
 - **🛠 Avancé** (versions de test seulement) : état technique du pilote, journal, réglages du serveur.
 

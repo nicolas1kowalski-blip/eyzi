@@ -112,8 +112,8 @@ function pageRelier() {
   page("L'accès famille",
     el('p', { class: 'doux', textContent: 'Un seul lien pour communiquer, appeler et tenir le cahier de vie. À faire une seule fois.' }),
     el('div', { class: 'carte' }, el('h2', { textContent: '📷 Avec la tablette' }), el('ol', {},
-      el('li', { textContent: 'Sur la tablette Eyzi, restez appuyé sur ⚙, puis ouvrez « Parler & IA ».' }),
-      el('li', { textContent: 'Touchez « L’accès famille » et scannez le QR code avec cet appareil.' }))),
+      el('li', { textContent: 'Sur la tablette Eyzi, touchez ⚙ en haut à droite.' }),
+      el('li', { textContent: 'Touchez « Eyzi sur mon téléphone » et scannez le QR code avec cet appareil. Pas de petit menu ? Mettez d’abord Eyzi à jour.' }))),
     el('details', { class: 'carte' }, el('summary', { textContent: '⌨️ Sans appareil photo' }),
       el('p', { class: 'doux', textContent: 'Le numéro de licence et le mot de passe famille créés sur la tablette. Ne le faites pas sur un ordinateur partagé.' }), cle, passe, ok),
     el('p', { class: 'doux' }, 'Vous êtes un proche ? Demandez votre lien personnel à la famille. ', el('a', { href: '/licence.html', textContent: 'Pas encore de licence ?' })));
@@ -215,7 +215,7 @@ function pageMessage(p, neuf = false) {
       envoye: `C'est envoyé ! ${prenom()[0].toUpperCase() + prenom().slice(1)} verra ce visage dans ses appels, avec la dernière version d'Eyzi.`,
       titre: 'Le visage bien au milieu', bouton: '📷 Ajouter sa photo',
     })),
-    el('p', { class: 'doux', textContent: `Ce lien est personnel : qui l'a peut appeler ${prenom()}. Pour l'annuler, retirez ${p.nom} sur la tablette (Parler & IA, « Les appels vidéo »).` }));
+    el('p', { class: 'doux', textContent: `Ce lien est personnel : qui l'a peut appeler ${prenom()}. Pour l'annuler, retirez ${p.nom} sur la tablette (⚙, « Ajouter un proche »).` }));
   retour(pageInviter);
 }
 

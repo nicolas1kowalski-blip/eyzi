@@ -136,7 +136,7 @@ export function carteVisage(secret, textes, prevenir = () => prevenirVisage(secr
     rond.textContent = photo ? '' : '🙂';
     if (photo) { const i = new Image(); i.src = photo; i.alt = 'La photo'; rond.append(i); }
     mot.textContent = dit || (photo ? textes.avec : textes.sans);
-    actions.replaceChildren(...(photo ? [b('Changer', 'vs-leger', mettre), b('Retirer', 'vs-leger', retirer)] : [b(textes.bouton || '📷 Ajouter ma photo', '', mettre)]));
+    actions.replaceChildren(...(photo ? [b('Changer', 'vs-leger', mettre), b('Retirer', 'vs-leger', retirer)] : [b(textes.bouton || '📷 Ma photo', '', mettre)]));
   };
   const occupe = (dit) => { mot.textContent = dit; actions.querySelectorAll('button').forEach((x) => { x.disabled = true; }); };
   async function mettre() {

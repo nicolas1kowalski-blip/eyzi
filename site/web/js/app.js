@@ -1306,7 +1306,7 @@ function sectionTablette() {
     };
     boite.append(
       el('p', { class: 'aide', textContent: "Eyzi reprend alors tout seul le prénom, l'âge, le profil et les habitudes de l'enfant, et la clé Azure pour bien entendre votre voix." }),
-      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → Parler & IA → « L’accès famille ». Scannez le QR code avec ce téléphone ou cet iPad : il ouvre tout, les cases, les appels et le cahier de vie. Vous êtes sur la tablette elle-même ? Au même endroit : « L’ouvrir sur cette tablette ».'),
+      el('p', {}, el('strong', { textContent: 'Le plus simple : ' }), 'sur la tablette, ⚙ → « Eyzi sur mon téléphone ». Scannez le QR code avec ce téléphone ou cet iPad : il ouvre tout, les cases, les appels et le cahier de vie. Vous êtes sur la tablette elle-même ? ⚙ → Tous les réglages → Parler & IA → « L’ouvrir sur cette tablette ».'),
       el('p', {}, el('strong', { textContent: 'Sur un ordinateur : ' })),
       el('div', { class: 'boutons' }, cle, passe, ok), message,
       el('p', { class: 'aide', textContent: "Ces informations sont gardées dans ce navigateur : ne le faites pas sur un ordinateur partagé. Avec le numéro de licence, l'ordinateur compte comme une tablette ; avec le QR code, non." }));
