@@ -318,6 +318,22 @@ namespace MesPremiersJeux.Lib
                                 ec.GetType().GetMethod("FinDeFlux", F).Invoke(ec, null);
                                 await Task.Delay(4000); break;
                             }
+                        case "question": // l'adulte pose une question : la vraie grille (sans licence, les réponses devinées) ; « question "…" "Oui" » : puis l'enfant choisit
+                            {
+                                Appeler("OuvrirEcoute", null); await Task.Delay(400);
+                                const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                                var ec = typeof(MainWindow).GetField("_ecoute", F).GetValue(_w);
+                                ec.GetType().GetMethod("Lancer", F).Invoke(ec, new object[] { mots[1], false, null });
+                                await Task.Delay(3500);
+                                if (mots.Count > 2)
+                                {
+                                    var choix = mots[2].Split('='); // « Du fromage=Je veux du fromage. » : avec la phrase écrite par l'IA
+                                    ec.GetType().GetMethod("Choisir", F).Invoke(ec, new object[] { new Suggest.Reponse { Texte = choix[0], Mot = "", Emoji = "", Cle = "", Picto = "", Dit = choix.Length > 1 ? choix[1] : "" }, null, "fermee" });
+                                    Ecrire("   " + mots[1] + " → " + choix[0] + " : LA VOIX DIT « " + Speech.Dite + " »");
+                                    for (int k = 0; k < 40 && Speech.IsBusy; k++) await Task.Delay(150);
+                                }
+                                break;
+                            }
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
                         case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
                         case "proche-photo": // le proche met sa photo depuis son lien : la vraie page, le vrai serveur. « proche-photo <vidéo> <instant> <cadre> »

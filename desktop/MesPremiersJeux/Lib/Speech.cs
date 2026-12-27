@@ -543,11 +543,17 @@ namespace MesPremiersJeux.Lib
         }
         private static double _peluche = 1;      // la voix hors ligne (Piper) n'a pas de réglage de hauteur : on relit le son un peu plus vite
 
+#if VITRINE
+        internal static string Dite = ""; // la dernière phrase dite, pour le journal de la vitrine
+#endif
         public static void Say(string text)
         {
             if (string.IsNullOrWhiteSpace(text) || Hold) return;
             var raw = text;               // peut contenir des sons exacts {on|ɔ̃}
             text = Fix(Plain(text));      // le texte « normal », pour tout le reste
+#if VITRINE
+            Dite = text;
+#endif
 
             // Si la voix de papa/maman est en train de parler (VoiceBank), on
             // attend poliment la fin avant de parler à notre tour.
