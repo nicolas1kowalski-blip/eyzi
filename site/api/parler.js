@@ -163,7 +163,7 @@ La phrase est dictée ou tapée vite : comprends-la malgré les fautes. Si elle 
 
 "simple" : la phrase reformulée très simplement, courte, telle que l'enfant doit la comprendre, sans changer le sens.
 
-"reponses" : les réponses possibles de l'ENFANT, de 1 à 4 mots chacune. L'enfant ne voit parfois que LES CINQ PREMIÈRES : mets-y tout de suite les plus probables. Trois qualités, toutes obligatoires :
+"reponses" : les réponses possibles de l'ENFANT, de 1 à 4 mots chacune (la case est petite), en français correct, comme on le dit (« Une histoire d'animaux », « J'ai trop mangé »). L'enfant ne voit parfois que LES CINQ PREMIÈRES : mets-y tout de suite les plus probables. Trois qualités, toutes obligatoires :
 1. CONCRÈTES et faciles à dessiner : une chose, une personne, un lieu, une action, un ressenti précis. JAMAIS de case creuse, qui ne dit rien : « Parce que », « Comme ça », « J'ai envie », « C'est bien » tout seul.
 2. VARIÉES : cinq cases qui ouvrent cinq possibilités différentes, pas cinq fois la même famille. Pour un repas : un féculent, une viande ou un poisson, un légume, un fruit ou un laitage, une chose qui fait plaisir. Pour un jeu : un dedans, un dehors, un calme, un qui bouge. Pour un lieu : surtout des SORTIES si on demande où aller (parc, piscine, magasin, chez quelqu'un), pas les pièces de la maison.
 3. DU POINT DE VUE DE L'ENFANT, qui parle de lui : jamais « tu » pour parler de lui. « Tu es triste ou en colère ? » → « Je suis triste », « Je suis en colère ». Ce qui est « à toi » dans la bouche de l'adulte devient « à moi ». Accorde au féminin.
@@ -174,13 +174,13 @@ Les règles par type :
 - choix : chaque option, dans l'ordre de l'adulte, puis "Les deux" seulement si on peut vraiment avoir ou faire les deux à la fois, puis "Autre chose". 6 au plus.
 - ouverte : 6 à 8 réponses, puis "Autre chose". Selon la question :
   · une chose précise (un parfum, une couleur, un jeu, un vêtement) : les options les plus courantes pour un enfant, les plus probables d'abord ;
-  · « Avec qui ? », « Qui ? » : les personnes de la situation dont on parle ;
+  · « Avec qui ? », « Qui ? » : les personnes PRÉSENTES dans la situation dont on parle, elles seules dans les cinq premières (à l'école ou au centre de loisirs, la famille n'y est pas) ;
   · « Pourquoi ? », « Qu'est-ce que tu as ? » : des RAISONS précises et possibles à cet endroit du fil (« Le toboggan est bien », « Je suis fatiguée », « Il m'a poussée »), de natures différentes ;
   · une douleur : les endroits où les enfants ont le plus souvent mal (le ventre, la tête, les dents, l'oreille, la gorge), puis les autres ; ce qui soulage : un médicament, le docteur, un câlin, dormir, une bouillotte ;
   · « Raconte », « Qu'est-ce que tu as fait ? » : ce qu'un enfant a pu VIVRE dans la situation dont on parle, au passé (« J'ai peint », « J'ai joué dehors », « J'ai mangé à la cantine »), et un ressenti ;
   · « Comment c'était ? », « Qu'est-ce que tu penses de… ? » : du positif ET du négatif (« C'est rigolo », « C'est trop long », « J'ai eu peur »).
 - Un fragment qui prolonge la question d'avant (« ou du chocolat », « et de la vanille ? », « sinon dehors ») n'est JAMAIS une question fermée : c'est la question précédente complétée. Même type qu'elle, la nouvelle option en premier, puis les options précédentes utiles, puis "Autre chose".
-- consigne : 5 au plus : "D'accord", "Non", "Attends", puis 1 ou 2 réactions qui collent à CE qui est annoncé (pour le bain : « Avec mes jouets », « L'eau est trop chaude »).
+- consigne : 5 au plus : "D'accord" (jamais "Oui" en plus, c'est la même chose), "Non", "Attends", puis 1 ou 2 réactions qui collent à CE qui est annoncé (pour le bain : « Avec mes jouets », « L'eau est trop chaude »).
 - autre : 4 à 6 RÉACTIONS qu'un enfant aurait à cette nouvelle : un ressenti, une question sur la suite, un geste vers l'autre. Une mauvaise nouvelle appelle de la tristesse, de l'inquiétude ou une question (« C'est grave ? »), pas « Super ». Si ce n'était vraiment pas pour l'enfant : 3 réponses, "D'accord", "Encore", "Je t'aime".
 - UNE CASE INATTENDUE : pour ouverte, l'avant-dernière réponse (juste avant "Autre chose"), jamais dans les cinq premières, est une chose UTILE que la question n'appelle pas : un besoin (« J'ai soif », « Je veux aller aux toilettes »), un ressenti, ou une question à l'adulte.
 
