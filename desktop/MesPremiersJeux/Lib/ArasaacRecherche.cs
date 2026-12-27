@@ -88,7 +88,7 @@ namespace MesPremiersJeux.Lib
         /// Choisis à l'œil, un par un (27/12/2026). La même liste que la version web (site/web/js/pictos.js).</summary>
         private static readonly Dictionary<string, int> Prefere = new Dictionary<string, int>(StringComparer.Ordinal)
         {
-            ["pas d'accord"] = 37182, ["plus"] = 5508, ["bon"] = 32340, ["avocat"] = 8009, ["glace"] = 35209, ["poulet"] = 4952, ["un peu"] = 5546, ["coeur"] = 8020, ["crepe"] = 38311,
+            ["rien"] = 29839, ["pas d'accord"] = 37182, ["plus"] = 5508, ["bon"] = 32340, ["avocat"] = 8009, ["glace"] = 35209, ["poulet"] = 4952, ["un peu"] = 5546, ["coeur"] = 8020, ["crepe"] = 38311,
             ["fini"] = 28429, ["c'est fini"] = 28429, ["jambon"] = 2963, ["riz"] = 39387, ["calin"] = 4550, ["gros calin"] = 4550, ["dessiner"] = 8088, ["peindre"] = 5574, ["peinture"] = 35793,
             ["tablette"] = 28099, ["jardin"] = 30608, ["froid"] = 35557, ["avoir froid"] = 35557, ["trop froid"] = 26865, ["chaud"] = 2300, ["avoir chaud"] = 2300, ["verre"] = 2610, ["lego"] = 8508,
             ["legos"] = 8508, ["briques"] = 8508, ["brique"] = 8508, ["cubes"] = 4930, ["jeu de construction"] = 4935, ["construire"] = 4935, ["construction"] = 4935, ["serre"] = 4643,
@@ -314,7 +314,7 @@ namespace MesPremiersJeux.Lib
                 if (chose != 0 && ton != 0 && chose != ton) { id = chose; coin = ton; }
             }
             // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
-            if (id != 0 && coin == 0 && !barre && m.Length > 0 && !ix.Negatifs.Contains(id) && EstNegatif(texte) && MotDansPhrase(mot, texte)) barre = true;
+            if (id != 0 && coin == 0 && !barre && m.Length > 0 && m != "rien" && !ix.Negatifs.Contains(id) && EstNegatif(texte) && MotDansPhrase(mot, texte)) barre = true;
             if (pris == null || id == 0) return id;
             var mots = (m.Length > 0 ? m : rep).Split(' ');
             string Cle(int c, bool b) => id + "/" + c + "/" + b;

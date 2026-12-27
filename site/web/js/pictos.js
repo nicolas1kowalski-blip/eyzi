@@ -52,7 +52,7 @@ const ALIAS = {
 // Choisies à l'œil, une par une (27/12/2026) : la première image de la banque n'est pas toujours la bonne pour un enfant (« taper » y est un marteau,
 // « serviette » une figure de géométrie, « avoir peur » une scène de guerre). La même liste que l'application Windows (Lib/ArasaacRecherche.cs).
 const PREFERE = {
-  "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 35209, poulet: 4952, 'un peu': 5546, coeur: 8020, crepe: 38311, fini: 28429, "c'est fini": 28429, jambon: 2963, riz: 39387,
+  rien: 29839, "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 35209, poulet: 4952, 'un peu': 5546, coeur: 8020, crepe: 38311, fini: 28429, "c'est fini": 28429, jambon: 2963, riz: 39387,
   calin: 4550, 'gros calin': 4550, dessiner: 8088, peindre: 5574, peinture: 35793, tablette: 28099, jardin: 30608, froid: 35557, 'avoir froid': 35557, 'trop froid': 26865, chaud: 2300,
   'avoir chaud': 2300, verre: 2610, lego: 8508, legos: 8508, briques: 8508, brique: 8508, cubes: 4930, 'jeu de construction': 4935, construire: 4935, construction: 4935, serre: 4643, 'se changer': 2781,
   'ballon de baudruche': 2408, marche: 37527, vacances: 39446, triangle: 4763, 'dessin anime': 8089, 'dessins animes': 8089, 'regarder un dessin anime': 8089, tomber: 29674, tombe: 29674, tombee: 29674,
@@ -215,7 +215,7 @@ export function trouverCase(c, question, pris) {
   const teinte = !coin && !r.barre && !sur && !exact(m || rep) && (m || rep).match(COULEURS);
   if (teinte && r.id) { const chose = trouver((m || rep).slice(0, teinte.index)).id, ton = trouver(teinte[1]).id; if (chose && ton && chose !== ton) { r = { id: chose, barre: false }; coin = ton; } }
   // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
-  if (mot && r.id && !coin && !r.barre && !negatifs().has(r.id) && estNegatif(texte) && motDansPhrase(mot, texte)) r = { id: r.id, barre: true };
+  if (mot && m !== 'rien' && r.id && !coin && !r.barre && !negatifs().has(r.id) && estNegatif(texte) && motDansPhrase(mot, texte)) r = { id: r.id, barre: true };
   if (!pris || !r.id) return { ...r, coin };
   const cle = () => `${r.id}/${coin}/${r.barre}`, mots = (m || rep).split(' '), deja = pris.get(cle());
   if (deja) {   // la même image est déjà là : on ajoute dans le coin ce qui fait la différence, sinon l'emoji de cette case
