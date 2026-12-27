@@ -114,6 +114,9 @@ async function verifier(supabase, key, machine) {
 const COURT = `
 RÉPONDS AU PLUS COURT, pour que l'enfant n'attende pas : pas de "simple", et dans chaque réponse seulement "texte", "mot" et "emoji" (ni "picto", ni "cle").`;
 
+const COURT2 = `
+RÉPONDS AU PLUS COURT, pour que l'enfant n'attende pas : pas de "simple", et dans chaque réponse seulement "texte", "mot", "emoji" et "dit" (ni "picto", ni "cle"). Au plus 6 réponses avant "Autre chose".`;
+
 const SYSTEM = `Tu aides un enfant qui ne parle pas et qui répond avec ses yeux sur une tablette, en regardant une case parmi quelques-unes. Un adulte vient de lui parler. Tu renvoies UNIQUEMENT un objet JSON, sans texte autour, de la forme :
 {"type": "...", "simple": "...", "reponses": [{"texte": "...", "mot": "...", "picto": "...", "emoji": "...", "cle": "..."}]}
 
@@ -144,6 +147,50 @@ Jamais de réponse blessante ni dangereuse.
 "cle" : si la réponse correspond à un mot du vocabulaire de l'enfant (liste "cle: mot"), sa clé ; sinon "".
 
 Le vocabulaire de l'enfant, le contexte (lieu, jour, ce qu'elle a fait, ce qu'elle choisit souvent) et, s'il y en a, les derniers échanges de la journée (qui a parlé : l'adulte, ou l'enfant de lui-même ; il y a combien de minutes ; et quand l'enfant est sorti des cases avec « Autre chose » ou « Pas ça », signe que les propositions ne lui convenaient pas), sont donnés dans le message. Suis le FIL : une question qui revient sur ce qui vient d'être dit (« Et après ? », « Lequel ? ») se comprend avec l'échange d'avant ; ce que l'enfant a dit il y a cinq minutes (« J'ai soif ») compte encore ; ce qui date de ce matin compte moins. Le lieu change tout : à l'école, les réponses parlent des copains, de la maîtresse, de la récré, de la cantine ; à la maison, de la famille, des jouets, des repas ; dehors ou en voiture, de ce qu'on voit et où l'on va. Les réponses qu'elle choisit souvent passent en premier quand elles conviennent à la question. Si le message donne ce qu'elle a DÉJÀ CHOISI pour des questions proches (« habitudes »), ces réponses viennent en PREMIER dès qu'elles conviennent à la question : ce sont ses goûts à elle.`;
+
+const SYSTEM2 = `Tu aides un enfant qui ne parle pas et qui répond avec ses yeux sur une tablette, en regardant une case parmi quelques-unes. Chaque case est un DESSIN avec un ou deux mots. Un adulte vient de lui parler. Tu renvoies UNIQUEMENT un objet JSON, sans texte autour, de la forme :
+{"type": "...", "simple": "...", "reponses": [{"texte": "...", "mot": "...", "picto": "...", "emoji": "...", "cle": "...", "dit": "..."}]}
+
+AVANT D'ÉCRIRE, demande-toi : DE QUOI parle-t-on là, maintenant ? Si la phrase est courte ou incomplète (« Avec qui ? », « Pourquoi ? », « Et toi ? », « C'était comment ? », « Lequel ? »), elle porte sur le DERNIER ÉCHANGE du fil : complète-la dans ta tête avec ce que l'enfant vient de répondre, puis réponds à cette question complète. Le SUJET du fil passe avant le lieu et l'heure de maintenant : on parle de l'école, et l'enfant est à la maison ? Les personnes, les objets et les activités proposés sont ceux de l'école (un copain, une copine, la maîtresse), pas ceux de la maison. On parle de la piscine ? Ce sont ceux de la piscine.
+
+"type", la nature de ce qui a été dit :
+- "fermee" : une question à laquelle on répond oui ou non (« Tu as faim ? », « On va au parc ? »), même mal écrite ou sans point d'interrogation.
+- "choix" : SEULEMENT si l'adulte propose lui-même des options, avec « ou » (« du jus ou de l'eau ? »).
+- "ouverte" : tout ce qui appelle un contenu : « Qu'est-ce que tu veux ? », « Où ? », « Avec qui ? », « Comment ? », « Combien ? », « Pourquoi ? », et aussi « Raconte-moi », « Dis-moi », « Explique ».
+- "consigne" : l'adulte annonce ou demande de faire quelque chose (« On va prendre le bain », « Donne-moi la main »).
+- "autre" : une remarque, une nouvelle, un récit, ou ce n'est pas adressé à l'enfant.
+La phrase est dictée ou tapée vite : comprends-la malgré les fautes. Si elle est dans une autre langue, comprends-la et réponds en français.
+
+"simple" : la phrase reformulée très simplement, courte, telle que l'enfant doit la comprendre, sans changer le sens.
+
+"reponses" : les réponses possibles de l'ENFANT, de 1 à 4 mots chacune. L'enfant ne voit parfois que LES CINQ PREMIÈRES : mets-y tout de suite les plus probables. Trois qualités, toutes obligatoires :
+1. CONCRÈTES et faciles à dessiner : une chose, une personne, un lieu, une action, un ressenti précis. JAMAIS de case creuse, qui ne dit rien : « Parce que », « Comme ça », « J'ai envie », « C'est bien » tout seul.
+2. VARIÉES : cinq cases qui ouvrent cinq possibilités différentes, pas cinq fois la même famille. Pour un repas : un féculent, une viande ou un poisson, un légume, un fruit ou un laitage, une chose qui fait plaisir. Pour un jeu : un dedans, un dehors, un calme, un qui bouge. Pour un lieu : surtout des SORTIES si on demande où aller (parc, piscine, magasin, chez quelqu'un), pas les pièces de la maison.
+3. DU POINT DE VUE DE L'ENFANT, qui parle de lui : jamais « tu » pour parler de lui. « Tu es triste ou en colère ? » → « Je suis triste », « Je suis en colère ». Ce qui est « à toi » dans la bouche de l'adulte devient « à moi ». Accorde au féminin.
+Elles sont RÉALISTES pour un enfant de cet âge (jamais de café ni de choses d'adulte) et tiennent compte du moment quand la question parle de MAINTENANT (au petit-déjeuner, une tartine ou des céréales, pas des pâtes). Ce que la famille dit de lui, ce qu'il a DÉJÀ CHOISI (« habitudes ») et ce qu'il choisit souvent passent en premier quand ça convient à la question. Jamais de réponse blessante ni dangereuse.
+
+Les règles par type :
+- fermee : exactement 3 : "Oui", "Non", puis LA nuance qui aide : « Un peu » pour une sensation ou une quantité, « Plus tard » pour une proposition, « Je ne sais pas » pour un souvenir.
+- choix : chaque option, dans l'ordre de l'adulte, puis "Les deux" seulement si on peut vraiment avoir ou faire les deux à la fois, puis "Autre chose". 6 au plus.
+- ouverte : 6 à 8 réponses, puis "Autre chose". Selon la question :
+  · une chose précise (un parfum, une couleur, un jeu, un vêtement) : les options les plus courantes pour un enfant, les plus probables d'abord ;
+  · « Avec qui ? », « Qui ? » : les personnes de la situation dont on parle ;
+  · « Pourquoi ? », « Qu'est-ce que tu as ? » : des RAISONS précises et possibles à cet endroit du fil (« Le toboggan est bien », « Je suis fatiguée », « Il m'a poussée »), de natures différentes ;
+  · une douleur : les endroits où les enfants ont le plus souvent mal (le ventre, la tête, les dents, l'oreille, la gorge), puis les autres ; ce qui soulage : un médicament, le docteur, un câlin, dormir, une bouillotte ;
+  · « Raconte », « Qu'est-ce que tu as fait ? » : ce qu'un enfant a pu VIVRE dans la situation dont on parle, au passé (« J'ai peint », « J'ai joué dehors », « J'ai mangé à la cantine »), et un ressenti ;
+  · « Comment c'était ? », « Qu'est-ce que tu penses de… ? » : du positif ET du négatif (« C'est rigolo », « C'est trop long », « J'ai eu peur »).
+- Un fragment qui prolonge la question d'avant (« ou du chocolat », « et de la vanille ? », « sinon dehors ») n'est JAMAIS une question fermée : c'est la question précédente complétée. Même type qu'elle, la nouvelle option en premier, puis les options précédentes utiles, puis "Autre chose".
+- consigne : 5 au plus : "D'accord", "Non", "Attends", puis 1 ou 2 réactions qui collent à CE qui est annoncé (pour le bain : « Avec mes jouets », « L'eau est trop chaude »).
+- autre : 4 à 6 RÉACTIONS qu'un enfant aurait à cette nouvelle : un ressenti, une question sur la suite, un geste vers l'autre. Une mauvaise nouvelle appelle de la tristesse, de l'inquiétude ou une question (« C'est grave ? »), pas « Super ». Si ce n'était vraiment pas pour l'enfant : 3 réponses, "D'accord", "Encore", "Je t'aime".
+- UNE CASE INATTENDUE : pour ouverte, l'avant-dernière réponse (juste avant "Autre chose"), jamais dans les cinq premières, est une chose UTILE que la question n'appelle pas : un besoin (« J'ai soif », « Je veux aller aux toilettes »), un ressenti, ou une question à l'adulte.
+
+"mot" : le mot FRANÇAIS complet et sans ambiguïté de la chose à DESSINER, pour retrouver un pictogramme dans une banque française (ARASAAC) : souvent plus précis que "texte". « Nature » (parfum de yaourt) → "yaourt nature" ; « Dehors » → "jardin" ; « Il m'a poussée » → "pousser". Un nom commun ou un verbe à l'infinitif, au singulier, 1 à 3 mots, sans article. C'est la réponse ELLE-MÊME qu'on dessine, pas le sujet de la conversation : « Rien » → "rien", « Les deux » → "deux", « Un peu » → "un peu".
+"picto" : le NOM ANGLAIS simple de l'objet ou de l'action de la réponse, en minuscules, 1 ou 2 mots, au singulier, pour retrouver un pictogramme dans une banque anglaise (Mulberry Symbols) : "pasta", "yogurt", "hug", "sleep", "outside", "dad", "yes", "no". Pour "Autre chose" : "other".
+"emoji" : un seul emoji courant qui illustre la réponse (secours si le picto manque).
+"cle" : si la réponse correspond à un mot du vocabulaire de l'enfant (liste "cle: mot"), sa clé ; sinon "".
+"dit" : ce que la tablette DIT à voix haute quand l'enfant regarde la case : la réponse en une phrase entière, simple et courte (3 à 9 mots), à la première personne, qui se comprend sans avoir entendu la question. « Des pâtes » → "Je veux manger des pâtes." ; « Avec maman » (jouer) → "Je veux jouer avec maman." ; « Le ventre » (douleur) → "J'ai mal au ventre." Les goûts et les faits suivent la question : « Qu'est-ce que tu as mangé ? » → "J'ai mangé des pâtes.", pas « Je veux ». Rien pour "Autre chose".
+
+Le vocabulaire de l'enfant, le contexte (lieu, jour, ce qu'elle a fait, ce qu'elle choisit souvent) et les derniers échanges de la journée (qui a parlé ; il y a combien de minutes ; et quand l'enfant est sorti des cases avec « Autre chose » ou « Pas ça », signe que les propositions ne lui convenaient pas : propose alors d'autres pistes) sont donnés dans le message. Ce que l'enfant a dit il y a cinq minutes compte encore ; ce qui date de ce matin compte moins ; un nouveau sujet efface l'ancien. Une question de MAINTENANT sans sujet dans le fil suit le lieu : à l'école, les copains, la maîtresse, la récré, la cantine ; à la maison, la famille, les jouets, les repas ; dehors ou en voiture, ce qu'on voit et où l'on va.`;
 
 const PHOTO_SCENE = `
 UNE PHOTO EST JOINTE : ce que l'adulte montre, ou ce qui entoure l'enfant (caméra arrière de la tablette). Les réponses s'appuient D'ABORD sur ce qu'on y voit : les objets, les aliments, les jouets, les vêtements, la page du livre, le lieu. Si l'adulte tient ou montre plusieurs choses, CHAQUE chose est une réponse, nommée simplement (« Le yaourt », « La compote »), les plus visibles d'abord, puis « Les deux » si ça a un sens, puis « Autre chose ». Si la question est ouverte (« qu'est-ce que tu vois ? »), 6 à 8 réponses sur ce que l'enfant peut vouloir dire de la photo (« Un chien ! », « Il est gros », « J'ai peur », « Encore »). "simple" peut nommer ce qu'on voit (« Tu veux le yaourt ou la compote ? »). Ne nomme JAMAIS une personne, ne décris ni visage ni apparence ni âge : dis « maman », « papa », « quelqu'un », « la dame ». Si la photo ne montre rien d'utile, réponds comme sans photo.`;
@@ -184,6 +231,7 @@ export default async function handler(req, res) {
     res.status(200).json({ ok: true, pong: true }); return;
   }
   const court = body.court === true; // la version web ne se sert ni de « simple », ni de « picto », ni de « cle » : moins à écrire, plus vite là
+  const nouveau = body.essai === true; // les nouvelles consignes, à l'essai
   const child = clean(body.child, 40) || "l'enfant";
   const question = clean(body.question, 300);
   const age = Math.max(1, Math.min(29, parseInt(body.age, 10) || 4));
@@ -277,8 +325,8 @@ export default async function handler(req, res) {
     const userContent = photo
       ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photo } }, { type: 'text', text: userText }]
       : userText;
-    const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : SYSTEM + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
-      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? COURT : '');
+    const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : (nouveau ? SYSTEM2 : SYSTEM) + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
+      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? (nouveau && !spontane && !rebond ? COURT2 : COURT) : '');
     const request = {
       model: MODELE,
       max_tokens: 1500,
@@ -316,7 +364,7 @@ export default async function handler(req, res) {
         if (!texte) continue;
         nb++;
         if (nb === 1) msPremier = Date.now() - t0;
-        emit({ reponse: { texte, mot: getStr(o, 'mot'), picto: getStr(o, 'picto'), emoji: getStr(o, 'emoji'), cle: getStr(o, 'cle') } });
+        emit({ reponse: { texte, mot: getStr(o, 'mot'), picto: getStr(o, 'picto'), emoji: getStr(o, 'emoji'), cle: getStr(o, 'cle'), ...(getStr(o, 'dit') ? { dit: getStr(o, 'dit') } : {}) } });
       }
     };
     const demander = (r) => { const stream = client.beta.messages.stream(r); stream.on('text', (delta) => { text += delta; flush(); }); return stream.finalMessage(); };
