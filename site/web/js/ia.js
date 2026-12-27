@@ -107,7 +107,7 @@ export async function demander(corps, quandCase = () => {}) {
     const r = await fetch(`${API}/api/parler`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...corps, court: true }),
+      body: JSON.stringify({ ...corps, court: true, dit: true }),
       signal: ctrl.signal,
     });
     if (!r.ok) {
@@ -128,7 +128,7 @@ export async function demander(corps, quandCase = () => {}) {
       try { o = JSON.parse(l); } catch { return; }
       if (o.erreur) throw new Error(o.erreur);
       if (o.type) sortie.type = o.type;
-      if (o.reponse && o.reponse.texte) { const c = { texte: o.reponse.texte, mot: o.reponse.mot || '', emoji: o.reponse.emoji || '' }; sortie.reponses.push(c); quandCase(c, sortie); }
+      if (o.reponse && o.reponse.texte) { const c = { texte: o.reponse.texte, mot: o.reponse.mot || '', emoji: o.reponse.emoji || '', ...(o.reponse.dit ? { phrase: o.reponse.dit } : {}) }; sortie.reponses.push(c); quandCase(c, sortie); }
       if (o.fin) { sortie.fini = true; sortie.ms = o.ms || null; if (typeof o.reste === 'number') sortie.reste = o.reste; if (typeof o.quota === 'number') sortie.quota = o.quota; }
     };
     while (!sortie.fini) {

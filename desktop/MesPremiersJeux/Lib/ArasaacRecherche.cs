@@ -84,15 +84,32 @@ namespace MesPremiersJeux.Lib
             ["smoothie"] = "milk-shake", ["ne pas savoir"] = "je ne sais pas", ["ne pas comprendre"] = "je ne comprends pas", ["rigolo"] = "drole", ["mieux"] = "bien",
         };
 
-        /// <summary>Quand le premier picto de la banque pour ce mot n'est pas le bon sens (la glace à manger, pas le miroir).</summary>
+        /// <summary>Quand le premier picto de la banque pour ce mot n'est pas le bon sens (la glace à manger, pas le miroir ; « taper », pas un marteau).
+        /// Choisis à l'œil, un par un (27/12/2026). La même liste que la version web (site/web/js/pictos.js).</summary>
         private static readonly Dictionary<string, int> Prefere = new Dictionary<string, int>(StringComparer.Ordinal)
         {
-            ["pas d'accord"] = 37182, ["plus"] = 5508, ["bon"] = 32340, ["avocat"] = 8009, ["glace"] = 2420, ["poulet"] = 4952, ["un peu"] = 5546,
-            ["coeur"] = 8020, ["cœur"] = 8020,      // le cœur qu'on dessine, pas celui du médecin
+            ["pas d'accord"] = 37182, ["plus"] = 5508, ["bon"] = 32340, ["avocat"] = 8009, ["glace"] = 35209, ["poulet"] = 4952, ["un peu"] = 5546, ["coeur"] = 8020, ["crepe"] = 38311,
+            ["fini"] = 28429, ["c'est fini"] = 28429, ["jambon"] = 2963, ["riz"] = 39387, ["calin"] = 4550, ["gros calin"] = 4550, ["dessiner"] = 8088, ["peindre"] = 5574, ["peinture"] = 35793,
+            ["tablette"] = 28099, ["jardin"] = 30608, ["froid"] = 35557, ["avoir froid"] = 35557, ["trop froid"] = 26865, ["chaud"] = 2300, ["avoir chaud"] = 2300, ["verre"] = 2610, ["lego"] = 8508,
+            ["legos"] = 8508, ["briques"] = 8508, ["brique"] = 8508, ["cubes"] = 4930, ["jeu de construction"] = 4935, ["construire"] = 4935, ["construction"] = 4935, ["serre"] = 4643,
+            ["se changer"] = 2781, ["ballon de baudruche"] = 2408, ["marche"] = 37527, ["vacances"] = 39446, ["triangle"] = 4763, ["dessin anime"] = 8089, ["dessins animes"] = 8089,
+            ["regarder un dessin anime"] = 8089, ["tomber"] = 29674, ["tombe"] = 29674, ["tombee"] = 29674, ["avoir peur"] = 10261, ["trop long"] = 8109, ["longtemps"] = 8109, ["baskets"] = 36680,
+            ["lire"] = 28643, ["lecture"] = 28643, ["serviette"] = 2593, ["salle de bain"] = 33954, ["salle de bains"] = 33954, ["classe"] = 33078, ["toute la classe"] = 33078, ["ensemble"] = 39801,
+            ["histoire"] = 8346, ["appeler"] = 38375, ["telephoner"] = 38375, ["jaloux"] = 36911, ["brioche"] = 38491, ["carte"] = 7215, ["pousser"] = 15375, ["poussee"] = 15375, ["pousse"] = 15375,
+            ["taper"] = 34496, ["frapper"] = 34496, ["tape"] = 34496, ["dispute"] = 4634, ["se disputer"] = 4634, ["casser"] = 4736, ["casse"] = 4736, ["perdu"] = 6175, ["perdre"] = 6175,
+            ["casque"] = 36357, ["se laver"] = 2371, ["laver"] = 8975, ["partager"] = 26377, ["graines"] = 3371, ["grains"] = 3371, ["caresser"] = 35471, ["foin"] = 6163, ["paille"] = 6164,
+            ["jardiner"] = 2816, ["arroser"] = 2816, ["secret"] = 9037, ["rigolo"] = 30393, ["drole"] = 30393, ["amusant"] = 30393, ["rire"] = 30393, ["mauvais"] = 5504, ["copain"] = 8487,
+            ["copine"] = 8486, ["copains"] = 6975, ["copines"] = 6975, ["amis"] = 6975, ["dehors"] = 2806, ["confiture"] = 36988, ["pipi"] = 2430, ["faire pipi"] = 2430, ["bravo"] = 4563,
+            ["bientot"] = 32749, ["dommage"] = 2606, ["petite soeur"] = 2422, ["grande soeur"] = 2422, ["petit frere"] = 2423, ["grand frere"] = 2423, ["nounou"] = 2476, ["tonton"] = 30255,
+            ["tata"] = 30271, ["film"] = 34319, ["bleu"] = 4869, ["bobo"] = 8331, ["mal"] = 30620, ["avoir mal"] = 30620, ["a pied"] = 2432, ["ca va"] = 5397, ["ca va aller"] = 5397,
+            ["ca va mieux"] = 5397, ["cœur"] = 8020, ["petite sœur"] = 2422, ["grande sœur"] = 2422, ["balle"] = 3241, ["figurine"] = 9813, ["figurines"] = 9813, ["energie"] = 39090,
+            ["plein d'energie"] = 39090, ["en forme"] = 39090, ["tartine"] = 2494, ["lunettes de bain"] = 3105, ["lunettes de piscine"] = 3105, ["lunettes de natation"] = 3105, ["bassin"] = 3142,
+            ["petit bassin"] = 3142, ["grand bassin"] = 3142, ["mains sur les oreilles"] = 39871, ["se boucher les oreilles"] = 39871, ["boucher les oreilles"] = 39871, ["trop de bruit"] = 36165,
+            ["bruit"] = 36165, ["trop fort"] = 36165, ["brassards"] = 15455,
         };
 
         /// <summary>Des phrases toutes faites qui n'ont pas de picto juste : mieux vaut l'emoji ou l'image de la tuile qu'un picto à côté.</summary>
-        private static readonly HashSet<string> Sans = new HashSet<string>(StringComparer.Ordinal) { "de rien", "pas ca", "pas du tout", "tout de suite" };
+        private static readonly HashSet<string> Sans = new HashSet<string>(StringComparer.Ordinal) { "de rien", "pas ca", "pas du tout", "tout de suite", "nulle part" };
 
         /// <summary>Le parler de tous les jours (« je sais pas », « j'en veux plus ») → le libellé négatif de la banque.</summary>
         private static readonly KeyValuePair<Regex, string>[] Negations =
@@ -112,6 +129,12 @@ namespace MesPremiersJeux.Lib
         private static readonly HashSet<string> AvantLePas = new HashSet<string>("un le des les ce ces mes tes ses premier premiers grand grands petit petits faux quelques deux trois quatre de".Split(' '), StringComparer.Ordinal);
 
         private static bool Vide(string w) => w.Length < 3 || Vides.Contains(w);
+        /// <summary>Les mots d'appoint : ils ne donnent l'image que s'il n'y a rien d'autre (« Je veux encore jouer » : jouer, pas « encore »).</summary>
+        private static readonly HashSet<string> Appoint = new HashSet<string>(("encore bien aller faire avoir etre mettre prendre vouloir pouvoir petit petite grand grande vrai vraie autre dit dire regarde veux " +
+            "pris prend prends mis met mets fait trop peu seulement juste").Split(' '), StringComparer.Ordinal);
+        /// <summary>Des réponses toutes faites : leur image ne dépend pas de la question (« Rien » n'est pas une assiette de pâtes).</summary>
+        private static readonly HashSet<string> ToutesFaites = new HashSet<string>(StringComparer.Ordinal) { "rien", "les deux", "tous les deux", "je ne sais pas", "je sais pas", "personne", "tout", "aucun", "aucune", "un peu",
+            "beaucoup", "plus tard", "pas maintenant", "peut-etre", "oui", "non", "nulle part", "d'accord" };
 
         private static bool Negatif(string[] mots, out bool ne)
         {
@@ -196,6 +219,8 @@ namespace MesPremiersJeux.Lib
             }
 
             // 3) les groupes de mots, du plus long au plus court, puis chaque mot (sauf les petits mots de grammaire)
+            // deux passages : les mots qui portent l'image d'abord, les mots d'appoint ensuite
+            for (int passage = 0; passage < 2; passage++)
             for (int n = Math.Min(3, mots.Length); n >= 1; n--)
                 for (int s = 0; s + n <= mots.Length; s++)
                 {
@@ -205,7 +230,7 @@ namespace MesPremiersJeux.Lib
                         g = mots[s];
                         var e = Elision.Match(g);
                         if (e.Success) g = e.Groups[1].Value;
-                        if (Vide(g)) continue;
+                        if (Vide(g) || (passage == 0 && Appoint.Contains(g))) continue;
                     }
                     else
                     {
@@ -213,6 +238,7 @@ namespace MesPremiersJeux.Lib
                         for (int i = s; i < s + n; i++) if (!Vide(mots[i])) { plein = true; break; }
                         if (!plein) continue;
                         g = string.Join(" ", mots, s, n);
+                        if (passage == 0 && g == "un peu") continue; // « un peu froide » : le froid
                     }
                     if ((id = Exact(ix, g)) != 0) return id;
                 }
@@ -255,6 +281,9 @@ namespace MesPremiersJeux.Lib
             return t;
         }
 
+        private static readonly Regex Basket = new Regex("(^| )basket( |$)", RegexOptions.Compiled);
+        private static readonly Regex Couleurs = new Regex(" (rouge|bleu|bleue|jaune|vert|verte|orange|violet|violette|rose|noir|noire|blanc|blanche|marron|gris|grise)s?$", RegexOptions.Compiled);
+
         /// <summary>
         /// L'image d'UNE CASE parmi d'autres : deux cases d'une même grille ne doivent pas porter la même image, sinon
         /// l'enfant ne peut pas choisir. La banque n'a qu'un seul « yaourt » : pour « Vanille » (mot : « yaourt vanille »),
@@ -265,13 +294,24 @@ namespace MesPremiersJeux.Lib
         {
             coin = 0; barre = false;
             if (ix == null) return 0;
+            if (ToutesFaites.Contains(Norm(texte)) || Appoint.Contains(Norm(mot)) || Norm(mot) == "un peu") mot = texte;
+            // les baskets qu'on met aux pieds, pas le basket qu'on joue
+            if (Basket.IsMatch(Norm(mot)) && !Regex.IsMatch(Norm(texte), "(^| )(au|le|du|un) basket( |$)")) mot = Basket.Replace(Norm(mot), "$1baskets$2", 1);
             string rep = SansArticle(texte), m = SansArticle(mot);
-            int id = string.IsNullOrWhiteSpace(mot) ? FindEnContexte(ix, texte, question, out barre) : Find(ix, mot, out barre);
+            // une expression vérifiée passe avant le mot donné par l'IA (« Mes baskets », mot : « basket »)
+            int id = Prefere.TryGetValue(rep, out var sur) && !(m.Length > rep.Length && m.Contains(rep)) ? sur : string.IsNullOrWhiteSpace(mot) ? FindEnContexte(ix, texte, question, out barre) : Find(ix, mot, out barre);
             if (id != 0 && !barre && rep.Length > 0 && m.Length > rep.Length && Exact(ix, m) == 0 && m.EndsWith(rep, StringComparison.Ordinal) && (m[m.Length - rep.Length - 1] == ' ' || m[m.Length - rep.Length - 1] == '\''))
             {
                 int tete = Find(ix, Liens.Replace(m.Substring(0, m.Length - rep.Length).Trim(), ""), out _); if (tete == 0) tete = id;
                 int propre = Neutres.Contains(rep) ? 0 : Find(ix, rep, out _);
                 if (propre != 0 && propre != tete) { id = propre; coin = tete; } else id = tete;
+            }
+            // « Le pull rouge » : le pull, avec sa couleur dans le coin (la banque n'a qu'un pull, vert)
+            var entier = m.Length > 0 ? m : rep; var teinte = Couleurs.Match(entier);
+            if (id != 0 && coin == 0 && !barre && sur == 0 && teinte.Success && Exact(ix, entier) == 0)
+            {
+                int chose = Find(ix, entier.Substring(0, teinte.Index), out _), ton = Find(ix, teinte.Groups[1].Value, out _);
+                if (chose != 0 && ton != 0 && chose != ton) { id = chose; coin = ton; }
             }
             // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
             if (id != 0 && coin == 0 && !barre && m.Length > 0 && !ix.Negatifs.Contains(id) && EstNegatif(texte) && MotDansPhrase(mot, texte)) barre = true;
@@ -296,7 +336,8 @@ namespace MesPremiersJeux.Lib
             var m = Norm(mot); var p = " " + Norm(phrase).Replace("'", " ") + " ";
             if (m.Length < 3) return false;
             m = m.Replace("'", " ");
-            return p.Contains(" " + m + " ") || p.Contains(" " + m + "s ") || p.Contains(" " + m + "e ") || p.Contains(" " + m + "es ");
+            var tige = Regex.IsMatch(m, "[ei]r$") ? m.Substring(0, m.Length - 1) : m; // « Elle m'a pas écouté », mot : « écouter »
+            return new[] { m, tige }.Any(x => p.Contains(" " + x + " ") || p.Contains(" " + x + "s ") || p.Contains(" " + x + "e ") || p.Contains(" " + x + "es "));
         }
     }
 }

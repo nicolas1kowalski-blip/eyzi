@@ -47,10 +47,11 @@ export function question(q) {
 export function typeDe(q) {
   const t = question(q), nue = t.replace(/\s*\?$/, ''), demande = t.endsWith('?');
   if (!nue) return 'autre';
+  if (enAnglais(nue)) return /(^| )(what|where|who|when|why|how|which)( |$|')/.test(nue) ? 'ouverte' : / or /.test(nue) ? 'choix' : 'fermee';
   if (/\sou (pas|non)$/.test(nue)) return 'fermee';
   if (/\sou\s/.test(nue) && (demande || fin(`^(tu |t'|on |est[- ]ce|qu|${TU})`).test(nue) || DEBUT_CHOIX.test(nue))) return 'choix';
   // un mot interrogatif au début (« que veux-tu », « à quoi »), n'importe où (« tu veux faire quoi ce soir »), ou à la fin (« tu as mal où »)
-  if (fin(`^(que ${TU}|que tu |qu'est|qu'|quoi|qui(?![${L}])|où(?![${L}])|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi)`).test(nue)) return 'ouverte';
+  if (fin(`^(que ${TU}|que tu |qu'est|qu'|quoi|qui(?![${L}])|où(?![${L}])|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi|raconte|explique)`).test(nue)) return 'ouverte';
   if (/^que(?=\s)/.test(nue)) return 'ouverte';
   if (fin(`(?<![${L}])(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)(?![${L}])`).test(nue) && !/n'importe (quoi|quel|quelle|lequel|laquelle)/.test(nue)) return 'ouverte';
   if (fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)$|(?<![${L}])que ${TU}|qu'est[- ]ce|(?<![${L}])(vu|voir|invité|invite|avec|chez|pour) qui(?![${L}])|(?<![${L}])(vas|va|aller|allé|allée|mal|pars|partir|mettre|jouer|dormir|manger) où(?![${L}])|(?<![${L}])(vas|va|pars|part|vient|arrive|mange|joue|rentre) quand(?![${L}])`).test(nue)) return 'ouverte';
@@ -65,12 +66,84 @@ export function typeDe(q) {
  */
 export function estSimple(q) {
   const t = question(q), nue = t.replace(/\s*\?$/, ''), type = typeDe(q);
-  if (type === 'choix') { const o = optionsDuChoix(q); return o.length >= 2 && o.every((x) => x.split(' ').length <= 5); }
+  if (enAnglais(nue)) return false; // l'IA, elle, comprend l'anglais, et propose des cases en français
+  if (type === 'choix') {
+    // seulement les choix évidents : une phrase courte, qui commence par un « tu veux… » connu ou par la première option elle-même.
+    // « Et les cheveux, on les fait ce soir ou demain ? », « là, plutôt fatigué ou plein d'énergie ? » : l'IA fera mieux.
+    const o = optionsDuChoix(q), clauses = o.filter((x) => /^(je |j'|on |c'est |il |elle )/i.test(x)).length;
+    return o.length >= 2 && nue.split(' ').length <= 12 && o.every((x) => x.split(' ').length <= 4 && !/^(on |il |elle |là$|plutôt )/i.test(x))
+      && (clauses === 0 || clauses === o.length) && !/(^| )(ya|y a|sinon|pour|quoi|comment|quand|qui|où|que|si|là|bon|alors)( |,|$)/.test(nue)
+      && (fin(`^(est[- ]ce que )?(tu (veux|voudrais|préfères|as|es|aimes|aimerais|prends|choisis|pars|vas) |t'(as|es) |on va |c'est |${TU} )`).test(nue) || (ARTICLE_OU_PREP.test(nue) && !/(^| )(on|tu|je|il|elle) /.test(nue)) || nue.split(' ').length <= 4);
+  }
   return type === 'fermee' && !fin(`(?<![${L}])(qui|où|quand|comment|pourquoi)(?![${L}])`).test(nue)
     && (t.endsWith('?') || fin(`^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |t'(as|es) |ça va|${TU})`).test(nue));
 }
 
-const TETES = new Set(['au', 'aux', 'à', 'de', 'du', 'des', "d'", 'le', 'la', 'les', "l'", 'un', 'une', 'en', 'avec', 'chez', 'dans', 'sur']);
+/** Deux petits mots anglais au moins : « What do you want to drink? ». */
+const enAnglais = (t) => (t.match(/(^|(?<=[ ']))(what|where|who|when|why|how|which|do|does|did|you|your|want|would|like|are|is|the|to|some|have|or)(?=[ ']|$)/g) || []).length >= 2;
+
+// « tu » → « je » : les verbes que l'on dit à un enfant (les autres ne sont pas transformés, plutôt que mal transformés)
+const VERBES = { veux: 'veux', voudrais: 'voudrais', as: 'ai', es: 'suis', vas: 'vais', fais: 'fais', peux: 'peux', aimes: 'aime', aimerais: 'aimerais', 'préfères': 'préfère', sais: 'sais', dois: 'dois', viens: 'viens', sens: 'sens',
+  penses: 'pense', prends: 'prends', choisis: 'choisis', manges: 'mange', bois: 'bois', joues: 'joue', regardes: 'regarde', dis: 'dis', vois: 'vois', cherches: 'cherche', attends: 'attends', 'écoutes': 'écoute', dors: 'dors', restes: 'reste',
+  mets: 'mets', pars: 'pars', pleures: 'pleure', lis: 'lis', finis: 'finis', gardes: 'garde', ennuies: 'ennuie', amuses: 'amuse', rappelles: 'rappelle', souviens: 'souviens', appelles: 'appelle', connais: 'connais', reconnais: 'reconnais', entends: 'entends', comprends: 'comprends', dessines: 'dessine', danses: 'danse', chantes: 'chante', rentres: 'rentre', sors: 'sors', 'étais': 'étais', avais: 'avais', voulais: 'voulais' };
+const ECHANGE = { ton: 'mon', ta: 'ma', tes: 'mes', toi: 'moi', mon: 'ton', ma: 'ta', mes: 'tes', moi: 'toi', "t'": "m'", te: 'me' };
+/** Ce qui suit le verbe : « avec moi » (l'adulte) devient « avec toi » (l'enfant), « ton doudou » devient « mon doudou ». */
+const retourne = (s) => s.replace(fin(`(?<![${L}'-])(ton|ta|tes|toi|mon|ma|mes|moi|te)(?![${L}'-])`.replace(/^/, '')), (m) => ECHANGE[m.toLowerCase()] || m)
+  .replace(fin(`(?<![${L}])que tu `), 'que je ');
+const voyelle = (s) => /^[aeiouyhâàéèêëîïôöûü]/i.test(s);
+
+/** « tu es fatiguée » → { sujet, clitiques, verbe, reste } à la première personne ; null si le verbe n'est pas connu. */
+function decoupe(s) {
+  let t = String(s || '').trim().replace(/^est[- ]ce (que |qu')/i, '');
+  const inv = t.match(fin(`^(ne |n')?(te |t'|y |en |l'|le |la |les )?([${L}]+)[- ]tu(?![${L}])\\s*(.*)$`));
+  if (inv && VERBES[inv[3].toLowerCase()]) t = `tu ${inv[1] || ''}${inv[2] || ''}${inv[3]} ${inv[4]}`.trim();
+  const m = t.replace(/^t'(?=(as|es|aimes|aimerais|étais|avais|attends|entends|écoutes) )/i, 'tu ').match(fin(`^tu (ne |n')?(te |t')?((?:y |en |l'|le |la |les )*)([${L}]+)(?: (.*))?$`));
+  if (!m || !VERBES[m[4].toLowerCase()]) return null;
+  return { non: !!m[1], moi: !!m[2], cl: m[3] || '', verbe: VERBES[m[4].toLowerCase()], reste: retourne(m[5] || '') };
+}
+function assemble({ moi, cl, verbe, reste }, non = '') {
+  const suite = `${cl}${verbe}`, av = moi ? (voyelle(suite) ? "m'" : 'me ') + suite : suite;
+  const tete = non ? (voyelle(av) ? "je n'" : 'je ne ') + av + ' ' + non : (voyelle(av) ? "j'" : 'je ') + av;
+  return (tete + (reste ? ' ' + reste : '')).replace(/\s+/g, ' ').trim();
+}
+/** Une phrase dite à l'enfant, redite par lui : « tu veux encore jouer » → « je veux encore jouer ». Inchangée si on n'est pas sûr. */
+export function enJe(s) {
+  const d = decoupe(s);
+  return d && !d.non ? assemble(d) : s;
+}
+
+/** Après « ne … pas » : « du jus » → « de jus », « un ami » → « d'ami », « mangé des pâtes » → « mangé de pâtes ». */
+const sansPartitif = (r) => r.replace(/^(encore |[\p{L}]+(?:é|i|u|is|it) )?(du|de la|des|un|une) (?=[aeiouyhâéèêîôû])/iu, "$1d'").replace(/^(encore |[\p{L}]+(?:é|i|u|is|it) )?(du|de la|des|un|une) /iu, '$1de ').replace(/^(encore |[\p{L}]+(?:é|i|u|is|it) )?de l'/iu, "$1d'");
+
+/** Oui ou non en une phrase entière : « Tu veux du jus ? » → { oui: « Oui, je veux du jus. », non: « Non, je ne veux pas de jus. » }. null : on ne sait pas. */
+export function ouiNon(q) {
+  let nue = question(q).replace(/\s*\?$/, '').replace(/^est[- ]ce (que |qu')/, '');
+  // « Il y a eu un gros orage cette nuit, tu l'as entendu ? » : la question est à la fin
+  const bout = nue.match(/^[^,]+, (?=(tu |t'|c'est |ça ))([^,]+)$/);
+  if (bout) nue = bout[2];
+  if (typeDe(q) !== 'fermee' || enAnglais(nue) || nue.split(' ').length > 9 || /[,;:]|(?<![\p{L}])(si|quand|parce|qui|où|que)(?![\p{L}])/u.test(nue)) return null;
+  const phrase = (o, n) => ({ oui: `Oui, ${o}.`, non: `Non, ${n}.` });
+  let m;
+  if ((m = nue.match(/^c'(est|était) (.+)$/))) return phrase(`c'${m[1]} ${retourne(m[2])}`, `ce n'${m[1]} pas ${retourne(m[2])}`);
+  if ((m = nue.match(fin(`^ça (te |t')?([${L}]+)(?: (.+))?$`)))) {
+    const me = m[1] ? (voyelle(m[2]) ? "m'" : 'me ') : '', r = m[3] ? ' ' + retourne(m[3]) : '';
+    return phrase(`ça ${me}${m[2]}${r}`, `ça ${me || !voyelle(m[2]) ? 'ne ' : "n'"}${me}${m[2]} pas${r}`);
+  }
+  if ((m = nue.match(/^on (?!s'|se )(.+)$/))) return phrase(`on ${retourne(m[1])}`, 'je ne veux pas');
+  // « La musique est trop forte pour toi ? », « Il y a trop de bruit ? »
+  if ((m = nue.match(/^((?:(?:le|la|les|ton|ta|tes|mon|ma|mes) |l')[^,]+?) (est|sont|était|étaient) (.+)$/))) { const s = retourne(m[1]); return phrase(`${s} ${m[2]} ${retourne(m[3])}`, `${s} ${voyelle(m[2]) ? "n'" : 'ne '}${m[2]} pas ${retourne(m[3])}`); }
+  if ((m = nue.match(/^il y (a|avait) (.+)$/))) return phrase(`il y ${m[1]} ${retourne(m[2])}`, `il n'y ${m[1]} pas ${sansPartitif(retourne(m[2]))}`);
+  const d = decoupe(nue);
+  if (!d || d.non) return null;
+  const o = assemble(d);
+  let r = d.reste, mot = 'pas';
+  if (/^(encore|toujours)( |$)/.test(r)) { mot = 'plus'; r = r.replace(/^(encore|toujours) ?/, ''); }
+  else if (/^déjà /.test(r)) { mot = 'pas encore'; r = r.replace(/^déjà /, ''); }
+  if (/^(veux|voudrais|ai|prends|mange|bois|vois)$/.test(d.verbe)) r = sansPartitif(r);
+  return phrase(o, assemble({ ...d, reste: r }, mot));
+}
+
+const TETES = new Set(['au', 'aux', 'à', 'de', 'du', 'des', "d'", 'le', 'la', 'les', "l'", 'un', 'une', 'en', 'avec', 'chez', 'dans', 'sur', 'ton', 'ta', 'tes', 'mon', 'ma', 'mes']);
 
 function nettoie(s) {
   s = s.trim().replace(/[?.! ]+$/, '').replace(/^(plutôt|bien)\s+/i, '');
@@ -89,17 +162,30 @@ export function optionsDuChoix(q) {
   const morceaux = m[1].split(',').map((x) => x.trim()).filter(Boolean);
   if (!morceaux.length) return [];
   let premier = morceaux[0];
+  if (/ (que|si) /i.test(` ${s} `)) return []; // « tu veux que je lise ou… » : l'IA fera mieux
+  const dernier = m[2].trim(), CLAUSE = /^(tu |t'|on |je |j'|c'est |il |elle |est[- ]ce )/i;
+  if (CLAUSE.test(dernier)) return unique([...morceaux, dernier].map((x) => nettoie(enJe(x)))); // « tu es fatiguée ou tu veux jouer » : deux phrases entières
+  // « tu es contente ou triste », « tu as chaud ou froid » : le verbe vaut pour les deux
+  const etre = premier.match(fin(`^(?:est[- ]ce que )?(?:tu |t')(es|as) ([${L}-]+)$`)) || premier.match(fin(`^(es|as)[- ]tu ([${L}-]+)$`));
+  if (etre && !ARTICLE_OU_PREP.test(dernier)) { const v = etre[1].toLowerCase() === 'es' ? 'je suis ' : "j'ai "; return unique([etre[2], ...morceaux.slice(1), dernier].map((x) => nettoie(v + retourne(x)))); }
   const mv = premier.match(/(?:veux|préfères|prends|choisis|aimes|voudrais|plutôt|veux-tu|tu veux|préfères-tu|tu préfères|voulez-vous|est-ce que)\s+(?:tu\s+|vous\s+)?(?:veux\s+|préfères\s+)?(.+)$/i);
   if (mv) premier = mv[1].trim();
-  if (morceaux.length >= 2) {
-    const mots = premier.split(' ');
+  premier = premier.replace(/^(c'est|c'était)\s+/i, '');
+  const mots = premier.split(' '), bas = (i) => mots[i].toLowerCase().replace(/^l'.*/, "l'");
+  if (morceaux.length >= 2 || (ARTICLE_OU_PREP.test(dernier) && (PREP.test(dernier) || !ARTICLE_OU_PREP.test(premier)))) {
+    // « un yaourt au chocolat, à la vanille ou aux fruits », « on va au parc ou à la piscine » : on garde ce qui change
     let coupe = -1;
-    for (let i = mots.length - 2; i >= 1; i--) if (TETES.has(mots[i].toLowerCase())) { coupe = i; break; }
+    for (let i = mots.length - 2; i >= 1; i--) if (TETES.has(bas(i)) && (morceaux.length >= 2 || !PREP.test(dernier) || PREP.test(mots[i] + ' '))) { coupe = i; break; }
+    while (coupe > 1 && TETES.has(bas(coupe - 1))) coupe--;
     if (coupe > 0) premier = mots.slice(coupe).join(' ');
   }
-  const res = [premier, ...morceaux.slice(1), m[2].trim()].map(nettoie).filter(Boolean);
+  return unique([premier, ...morceaux.slice(1), dernier].map((x) => nettoie(retourne(x))));
+}
+
+const PREP = /^(au|aux|à|avec|chez|dans|sur|en) /i, ARTICLE_OU_PREP = /^((au|aux|à|avec|chez|dans|sur|en|du|de|des|le|la|les|un|une|ton|ta|tes|mon|ma|mes) |l'|d')/i;
+function unique(res) {
   const vus = new Set();
-  return res.filter((x) => { const k = x.toLowerCase(); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 6);
+  return res.filter(Boolean).filter((x) => { const k = x.toLowerCase(); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 6);
 }
 
 /** Le moment de la journée (pour les réponses et pour « Ma journée »). */
@@ -110,6 +196,11 @@ export function momentDe(h) {
   return 'soir';
 }
 
+/** « Les deux » seulement quand ça se peut : à manger, à boire, deux personnes. Ni deux pulls, ni « seul ou avec un copain », ni « maintenant ou après ». */
+const lesDeux = (q, options) => !/^c'(est|était) /i.test(question(q)) && !/(^| )(mets|prends|mettre|enfiles?|habilles?|vas|va|aller|pars|es|sens) |[- ]tu (vas|es) /.test(question(q) + ' ')
+  && (options.every((o) => /^(du |de la |de l'|des |un |une |d')/i.test(o)) || options.every((o) => /^(avec )?(papa|maman|mamie|papi|papy|tonton|tata|nounou)$/i.test(o)))
+  && !options.some((o) => /^(un |une |des |du )?(pull|veste|manteau|gilet|robe|jupe|pantalon|short|pyjama|chaussures|bottes|baskets|sandales|bonnet|casquette|matin|soir)( |$)/i.test(o));
+
 /** Sans IA : des réponses selon le type deviné et l'heure. */
 export function reponsesDevinees(q, heure = new Date().getHours()) {
   const type = typeDe(q);
@@ -117,7 +208,7 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
   const add = (t, e, phrase) => l.push(R(t, '', e, phrase));
   if (type === 'choix') {
     const options = optionsDuChoix(q);
-    if (options.length >= 2) { options.forEach((o) => add(o, '👉')); if (options.length === 2) add('Les deux', '🤲'); }
+    if (options.length >= 2) { options.forEach((o) => add(o, '👉')); if (options.length === 2 && lesDeux(q, options)) add('Les deux', '🤲'); }
     else { add('Oui', '✅'); add('Non', '❌'); }
     l.push(AUTRE());
   } else if (type === 'ouverte') {
@@ -137,6 +228,7 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
     } else if (/(^|[^\p{L}])(qui|avec qui)([^\p{L}]|$)/u.test(t)) { add('Papa', '👨'); add('Maman', '👩'); add('Mamie', '👵'); add('Papi', '👴'); add('Personne', '🙅'); }
     else if (/(^|[^\p{L}])où([^\p{L}]|$)|aller/u.test(t)) { add('Dehors', '🌳'); add('Dans ma chambre', '🛏️'); add('Au parc', '🛝'); add('Chez mamie', '🏡'); add('Nulle part', '🏠'); }
     else if (/comment ça va|comment tu vas|ça va/.test(t)) { add('Bien', '😊', 'Ça va bien'); add('Pas bien', '😢', 'Ça ne va pas'); add('Fatiguée', '😴', 'Je suis fatiguée'); add("J'ai mal", '🤕'); add('Contente', '🥳', 'Je suis contente'); }
+    else if (/raconte|explique/.test(t)) { add("J'ai joué", '🎮'); add("J'ai mangé", '🍽️'); add("J'ai dessiné", '🎨'); add("J'ai vu les copains", '🧒'); add("C'était bien", '😊'); l.push(AUTRE()); }
     else { add('Jouer', '🎮'); add('Une histoire', '📖'); add('De la musique', '🎵'); add('Dehors', '🌳'); add('Un câlin', '🤗'); l.push(AUTRE()); }
   } else if (type === 'consigne') { add("D'accord", '👍'); add('Non', '❌'); add('Attends', '✋'); }
   else if (type === 'fermee') { add('Oui', '✅'); add('Non', '❌'); add('Je ne sais pas', '🤷'); }
@@ -262,8 +354,12 @@ const MASCULIN = [
   [/Je suis surprise/g, 'Je suis surpris'], [/Tu es fatiguée/g, 'Tu es fatigué'],
 ];
 export function accorder(texte, genre) {
-  if (genre !== 'garcon' || !texte) return texte;
-  let t = texte;
+  if (!texte) return texte;
+  if (genre !== 'garcon') // l'IA oublie parfois : « Je suis content » → « contente »
+    return texte.replace(/((?:^|[^\p{L}])(?:je suis|j'étais|je serai)(?: (?:très|trop|un peu|si|bien|pas|encore|plus|tellement))* )(content|fatigué|fâché|tombé|allé|allongé|rentré|resté|seul|prêt|inquiet|heureux|excité|énervé|déçu|perdu|surpris|assis|blessé|embêté|mouillé|réveillé)(?![\p{L}])/giu,
+      (_, a, m) => a + (m === 'inquiet' ? 'inquiète' : m === 'heureux' ? 'heureuse' : m + 'e'));
+  let t = texte.replace(/((?:^|[^\p{L}])(?:suis|serai|étais)(?: (?:très|trop|un peu|déjà|bien|pas|encore|plus|toute|tellement))* \p{L}+é)e(?![\p{L}])/giu, '$1') // « je suis tombée »
+    .replace(/((?:^|[^\p{L}])suis(?: (?:très|trop|un peu|bien|pas|plus|tellement))* )(heureuse|curieuse|jalouse|malheureuse)(?![\p{L}])/giu, (_, a, m) => a + m.replace(/se$/, 'x'));
   for (const [rx, v] of MASCULIN) t = t.replace(rx, v);
   return t;
 }
@@ -273,8 +369,9 @@ const ARTICLE_DEBUT = /^(un |une |des |du |de la |de l'|le |la |les |l'|mon |ma 
 
 /** La phrase dite à voix haute quand l'enfant choisit une case (à la première personne). */
 export function phraseDe(c, question) {
-  if (c.phrase) return c.phrase;
   const t = (c.texte || '').trim();
+  if (question && /^(oui|non)$/i.test(t)) { const e = ouiNon(question); if (e) return e[t.toLowerCase()]; if (!c.phrase) return t + ' !'; }
+  if (c.phrase) return c.phrase;
   if (!t) return t;
   const q = String(question || '').toLowerCase();
   if (COMMENCE_PAR_PHRASE.test(t) || /[?!]$/.test(t)) return t;
@@ -283,6 +380,8 @@ export function phraseDe(c, question) {
     const m = bas.match(/^(le |la |les |l')(.+)$/);
     if (m) return "J'ai mal " + ({ 'le ': 'au ', 'la ': 'à la ', 'les ': 'aux ', "l'": "à l'" }[m[1]]) + m[2];
   }
+  if (/(^| )c'est /.test(q) && / ou /.test(q) && ARTICLE_DEBUT.test(t)) return "C'est " + bas;
+  if (/(^| )(va|vas|aller) /.test(q + ' ') && /^(au|aux|à|chez|dans|en) /i.test(t)) return 'Je veux aller ' + bas;
   if (/veux|voudrais|préfère|aimerais|envie|mang|boire|bois|goûter|gouter|faire|jouer/.test(q) && (ARTICLE_DEBUT.test(t) || /^[\p{L}-]+(er|ir|re)$/u.test(t))) return 'Je veux ' + bas;
   return t;
 }

@@ -732,7 +732,8 @@ namespace MesPremiersJeux.Views
                 MontrerThemes(0);
                 return;
             }
-            var dit = mot != null && !string.IsNullOrEmpty(mot.Dit) ? mot.Dit : r.Texte;
+            // la case montre deux mots, la voix dit la phrase entière (« Du fromage » → « Je veux du fromage. »)
+            var dit = mot != null && !string.IsNullOrEmpty(mot.Dit) ? mot.Dit : Phrases.Dite(r.Texte, r.Dit, _etat == "rebond" || type == "theme" || type == "spontane" ? "" : _enCours?.Question, _settings.ChildGarcon);
             if (mot == null || !VoiceBank.Play("comm-" + mot.Cle)) Speech.SayAlways(dit);
             ReponsesPref.Choisie(r.Texte);
             if (_etat == "rebond")

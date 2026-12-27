@@ -49,7 +49,23 @@ const ALIAS = {
   smoothie: 'milk-shake', 'ne pas savoir': 'je ne sais pas', 'ne pas comprendre': 'je ne comprends pas', rigolo: 'drole', mieux: 'bien',
 };
 
-const PREFERE = { "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 2420, poulet: 4952, 'un peu': 5546, coeur: 8020, 'cœur': 8020 };
+// Choisies à l'œil, une par une (27/12/2026) : la première image de la banque n'est pas toujours la bonne pour un enfant (« taper » y est un marteau,
+// « serviette » une figure de géométrie, « avoir peur » une scène de guerre). La même liste que l'application Windows (Lib/ArasaacRecherche.cs).
+const PREFERE = {
+  "pas d'accord": 37182, plus: 5508, bon: 32340, avocat: 8009, glace: 35209, poulet: 4952, 'un peu': 5546, coeur: 8020, crepe: 38311, fini: 28429, "c'est fini": 28429, jambon: 2963, riz: 39387,
+  calin: 4550, 'gros calin': 4550, dessiner: 8088, peindre: 5574, peinture: 35793, tablette: 28099, jardin: 30608, froid: 35557, 'avoir froid': 35557, 'trop froid': 26865, chaud: 2300,
+  'avoir chaud': 2300, verre: 2610, lego: 8508, legos: 8508, briques: 8508, brique: 8508, cubes: 4930, 'jeu de construction': 4935, construire: 4935, construction: 4935, serre: 4643, 'se changer': 2781,
+  'ballon de baudruche': 2408, marche: 37527, vacances: 39446, triangle: 4763, 'dessin anime': 8089, 'dessins animes': 8089, 'regarder un dessin anime': 8089, tomber: 29674, tombe: 29674, tombee: 29674,
+  'avoir peur': 10261, 'trop long': 8109, longtemps: 8109, baskets: 36680, lire: 28643, lecture: 28643, serviette: 2593, 'salle de bain': 33954, 'salle de bains': 33954, classe: 33078,
+  'toute la classe': 33078, ensemble: 39801, histoire: 8346, appeler: 38375, telephoner: 38375, jaloux: 36911, brioche: 38491, carte: 7215, pousser: 15375, poussee: 15375, pousse: 15375, taper: 34496,
+  frapper: 34496, tape: 34496, dispute: 4634, 'se disputer': 4634, casser: 4736, casse: 4736, perdu: 6175, perdre: 6175, casque: 36357, 'se laver': 2371, laver: 8975, partager: 26377, graines: 3371,
+  grains: 3371, caresser: 35471, foin: 6163, paille: 6164, jardiner: 2816, arroser: 2816, secret: 9037, rigolo: 30393, drole: 30393, amusant: 30393, rire: 30393, mauvais: 5504, copain: 8487,
+  copine: 8486, copains: 6975, copines: 6975, amis: 6975, dehors: 2806, confiture: 36988, pipi: 2430, 'faire pipi': 2430, bravo: 4563, bientot: 32749, dommage: 2606, 'petite soeur': 2422,
+  'grande soeur': 2422, 'petit frere': 2423, 'grand frere': 2423, nounou: 2476, tonton: 30255, tata: 30271, film: 34319, bleu: 4869, bobo: 8331, mal: 30620, 'avoir mal': 30620, 'a pied': 2432,
+  'ca va': 5397, 'ca va aller': 5397, 'ca va mieux': 5397, 'cœur': 8020, 'petite sœur': 2422, 'grande sœur': 2422, balle: 3241, figurine: 9813, figurines: 9813, energie: 39090, "plein d'energie": 39090,
+  'en forme': 39090, tartine: 2494, 'lunettes de bain': 3105, 'lunettes de piscine': 3105, 'lunettes de natation': 3105, bassin: 3142, 'petit bassin': 3142, 'grand bassin': 3142,
+  'mains sur les oreilles': 39871, 'se boucher les oreilles': 39871, 'boucher les oreilles': 39871, 'trop de bruit': 36165, bruit: 36165, 'trop fort': 36165, brassards: 15455,
+};
 const SANS = new Set(['de rien', 'pas ca', 'pas du tout', 'tout de suite', 'nulle part']);  // « nulle part » : sinon une part de gâteau
 
 const NEGATIONS = [
@@ -66,6 +82,7 @@ const NEGATIONS = [
 const AVANT_LE_PAS = new Set('un le des les ce ces mes tes ses premier premiers grand grands petit petits faux quelques deux trois quatre de'.split(' '));
 
 const vide = (w) => w.length < 3 || VIDES.has(w);
+const APPOINT = new Set('encore bien aller faire avoir etre mettre prendre vouloir pouvoir petit petite grand grande vrai vraie autre dit dire regarde veux pris prend prends mis met mets fait trop peu seulement juste'.split(' '));
 
 function negatif(mots) {
   const ne = mots.some((m) => m === 'ne' || m.startsWith("n'"));
@@ -132,17 +149,19 @@ export function trouver(texte) {
     barre = true;
     if ((id = exact(mots.join(' ')))) return { id, barre };
   }
-  for (let n = Math.min(3, mots.length); n >= 1; n--)
+  // deux passages : les mots qui portent l'image d'abord (« Je veux encore jouer » : jouer), les mots d'appoint ensuite
+  for (const appoint of [false, true]) for (let n = Math.min(3, mots.length); n >= 1; n--)
     for (let s = 0; s + n <= mots.length; s++) {
       let g;
       if (n === 1) {
         g = mots[s];
         const e = g.match(ELISION);
         if (e) g = e[1];
-        if (vide(g)) continue;
+        if (vide(g) || (!appoint && APPOINT.has(g))) continue;
       } else {
         if (mots.slice(s, s + n).every(vide)) continue;
         g = mots.slice(s, s + n).join(' ');
+        if (!appoint && g === 'un peu') continue; // « un peu froide » : le froid
       }
       if ((id = exact(g))) return { id, barre };
     }
@@ -164,7 +183,8 @@ function negatifs() {
 }
 function motDansPhrase(mot, phrase) {
   const m = norm(mot).replace(/'/g, ' '), p = ` ${norm(phrase).replace(/'/g, ' ')} `;
-  return m.length >= 3 && ['', 's', 'e', 'es'].some((f) => p.includes(` ${m}${f} `));
+  const tige = /[ei]r$/.test(m) ? m.slice(0, -1) : m; // « Elle m'a pas écouté », mot : « écouter »
+  return m.length >= 3 && [m, tige].some((x) => ['', 's', 'e', 'es'].some((f) => p.includes(` ${x}${f} `)));
 }
 
 /**
@@ -172,15 +192,28 @@ function motDansPhrase(mot, phrase) {
  * peut pas choisir. La banque n'a qu'un seul « yaourt » : pour « Vanille » (mot : « yaourt vanille »), on dessine la
  * vanille, avec le petit pot dans le coin (« coin »). « pris » : ce que montrent déjà les cases de cette grille.
  */
+// Des réponses toutes faites : leur image ne dépend pas de la question (« Rien » n'est pas une assiette de pâtes).
+const TOUTES_FAITES = new Set(['rien', 'les deux', 'tous les deux', 'je ne sais pas', 'je sais pas', 'personne', 'tout', 'aucun', 'aucune', 'un peu', 'beaucoup', 'plus tard', 'pas maintenant', 'peut-etre', 'oui', 'non', 'nulle part', "d'accord"]);
+
+const COULEURS = / (rouge|bleu|bleue|jaune|vert|verte|orange|violet|violette|rose|noir|noire|blanc|blanche|marron|gris|grise)s?$/;
+
 export function trouverCase(c, question, pris) {
-  const { texte = '', mot = '', emoji = '' } = c, rep = sansArticle(texte), m = sansArticle(mot);
-  let r = mot ? trouver(mot) : trouverEnContexte(texte, question);
+  const { texte = '', emoji = '' } = c;
+  let mot = TOUTES_FAITES.has(norm(texte)) || APPOINT.has(norm(c.mot)) || norm(c.mot) === 'un peu' ? texte : c.mot || '';
+  // les baskets qu'on met aux pieds, pas le basket qu'on joue
+  if (/(^| )basket( |$)/.test(norm(mot)) && !/(^| )(au|le|du|un) basket( |$)/.test(norm(texte))) mot = norm(mot).replace(/(^| )basket( |$)/, '$1baskets$2');
+  const rep = sansArticle(texte), m = sansArticle(mot);
+  const sur = rep in PREFERE && !(m.length > rep.length && m.includes(rep)) ? PREFERE[rep] : 0;
+  let r = sur ? { id: sur, barre: false } : mot ? trouver(mot) : trouverEnContexte(texte, question);
   let coin = 0;
   if (r.id && !r.barre && rep && m.length > rep.length && !exact(m) && /[ ']$/.test(m.slice(0, -rep.length)) && m.endsWith(rep)) {
     const tete = trouver(m.slice(0, -rep.length).trim().replace(LIENS, '')).id || r.id, propre = NEUTRES.has(rep) ? 0 : trouver(rep).id;
     if (propre && propre !== tete) { r = { id: propre, barre: false }; coin = tete; }
     else r = { id: tete, barre: false };
   }
+  // « Le pull rouge » : le pull, avec sa couleur dans le coin (la banque n'a qu'un pull, vert)
+  const teinte = !coin && !r.barre && !sur && !exact(m || rep) && (m || rep).match(COULEURS);
+  if (teinte && r.id) { const chose = trouver((m || rep).slice(0, teinte.index)).id, ton = trouver(teinte[1]).id; if (chose && ton && chose !== ton) { r = { id: chose, barre: false }; coin = ton; } }
   // « Je n'ai pas faim » dessiné par « faim » : barré, sinon l'image dirait le contraire de la phrase
   if (mot && r.id && !coin && !r.barre && !negatifs().has(r.id) && estNegatif(texte) && motDansPhrase(mot, texte)) r = { id: r.id, barre: true };
   if (!pris || !r.id) return { ...r, coin };

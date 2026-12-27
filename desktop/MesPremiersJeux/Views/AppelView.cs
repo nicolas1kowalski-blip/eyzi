@@ -248,7 +248,7 @@ namespace MesPremiersJeux.Views
                 var texte = (r.Texte ?? "").Trim();
                 if (moi != _tour || texte.Length == 0 || _cases.Children.Count >= 5 || !vus.Add(texte)) return;
                 Button b = null;
-                b = Case(EcouteView.Visuel(r, CommBoard.Trouver(r.Cle), q, pris), texte, () => Repondre(b, texte, q, texte), _cases);
+                b = Case(EcouteView.Visuel(r, CommBoard.Trouver(r.Cle), q, pris), texte, () => Repondre(b, Phrases.Dite(texte, r.Dit, q, _s != null && _s.ChildGarcon), q, texte), _cases);
                 Eveiller();
             }
             Suggest.Resultat res = null;

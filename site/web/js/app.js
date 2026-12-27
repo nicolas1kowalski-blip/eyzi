@@ -414,7 +414,8 @@ function questionEnDirect(q, k, avant = null, forcer = false) {
   const secours = avant ? { type: avant.type, reponses: avant.cases } : avecHabitudes(q, reponsesDevinees(q));
   const p = etat.pages[k] = { q, type: secours.type, cases: [], choix: (avant && avant.choix) || {}, enCours: true, vu: Date.now() };
   const lecture = R().lireQuestion ? dire(q) : Promise.resolve();
-  const deja = new Set([...(R().rangee ? rangeeDeBase().map((c) => c.texte.toLowerCase()) : []), 'autre chose']);
+  // « Oui » et « Non » restent en grand quand la question les appelle ; les autres mots de la rangée ne se répètent pas
+  const deja = new Set([...(R().rangee ? rangeeDeBase().map((c) => c.texte.toLowerCase()).filter((t) => t !== 'oui' && t !== 'non') : []), 'autre chose']);
   const montrees = [];
   let grille = null, parIa = 0, garde = 0, fini = false, premiere = 0;
 
@@ -444,7 +445,8 @@ function questionEnDirect(q, k, avant = null, forcer = false) {
   const finir = () => {
     if (fini) return;
     fini = true; clearTimeout(garde);
-    secours.reponses.forEach(placer);
+    // l'IA a répondu : on ne complète pas avec des cases devinées, qui feraient doublon ou diraient autre chose
+    if (parIa < (p.type === 'ouverte' ? 3 : 2)) secours.reponses.forEach(placer);
     Object.assign(p, { cases: [...montrees, AUTRE_CHOSE], ...(parIa ? { ia: true } : {}) });
     delete p.enCours;
     D.ecrire();
@@ -543,7 +545,7 @@ function pageQuestion(k, premiere = false, enPlace = false) {
   const d = {
     titre: p.q, question: p.q, cases,
     source: { genre: 'question', k },
-    rangee: baseSans(cases),
+    rangee: baseSans(enPlace ? [] : cases), // la page que l'enfant regarde déjà ne bouge pas
     lireAvant: premiere && R().lireQuestion ? p.q : '',
     type: p.type,
     boutons: p.mieux ? [["✨ Les cases de l'IA sont arrivées", () => redemander(k)]] : iaPrete() ? [["✨ D'autres cases", () => redemander(k)]] : [],

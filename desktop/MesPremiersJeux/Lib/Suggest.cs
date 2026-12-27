@@ -20,7 +20,7 @@ namespace MesPremiersJeux.Lib
     /// </summary>
     public static class Suggest
     {
-        public sealed class Reponse { public string Texte, Emoji, Cle, Picto, Mot; }  // Mot : le mot français complet de l'image (« yaourt nature »)
+        public sealed class Reponse { public string Texte, Emoji, Cle, Picto, Mot, Dit; }  // Mot : le mot français complet de l'image (« yaourt nature »)
         public sealed class Resultat
         {
             public string Type = "autre";   // fermee | choix | ouverte | consigne | autre
@@ -202,7 +202,17 @@ namespace MesPremiersJeux.Lib
         public static bool EstSimple(string q)
         {
             var t = QuestionNue(q); var nue = Regex.Replace(t, @"\s*\?$", ""); var type = TypeDe(q);
-            if (type == "choix") { var o = OptionsDuChoix(q); return o.Count >= 2 && o.All(x => x.Split(' ').Length <= 5); }
+            if (Phrases.EnAnglais(nue)) return false; // l'IA, elle, comprend l'anglais, et propose des cases en français
+            if (type == "choix")
+            {
+                // seulement les choix évidents : une phrase courte, qui commence par un « tu veux… » connu ou par la première option elle-même.
+                // « Et les cheveux, on les fait ce soir ou demain ? » : l'IA fera mieux.
+                var o = OptionsDuChoix(q); int clauses = o.Count(x => Regex.IsMatch(x, "^(je |j'|on |c'est |il |elle )", RegexOptions.IgnoreCase));
+                return o.Count >= 2 && nue.Split(' ').Length <= 12 && o.All(x => x.Split(' ').Length <= 4 && !Regex.IsMatch(x, "^(on |il |elle |là$|plutôt )", RegexOptions.IgnoreCase))
+                    && (clauses == 0 || clauses == o.Count) && !Regex.IsMatch(nue, "(^| )(ya|y a|sinon|pour|quoi|comment|quand|qui|où|que|si|là|bon|alors)( |,|$)")
+                    && (Regex.IsMatch(nue, "^(est[- ]ce que )?(tu (veux|voudrais|préfères|as|es|aimes|aimerais|prends|choisis|pars|vas) |t'(as|es) |on va |c'est |" + Tu + " )")
+                        || (RxArticleOuPrep.IsMatch(nue) && !Regex.IsMatch(nue, "(^| )(on|tu|je|il|elle) ")) || nue.Split(' ').Length <= 4);
+            }
             return type == "fermee" && !Regex.IsMatch(nue, Av + "(qui|où|quand|comment|pourquoi)" + Ap)
                 && (t.EndsWith("?") || Regex.IsMatch(nue, "^(est[- ]ce (que|qu')|tu (veux|as|es|aimes) |t'(as|es) |ça va|" + Tu + ")"));
         }
@@ -237,6 +247,7 @@ namespace MesPremiersJeux.Lib
                         "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse ?? "") + "\",\"t\":\"" + Esc(h.Type ?? "") + "\",\"qui\":\"" + Esc(h.Qui ?? "adulte") + "\",\"il\":" + (int)Math.Max(0, (DateTime.Now - h.At).TotalMinutes)
                         + (string.IsNullOrEmpty(h.Ecart) ? "" : ",\"ecart\":\"" + Esc(h.Ecart) + "\"") + ",\"p\":[" + string.Join(",", h.Propositions.Take(8).Select(x => "\"" + Esc(x) + "\"")) + "]}"))).Append("]");
                 if (suite) sb.Append(",\"suite\":true");
+                sb.Append(",\"dit\":true"); // l'IA écrit aussi la phrase entière que la voix dira
                 if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) sb.Append(",\"cleClaude\":\"").Append(Esc(s.ClaudeKey.Trim())).Append("\"");
                 if (habitudes.Count > 0)
                     sb.Append(",\"habitudes\":[").Append(string.Join(",", habitudes.Select(h => "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse) + "\",\"n\":" + h.N + "}"))).Append("]");
@@ -273,7 +284,7 @@ namespace MesPremiersJeux.Lib
                         if (line.Contains("\"erreur\"")) { fin.Erreur = Cloud.JsonGet(line, "erreur"); break; }
                         if (line.Contains("\"reponse\""))
                         {
-                            var r = new Reponse { Texte = (Cloud.JsonGet(line, "texte") ?? "").Trim(), Emoji = Cloud.JsonGet(line, "emoji") ?? "", Cle = Cloud.JsonGet(line, "cle") ?? "", Picto = Cloud.JsonGet(line, "picto") ?? "", Mot = Cloud.JsonGet(line, "mot") ?? "" };
+                            var r = new Reponse { Texte = (Cloud.JsonGet(line, "texte") ?? "").Trim(), Emoji = Cloud.JsonGet(line, "emoji") ?? "", Cle = Cloud.JsonGet(line, "cle") ?? "", Picto = Cloud.JsonGet(line, "picto") ?? "", Mot = Cloud.JsonGet(line, "mot") ?? "", Dit = Cloud.JsonGet(line, "dit") ?? "" };
                             if (r.Texte.Length == 0) continue;
                             if (premiere == 0) premiere = chrono.ElapsedMilliseconds;
                             fin.Reponses.Add(r);
@@ -303,7 +314,7 @@ namespace MesPremiersJeux.Lib
                             int iRep = line.IndexOf("\"reponses\"", StringComparison.Ordinal);
                             foreach (Match m in Regex.Matches(line.Substring(iRep), @"\{[^{}]*\}"))
                             {
-                                var r = new Reponse { Texte = (Cloud.JsonGet(m.Value, "texte") ?? "").Trim(), Emoji = Cloud.JsonGet(m.Value, "emoji") ?? "", Cle = Cloud.JsonGet(m.Value, "cle") ?? "", Picto = Cloud.JsonGet(m.Value, "picto") ?? "", Mot = Cloud.JsonGet(m.Value, "mot") ?? "" };
+                                var r = new Reponse { Texte = (Cloud.JsonGet(m.Value, "texte") ?? "").Trim(), Emoji = Cloud.JsonGet(m.Value, "emoji") ?? "", Cle = Cloud.JsonGet(m.Value, "cle") ?? "", Picto = Cloud.JsonGet(m.Value, "picto") ?? "", Mot = Cloud.JsonGet(m.Value, "mot") ?? "", Dit = Cloud.JsonGet(m.Value, "dit") ?? "" };
                                 if (r.Texte.Length == 0) continue;
                                 fin.Reponses.Add(r);
                                 try { surReponse?.Invoke(r); } catch { }
@@ -382,10 +393,11 @@ namespace MesPremiersJeux.Lib
         {
             var t = QuestionNue(q); var nue = Regex.Replace(t, @"\s*\?$", ""); bool demande = t.EndsWith("?");
             if (nue.Length == 0) return "autre";
+            if (Phrases.EnAnglais(nue)) return Regex.IsMatch(nue, "(^| )(what|where|who|when|why|how|which)( |$|')") ? "ouverte" : nue.Contains(" or ") ? "choix" : "fermee";
             if (Regex.IsMatch(nue, @"\sou (pas|non)$")) return "fermee";
             if (Regex.IsMatch(nue, @"\sou\s") && (demande || Regex.IsMatch(nue, "^(tu |t'|on |est[- ]ce|qu|" + Tu + ")") || RxDebutChoix.IsMatch(nue))) return "choix";
             // un mot interrogatif au début (« que veux-tu », « à quoi »), n'importe où (« tu veux faire quoi ce soir »), ou à la fin (« tu as mal où »)
-            if (Regex.IsMatch(nue, "^(que " + Tu + "|que tu |qu'est|qu'|quoi|qui" + Ap + "|où" + Ap + "|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi)")) return "ouverte";
+            if (Regex.IsMatch(nue, "^(que " + Tu + "|que tu |qu'est|qu'|quoi|qui" + Ap + "|où" + Ap + "|ou est|quand|combien|comment|quel|quelle|quels|quelles|lequel|laquelle|(à|de|avec|chez|pour) (quoi|qui|quel|quelle)|pourquoi|dis[- ]moi|raconte|explique)")) return "ouverte";
             if (Regex.IsMatch(nue, @"^que(?=\s)")) return "ouverte";
             if (Regex.IsMatch(nue, Av + "(quoi|quel|quelle|quels|quelles|combien|lequel|laquelle|lesquels|lesquelles)" + Ap) && !Regex.IsMatch(nue, "n'importe (quoi|quel|quelle|lequel|laquelle)")) return "ouverte";
             if (Regex.IsMatch(nue, Av + "(qui|où|quand|comment|pourquoi)$|" + Av + "que " + Tu + "|qu'est[- ]ce|" + Av + "(vu|voir|invité|invite|avec|chez|pour) qui" + Ap + "|"
@@ -396,7 +408,9 @@ namespace MesPremiersJeux.Lib
         }
 
         /// <summary>Sans serveur : des réponses selon le type deviné.</summary>
-        private static readonly HashSet<string> Tetes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "au", "aux", "à", "de", "du", "des", "d'", "le", "la", "les", "l'", "un", "une", "en", "avec", "chez", "dans", "sur" };
+        private static readonly HashSet<string> Tetes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "au", "aux", "à", "de", "du", "des", "d'", "le", "la", "les", "l'", "un", "une", "en", "avec", "chez", "dans", "sur", "ton", "ta", "tes", "mon", "ma", "mes" };
+        private static readonly Regex RxPrep = new Regex("^(au|aux|à|avec|chez|dans|sur|en) ", RegexOptions.IgnoreCase);
+        private static readonly Regex RxArticleOuPrep = new Regex("^((au|aux|à|avec|chez|dans|sur|en|du|de|des|le|la|les|un|une|ton|ta|tes|mon|ma|mes) |l'|d')", RegexOptions.IgnoreCase);
 
         /// <summary>
         /// Les options d'une question à choix, sans le début de la phrase :
@@ -417,22 +431,36 @@ namespace MesPremiersJeux.Lib
             var gauche = m.Groups[1].Value; var droite = m.Groups[2].Value;
             var morceaux = gauche.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
             if (morceaux.Count == 0) return res;
+            if (Regex.IsMatch(" " + s + " ", " (que|si) ", RegexOptions.IgnoreCase)) return res; // « tu veux que je lise ou… » : l'IA fera mieux
+            var premier = morceaux[0]; droite = droite.Trim();
+            // « tu es fatiguée ou tu veux encore jouer » : deux phrases entières, redites par l'enfant
+            if (Regex.IsMatch(droite, "^(tu |t'|on |je |j'|c'est |il |elle |est[- ]ce )", RegexOptions.IgnoreCase)) return Uniques(morceaux.Concat(new[] { droite }).Select(Phrases.EnJe));
+            // « tu es contente ou triste », « tu as chaud ou froid » : le verbe vaut pour les deux
+            var etre = Regex.Match(premier, @"^(?:est[- ]ce que )?(?:tu |t')(es|as) ([\p{L}\p{N}_-]+)$", RegexOptions.IgnoreCase);
+            if (!etre.Success) etre = Regex.Match(premier, @"^(es|as)[- ]tu ([\p{L}\p{N}_-]+)$", RegexOptions.IgnoreCase);
+            if (etre.Success && !RxArticleOuPrep.IsMatch(droite))
+            {
+                var v = etre.Groups[1].Value.ToLowerInvariant() == "es" ? "je suis " : "j'ai ";
+                return Uniques(new[] { etre.Groups[2].Value }.Concat(morceaux.Skip(1)).Concat(new[] { droite }).Select(x => v + Phrases.Retourne(x)));
+            }
             // Le premier morceau porte le début de la question : on garde ce qui suit le verbe…
-            var premier = morceaux[0];
             var mv = Regex.Match(premier, @"(?:veux|préfères|prends|choisis|aimes|voudrais|plutôt|veux-tu|tu veux|préfères-tu|tu préfères|voulez-vous|est-ce que)\s+(?:tu\s+|vous\s+)?(?:veux\s+|préfères\s+)?(.+)$", RegexOptions.IgnoreCase);
             if (mv.Success) premier = mv.Groups[1].Value.Trim();
-            // … et, si la liste a des virgules (« au chocolat, à la vanille ou aux fruits »), on coupe au dernier petit mot de tête : « un yaourt au chocolat » → « au chocolat ».
-            if (morceaux.Count >= 2)
+            premier = Regex.Replace(premier, @"^(c'est|c'était)\s+", "", RegexOptions.IgnoreCase);
+            // … et ce qui change : « un yaourt au chocolat, à la vanille ou aux fruits » → « au chocolat » ; « on va au parc ou à la piscine » → « au parc ».
+            if (morceaux.Count >= 2 || (RxArticleOuPrep.IsMatch(droite) && (RxPrep.IsMatch(droite) || !RxArticleOuPrep.IsMatch(premier))))
             {
-                var mots = premier.Split(' ');
+                var mots = premier.Split(' '); string Bas(int i) => Regex.Replace(mots[i].ToLowerInvariant(), "^l'.*", "l'");
                 int coupe = -1;
-                for (int i = mots.Length - 2; i >= 1; i--) if (Tetes.Contains(mots[i]) || mots[i].EndsWith("'") && Tetes.Contains(mots[i])) { coupe = i; break; }
+                for (int i = mots.Length - 2; i >= 1; i--) if (Tetes.Contains(Bas(i)) && (morceaux.Count >= 2 || !RxPrep.IsMatch(droite) || RxPrep.IsMatch(mots[i] + " "))) { coupe = i; break; }
+                while (coupe > 1 && Tetes.Contains(Bas(coupe - 1))) coupe--;
                 if (coupe > 0) premier = string.Join(" ", mots.Skip(coupe));
             }
-            res.Add(premier);
-            res.AddRange(morceaux.Skip(1));
-            res.Add(droite.Trim());
-            return res.Select(Nettoie).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
+            return Uniques(new[] { premier }.Concat(morceaux.Skip(1)).Concat(new[] { droite }).Select(Phrases.Retourne));
+        }
+        private static List<string> Uniques(IEnumerable<string> l)
+        {
+            return l.Select(Nettoie).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
         }
 
         /// <summary>Sans IA, quand la caméra avant a regardé l'enfant : des ressentis à confirmer.</summary>
@@ -464,6 +492,15 @@ namespace MesPremiersJeux.Lib
             return r;
         }
 
+        /// <summary>« Les deux » seulement quand ça se peut : à manger, à boire, deux personnes. Ni deux pulls, ni « seul ou avec un copain », ni « maintenant ou après ».</summary>
+        public static bool LesDeux(string q, List<string> options)
+        {
+            var nue = QuestionNue(q); const RegexOptions i = RegexOptions.IgnoreCase;
+            return !Regex.IsMatch(nue, "^c'(est|était) ") && !Regex.IsMatch(nue + " ", "(^| )(mets|prends|mettre|enfiles?|habilles?|vas|va|aller|pars|es|sens) |[- ]tu (vas|es) ")
+                && (options.All(o => Regex.IsMatch(o, "^(du |de la |de l'|des |un |une |d')", i)) || options.All(o => Regex.IsMatch(o, "^(avec )?(papa|maman|mamie|papi|papy|tonton|tata|nounou)$", i)))
+                && !options.Any(o => Regex.IsMatch(o, "^(un |une |des |du )?(pull|veste|manteau|gilet|robe|jupe|pantalon|short|pyjama|chaussures|bottes|baskets|sandales|bonnet|casquette|matin|soir)( |$)", i));
+        }
+
         public static Resultat Defaults(string q)
         {
             var r = new Resultat { Simple = q, Type = TypeDe(q) };
@@ -473,7 +510,8 @@ namespace MesPremiersJeux.Lib
                 case "choix":
                 {
                     var options = OptionsDuChoix(q);
-                    if (options.Count >= 2) { foreach (var o in options) Add(o, "👉"); if (options.Count == 2) Add("Les deux", "🤲"); }
+                    if (options.Count >= 2) { foreach (var o in options) Add(o, "👉"); 
+                        if (options.Count == 2 && LesDeux(q, options)) Add("Les deux", "🤲"); }
                     else { Add("Oui", "✅"); Add("Non", "❌"); }
                     Add("Autre chose", "💭");
                     break;
@@ -496,6 +534,7 @@ namespace MesPremiersJeux.Lib
                     else if (Regex.IsMatch(t, @"\bqui\b|avec qui")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Personne", "🙅"); }
                     else if (Regex.IsMatch(t, @"\boù\b|aller")) { Add("Dehors", "🌳"); Add("Dans ma chambre", "🛏️"); Add("Au parc", "🛝"); Add("Chez mamie", "🏡"); Add("Nulle part", "🏠"); }
                     else if (Regex.IsMatch(t, @"comment ça va|comment tu vas|ça va")) { Add("Bien", "😊"); Add("Pas bien", "😢"); Add("Fatiguée", "😴"); Add("J'ai mal", "🤕"); Add("Contente", "🥳"); }
+                    else if (Regex.IsMatch(t, "raconte|explique")) { Add("J'ai joué", "🎮"); Add("J'ai mangé", "🍽️"); Add("J'ai dessiné", "🎨"); Add("J'ai vu les copains", "🧒"); Add("C'était bien", "😊"); Add("Autre chose", "💭"); }
                     else { Add("Jouer", "🎮"); Add("Une histoire", "📖"); Add("De la musique", "🎵"); Add("Dehors", "🌳"); Add("Un câlin", "🤗"); Add("Autre chose", "💭"); }
                     break;
                 }
