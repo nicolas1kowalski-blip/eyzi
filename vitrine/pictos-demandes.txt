@@ -1,0 +1,10 @@
+# La carte « Les pictogrammes » des réglages (demandes Widgit et PCS en cours).
+attends 9
+admin parler
+montre PictosCarte
+attends 1
+photo p-carte
+doigt "Fermer"
+attends 1
+photo p-ferme
+fin
