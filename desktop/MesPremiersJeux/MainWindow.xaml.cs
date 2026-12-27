@@ -1214,7 +1214,7 @@ namespace MesPremiersJeux
         private void WireAdminButton()
         {
             PreparerCoin();
-            bool vraieMain = false;
+            bool vraieMain = false, doigtPose = false;
             _adminHold = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(AdminHoldMs) };
             _adminHold.Tick += (s, e) =>
             {
@@ -1227,9 +1227,9 @@ namespace MesPremiersJeux
             };
             // Au doigt : le curseur, que le regard de l'enfant promène, n'y change rien.
             Lib.VraieMain.Appui(SettingsBtn,
-                () => { bool bref = _adminHold.IsEnabled && !_adminHoldFired; _adminHold.Stop(); if (bref) RoueTouchee(); },
-                () => { _adminHoldFired = false; vraieMain = true; SettingsBtn.Opacity = 0.6; _adminHold.Start(); },
-                () => { _adminHold.Stop(); SettingsBtn.Opacity = 1; });
+                () => { _adminHold.Stop(); if (!_adminHoldFired) RoueTouchee(); },
+                () => { doigtPose = true; _adminHoldFired = false; SettingsBtn.Opacity = 0.6; _adminHold.Stop(); _adminHold.Start(); },
+                () => { doigtPose = false; _adminHold.Stop(); SettingsBtn.Opacity = 1; });
             // À la souris (ou un clic fait par un programme).
             SettingsBtn.PreviewMouseLeftButtonDown += (s, e) =>
             {
@@ -1240,6 +1240,7 @@ namespace MesPremiersJeux
             };
             void Cancel(object s, EventArgs e)
             {
+                if (doigtPose) return;            // la souris (le regard) s'en va, mais le doigt est toujours là
                 bool wasHolding = _adminHold.IsEnabled;
                 _adminHold.Stop();
                 SettingsBtn.Opacity = 1;
@@ -1327,6 +1328,7 @@ namespace MesPremiersJeux
 
 #if VITRINE
         internal string VitrineCoin() => (_coin.Page.Length > 0 ? _coin.Page : "fermé") + " · administration " + (AdminHost.Visibility == Visibility.Visible ? "OUVERTE" : "fermée");
+        internal void VitrineFermerCoin() => _coin.Fermer();
         internal void VitrineCode(string code) { _settings.AdminPin = code; }
         /// <summary>« telephone » ou « souvenir » comme chez une famille reliée, avec des identifiants inventés, le temps de la photo ; « fin » remet tout.</summary>
         internal void VitrineCoinExemple(string page)

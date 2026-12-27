@@ -269,6 +269,26 @@ namespace MesPremiersJeux.Lib
                             break;
                         }
                         case "coin-exemple": ((MainWindow)_w).VitrineCoinExemple(mots[1]); await Task.Delay(700); Ecrire("   COIN DES PARENTS : " + Etat()); break; // la page comme chez une famille reliée (des identifiants inventés)
+                        case "vingt-appuis": // la roue, touchée vingt fois pendant que le regard se promène partout, la roue comprise
+                        {
+                            int menus = 0, admins = 0, rates = 0, tours = (int)Nombre(mots, 1, 20); var alea = new Random(7);
+                            for (int k = 0; k < tours; k++)
+                            {
+                                Appeler("CloseAdmin", null); ((MainWindow)_w).VitrineFermerCoin(); await Task.Delay(150);
+                                var roue = (FrameworkElement)_w.FindName("SettingsBtn"); var c = roue.PointToScreen(new Point(roue.ActualWidth / 2, roue.ActualHeight / 2));
+                                foreach (bool deux in new[] { false, true })
+                                {
+                                    bool pres = alea.Next(2) == 0; var ici = pres ? c : PointFenetre(0.1 + 0.8 * alea.NextDouble(), 0.2 + 0.7 * alea.NextDouble());
+                                    Sauter(ici.X + alea.Next(-30, 31), ici.Y + alea.Next(-20, 21)); await Task.Delay(alea.Next(0, 220));
+                                    await ToucherEcran(c.X, c.Y, 0.05 + 0.25 * alea.NextDouble()); await Task.Delay(350);
+                                    var e = ((MainWindow)_w).VitrineCoin();
+                                    if (!deux && e.StartsWith("menu")) menus++; else if (deux && e.EndsWith("OUVERTE")) admins++; else { rates++; Ecrire("   raté : " + (deux ? "deuxième" : "premier") + " appui → " + e); }
+                                }
+                            }
+                            Appeler("CloseAdmin", null); ((MainWindow)_w).VitrineFermerCoin();
+                            Ecrire("   VINGT APPUIS : menu " + menus + "/" + tours + " · administration " + admins + "/" + tours + " · ratés " + rates);
+                            break;
+                        }
                         case "coin-menu": Appeler("RoueTouchee", null); await Task.Delay(300); break;
                         case "clic-ici": mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(50); mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(400); break;
                         case "mouchard": Mouchard(); break;

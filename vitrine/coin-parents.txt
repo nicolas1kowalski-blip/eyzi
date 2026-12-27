@@ -20,7 +20,8 @@ photo c-admin
 ferme-admin
 coin
 # 4. un proche
-touche-la SettingsBtn 0.12
+ferme-admin
+coin-menu
 doigt "Ajouter un proche"
 attends 0.6
 photo c-proche
