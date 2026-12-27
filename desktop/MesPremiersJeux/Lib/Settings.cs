@@ -37,6 +37,7 @@ namespace MesPremiersJeux.Lib
         public string BiasMap = "";      // correction de précision (« étoile »)
         public string DoudouDebout = "", DoudouDos = "";   // ce que sent le capteur quand la peluche est debout, puis couchée sur le dos
         public bool DoudouDecor = true;                    // son pays derrière lui (sinon, un fond uni)
+        public bool TelephonePropose;                      // « Eyzi sur mon téléphone » a déjà été montré après l'activation (une seule fois)
         public bool DoudouAccueil = true;                  // « Mon doudou » sur l'accueil, pour tout le monde (décoché : « Mon humeur » reprend sa place)
         public string DoudouChoix = "ourson";              // le doudou d'Eyzi choisi : ourson, pompon ou filou (sans effet si la famille a le sien)
         public bool DoudouSansCode;                        // « je n'ai pas de code » : ne plus le demander sur la page
@@ -161,6 +162,7 @@ namespace MesPremiersJeux.Lib
                         case "DoudouOuvre": s.DoudouOuvre = val != "0"; break;
                         case "DoudouDecor": s.DoudouDecor = val != "0"; break;
                         case "DoudouHabits": s.DoudouHabits = val; break;
+                        case "TelephonePropose": s.TelephonePropose = val == "1"; break;
                         case "DoudouAccueil": s.DoudouAccueil = val != "0"; break;
                         case "DoudouChoix": s.DoudouChoix = val; break;
                         case "DoudouSansCode": s.DoudouSansCode = val == "1"; break;
@@ -275,6 +277,7 @@ namespace MesPremiersJeux.Lib
                     "DoudouDos=" + DoudouDos,
                     "DoudouOuvre=" + (DoudouOuvre ? "1" : "0"),
                     "DoudouDecor=" + (DoudouDecor ? "1" : "0"),
+                    "TelephonePropose=" + (TelephonePropose ? "1" : "0"),
                     "DoudouAccueil=" + (DoudouAccueil ? "1" : "0"),
                     "DoudouChoix=" + (DoudouChoix ?? ""),
                     "DoudouSansCode=" + (DoudouSansCode ? "1" : "0"),

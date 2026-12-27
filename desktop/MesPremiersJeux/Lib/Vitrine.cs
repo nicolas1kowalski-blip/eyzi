@@ -65,6 +65,9 @@ namespace MesPremiersJeux.Lib
     public static class Vitrine
     {
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+        [DllImport("user32.dll")] private static extern void mouse_event(uint quoi, uint x, uint y, uint donnee, UIntPtr extra);
+        /// <summary>Ce qui est ouvert : le petit menu ou une de ses pages, l'administration, et si le regard est en pause.</summary>
+        private static string Etat() { var m = (MainWindow)_w; return m.VitrineCoin() + " · regard en pause : " + (Gaze.GazeGate.IsPaused ? "oui" : "non"); }
 
         private static MainWindow _w;
         private static string _dir;
@@ -231,6 +234,21 @@ namespace MesPremiersJeux.Lib
                                 break;
                             }
                         case "doigt": Doigt(mots.Count > 1 ? mots[1] : ""); await Task.Delay(500); break; // un bouton réservé à l'accompagnant
+                        case "touche-la": // « touche-la SettingsBtn 0.12 » : un vrai doigt sur un élément nommé
+                        case "clic-programme": // un clic fait par un programme, comme un logiciel de commande oculaire
+                        {
+                            var el = _w.FindName(mots[1]) as FrameworkElement;
+                            if (el == null || !el.IsVisible) { Ecrire("   élément introuvable : " + mots[1]); break; }
+                            var ou = el.PointToScreen(new Point(el.ActualWidth / 2, el.ActualHeight / 2));
+                            if (mots[0] == "touche-la") await ToucherEcran(ou.X, ou.Y, Nombre(mots, 2, 0.12));
+                            else { SetCursorPos((int)ou.X, (int)ou.Y); mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(Ms(Nombre(mots, 2, 0.05))); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
+                            await Task.Delay(500);
+                            Ecrire("   COIN DES PARENTS : " + Etat());
+                            break;
+                        }
+                        case "coin-exemple": ((MainWindow)_w).VitrineCoinExemple(mots[1]); await Task.Delay(700); Ecrire("   COIN DES PARENTS : " + Etat()); break; // la page comme chez une famille reliée (des identifiants inventés)
+                        case "coin": Ecrire("   COIN DES PARENTS : " + Etat()); break;
+                        case "code-parent": ((MainWindow)_w).VitrineCode(mots.Count > 1 ? mots[1] : ""); break;
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes
                         case "joue-doigt": await JouerAuDoigt((int)Nombre(mots, 1, 6), n); break; // des appuis courts et longs, et ce qui en arrive
                         case "doudou": await SimulerDoudou(mots.Count > 1 ? mots[1] : "repos", Nombre(mots, 2, 6)); break; // des trames de K21 simulées

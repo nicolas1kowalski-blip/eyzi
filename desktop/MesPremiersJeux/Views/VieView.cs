@@ -159,8 +159,11 @@ namespace MesPremiersJeux.Views
                 n.VerticalAlignment = VerticalAlignment.Bottom; n.Margin = new Thickness(18, 0, 0, 10);
                 tete.Children.Add(n);
             }
-            DockPanel.SetDock(tete, Dock.Top);
-            dock.Children.Add(tete);
+            var haut = new DockPanel();
+            var plus = CoinParents.PetitPlus("Ajouter", "souvenir"); plus.VerticalAlignment = VerticalAlignment.Center; plus.Margin = new Thickness(0, 0, 4, 10);
+            DockPanel.SetDock(plus, Dock.Right); haut.Children.Add(plus); haut.Children.Add(tete);
+            DockPanel.SetDock(haut, Dock.Top);
+            dock.Children.Add(haut);
             _page.Children.Add(dock);
 
             if (_tous.Count == 0)
@@ -169,7 +172,7 @@ namespace MesPremiersJeux.Views
                 var em = Art.ForEmoji("📷", 130);
                 if (em != null) { em.HorizontalAlignment = HorizontalAlignment.Center; vide.Children.Add(em); }
                 vide.Children.Add(Texte("Mon cahier de vie est encore vide.", 40, Encre, FontWeights.Black, TextAlignment.Center));
-                var aide = Texte("Un adulte peut envoyer des photos depuis son téléphone :\nAdmin → Cahier de vie.", 24, Gris, FontWeights.SemiBold, TextAlignment.Center);
+                var aide = Texte("Un adulte peut y mettre des photos, avec « Ajouter »,\nen haut à droite.", 24, Gris, FontWeights.SemiBold, TextAlignment.Center);
                 aide.Margin = new Thickness(0, 14, 0, 0);
                 vide.Children.Add(aide);
                 dock.Children.Add(vide);

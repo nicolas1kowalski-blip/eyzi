@@ -32,7 +32,7 @@
                         <Button x:Name="SettingsBtn" Style="{StaticResource TabButton}" Background="#FFF4F0FA"
                                 Content="⚙" FontSize="26" MinWidth="60" Margin="6,0"
                                 gaze:GazeTargets.ParentOnly="True" Stylus.IsPressAndHoldEnabled="False"
-                                ToolTip="Réglages et Quitter : maintenez appuyé 1 seconde (souris ou doigt)" />
+                                ToolTip="Le coin des parents (souris ou doigt). Deux appuis : tous les réglages." />
                     </StackPanel>
                     <!-- Les onglets se RÉDUISENT si la place manque (Viewbox) :
                          « Musique » ne peut plus disparaître hors de l'écran. -->
@@ -107,22 +107,25 @@
         <!-- 📹 Les appels vidéo (surcouche plein écran). Au repos elle est cachée, pas retirée : la page de l'image reste en ligne et la tablette peut sonner. -->
         <Grid x:Name="AppelHost" Visibility="Collapsed" />
 
+        <!-- 👋 Le coin des parents : le petit menu sous ⚙ et ses pages (rempli en code). Jamais pour le regard. -->
+        <Grid x:Name="CoinHost" Visibility="Collapsed" />
+
         <!-- Cercle de progression du dwell (au-dessus de tout, non cliquable) -->
-        <!-- Bulle d'aide sous le bouton ⚙ : il faut RESTER APPUYÉ pour ouvrir. -->
+        <!-- Bulle d'aide sous le bouton ⚙ : à quoi sert un appui, et deux. -->
         <StackPanel x:Name="AdminHint" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
                     Margin="0,66,16,0" IsHitTestVisible="False">
             <Path Data="M 0,12 L 12,0 L 24,12 Z" Fill="#FF13306B" HorizontalAlignment="Right" Margin="0,0,18,0" />
             <Border Background="#FF13306B" CornerRadius="12" Padding="16,12" MaxWidth="380">
                 <StackPanel>
-                    <TextBlock Text="☝  Réglages et Quitter" FontSize="17" FontWeight="Bold" Foreground="#FFFFC83D" />
-                    <TextBlock Text="Restez appuyé 1 seconde sur ⚙ (souris ou doigt) : les réglages s'ouvrent, avec le bouton « Quitter Eyzi ». Un clic bref ou le regard ne l'ouvrent pas. Au clavier : Échap sort du plein écran, Alt + F4 quitte."
+                    <TextBlock Text="☝  Le coin des parents" FontSize="17" FontWeight="Bold" Foreground="#FFFFC83D" />
+                    <TextBlock Text="Touchez ⚙ : ajouter un souvenir, un proche, ou Eyzi sur votre téléphone. Touchez-la deux fois : tous les réglages, et « Quitter Eyzi ». Le regard ne l'ouvre jamais. Au clavier : Échap sort du plein écran, Alt + F4 quitte."
                                FontSize="14.5" Foreground="White" TextWrapping="Wrap" Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
         </StackPanel>
 
         <!-- ⚙ ADMINISTRATION (accompagnant) : surcouche plein écran, lisible,
-             rangée par pages. Ouverte par un appui LONG sur ⚙ (souris ou doigt),
+             rangée par pages. Ouverte par DEUX appuis sur ⚙, ou un appui long (souris ou doigt),
              jamais par le regard ; le pilotage au regard est coupé tant qu'elle
              est ouverte (GazeGate). -->
         <Grid x:Name="AdminHost" Visibility="Collapsed" Background="#FFF4F6FB">

@@ -30,7 +30,7 @@ namespace MesPremiersJeux.Views
         private readonly Grid _corps;
         private readonly UniformGrid _cases, _rangee;
         private readonly ColumnDefinition _colImage;
-        private readonly Button _retour, _raccrocher, _micro, _camera, _moi;
+        private readonly Button _retour, _raccrocher, _micro, _camera, _moi, _plus;
         private WebView2 _vue;
         private Settings _s;
         private Appels.Proche _avec;
@@ -79,7 +79,9 @@ namespace MesPremiersJeux.Views
             _camera = Bouton("📷", "Caméra", () => Appels.Basculer("video"));
             _moi = Bouton("🙈", "Me cacher", () => { _meCache = !_meCache; Appels.MeCacher(_meCache); Texte(_moi, _meCache ? "🙂" : "🙈", _meCache ? "Me voir" : "Me cacher"); });
             _note = new TextBlock { FontSize = 17, Foreground = Gris, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
-            foreach (var b in new UIElement[] { _retour, _raccrocher, _micro, _camera, _moi, _note }) bas.Children.Add(b);
+            _plus = Bouton("👵", "Ajouter un proche", () => { Fermer(); CoinParents.Demander("proche"); });
+            VraieMain.Filtrer(_plus);
+            foreach (var b in new UIElement[] { _retour, _raccrocher, _micro, _camera, _moi, _plus, _note }) bas.Children.Add(b);
             var ligne = new Border { Background = Pale, Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(-14, 6, -14, 0), MinHeight = 52, Child = bas };
             Gaze.GazeTargets.SetParentOnly(ligne, true);
             Grid.SetRow(ligne, 3);
@@ -131,7 +133,7 @@ namespace MesPremiersJeux.Views
             _cases.Children.Clear(); _rangee.Children.Clear();
             _cases.Columns = colonnes; _cases.Rows = lignes;
             bool appel = image;
-            _retour.Visibility = EnAppel ? Visibility.Collapsed : Visibility.Visible;
+            _retour.Visibility = _plus.Visibility = EnAppel ? Visibility.Collapsed : Visibility.Visible;
             _raccrocher.Visibility = EnAppel ? Visibility.Visible : Visibility.Collapsed;
             _micro.Visibility = _camera.Visibility = _moi.Visibility = appel ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -173,7 +175,7 @@ namespace MesPremiersJeux.Views
             }
             var presents = l.Where(p => p.Present).Select(p => p.Nom).ToList();
             _note.Text = _manque + (Appels.Panne.Length > 0 ? "⚠ " + Appels.Panne
-                : l.Count == 0 ? "Ajoutez un proche : ⚙ → Parler & IA → Les appels vidéo."
+                : l.Count == 0 ? "Ajoutez un proche avec « Ajouter »."
                 : !Appels.EnLigne ? "Pas encore de connexion : la tablette a-t-elle Internet ?"
                 : presents.Count > 0 ? "🟢 " + string.Join(", ", presents) + (presents.Count > 1 ? " sont là." : " est là.") : "Personne n'a sa page ouverte pour l'instant. L'appel sonne quand même, et le téléphone aussi s'il est réglé pour.");
             Emoji.Fix(_note);

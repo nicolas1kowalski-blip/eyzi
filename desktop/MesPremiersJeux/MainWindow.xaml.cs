@@ -467,7 +467,7 @@ namespace MesPremiersJeux
             Views.Splash.Status("Lecture des réglages…");
             _settings = Settings.Load();
             Views.DoudouView.SansCode += () => _settings.DoudouSansCode = true;
-            Views.DoudouView.Couvert = () => (_comm != null && _comm.Visibility == Visibility.Visible) || new FrameworkElement[] { ShopHost, BookHost, EcouteHost, ChoiceHost, PauseHost, ReposHost, AppelHost, AdminHost }.Any(h => h.Visibility == Visibility.Visible);
+            Views.DoudouView.Couvert = () => (_comm != null && _comm.Visibility == Visibility.Visible) || new FrameworkElement[] { ShopHost, BookHost, EcouteHost, ChoiceHost, PauseHost, ReposHost, AppelHost, CoinHost, AdminHost }.Any(h => h.Visibility == Visibility.Visible);
             Views.DoudouView.Habille += h => _settings.DoudouHabits = h;      // la page du doudou l'a déjà écrit : ne pas l'effacer au prochain enregistrement
 
             // Les tuiles Oui/Non et Parler se déplacent à la souris ou au doigt.
@@ -499,6 +499,7 @@ namespace MesPremiersJeux
                 bool okLic = lw.ShowDialog() == true;
                 GazeGate.Pop();
                 if (!okLic) { Lib.Log.Write("licence", "Pas de licence : fermeture"); Close(); return; }
+                ProposerTelephone();
             }
             RefreshLicenceText();
             // Le mot-clé « Dis Eyzi » est livré avec l'application : une écoute réglée sur « bouton » passe une fois en « mot-clé ».
@@ -1212,6 +1213,8 @@ namespace MesPremiersJeux
 
         private void WireAdminButton()
         {
+            PreparerCoin();
+            bool vraieMain = false;
             _adminHold = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(AdminHoldMs) };
             _adminHold.Tick += (s, e) =>
             {
@@ -1225,6 +1228,7 @@ namespace MesPremiersJeux
             SettingsBtn.PreviewMouseLeftButtonDown += (s, e) =>
             {
                 _adminHoldFired = false;
+                vraieMain = Lib.VraieMain.Est(e);
                 SettingsBtn.Opacity = 0.6; // « je sens l'appui »
                 _adminHold.Start();
             };
@@ -1233,24 +1237,26 @@ namespace MesPremiersJeux
                 bool wasHolding = _adminHold.IsEnabled;
                 _adminHold.Stop();
                 SettingsBtn.Opacity = 1;
-                if (wasHolding && !_adminHoldFired)
-                {
-                    // Clic bref (souris, doigt… ou regard) : on explique, sans ouvrir.
-                    FlashStatus("⚙  Maintenez appuyé 1 seconde pour l'administration");
-                    ShowAdminHint(4);
-                }
+                if (wasHolding && !_adminHoldFired && !vraieMain) Lib.Log.Write("parents", "Clic d'un programme sur ⚙ ignoré (regard ?)");
             }
             // Le relâchement n'est PAS marqué « traité » : le bouton termine son
             // clic normalement (il n'a plus de gestionnaire Click) et surtout il
             // RELÂCHE la capture de la souris — sinon plus aucun clic n'arrive au
             // panneau ni au reste de l'application.
-            SettingsBtn.PreviewMouseLeftButtonUp += (s, e) => { Cancel(s, e); if (SettingsBtn.IsMouseCaptured) SettingsBtn.ReleaseMouseCapture(); };
+            SettingsBtn.PreviewMouseLeftButtonUp += (s, e) =>
+            {
+                bool bref = _adminHold.IsEnabled && !_adminHoldFired && vraieMain;
+                Cancel(s, e);
+                if (SettingsBtn.IsMouseCaptured) SettingsBtn.ReleaseMouseCapture();
+                if (bref) RoueTouchee();
+            };
             SettingsBtn.MouseLeave += Cancel;
             // Dès que la souris arrive sur ⚙, on dit comment l'ouvrir (on ne le devine pas).
-            SettingsBtn.MouseEnter += (s, e) => { if (AdminHost.Visibility != Visibility.Visible) ShowAdminHint(6); };
+            SettingsBtn.MouseEnter += (s, e) => { if (AdminHost.Visibility != Visibility.Visible && !_coin.Ouvert && e.StylusDevice == null) ShowAdminHint(6); };
             // Échap (clavier) : sortir du plein écran, pour retrouver la croix et les autres fenêtres.
             PreviewKeyDown += (s, e) =>
             {
+                if (e.Key == System.Windows.Input.Key.Escape && _coin.Ouvert) { e.Handled = true; _coin.Fermer(); return; }
                 if (e.Key != System.Windows.Input.Key.Escape || !_isFullscreen || AdminHost.Visibility == Visibility.Visible) return;
                 e.Handled = true;
                 ToggleFullscreen();
@@ -1261,8 +1267,7 @@ namespace MesPremiersJeux
 
         private System.Windows.Threading.DispatcherTimer _adminHintTimer;
 
-        /// <summary>Bulle sous le bouton ⚙ : « restez appuyé 1 s ». Montrée au
-        /// démarrage, puis à chaque clic bref sur ⚙.</summary>
+        /// <summary>Bulle sous le bouton ⚙ : à quoi il sert. Montrée au démarrage, et quand la souris s'y pose.</summary>
         private void ShowAdminHint(double seconds)
         {
             if (AdminHint == null) return;
@@ -1277,25 +1282,105 @@ namespace MesPremiersJeux
             _adminHintTimer.Start();
         }
 
+        // 👋 Le coin des parents : le petit menu sous ⚙, et ses pages
+        private Views.CoinParents _coin;
+        private bool _coinPause;                  // une page est ouverte : le regard est en pause
+        private FrameworkElement _modalAvantCoin;
+
+        private void PreparerCoin()
+        {
+            _coin = new Views.CoinParents
+            {
+                LesReglages = () => _settings, Code = CodeParent,
+                Ouvrir = l => OuvrirLien(l, "Cahier de vie"),
+                Copier = l => { var t = new TextBlock(); CopierLien(l, t, "ok", secret: false); return t.Text == "ok"; },
+            };
+            CoinHost.Children.Add(_coin);
+            _coin.Change += (ouvert, page) =>
+            {
+                if (ouvert) AdminHint.Visibility = Visibility.Collapsed;
+                if (_coin.Page == "telephone" || _coin.Page == "souvenir") _ = ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand le téléphone le demande
+                CoinHost.Visibility = ouvert ? Visibility.Visible : Visibility.Collapsed;
+                if (page == _coinPause) return;
+                _coinPause = page;
+                if (page) { GazeGate.Push(); _modalAvantCoin = GazeTargets.ModalRoot; GazeTargets.ModalRoot = CoinHost; }
+                else { if (ReferenceEquals(GazeTargets.ModalRoot, CoinHost)) GazeTargets.ModalRoot = _modalAvantCoin; _modalAvantCoin = null; GazeGate.Pop(); }
+            };
+            _coin.Ajoute += () => { if (_settings.RecevoirAppels && Licence.HasModule(_settings, "parler")) ConnecterAppels(); };
+            _coin.Reglages += quoi =>
+            {
+                if (quoi == "licence") { Licence_Click(this, null); return; }
+                OpenAdmin();
+                if (quoi == "motdepasse" && AdminHost.Visibility == Visibility.Visible) VieManque_Click(this, null);
+            };
+            Views.CoinParents.Demande += quoi => { if (_settings != null && AdminHost.Visibility != Visibility.Visible) _coin.Aller(quoi); };
+            // Un appui ailleurs referme le petit menu, et fait ce qu'il devait faire (il n'est pas avalé).
+            PreviewMouseDown += (s, e) => { if (_coin.MenuOuvert && !Dans(e.OriginalSource, _coin) && !Dans(e.OriginalSource, SettingsBtn)) _coin.Fermer(); };
+        }
+
+#if VITRINE
+        internal string VitrineCoin() => (_coin.Page.Length > 0 ? _coin.Page : "fermé") + " · administration " + (AdminHost.Visibility == Visibility.Visible ? "OUVERTE" : "fermée");
+        internal void VitrineCode(string code) { _settings.AdminPin = code; }
+        /// <summary>« telephone » ou « souvenir » comme chez une famille reliée, avec des identifiants inventés, le temps de la photo ; « fin » remet tout.</summary>
+        internal void VitrineCoinExemple(string page)
+        {
+            bool non = page == "fin";
+            _coin.Fermer();
+            _settings.LicenceKey = non ? "" : "EYZ-EXEM-PLE0-0000-0000"; _settings.LicenceOk = !non; _settings.CloudEmail = non ? "" : "exemple@exemple.invalid"; _settings.CloudSecret = non ? "" : "exemple"; _settings.FamilyPassphrase = non ? "" : "exemple";
+            if (!non) _coin.Aller(page);
+        }
+#endif
+
+        private static bool Dans(object el, DependencyObject parent)
+        {
+            for (var d = el as DependencyObject; d != null; d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d)) if (ReferenceEquals(d, parent)) return true;
+            return false;
+        }
+
+        /// <summary>📱 Une seule fois, juste après l'activation : relier son téléphone, ou « Plus tard » (la page reste dans le petit menu).</summary>
+        private async void ProposerTelephone()
+        {
+            if (_settings.TelephonePropose) return;
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(6000);      // l'accueil d'abord
+                if (AdminHost.Visibility == Visibility.Visible || !LivreDeVie.PeutRelier(_settings)) return;
+                _settings.TelephonePropose = true; _settings.Save();
+                _coin.PremiereFois();
+            }
+            catch (Exception ex) { Lib.Log.Write("parents", "Téléphone : " + ex.Message); }
+        }
+
+        /// <summary>Un appui bref sur ⚙, d'une vraie main : le petit menu. Un deuxième : l'administration, tout droit.</summary>
+        private void RoueTouchee()
+        {
+            if (_settings == null || AdminHost.Visibility == Visibility.Visible) return;
+            if (_coin.MenuOuvert) { _coin.Fermer(); OpenAdmin(); return; }
+            if (_coin.Ouvert) return;
+            _coin.Menu();
+            Lib.Log.Write("parents", "Petit menu ouvert");
+        }
+
+        /// <summary>🔒 Le code parent (si réglé), tapé à la souris ou au doigt, regard en pause. Vrai s'il est bon, ou s'il n'y en a pas.</summary>
+        private bool CodeParent()
+        {
+            var pin = _settings?.AdminPin ?? "";
+            if (pin.Length != 4) return true;
+            GazeGate.Push();
+            bool ok = false;
+            try { ok = new Views.PinWindow(pin) { Owner = this }.ShowDialog() == true; }
+            finally { GazeGate.Pop(); }
+            if (!ok) { Lib.Log.Write("app", "Code parent refusé ou annulé"); FlashStatus("Code incorrect."); }
+            return ok;
+        }
+
         private void OpenAdmin()
         {
             if (AdminHost.Visibility == Visibility.Visible) return;
+            _coin?.Fermer();
+            if (!CodeParent()) return;
             GazeGate.Push();                      // regard en pause tant que c'est ouvert
-            // 🔒 Code parent (si réglé) : tapé à la souris ou au doigt, regard déjà en pause.
-            var pin = _settings?.AdminPin ?? "";
-            if (pin.Length == 4)
-            {
-                var pw = new Views.PinWindow(pin) { Owner = this };
-                bool ok = pw.ShowDialog() == true;
-                if (!ok)
-                {
-                    GazeGate.Pop();
-                    Lib.Log.Write("app", "Administration : code refusé ou annulé");
-                    FlashStatus("Code incorrect.");
-                    return;
-                }
-            }
-            if (AdminPinBox != null) AdminPinBox.Text = pin;
+            if (AdminPinBox != null) AdminPinBox.Text = _settings?.AdminPin ?? "";
             _modalBeforeAdmin = GazeTargets.ModalRoot;
             GazeTargets.ModalRoot = AdminHost;    // aucune cible du jeu derrière
             // La page « Avancé » (état technique, serveur, journal) n'existe
@@ -1305,7 +1390,7 @@ namespace MesPremiersJeux
             ShowAdminPage("regard");
             AdminHost.Visibility = Visibility.Visible;
             ApplyTiles();
-            Lib.Log.Write("app", "Administration ouverte (appui long)");
+            Lib.Log.Write("app", "Administration ouverte");
         }
 
         private void CloseAdmin()
@@ -2564,7 +2649,17 @@ namespace MesPremiersJeux
         {
             if (_settings == null || !FamilyCloud.Available(_settings)) return;
             Appels.Relire(); // quelqu'un a pu être ajouté sur une autre tablette
-            try { if (await Appels.ReleverAsync(_settings) > 0 && _settings.RecevoirAppels && Licence.HasModule(_settings, "parler")) ConnecterAppels(); } catch (Exception ex) { Lib.Log.Write("appel", "Nuage : " + ex.Message); }
+            try
+            {
+                var avant = Appels.Liste().Select(p => p.Id).ToList();
+                if (await Appels.ReleverAsync(_settings) > 0)
+                {
+                    if (_settings.RecevoirAppels && Licence.HasModule(_settings, "parler")) ConnecterAppels();
+                    var neufs = Appels.Liste().Where(p => !avant.Contains(p.Id)).Select(p => p.Nom).ToList();
+                    if (neufs.Count > 0) ShowParentNotice("👵 " + string.Join(", ", neufs) + (neufs.Count > 1 ? " sont maintenant dans les appels vidéo." : " est maintenant dans les appels vidéo."));
+                }
+            }
+            catch (Exception ex) { Lib.Log.Write("appel", "Nuage : " + ex.Message); }
             await ProfilWeb.EnvoyerAsync(_settings); // la version web suit ce qui change ici
             int n = await LivreDeVie.ReleverAsync(_settings);
             if (n > 0 || LivreDeVie.Retires)
@@ -2730,7 +2825,7 @@ namespace MesPremiersJeux
 
         private void DemarrerAppels()
         {
-            Appels.CarnetChange += () => { RefreshAppelBtn(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
+            Appels.CarnetChange += () => { RefreshAppelBtn(); _coin?.Rafraichir(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
             CommBoard.AppelerDemande += OuvrirAppel;
             RefreshAppelBtn();
             // La ligne ne s'ouvre que s'il y a quelqu'un à attendre : sans proche, rien ne tourne.
@@ -2766,6 +2861,7 @@ namespace MesPremiersJeux
             SortirDuRepos();
             FermerEcoute();
             if (AdminHost.Visibility == Visibility.Visible) CloseAdmin();
+            _coin?.Fermer();
             Speech.Stop();
             Speech.Hold = true; SoundFx.Hold = true; Games.GameControl.Paused = true;
             AppelHost.Visibility = Visibility.Visible;

@@ -373,6 +373,9 @@ namespace MesPremiersJeux.Lib
         /// <summary>📱 L'accès famille : un seul lien, pour les parents, qui ouvre tout (communiquer, appeler, cahier de vie).</summary>
         public static string LienFamille(Settings s) => Lien(s, "https://eyzi.fr/famille/");
 
+        /// <summary>La page du cahier de vie, tout droit (pour l'ouvrir sur la tablette elle-même).</summary>
+        public static string LienVie(Settings s) => Lien(s, "https://eyzi.fr/vie.html");
+
         private static string Lien(Settings s, string page)
         {
             string E(string v) => Uri.EscapeDataString(v ?? "");
