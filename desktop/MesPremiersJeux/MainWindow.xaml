@@ -605,17 +605,6 @@
                                     <StackPanel x:Name="LieuxPanel" />
                                 </StackPanel>
                             </Border>
-                            <Border x:Name="PictosCarte" Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <TextBlock Text="🖼 Les pictogrammes" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Style="{StaticResource Hint}" Margin="0" FontSize="14.5" Foreground="#FF0B1A33"
-                                               Text="Demandes en cours : Widgit et PCS." FontWeight="Bold" />
-                                    <TextBlock Style="{StaticResource Hint}" FontSize="14.5"
-                                               Text="Votre enfant les connaît peut-être déjà, par son logiciel de communication. Nous demandons à leurs propriétaires (Widgit Software, et Tobii Dynavox pour PCS) le droit de les proposer dans Eyzi. Ils n'y seront que s'ils acceptent." />
-                                    <TextBlock Style="{StaticResource Hint}"
-                                               Text="Aujourd'hui, les cases utilisent les pictogrammes d'ARASAAC (auteur : Sergio Palao ; propriété : Gouvernement d'Aragon, Espagne ; licence CC BY-NC-SA) et, en secours, ceux de Mulberry Symbols (licence CC BY-SA)." />
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
 
                         <!-- 🏠 MAISON CONNECTÉE -->
