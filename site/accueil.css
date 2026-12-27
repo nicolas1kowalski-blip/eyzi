@@ -55,6 +55,18 @@ body.accueil{background:var(--bg)}
 .app .ami.a3{right:-5%;bottom:6%;transform:rotate(-5deg)}
 @media(max-width:560px){.app .ami.a3{display:none}.app .ami.a1{left:-1%;top:-12%}.app .ami.a2{right:0;top:-13%}}
 
+/* ---------- la version web : une tablette, et un téléphone devant ---------- */
+.accueil .top nav a.essai{background:var(--soleil);color:#1B1430}
+.accueil .top nav a.hl{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+@media(max-width:1000px){.accueil .top nav a.essai{order:-2}.accueil .top nav a.hl{order:-1}}
+@media(min-width:641px) and (max-width:1000px){.accueil .top .in{flex-wrap:nowrap}.accueil .top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.accueil .top nav a{white-space:nowrap;padding-left:9px;padding-right:9px;font-size:14px}}
+.surweb{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.surweb .ecrans{position:relative;margin:0;padding:0 7% 9% 0}
+.surweb .tel{position:absolute;right:0;bottom:0;width:25%;background:#1B1430;border-radius:clamp(12px,2vw,22px);padding:clamp(4px,.6vw,7px);box-shadow:0 20px 44px rgba(42,28,78,.35)}
+.surweb .tel img{display:block;width:100%;height:auto;border-radius:clamp(9px,1.6vw,17px)}
+.surweb .ctas{justify-content:flex-start;margin-top:24px}
+@media(max-width:900px){.surweb{grid-template-columns:1fr;gap:22px}.surweb .ctas{justify-content:center}}
+
 /* ---------- le regard en trois temps ---------- */
 .temps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:t;margin-top:24px}
 .temps figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:10px 10px 16px;box-shadow:0 12px 34px var(--ombre)}
