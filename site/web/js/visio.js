@@ -177,7 +177,7 @@ const marque = (sdp) => (/a=ice-ufrag:(\S+)/.exec((sdp && sdp.sdp) || '') || [])
 
 /**
  * role : « enfant » (Eyzi, qui propose toujours la connexion) ou « proche ». q : { quandPresence(oui), quandEtat(etat, raison),
- * quandFlux(flux), quandMot(objet), quandTelephones(n), relais() → serveurs ICE }. États : libre, appelle, sonne, connecte, en-ligne, coupe.
+ * quandFlux(flux), quandMot(objet), quandTelephones(n), quandVisage(), relais() → serveurs ICE }. États : libre, appelle, sonne, connecte, en-ligne, coupe.
  */
 export class Contact {
   constructor(ligne, secret, role, q) {
@@ -291,6 +291,7 @@ export class Contact {
     const lui = pareil && (this.etat === 'appelle' || m.moi === this.autre);
     switch (m.type) {
       case 'la': if (m.rep) this.dire('la'); break;
+      case 'visage': this.q.quandVisage?.(); break;      // une nouvelle photo l'attend (web/js/visage.js)
       case 'appel':
         if (this.etat === 'appelle') {              // les deux s'appellent en même temps : l'enfant garde la main
           if (this.role === 'proche') { clearInterval(this.rappel); this.appel = m.appel; this.autre = m.moi; this.etat = 'sonne'; this.accepter(); }

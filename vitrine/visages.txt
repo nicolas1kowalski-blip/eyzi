@@ -1,0 +1,48 @@
+# Le visage d'un proche : Mamie met sa photo depuis son lien (la vraie page, le vrai serveur), la tablette la reçoit.
+attends 10
+ailleurs
+proche "Mamie"
+attends 9
+visages
+visages-serveur "Mamie"
+proche-photo https://assets.mixkit.co/videos/4781/4781-1080.mp4 0.4 crop=iw*0.36:iw*0.36:iw*0.41:0
+attends 4
+visages
+visages-serveur "Mamie"
+photo v-avis
+coin-menu
+photo v-menu
+doigt "Ajouter un proche"
+attends 0.6
+photo v-proches
+doigt "Papi"
+attends 0.5
+doigt "Fermer"
+regarde "Parler" 2.5
+attends 2
+regarde "Appeler" 2.5
+attends 3
+photo v-qui
+regarde "Mamie" 2.5
+attends 4
+photo v-appelle
+proche-clic #refuser
+attends 6
+aller accueil
+attends 1
+# la page de sa photo, puis on la retire : plus rien ici, plus rien chez eyzi.fr
+coin-menu
+doigt "Ajouter un proche"
+attends 0.5
+doigt "Sa photo"
+attends 0.5
+photo v-photo
+doigt "Retirer la photo"
+attends 3
+visages
+visages-serveur "Mamie"
+photo v-retiree
+doigt "Fermer"
+coin
+attends 2
+fin

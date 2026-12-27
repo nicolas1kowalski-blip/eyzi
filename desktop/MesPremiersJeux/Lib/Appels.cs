@@ -40,6 +40,8 @@ namespace MesPremiersJeux.Lib
         public static event Action<string, bool> Bascule;
         /// <summary>Combien de téléphones du proche sonnent, page fermée (0 : aucun n'a accepté de sonner).</summary>
         public static event Action<Proche, int> Telephones;
+        /// <summary>Un proche vient de mettre sa photo : elle attend sur eyzi.fr.</summary>
+        public static event Action VisageArrive;
 
         /// <summary>Pourquoi les appels ne marchent pas ici (vide : tout va bien).</summary>
         public static string Panne { get; private set; } = "";
@@ -104,8 +106,10 @@ namespace MesPremiersJeux.Lib
 
         public static void Retirer(string id, Settings s)
         {
-            Liste();
-            if (_proches.RemoveAll(p => p.Id == id) == 0) return;
+            var parti = Liste().FirstOrDefault(p => p.Id == id);
+            if (parti == null) return;
+            _ = Visages.Oter(parti);
+            _proches.RemoveAll(p => p.Id == id);
             _retires.Add(id);
             Ecrire();
             _ = Task.Run(async () => { try { if (FamilyCloud.Available(s)) await FamilyCloud.EffacerAsync(s, "appels/" + id + ".enc"); } catch { /* il n'y était pas, ou pas de réseau : la marque « retiré » suffit */ } });
@@ -228,6 +232,7 @@ namespace MesPremiersJeux.Lib
                     case "presence": if (p != null) { p.Present = V("oui") == "oui"; Presence?.Invoke(); } break;
                     case "etat": if (p != null) { Detail = V("detail"); Log.Write("appel", V("etat") + (V("raison").Length > 0 ? " (" + V("raison") + ") " + Detail : "")); Etat?.Invoke(p, V("etat"), V("raison")); } break;
                     case "telephones": if (p != null) { int.TryParse(V("n"), out var combien); Log.Write("appel", "Téléphones qui sonnent : " + combien); Telephones?.Invoke(p, combien); } break;
+                    case "visage": VisageArrive?.Invoke(); break;
                     case "question": Question?.Invoke(V("q")); break;
                     case "image": Log.Write("appel", "Image reçue, " + V("l") + " points de large"); Image?.Invoke(); break;
                     case "bascule": Bascule?.Invoke(V("genre"), V("oui") == "oui"); break;

@@ -320,6 +320,25 @@ namespace MesPremiersJeux.Lib
                             }
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
                         case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
+                        case "proche-photo": // le proche met sa photo depuis son lien : la vraie page, le vrai serveur. « proche-photo <vidéo> <instant> <cadre> »
+                        {
+                            var f = Path.Combine(Path.GetTempPath(), "proche.jpg");
+                            using (var p = Process.Start(new ProcessStartInfo(Environment.GetEnvironmentVariable("EYZI_FFMPEG") ?? "ffmpeg", "-y -loglevel error -ss " + mots[2] + " -i " + mots[1] + " -frames:v 1 -vf " + mots[3] + ",scale=900:-1 -q:v 2 \"" + f + "\"") { UseShellExecute = false, CreateNoWindow = true }))
+                                await Task.Run(() => p.WaitForExit(60000));
+                            await Proche("window.__img='" + Convert.ToBase64String(File.ReadAllBytes(f)) + "';1");
+                            await Proche("(async()=>{const a=ms=>new Promise(o=>setTimeout(o,ms));HTMLInputElement.prototype.click=function(){};document.querySelector('.vs-actions button').click();await a(300);" +
+                                "const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob(window.__img),c=>c.charCodeAt(0))],'moi.jpg',{type:'image/jpeg'}));const i=document.querySelector('#vs-fichier');i.files=d.files;i.dispatchEvent(new Event('change'));" +
+                                "for(let k=0;k<40&&!document.querySelector('.vs-oui');k++)await a(100);await a(1200);document.querySelector('.vs-oui').click();})();1");
+                            await Task.Delay(700); await PhotoProche("cadrage"); await Task.Delay(4500);
+                            Ecrire("   LA PAGE DU PROCHE DIT : " + await Proche("document.querySelector('.vs-visage p').textContent"));
+                            await PhotoProche("envoyee");
+                            break;
+                        }
+                        case "visages": // ce que la tablette a reçu
+                            foreach (var x in Appels.Liste()) Ecrire("   VISAGE de " + x.Nom + " : " + (Visages.Chemin(x) is string v ? new FileInfo(v).Length + " octets" : "aucun"));
+                            break;
+                        case "visages-serveur": // une tablette neuve demande : y a-t-il une photo pour ces liens ?
+                            Ecrire("   CHEZ EYZI.FR : " + await Proche("0") + " " + await VisagesServeur(mots.Count > 1 ? mots[1] : "")); break;
                         case "proche-clic": await Proche("document.querySelector('" + mots[1] + "').click()"); break;
                         case "proche-ecrit": await Proche("document.querySelector('#question').value=" + JsTexte(mots[1]) + ";document.querySelector('#poser button').click()"); break;
                         case "proche-voit": Ecrire("   LE PROCHE VOIT : " + await Proche("(()=>{const t=s=>{const e=document.querySelector(s);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.replace(/\\n+/g,' / '):'-'};const v=document.querySelector('#eux');return 'présence « '+(document.querySelector('#presence')||{}).textContent+' » · message « '+t('#message')+' » · réponse « '+t('#reponse')+' » · image '+(v?v.videoWidth+'x'+v.videoHeight+' à '+v.currentTime.toFixed(1)+' s':'?')+' · écran '+(document.querySelector('#appel').hidden?'accueil':'appel')})()")); break;
@@ -533,6 +552,19 @@ namespace MesPremiersJeux.Lib
             _proche.CoreWebView2.NavigationCompleted += (o, e) => Ecrire("   page du proche : " + (e.IsSuccess ? "chargée" : "échec " + e.WebErrorStatus));
             _proche.CoreWebView2.Navigate(Appels.Lien(p, Settings.Load()));
             _w.Activate();
+        }
+
+        private static async Task PhotoProche(string nom)
+        {
+            try { using (var s = File.Create(Path.Combine(_dir, "photos", "proche-" + nom + ".png"))) await _proche.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s); } catch (Exception ex) { Ecrire("   " + ex.Message); }
+        }
+
+        private static readonly Dictionary<string, string> _liens = new Dictionary<string, string>();
+        private static async Task<string> VisagesServeur(string nom)
+        {
+            var p = Appels.Liste().FirstOrDefault(x => x.Nom == nom); if (p != null) _liens[nom] = p.Secret;
+            if (!_liens.TryGetValue(nom, out var s)) return "lien inconnu";
+            using (var h = new System.Net.Http.HttpClient()) { var r = await h.PostAsync("https://eyzi.fr/api/visage", new System.Net.Http.StringContent("{\"faire\":\"voir\",\"boites\":[\"" + Visages.Boite(s) + "\"]}", Encoding.UTF8, "application/json")); return (int)r.StatusCode + " " + Regex.Replace(await r.Content.ReadAsStringAsync(), "[0-9a-f]{32}", "(boîte)"); }
         }
 
         private static async Task<string> Proche(string js)

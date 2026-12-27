@@ -111,7 +111,7 @@ namespace MesPremiersJeux.Views
         private void Refresh()
         {
             _list.Children.Clear();
-            foreach (var (name, path) in UserContent.LoadFamily())
+            foreach (var (name, path) in UserContent.LoadFamily(false))
             {
                 var card = new StackPanel { Margin = new Thickness(8), Width = 150 };
                 try

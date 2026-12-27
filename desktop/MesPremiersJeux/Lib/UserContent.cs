@@ -495,13 +495,13 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         // Famille (photos nommées : papa.jpg, maman.png, mamie.jpg…)
         // ------------------------------------------------------------------
-        public static List<(string Name, string Path)> LoadFamily()
+        /// <param name="proches">Avec les visages des proches des appels vidéo (ceux qui n'ont pas déjà leur photo ici).</param>
+        public static List<(string Name, string Path)> LoadFamily(bool proches = true)
         {
             var list = new List<(string, string)>();
             try
             {
-                if (!Directory.Exists(FamilyDir)) return list;
-                foreach (var f in Directory.GetFiles(FamilyDir).OrderBy(f => f))
+                if (Directory.Exists(FamilyDir)) foreach (var f in Directory.GetFiles(FamilyDir).OrderBy(f => f))
                 {
                     if (!ImageExts.Contains(Path.GetExtension(f).ToLowerInvariant())) continue;
                     var name = Path.GetFileNameWithoutExtension(f).Trim();
@@ -509,6 +509,16 @@ namespace MesPremiersJeux.Lib
                 }
             }
             catch { }
+            if (proches)
+                try
+                {
+                    foreach (var p in Appels.Liste())
+                    {
+                        var v = Visages.Chemin(p);
+                        if (v != null && !list.Any(x => string.Equals(x.Item1, p.Nom, StringComparison.CurrentCultureIgnoreCase))) list.Add((p.Nom, v));
+                    }
+                }
+                catch { }
             return list;
         }
 

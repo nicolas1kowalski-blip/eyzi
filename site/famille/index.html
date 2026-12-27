@@ -50,6 +50,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: 
 import * as F from '/web/js/famille.js';
 import { nomAppareil } from '/web/js/ia.js';
 import { boutonsMessage, leLien, lePetitMot, titreLien, STYLE_MESSAGE } from '/web/js/message.js';
+import { carteVisage } from '/web/js/visage.js';
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: STYLE_MESSAGE }));
 const $ = (s) => document.querySelector(s);
@@ -208,6 +209,12 @@ function pageMessage(p, neuf = false) {
   dire(neuf ? `${p.nom} est dans la liste. La tablette l'ajoute toute seule en deux minutes environ, si Eyzi y est ouvert.` : '');
   page(titreLien(p.nom), el('p', { class: 'doux', textContent: 'Le message est prêt :' }), el('div', { class: 'apercu-message', textContent: texte }),
     el('div', { class: 'carte' }, boutonsMessage({ texte, url, dire })),
+    el('div', { class: 'carte' }, el('h2', { textContent: 'Sa photo' }), carteVisage(p.secret, {
+      sans: `${p.nom} peut la mettre depuis son lien, avec « Ma photo ». Vous pouvez aussi le faire ici.`,
+      avec: `C'est ce que ${prenom()} voit dans ses appels.`,
+      envoye: `C'est envoyé ! ${prenom()[0].toUpperCase() + prenom().slice(1)} verra ce visage dans ses appels, avec la dernière version d'Eyzi.`,
+      titre: 'Le visage bien au milieu', bouton: '📷 Ajouter sa photo',
+    })),
     el('p', { class: 'doux', textContent: `Ce lien est personnel : qui l'a peut appeler ${prenom()}. Pour l'annuler, retirez ${p.nom} sur la tablette (Parler & IA, « Les appels vidéo »).` }));
   retour(pageInviter);
 }

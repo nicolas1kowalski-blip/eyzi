@@ -2836,9 +2836,22 @@ namespace MesPremiersJeux
         {
             Appels.CarnetChange += () => { RefreshAppelBtn(); _coin?.Rafraichir(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
             CommBoard.AppelerDemande += OuvrirAppel;
+            // 📷 Les visages des proches : tout de suite quand l'un d'eux met sa photo, sinon au démarrage puis deux fois par heure.
+            Appels.VisageArrive += () => Dispatcher.BeginInvoke(new Action(() => _ = ReleverVisages()));
+            Visages.Change += () => _coin?.Rafraichir();
+            _visages = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            _visages.Tick += (s, e) => { _visages.Interval = TimeSpan.FromMinutes(30); _ = ReleverVisages(); };
+            _visages.Start();
             RefreshAppelBtn();
             // La ligne ne s'ouvre que s'il y a quelqu'un à attendre : sans proche, rien ne tourne.
             if (_settings.RecevoirAppels && Appels.Liste().Count > 0 && Licence.HasModule(_settings, "parler")) ConnecterAppels();
+        }
+
+        private System.Windows.Threading.DispatcherTimer _visages;
+        private async System.Threading.Tasks.Task ReleverVisages()
+        {
+            var noms = await Visages.ReleverAsync();
+            if (noms.Count > 0) ShowParentNotice("📷 " + (noms.Count > 1 ? "Nouvelles photos dans les appels : " : "Nouvelle photo dans les appels : ") + string.Join(", ", noms.Distinct()) + ".");
         }
 
         private void RefreshAppelBtn() { if (AppelBtn != null) AppelBtn.Visibility = Appels.Liste().Count > 0 && Licence.HasModule(_settings, "parler") ? Visibility.Visible : Visibility.Collapsed; }

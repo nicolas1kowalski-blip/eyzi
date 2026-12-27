@@ -9,6 +9,7 @@ import * as D from './donnees.js';
 import * as IA from './ia.js';
 import * as F from './famille.js';
 import * as V from './visio.js';
+import { versionsVisages, lireVisage } from './visage.js';
 import { ecouter, preparer, dicteeNavigateur } from './micro.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -698,11 +699,13 @@ function ouvrirLaLigne() {
   if (parent()) return;      // le téléphone d'un parent n'est pas celui de l'enfant : il ne sonne pas quand Mamie appelle l'enfant
   if (!V.visioPossible()) return;
   ligne = ligne || new V.Ligne();
+  prendreVisages();
   etat.proches.forEach((p) => {
     if (contacts.has(p.id)) return;
     contacts.set(p.id, new V.Contact(ligne, p.secret, 'enfant', {
       relais: async () => (await IA.serveursVisio(R().licence, R().machine)) || V.STUN,
       quandPresence: () => { if (vue && vue.appeler) marquerPresents(); },
+      quandVisage: () => prendreVisages(true),
       quandTelephones: (n) => { const x = $('#attente-mot'); if (x && appel && appel.p === p) x.textContent = n ? `Le téléphone de ${p.nom} sonne, même en veille.` : `Pour l'adulte : ${p.nom} doit ouvrir son lien. Pour que son téléphone sonne tout seul la prochaine fois, il suffit d'y toucher « Faire sonner ce téléphone ».`; },
       quandEtat: (e, raison, detail) => suivreAppel(p, e, raison, detail),
       quandFlux: (f) => { if (appel && appel.eux) { appel.flux = f; jouer(appel.eux, f); } },
@@ -710,8 +713,24 @@ function ouvrirLaLigne() {
     }));
   });
 }
+/** 📷 Le visage que chaque proche a mis depuis son lien prend la place du bonhomme jaune (la dernière photo posée est la bonne). */
+let visagesVus = 0, visagesEnCours = false;
+async function prendreVisages(tout_de_suite = false) {
+  if (parent() || visagesEnCours || !etat.proches.length || navigator.onLine === false || (!tout_de_suite && Date.now() - visagesVus < 30 * 60000)) return;
+  visagesEnCours = true; visagesVus = Date.now();
+  try {
+    const la = await versionsVisages(etat.proches.map((p) => p.secret)); let change = false;
+    for (const p of etat.proches) {
+      const v = la.find((x) => x.secret === p.secret)?.v || '';
+      if (v === (p.visage || '')) continue;
+      if (v) { const x = await lireVisage(p.secret); if (!x.photo) continue; p.photo = await D.garderPhoto(await (await fetch(x.photo)).blob()); p.visage = x.v; } else { p.photo = ''; p.visage = ''; }
+      change = true;
+    }
+    if (change) { D.ecrire(); if ($('#feuille').hidden && vue) { if (vue.accueil) montrerAccueil(); else if (vue.appeler) pageAppeler(); } }
+  } catch (e) { console.warn('visages :', e.message); } finally { visagesEnCours = false; }
+}
 addEventListener('online', () => ligne && ligne.reveiller());
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ligne) ligne.reveiller(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ligne) { ligne.reveiller(); prendreVisages(); } });
 
 /** Un son ou une image qui arrive ; certains navigateurs veulent d'abord un appui de l'adulte. */
 function jouer(video, flux) {

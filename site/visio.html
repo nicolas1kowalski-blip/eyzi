@@ -53,6 +53,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
     <span id="presence" class="pastille"></span>
     <button id="appeler" class="gros"></button>
     <p id="garder" class="doux"></p>
+    <div id="visage" class="cloche"></div>
     <div id="cloche" class="cloche" hidden><span id="cloche-mot"></span><button id="cloche-oui" type="button" hidden></button><span class="deux" id="cloche-deux" hidden><button id="cloche-essai" type="button" class="leger">Essayer</button><button id="cloche-non" type="button" class="leger">Ne plus sonner</button></span></div>
   </div>
   <div id="sonne" class="deux" hidden><button id="repondre" class="gros oui">📹 Répondre</button><button id="refuser" class="gros non">Pas maintenant</button></div>
@@ -81,6 +82,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
 // alors en grandes cases chez l'enfant, qui en choisit une avec ses yeux ou son doigt ; la réponse revient ici, en grand.
 import { Ligne, Contact, secretValide, visioPossible, raisonDite, boiteDe, abonnementDe, garderTelephone, oublierTelephone, sonnerTelephones } from '/web/js/visio.js';
 import { effet } from '/web/js/effets.js';
+import { carteVisage } from '/web/js/visage.js';
 
 const $ = (s) => document.querySelector(s);
 // L'icône de l'écran d'accueil peut s'ouvrir sans la fin du lien : ce téléphone s'en souvient.
@@ -138,6 +140,15 @@ else {
     },
   });
   if (repondreAvant) dire(`J'ouvre l'appel de ${enfant}…`);
+
+  // ---------- 📷 son visage, à la place du bonhomme jaune : c'est lui qui le met
+  $('#visage').append(carteVisage(secret, {
+    sans: `Mettez votre photo : ${enfant} saura que c'est vous.`,
+    avec: `Votre photo est prête : c'est vous que ${enfant} voit dans ses appels.`,
+    envoye: `C'est envoyé ! ${Enfant} verra votre visage dans ses appels, avec la dernière version d'Eyzi.`,
+    titre: 'Votre visage bien au milieu',
+  }, () => [0, 1500, 4000].forEach((d) => setTimeout(() => c.dire('visage'), d))));
+
   try { const f = JSON.parse(localStorage.getItem('eyzi-famille') || '{}'); $('#vers-famille').hidden = !(f.role === 'parent' && f.moi && f.moi.secret === secret); } catch { /* rien */ }
   $('#toucher').onclick = () => { $('#eux').play(); $('#toucher').hidden = true; };
 

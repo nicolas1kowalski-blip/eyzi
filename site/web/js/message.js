@@ -2,7 +2,7 @@
 // WhatsApp, ou une autre) avec le texte déjà écrit. Le numéro, s'il est donné, ne quitte pas l'appareil.
 const de = (n) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(n) ? "d'" + n : 'de ' + n);
 export const leLien = (secret, enfant, proche) => 'https://eyzi.fr/visio.html#' + new URLSearchParams({ s: secret, n: enfant || '', q: proche || '' });
-export const lePetitMot = (enfant, proche) => `Bonjour ${proche} ! Voici le lien pour appeler ${enfant || "l'enfant"} en vidéo, sans rien installer : il suffit de l'ouvrir sur un téléphone et de toucher "Appeler". Il est personnel et marche à chaque fois, gardez-le bien.`;
+export const lePetitMot = (enfant, proche) => `Bonjour ${proche} ! Voici le lien pour appeler ${enfant || "l'enfant"} en vidéo, sans rien installer : il suffit de l'ouvrir sur un téléphone et de toucher "Appeler". Vous pouvez aussi y mettre votre photo, pour que ${enfant || "l'enfant"} vous reconnaisse. Il est personnel et marche à chaque fois, gardez-le bien.`;
 export const titreLien = (proche) => `Le lien ${de(proche)}`;
 const chiffres = (n) => (n || '').replace(/[^\d+]/g, '').replace(/^00/, '+');
 /** « ?& » : la seule écriture que comprennent à la fois l'iPhone et Android. */

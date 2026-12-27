@@ -100,6 +100,7 @@ namespace MesPremiersJeux.Views
             Appels.Telephones += (p, n) => { if (_etat == "appelle" && _avec != null && p.Id == _avec.Id) _note.Text = n > 0 ? "Le téléphone de " + p.Nom + " sonne, même en veille." : p.Nom + " doit ouvrir son lien. Pour que son téléphone sonne tout seul, il suffit d'y toucher « Faire sonner ce téléphone »."; };
             Appels.Presence += () => { if (_ouvert && _etat == "libre") MontrerPresences(); };
             Appels.CarnetChange += () => { if (_ouvert && _etat == "libre") PageQui(); };
+            Visages.Change += () => { if (_ouvert && _etat == "libre" && !_fin.IsEnabled) PageQui(); };
             Appels.Bascule += (genre, oui) =>
             {
                 if (genre == "audio") Texte(_micro, oui ? "🎙" : "🔇", oui ? "Micro" : "Micro coupé"); else Texte(_camera, oui ? "📷" : "🚫", oui ? "Caméra" : "Caméra coupée");
@@ -341,10 +342,10 @@ namespace MesPremiersJeux.Views
         {
             try
             {
-                var f = UserContent.LoadFamily().FirstOrDefault(x => string.Equals(x.Name, nom, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrEmpty(f.Path))
+                var f = Visages.Pour(nom);
+                if (f != null)
                 {
-                    var src = UserContent.LoadBitmap(f.Path, 600);
+                    var src = UserContent.LoadBitmap(f, 600);
                     if (src != null) return new Border { Width = 230, Height = 230, CornerRadius = new CornerRadius(28), Background = new ImageBrush(src) { Stretch = Stretch.UniformToFill } };
                 }
             }

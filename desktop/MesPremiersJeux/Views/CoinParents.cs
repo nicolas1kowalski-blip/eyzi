@@ -40,7 +40,7 @@ namespace MesPremiersJeux.Views
         public Func<string, bool> Copier = l => false;
 
         private readonly DispatcherTimer _oubli = new DispatcherTimer();
-        private string _page = "";                 // "", « menu », « souvenir », « proche », « telephone »
+        private string _page = "";                 // "", « menu », « souvenir », « proche », « photo », « telephone »
         private string _choisi, _aRetirer, _dit = "";
         private bool _premiere;
         private TextBox _nom;
@@ -113,7 +113,7 @@ namespace MesPremiersJeux.Views
         }
 
         /// <summary>Le carnet a changé ailleurs (un proche invité depuis un téléphone) : la page suit, sans effacer un nom en train de s'écrire.</summary>
-        public void Rafraichir() { if (_page == "proche" && string.IsNullOrEmpty(_nom?.Text)) Proche(); }
+        public void Rafraichir() { if (_page == "proche" && string.IsNullOrEmpty(_nom?.Text)) Proche(); else if (_page == "photo") Photo(); }
 
         // ------------------------------------------------------------------ un proche
         private void Proche()
@@ -156,9 +156,11 @@ namespace MesPremiersJeux.Views
                     }
                     else
                     {
+                        var tete = Rond(p.Nom, 48, () => { _choisi = qui.Id; Photo(); }); DockPanel.SetDock(tete, Dock.Left); rang.Children.Add(tete);
                         var x = Bouton("✕", Brushes.White, Gris, () => { _aRetirer = qui.Id; Proche(); }, 16); x.ToolTip = "Retirer " + p.Nom; System.Windows.Automation.AutomationProperties.SetName(x, "Retirer " + p.Nom); DockPanel.SetDock(x, Dock.Right); rang.Children.Add(x);
                         var m = Bouton("💬  Son message", p.Id == _choisi ? Violet : Lavande, p.Id == _choisi ? Brushes.White : Encre, () => { _choisi = qui.Id; _dit = ""; Proche(); }, 16); m.Margin = new Thickness(0, 0, 6, 0); DockPanel.SetDock(m, Dock.Right); rang.Children.Add(m);
-                        rang.Children.Add(Milieu(Texte(p.Nom, 20, Encre, FontWeights.Bold)));
+                        var ph = Bouton("📷  Sa photo", Lavande, Encre, () => { _choisi = qui.Id; Photo(); }, 16); ph.Margin = new Thickness(0, 0, 6, 0); DockPanel.SetDock(ph, Dock.Right); rang.Children.Add(ph);
+                        var np = Milieu(Texte(p.Nom, 20, Encre, FontWeights.Bold)); np.TextWrapping = TextWrapping.NoWrap; np.TextTrimming = TextTrimming.CharacterEllipsis; rang.Children.Add(np);
                     }
                     liste.Children.Add(rang);
                 }
@@ -194,9 +196,67 @@ namespace MesPremiersJeux.Views
             var deja = Appels.Liste().FirstOrDefault(p => MemeNom(p.Nom, nom));
             var neuf = deja ?? Appels.Ajouter(nom);
             if (neuf == null) { _nom?.Focus(); return; }
-            _choisi = neuf.Id; _aRetirer = null; _dit = "";
+            _choisi = neuf.Id; _aRetirer = null; _dit = ""; _nom = null;
             if (deja == null) { Log.Write("parents", "Un proche ajouté depuis le petit menu"); Ajoute?.Invoke(); }
             Proche();
+        }
+
+        // ------------------------------------------------------------------ la photo d'un proche
+        /// <summary>Son visage à la place du bonhomme jaune. Le plus simple : le proche la met lui-même, depuis son lien.</summary>
+        private void Photo()
+        {
+            var p = Appels.Liste().FirstOrDefault(x => x.Id == _choisi);
+            if (p == null) { Proche(); return; }
+            bool ici = Visages.Chemin(p) != null;
+            var gauche = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var tete = Rond(p.Nom, 250, null); tete.HorizontalAlignment = HorizontalAlignment.Center; tete.Margin = new Thickness(0); gauche.Children.Add(tete);
+            gauche.Children.Add(Avec(Texte(_dit.Length > 0 ? _dit : ici ? "C'est ce que voit l'enfant." : "Pas encore de photo.", 18, _dit.Length > 0 ? Vert : Gris, FontWeights.Bold, TextAlignment.Center), new Thickness(0, 14, 0, 0)));
+            if (ici) { var o = Bouton("Retirer la photo", Brushes.White, Gris, () => { _dit = ""; _ = Visages.Oter(p); Photo(); }, 16); o.HorizontalAlignment = HorizontalAlignment.Center; o.Margin = new Thickness(0, 10, 0, 0); gauche.Children.Add(o); }
+
+            var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            droite.Children.Add(Texte("Le plus simple", 21, Encre, FontWeights.Bold));
+            droite.Children.Add(Avec(Texte(p.Nom + " peut mettre sa photo depuis son lien, avec le bouton « Ma photo ». Elle arrive ici toute seule.", 18, Gris, FontWeights.SemiBold), new Thickness(0, 4, 0, 10)));
+            var lien = Bouton("💬  Son message", Violet, Brushes.White, () => { _dit = ""; Proche(); }); lien.HorizontalAlignment = HorizontalAlignment.Left; droite.Children.Add(lien);
+            droite.Children.Add(Avec(Texte("Ou maintenant, ici", 21, Encre, FontWeights.Bold), new Thickness(0, 30, 0, 10)));
+            var b1 = Bouton("Choisir une photo de la tablette", Lavande, Encre, () => ChoisirPhoto(p)); b1.HorizontalAlignment = HorizontalAlignment.Left; droite.Children.Add(b1);
+            var b2 = Bouton("Prendre une photo", Lavande, Encre, () => _ = PrendrePhoto(p)); b2.HorizontalAlignment = HorizontalAlignment.Left; b2.Margin = new Thickness(0, 10, 0, 0); droite.Children.Add(b2);
+            Feuille("photo", "La photo : " + p.Nom, "Pour reconnaître qui appelle, et qui l'on appelle.", Deux(gauche, droite), () => { _dit = ""; Proche(); });
+        }
+
+        private void ChoisirPhoto(Appels.Proche p)
+        {
+            var d = new Microsoft.Win32.OpenFileDialog { Title = "La photo : " + p.Nom, Filter = "Images|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) };
+            if (d.ShowDialog(Window.GetWindow(this)) != true) return;
+            Mettre(p, () => System.IO.File.ReadAllBytes(d.FileName));
+        }
+
+        private void Mettre(Appels.Proche p, Func<byte[]> image)
+        {
+            try { _ = Visages.Poser(p, image()); _dit = "La photo est en place."; Log.Write("visage", "Photo mise sur la tablette"); }
+            catch (Exception ex) { _dit = "Cette image ne s'ouvre pas. Essayez-en une autre."; Log.Write("visage", ex.Message); }
+            if (Ouvert) { _choisi = p.Id; Photo(); }
+        }
+
+        /// <summary>La caméra avant de la tablette, après « 3, 2, 1 » : pour quelqu'un qui est là.</summary>
+        private async System.Threading.Tasks.Task PrendrePhoto(Appels.Proche p)
+        {
+            for (int i = 3; i > 0; i--) { _dit = "Regardez la tablette… " + i; Photo(); await System.Threading.Tasks.Task.Delay(1000); if (_page != "photo" || _choisi != p.Id) return; }
+            _dit = "Ne bougez plus…"; Photo();
+            var r = await Lib.Photo.Prendre(true, 1280);
+            if (_page != "photo" || _choisi != p.Id) return;
+            if (r?.Jpeg == null) { _dit = r?.Erreur ?? "La caméra n'a pas répondu."; Photo(); return; }
+            Mettre(p, () => r.Jpeg);
+        }
+
+        /// <summary>Le visage dans un rond, ou le bonhomme qui attend sa photo.</summary>
+        private static Button Rond(string nom, double cote, Action action)
+        {
+            UIElement dedans = null;
+            try { var f = Visages.Pour(nom); if (f != null) dedans = new System.Windows.Shapes.Ellipse { Width = cote, Height = cote, Fill = new ImageBrush(UserContent.LoadBitmap(f, (int)(cote * 2))) { Stretch = Stretch.UniformToFill } }; } catch { }
+            if (dedans == null) dedans = new Grid { Width = cote, Height = cote, Children = { new System.Windows.Shapes.Ellipse { Fill = Soleil }, new ContentControl { Content = Art.Visual("", "🙂", cote * 0.62), Focusable = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } } };
+            var b = Bouton(null, Brushes.Transparent, Encre, action ?? (() => { })); b.Content = dedans; b.Padding = new Thickness(0); b.MinHeight = 0; b.Margin = new Thickness(0, 0, 12, 0); b.IsHitTestVisible = action != null;
+            System.Windows.Automation.AutomationProperties.SetName(b, "La photo : " + nom);
+            return b;
         }
 
         // ------------------------------------------------------------------ un souvenir
@@ -263,7 +323,7 @@ namespace MesPremiersJeux.Views
         }
 
         // ------------------------------------------------------------------ les pièces
-        private void Feuille(string page, string titre, string sous, UIElement contenu)
+        private void Feuille(string page, string titre, string sous, UIElement contenu, Action retour = null)
         {
             var voile = new Border { Background = new SolidColorBrush(Color.FromArgb(0x73, 0x1B, 0x14, 0x30)) };
             voile.MouseLeftButtonUp += (s, e) => Fermer();
@@ -271,6 +331,7 @@ namespace MesPremiersJeux.Views
             var tete = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
             DockPanel.SetDock(tete, Dock.Top); dock.Children.Add(tete);
             var x = Bouton(_premiere ? "Plus tard" : "Fermer", Lavande, Encre, Fermer); x.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(x, Dock.Right); tete.Children.Add(x);
+            if (retour != null) { var r = Bouton("Retour", Lavande, Encre, retour); r.VerticalAlignment = VerticalAlignment.Top; r.Margin = new Thickness(0, 0, 8, 0); DockPanel.SetDock(r, Dock.Right); tete.Children.Add(r); }
             tete.Children.Add(new StackPanel { Children = { Texte(titre, 32, Encre, FontWeights.Bold), Texte(sous, 17, Gris, FontWeights.SemiBold) } });
             dock.Children.Add(contenu);
             var carte = Carte(dock, 28);
