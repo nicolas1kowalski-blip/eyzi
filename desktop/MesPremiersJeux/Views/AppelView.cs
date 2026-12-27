@@ -325,7 +325,7 @@ namespace MesPremiersJeux.Views
         {
             var t = new TextBlock { Text = texte, FontSize = large ? 34 : 40, FontWeight = FontWeights.Bold, Foreground = Dark, TextWrapping = large ? TextWrapping.NoWrap : TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 460 };
             var st = new StackPanel { Orientation = large ? Orientation.Horizontal : Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            st.Children.Add(new Viewbox { Child = visuel, Height = large ? 90 : 230, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, large ? 14 : 0, large ? 0 : 6) });
+            st.Children.Add(new Viewbox { Child = visuel, Height = large ? 90 : visuel is Border ? 345 : 230 /* un vrai visage se montre en grand */, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, large ? 14 : 0, large ? 0 : 6) });
             st.Children.Add(t);
             var b = new Button
             {

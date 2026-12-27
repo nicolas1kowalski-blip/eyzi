@@ -1308,6 +1308,7 @@ namespace MesPremiersJeux
                 if (ouvert) AdminHint.Visibility = Visibility.Collapsed;
                 if (_coin.Page == "telephone" || _coin.Page == "souvenir") _ = ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand le téléphone le demande
                 CoinHost.Visibility = ouvert ? Visibility.Visible : Visibility.Collapsed;
+                if (page && _notice != null) { RootGrid.Children.Remove(_notice); _notice = null; }      // le petit mot ne passe pas devant la page
                 if (page == _coinPause) return;
                 _coinPause = page;
                 if (page) { GazeGate.Push(); _modalAvantCoin = GazeTargets.ModalRoot; GazeTargets.ModalRoot = CoinHost; }

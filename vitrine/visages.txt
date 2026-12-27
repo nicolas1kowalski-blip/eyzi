@@ -28,6 +28,11 @@ attends 4
 photo v-appelle
 proche-clic #refuser
 attends 6
+regarde "Revenir" 2.5
+attends 1
+regarde "Les gens" 2.5
+attends 1
+photo v-gens
 aller accueil
 attends 1
 # la page de sa photo, puis on la retire : plus rien ici, plus rien chez eyzi.fr
