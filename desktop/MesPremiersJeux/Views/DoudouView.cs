@@ -292,7 +292,7 @@ namespace MesPremiersJeux.Views
             Envoyer("{\"t\":\"dit\",\"cle\":\"" + cle + "\"}");
             if (!VoiceBank.Play("doudou-" + cle)) Speech.Say(texte);
             FinDeLaPhrase();
-            try { Usage.Count("doudou-dit:" + cle); } catch { }
+            try { Usage.Count("doudou-dit"); } catch { }
             Cases();
         }
         private void FinDeLaPhrase() => Speech.WhenQuiet(() => Envoyer("{\"t\":\"enfantfini\"}"), Math.Max(0.6, VoiceBank.RemainingSeconds()), 6);

@@ -344,10 +344,11 @@
       <div class="duo-b rv">
         <h2>Vos données restent chez vous</h2>
         <ul class="ticks">
-          <li>Photos, voix, livres, mesures, apprentissages : sur la tablette de la famille. L'éditeur n'y a pas accès.</li>
+          <li>Photos, voix, livres, mesures, apprentissages : sur la tablette de la famille. L'éditeur n'y a pas accès : il ne reçoit que des compteurs d'usage.</li>
           <li>Ce qui voyage entre vos tablettes est chiffré avec votre mot de passe famille, que personne d'autre ne connaît.</li>
-          <li>L'écoute : le son ne quitte jamais la tablette. Seul le texte de la question est envoyé, et l'écoute est éteinte tant que vous ne l'allumez pas.</li>
+          <li>L'écoute est éteinte tant que vous ne l'allumez pas. Allumée, la phrase dite est transcrite par Microsoft ; eyzi.fr ne reçoit jamais le son.</li>
         </ul>
+        <a class="btn violet" href="technique.html">Comment Eyzi est fait</a>
       </div>
     </div>
   </section>
@@ -395,7 +396,7 @@
 
   <p class="sub" style="text-align:center;margin-top:30px">Chaque version sort d'abord en test, puis passe en prod une fois essayée. <a href="https://github.com/nicolas1kowalski-blip/eyzi/releases">Toutes les versions</a> · <a href="guide.html">le guide, monde par monde</a>.</p>
 </div>
-<footer><img src="img/eyzi-logo-dark.png" alt="Eyzi">Eyzi · version bêta · jouer, apprendre, parler, avec les yeux<br><a href="conseils/">conseils aux familles</a> · <a href="conseils/questions.html">questions fréquentes</a> · <a href="guide.html">guide utilisateur</a> · <a href="/famille/">accès famille</a> · <a href="licence.html">demander une licence</a> · <a href="retours.html">vos retours</a> · <a href="confidentialite.html">confidentialité</a> · <a href="mentions-legales.html">mentions légales</a> · <a href="conditions.html">conditions d'utilisation</a> · <a href="https://github.com/nicolas1kowalski-blip/eyzi/releases">toutes les versions</a> · <a href="mailto:contact@eyzi.fr">contact@eyzi.fr</a><br><span style="opacity:.7">pictogrammes ARASAAC (auteur Sergio Palao, Gouvernement d'Aragon, CC BY-NC-SA) et Mulberry Symbols (CC BY-SA) · emojis Twemoji (CC BY) · fait avec amour pour Laura</span></footer>
+<footer><img src="img/eyzi-logo-dark.png" alt="Eyzi">Eyzi · version bêta · jouer, apprendre, parler, avec les yeux<br><a href="conseils/">conseils aux familles</a> · <a href="conseils/questions.html">questions fréquentes</a> · <a href="guide.html">guide utilisateur</a> · <a href="/famille/">accès famille</a> · <a href="licence.html">demander une licence</a> · <a href="retours.html">vos retours</a> · <a href="technique.html">comment Eyzi est fait</a> · <a href="confidentialite.html">confidentialité</a> · <a href="mentions-legales.html">mentions légales</a> · <a href="conditions.html">conditions d'utilisation</a> · <a href="https://github.com/nicolas1kowalski-blip/eyzi/releases">toutes les versions</a> · <a href="mailto:contact@eyzi.fr">contact@eyzi.fr</a><br><span style="opacity:.7">pictogrammes ARASAAC (auteur Sergio Palao, Gouvernement d'Aragon, CC BY-NC-SA) et Mulberry Symbols (CC BY-SA) · emojis Twemoji (CC BY) · fait avec amour pour Laura</span></footer>
 <script>
 // la boucle du haut : arrêtée si l'appareil demande moins d'animations (l'image fixe reste)
 (function(){ var v=document.getElementById('boucle'); if(!v) return; try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); } }catch(e){} })();
