@@ -116,6 +116,8 @@ RÉPONDS AU PLUS COURT, pour que l'enfant n'attende pas : pas de "simple", et da
 
 const COURT2 = `
 RÉPONDS AU PLUS COURT, pour que l'enfant n'attende pas : pas de "simple", et dans chaque réponse seulement "texte", "mot", "emoji" et "dit" (ni "picto", ni "cle"). Au plus 6 réponses avant "Autre chose".`;
+// Les tablettes d'avant ne lisent pas « dit » : on ne le demande pas, la réponse arrive plus vite.
+const SANS_DIT = (t) => t.replace(/\n"dit" : [^\n]*/g, '').replace(', "dit": "..."', '').replace('"texte", "mot", "emoji" et "dit"', '"texte", "mot" et "emoji"');
 
 const SYSTEM = `Tu aides un enfant qui ne parle pas et qui répond avec ses yeux sur une tablette, en regardant une case parmi quelques-unes. Un adulte vient de lui parler. Tu renvoies UNIQUEMENT un objet JSON, sans texte autour, de la forme :
 {"type": "...", "simple": "...", "reponses": [{"texte": "...", "mot": "...", "picto": "...", "emoji": "...", "cle": "..."}]}
@@ -232,6 +234,7 @@ export default async function handler(req, res) {
   }
   const court = body.court === true; // la version web ne se sert ni de « simple », ni de « picto », ni de « cle » : moins à écrire, plus vite là
   const nouveau = body.essai === true; // les nouvelles consignes, à l'essai
+  const avecDit = body.dit === true; // la phrase entière, seulement pour les appareils qui savent la dire
   const child = clean(body.child, 40) || "l'enfant";
   const question = clean(body.question, 300);
   const age = Math.max(1, Math.min(29, parseInt(body.age, 10) || 4));
@@ -325,8 +328,8 @@ export default async function handler(req, res) {
     const userContent = photo
       ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photo } }, { type: 'text', text: userText }]
       : userText;
-    const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : (nouveau ? SYSTEM2 : SYSTEM) + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
-      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? (nouveau && !spontane && !rebond ? COURT2 : COURT) : '') + (nouveau && body.dit !== true && !spontane && !rebond ? `\nN'écris pas "dit".` : '');
+    const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : (nouveau ? (avecDit ? SYSTEM2 : SANS_DIT(SYSTEM2)) : SYSTEM) + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
+      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? (nouveau && !spontane && !rebond ? (avecDit ? COURT2 : SANS_DIT(COURT2)) : COURT) : '');
     const request = {
       model: MODELE,
       max_tokens: 1500,
