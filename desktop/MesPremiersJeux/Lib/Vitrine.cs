@@ -66,6 +66,28 @@ namespace MesPremiersJeux.Lib
     {
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] private static extern void mouse_event(uint quoi, uint x, uint y, uint donnee, UIntPtr extra);
+        [StructLayout(LayoutKind.Sequential)] private struct PointWin { public int X, Y; }
+        [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(PointWin p);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder b, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder b, int n);
+        private static string Dessous(int x, int y)
+        {
+            var h = WindowFromPoint(new PointWin { X = x, Y = y }); var c = new StringBuilder(120); var t = new StringBuilder(120);
+            GetClassName(h, c, 120); GetWindowText(h, t, 120);
+            return c + " « " + t + " »" + (h == new System.Windows.Interop.WindowInteropHelper(_w).Handle ? " (Eyzi)" : "");
+        }
+
+        /// <summary>Note chaque appui reçu : sur quoi, d'où il vient, et qui tient la souris.</summary>
+        private static void Mouchard()
+        {
+            string Nom(object o) => o == null ? "rien" : o.GetType().Name + (o is FrameworkElement f && f.Name.Length > 0 ? " " + f.Name : "");
+            void Souris(string quoi, System.Windows.Input.MouseButtonEventArgs e) => Ecrire("   ~ souris " + quoi + " sur " + Nom(e.OriginalSource) + (e.StylusDevice != null ? " (doigt)" : VraieMain.Est(e) ? " (main)" : " (programme)") + (e.Handled ? " DÉJÀ TRAITÉ" : "") + " · tenue par " + Nom(System.Windows.Input.Mouse.Captured));
+            _w.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent, new System.Windows.Input.MouseButtonEventHandler((s, e) => Souris("bas", e)), true);
+            _w.AddHandler(UIElement.PreviewMouseLeftButtonUpEvent, new System.Windows.Input.MouseButtonEventHandler((s, e) => Souris("haut", e)), true);
+            _w.AddHandler(UIElement.PreviewTouchDownEvent, new EventHandler<System.Windows.Input.TouchEventArgs>((s, e) => Ecrire("   ~ doigt posé sur " + Nom(e.OriginalSource))), true);
+            _w.AddHandler(UIElement.PreviewTouchUpEvent, new EventHandler<System.Windows.Input.TouchEventArgs>((s, e) => Ecrire("   ~ doigt levé sur " + Nom(e.OriginalSource))), true);
+        }
+
         /// <summary>Ce qui est ouvert : le petit menu ou une de ses pages, l'administration, et si le regard est en pause.</summary>
         private static string Etat() { var m = (MainWindow)_w; return m.VitrineCoin() + " · regard en pause : " + (Gaze.GazeGate.IsPaused ? "oui" : "non"); }
 
@@ -241,12 +263,14 @@ namespace MesPremiersJeux.Lib
                             if (el == null || !el.IsVisible) { Ecrire("   élément introuvable : " + mots[1]); break; }
                             var ou = el.PointToScreen(new Point(el.ActualWidth / 2, el.ActualHeight / 2));
                             if (mots[0] == "touche-la") await ToucherEcran(ou.X, ou.Y, Nombre(mots, 2, 0.12));
-                            else { SetCursorPos((int)ou.X, (int)ou.Y); mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(Ms(Nombre(mots, 2, 0.05))); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
+                            else { Sauter(ou.X, ou.Y); await Task.Delay(400); mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(Ms(Nombre(mots, 2, 0.05))); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
                             await Task.Delay(500);
                             Ecrire("   COIN DES PARENTS : " + Etat());
                             break;
                         }
                         case "coin-exemple": ((MainWindow)_w).VitrineCoinExemple(mots[1]); await Task.Delay(700); Ecrire("   COIN DES PARENTS : " + Etat()); break; // la page comme chez une famille reliée (des identifiants inventés)
+                        case "mouchard": Mouchard(); break;
+                        case "dessous": { var p = PointFenetre(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5)); Ecrire("   fenêtre sous ce point : " + Dessous((int)p.X, (int)p.Y)); break; }
                         case "coin": Ecrire("   COIN DES PARENTS : " + Etat()); break;
                         case "code-parent": ((MainWindow)_w).VitrineCode(mots.Count > 1 ? mots[1] : ""); break;
                         case "touche": await Toucher(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5), Nombre(mots, 3, 0.12)); break; // un doigt posé là, tant de secondes

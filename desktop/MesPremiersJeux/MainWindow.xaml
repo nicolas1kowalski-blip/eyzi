@@ -821,7 +821,7 @@
                                         <TextBox x:Name="AdminPinBox" FontSize="22" MaxLength="4" Padding="10,6" VerticalContentAlignment="Center" />
                                     </DockPanel>
                                     <TextBlock Style="{StaticResource Hint}"
-                                               Text="Une fois le code enregistré, l'appui long sur ⚙ demande ce code, à taper à la souris ou au doigt (le regard est en pause). Sans code, l'appui long suffit." />
+                                               Text="Une fois le code enregistré, il est demandé avant d'ouvrir l'administration, d'ajouter un souvenir ou un proche, ou de relier un téléphone. Il se tape à la souris ou au doigt (le regard est en pause)." />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">

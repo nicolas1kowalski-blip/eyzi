@@ -29,6 +29,36 @@ namespace MesPremiersJeux.Lib
             catch (EntryPointNotFoundException) { return true; }                    // avant Windows 8
         }
 
+        /// <summary>
+        /// L'appui d'un DOIGT, suivi pour lui-même. WPF le traduit d'ordinaire en souris ; or, sur la tablette, le regard de
+        /// l'enfant promène le curseur pendant que le parent touche : la souris « quitte » le bouton, et l'appui se perd.
+        /// Ici le curseur ne compte pas : posé puis levé au même endroit, c'est un appui.
+        /// </summary>
+        public static void Appui(FrameworkElement el, Action appui, Action pose = null, Action leve = null)
+        {
+            int doigt = -1;
+            el.PreviewTouchDown += (s, e) =>
+            {
+                e.Handled = true;                       // pas de souris pour ce doigt
+                if (doigt >= 0) return;
+                doigt = e.TouchDevice.Id;
+                el.CaptureTouch(e.TouchDevice);
+                pose?.Invoke();
+            };
+            el.PreviewTouchUp += (s, e) =>
+            {
+                e.Handled = true;
+                if (e.TouchDevice.Id != doigt) return;
+                doigt = -1;
+                var p = e.GetTouchPoint(el).Position;
+                bool dedans = p.X > -14 && p.Y > -14 && p.X < el.ActualWidth + 14 && p.Y < el.ActualHeight + 14;
+                el.ReleaseTouchCapture(e.TouchDevice);
+                if (dedans && el.IsEnabled) appui();
+                leve?.Invoke();
+            };
+            el.LostTouchCapture += (s, e) => { if (e.TouchDevice.Id != doigt) return; doigt = -1; leve?.Invoke(); };
+        }
+
         /// <summary>Réserve un élément (et tout ce qu'il contient) aux parents : ni le regard, ni un clic fait par un programme.</summary>
         public static T Reserver<T>(T el) where T : UIElement
         {

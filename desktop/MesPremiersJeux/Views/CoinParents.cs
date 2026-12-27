@@ -338,6 +338,7 @@ namespace MesPremiersJeux.Views
             var b = new Button { Template = _forme, Content = texte, Background = fond, Foreground = encre, FontSize = taille, FontWeight = FontWeights.Bold, MinHeight = 48, Padding = new Thickness(18, 6, 18, 6), BorderThickness = new Thickness(0), Cursor = Cursors.Hand, HorizontalContentAlignment = HorizontalAlignment.Center };
             if (fond == Brushes.White) { b.BorderBrush = Gele(0xD9, 0xCF, 0xF2); b.BorderThickness = new Thickness(2); }
             b.Click += (s, e) => action();
+            VraieMain.Appui(b, action, () => b.Opacity = 0.7, () => b.Opacity = 1);
             return b;
         }
 

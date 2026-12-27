@@ -290,7 +290,7 @@ namespace MesPremiersJeux
             }
             _settings.AdminPin = v;
             _settings.Save();
-            MessageBox.Show(this, v.Length == 0 ? "Plus de code : l'appui long sur ⚙ suffit." : "Code enregistré : il sera demandé à la prochaine ouverture de l'administration.", "Code d'accès");
+            MessageBox.Show(this, v.Length == 0 ? "Plus de code : deux appuis sur ⚙ ouvrent l'administration." : "Code enregistré : il sera demandé avant l'administration, et avant d'ajouter un souvenir ou un proche.", "Code d'accès");
         }
 
         private void LeconsDemo_Click(object sender, RoutedEventArgs e)
@@ -1192,10 +1192,10 @@ namespace MesPremiersJeux
 
         // ------------------------------------------------------------------
         //  ⚙ ADMINISTRATION — réservée à l'accompagnant.
-        //  Ouverture par APPUI LONG sur ⚙ (souris ou doigt) : un clic injecté
-        //  par une commande oculaire (le dwell de l'application, ou TD Control)
-        //  est toujours bref, il ne peut donc pas l'ouvrir. De plus, le bouton
-        //  est marqué ParentOnly : notre dwell l'ignore complètement.
+        //  Un appui sur ⚙ : le petit menu des parents ; deux : l'administration
+        //  (un appui long aussi). Jamais au regard : le bouton est ParentOnly,
+        //  notre dwell l'ignore complètement, et un clic fait par un programme
+        //  (TD Control) n'est pas une vraie main (VraieMain).
         //  Tant que le panneau est ouvert, le regard est en pause (GazeGate).
         // ------------------------------------------------------------------
         private const int AdminHoldMs = 900;
@@ -1225,6 +1225,12 @@ namespace MesPremiersJeux
                 AdminHint.Visibility = Visibility.Collapsed;
                 OpenAdmin();
             };
+            // Au doigt : le curseur, que le regard de l'enfant promène, n'y change rien.
+            Lib.VraieMain.Appui(SettingsBtn,
+                () => { bool bref = _adminHold.IsEnabled && !_adminHoldFired; _adminHold.Stop(); if (bref) RoueTouchee(); },
+                () => { _adminHoldFired = false; vraieMain = true; SettingsBtn.Opacity = 0.6; _adminHold.Start(); },
+                () => { _adminHold.Stop(); SettingsBtn.Opacity = 1; });
+            // À la souris (ou un clic fait par un programme).
             SettingsBtn.PreviewMouseLeftButtonDown += (s, e) =>
             {
                 _adminHoldFired = false;

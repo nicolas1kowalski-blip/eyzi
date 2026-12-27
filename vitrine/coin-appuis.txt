@@ -1,0 +1,49 @@
+# Le coin des parents : ce que reçoit la roue, au doigt, au regard et au clic d'un programme (le mouchard note tout).
+attends 9
+mouchard
+dessous 0.955 0.07
+dessous 0.15 0.63
+ailleurs
+attends 2
+clic-programme SettingsBtn
+clic-programme SettingsBtn
+vise 0.955 0.075 4
+coin
+# pendant que l'enfant regarde ailleurs : le curseur bouge sans cesse
+vise 0.4 0.5 0.3
+touche-la SettingsBtn 0.12
+touche-la SettingsBtn 0.12
+ferme-admin
+coin
+touche-la SettingsBtn 0.12
+ferme-admin
+touche-la SettingsBtn 0.12
+touche-la SettingsBtn 0.3
+ferme-admin
+touche-la SettingsBtn 1.3
+ferme-admin
+coin
+# le menu ouvert, l'enfant choisit autre chose : le menu se referme et sa case s'ouvre
+aller accueil
+attends 1
+touche-la SettingsBtn 0.12
+dessous 0.15 0.63
+regarde "Le jeu du jour" 2.5
+attends 2
+coin
+photo c-jeu
+aller accueil
+attends 1
+regarde "La chanson" 2.5
+attends 1
+aller accueil
+# un clic de programme sur une case du menu : ignoré
+touche-la SettingsBtn 0.12
+vise 0.83 0.32 2.5
+coin
+# le doigt sur une case du menu, pendant que le regard se promène
+vise 0.3 0.4 0.3
+touche 0.83 0.32 0.12
+attends 1
+coin
+fin
