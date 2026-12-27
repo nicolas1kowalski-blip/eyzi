@@ -26,7 +26,7 @@
 </head>
 <body>
 <div class="top"><div class="in"><a class="brand" href="./"><img src="img/eyzi-logo-dark.png" alt="Eyzi"></a><nav><a href="./#telecharger">Télécharger</a><a href="./#video">La vidéo</a><a href="./#compatibilite">Compatibilité</a><a href="guide.html">Guide</a><a href="retours.html">Vos retours</a><a class="hl" href="licence.html">🔑 Licence</a></nav></div></div>
-<div class="page-head"><h1>🔑 Demander une licence</h1><p>Eyzi est <strong>gratuite, et le restera</strong> : le numéro de licence sert à relier vos tablettes et à recevoir les mises à jour. Il est donné par famille ou par établissement, pour un nombre de tablettes. Remplissez ce formulaire : vous recevez votre numéro par e-mail, en général sous 48 heures. Pour accompagner chacun, nous avançons par petits groupes : s'il n'y a plus de place, votre demande est gardée dans l'ordre d'arrivée et vous êtes prévenu(e). En attendant, l'application marche <strong>10 jours sans numéro</strong>.</p></div>
+<div class="page-head"><h1>🔑 Demander une licence</h1><p>Eyzi est <strong>gratuite, et le restera</strong> : le numéro de licence sert à relier vos tablettes et à recevoir les mises à jour. Il est donné par famille ou par établissement, pour un nombre de tablettes. Remplissez ce formulaire : vous recevez votre numéro par e-mail, en général sous 48 heures. Pour accompagner chacun, nous avançons par petits groupes : s'il n'y a plus de place, votre demande est gardée dans l'ordre d'arrivée et vous êtes prévenu(e). En attendant, l'application Windows marche <strong>10 jours sans numéro</strong>, et <a href="web/">la version web</a> avec des réponses simples, sans l'IA.</p></div>
 <div class="wrap"><div class="form card">
 <form id="f" novalidate>
     <input type="hidden" name="topic" value="licence">
@@ -37,7 +37,7 @@
     </div>
     <div class="row">
       <div><label for="kind">Vous êtes</label><select id="kind" name="kind"><option value="famille">Une famille</option><option value="etablissement">Un établissement (IME, IEM, école, hôpital…)</option><option value="professionnel">Un professionnel (orthophoniste, ergothérapeute…)</option></select></div>
-      <div><label for="tablets">Nombre de tablettes</label><select id="tablets" name="tablets"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></div>
+      <div><label for="tablets">Nombre de tablettes ou d'ordinateurs</label><select id="tablets" name="tablets"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></div>
     </div>
     <label for="org">Établissement ou cabinet (si vous n'êtes pas une famille)</label><input id="org" name="org" maxlength="160" autocomplete="organization">
     <label for="child">Âge de l'enfant, ou des enfants</label><input id="child" name="child" maxlength="40" placeholder="par exemple : 5 ans">
@@ -53,6 +53,7 @@
 <script>
 (function(){
   var f=document.getElementById('f'), msg=document.getElementById('msg'), btn=document.getElementById('send');
+  if(/[?&]web\b/.test(location.search)) document.getElementById('gear').value='aucune (version web)'; // la demande vient de la version web : on le sait en la lisant
   f.addEventListener('submit', async function(ev){
     ev.preventDefault(); msg.className='msg'; msg.textContent='';
     var d={}; new FormData(f).forEach(function(v,k){ d[k]=v; });

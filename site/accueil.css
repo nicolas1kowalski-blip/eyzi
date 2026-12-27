@@ -65,6 +65,7 @@ body.accueil{background:var(--bg)}
 .surweb .tel{position:absolute;right:0;bottom:0;width:25%;background:#1B1430;border-radius:clamp(12px,2vw,22px);padding:clamp(4px,.6vw,7px);box-shadow:0 20px 44px rgba(42,28,78,.35)}
 .surweb .tel img{display:block;width:100%;height:auto;border-radius:clamp(9px,1.6vw,17px)}
 .surweb .ctas{justify-content:flex-start;margin-top:24px}
+.surweb .btn.clair{background:var(--bg2);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px var(--ombre)}
 @media(max-width:900px){.surweb{grid-template-columns:1fr;gap:22px}.surweb .ctas{justify-content:center}}
 
 /* ---------- le regard en trois temps ---------- */

@@ -338,16 +338,16 @@ function iaPrete() {
 function pourquoiSansIa() {
   const r = R();
   if (navigator.onLine === false) return '⚠ Pas de réseau : cases devinées';
-  if (!r.licenceOk || !r.licence) return '⚠ Sans IA : relier à la tablette';
+  if (!r.licenceOk || !r.licence) return '🔑 Sans IA : il faut une licence';
   if (!(r.ia && r.iaTexte === TEXTE_IA)) return '⚠ IA éteinte : l’allumer';
   return '⚠ Questions du mois utilisées';
 }
-/** Un appui, et on arrive au bon endroit : relier, donner son accord, ou mettre sa clé. */
+/** Un appui, et on arrive au bon endroit : demander sa licence, donner son accord, ou mettre sa clé. */
 function allumerIa() {
   const r = R();
   if (navigator.onLine === false) { note("Il faut Internet pour l'IA."); return; }
   if (r.licenceOk && r.licence && r.iaModule && !(r.ia && r.iaTexte === TEXTE_IA)) { ouvrirAccordIa(); return; }
-  ouvrirReglages(r.licenceOk ? 'ia' : 'tablette');
+  if (r.licenceOk) ouvrirReglages('ia'); else ouvrirBienvenue();
 }
 
 const LIEUX = { maison: 'à la maison', ecole: "à l'école", dehors: 'dehors', voiture: 'en voiture' };
@@ -1076,10 +1076,45 @@ function ouvrirPlanning(jourIndex = (new Date().getDay() + 6) % 7) {
 }
 
 // ---------- Avec les yeux, ou au doigt et à la souris : une seule question, posée la première fois
-/** Ce qui reste à demander à l'adulte : le mode, puis l'accord pour l'IA s'il a été donné pour un texte plus ancien. */
+/** Ce qui reste à demander à l'adulte : la licence, le mode, puis l'accord pour l'IA s'il a été donné pour un texte plus ancien. */
 function questionsDuDebut() {
-  if (!R().modeChoisi) ouvrirChoixMode();
+  if (!R().modeChoisi && !(R().licenceOk || R().sansLicence || etat.lien || parent())) ouvrirBienvenue();
+  else if (!R().modeChoisi) ouvrirChoixMode();
   else if (R().ia && R().iaTexte !== TEXTE_IA) ouvrirAccordIa();
+}
+/** 🔑 Pour commencer : demander sa licence, ou entrer son numéro. En attendant le mail, on peut déjà essayer sans l'IA. */
+function ouvrirBienvenue() {
+  const premiere = !R().modeChoisi;
+  let suite = questionsDuDebut;
+  feuille('Pour commencer', (p, fermer) => {
+    const message = el('p', { class: 'aide message', role: 'status' });
+    const cle = el('input', { type: 'text', maxLength: 30, placeholder: 'EYZ-XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters', spellcheck: false, 'aria-label': 'Votre numéro de licence' });
+    const ok = el('button', { type: 'button', class: 'btn', textContent: 'Commencer' });
+    ok.onclick = async () => {
+      if (!cle.value.trim()) { message.textContent = 'Écrivez le numéro reçu par e-mail.'; cle.focus(); return; }
+      ok.disabled = true; message.textContent = 'Vérification…';
+      try {
+        const machine = R().machine || IA.nomAppareil(), j = await IA.activer(cle.value, machine);
+        if (!j.ok) { message.textContent = j.message; return; }
+        Object.assign(R(), { licence: j.cle, licenceOk: true, famille: j.famille, machine, iaModule: j.parler, ia: false }); D.ecrire(); appliquerReglages();
+        if (j.parler) suite = ouvrirAccordIa; else note("Le monde Parler ne fait pas partie de cette licence : l'IA n'est pas disponible.");
+        fermer();
+      } catch (e) { message.textContent = e.message || 'Le serveur des licences ne répond pas.'; } finally { ok.disabled = false; }
+    };
+    cle.onkeydown = (e) => { if (e.key === 'Enter') ok.click(); };
+    p.append(
+      el('p', { textContent: "Eyzi est gratuit. Il faut une licence : un numéro, que vous recevez par e-mail, en général sous 48 heures." }),
+      el('div', { class: 'boutons' }, el('a', { class: 'btn principal', href: (IA.API || '') + '/licence.html?web', target: '_blank', rel: 'noopener', textContent: '🔑 Demander ma licence, gratuite' })),
+      el('h3', { textContent: "J'ai déjà mon numéro" }),
+      el('div', { class: 'boutons numero' }, cle, ok), message,
+      el('details', {}, el('summary', { textContent: "J'ai déjà Eyzi sur une tablette" }),
+        el('p', { textContent: 'Sur la tablette, ⚙ → « Eyzi sur mon téléphone », puis scannez le QR code avec cet appareil. Il reprend tout seul le prénom, le profil et les habitudes de l’enfant.' }),
+        el('div', { class: 'boutons' }, el('button', { type: 'button', class: 'btn', textContent: 'Relier sans QR code', onclick: () => { suite = () => ouvrirReglages('tablette'); fermer(); } }))),
+      ...(premiere ? [
+        el('hr'),
+        el('div', { class: 'boutons' }, el('button', { type: 'button', class: 'btn', textContent: 'En attendant, essayer sans licence', onclick: () => fermer() })),
+        el('p', { class: 'aide', textContent: "Les cases marchent déjà, avec des réponses simples. Les réponses de l'IA demandent la licence." })] : []));
+  }, () => { if (!R().licenceOk) { R().sansLicence = true; D.ecrire(); } suite(); });
 }
 function ouvrirChoixMode() {
   feuille("Comment l'enfant choisit-il une case ?", (p, fermer) => {
@@ -1416,7 +1451,7 @@ function appliquerReglages() {
   ia.hidden = !allumee;
   ia.textContent = texteIa();
   $('#ia-allumer').hidden = !!allumee;
-  $('#ia-allumer').textContent = r.licenceOk ? '⚠ IA éteinte : l’allumer' : '⚠ Sans IA : relier à la tablette';
+  $('#ia-allumer').textContent = r.licenceOk ? '⚠ IA éteinte : l’allumer' : '🔑 Sans IA : il faut une licence';
   const t = $('#ia-toujours');
   t.hidden = ia.hidden;
   t.textContent = r.iaToujours ? '✨ Toujours l’IA : oui' : '✨ Toujours l’IA : non';

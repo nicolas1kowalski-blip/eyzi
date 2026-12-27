@@ -236,6 +236,9 @@ body.edition .case { border-color: #C9D3E3; }
 .mode-carte .emoji { font-size: 64px; line-height: 1.1; }
 .mode-carte strong { font-family: var(--titre); font-size: 22px; font-weight: 600; }
 .mode-carte .aide { margin: 0; }
+.boutons.numero { margin-top: 6px; }
+.boutons.numero input { flex: 1; min-width: 14em; margin: 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--trait); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; letter-spacing: .04em; }
+a.btn { text-decoration: none; }
 .reglages-yeux { border-left: 4px solid var(--violet-pale); padding-left: 14px; }
 .section-ia .boutons input[type=password] { flex: 1; min-width: 12em; margin: 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--trait); font-size: 17px; }
 .panneau ul { margin: 6px 0 10px; padding-left: 22px; line-height: 1.45; }
