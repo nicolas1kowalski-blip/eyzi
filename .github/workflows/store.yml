@@ -1,0 +1,88 @@
+# L'ENVOI AU MICROSOFT STORE, sans rien faire à la main. Appelé par « Promouvoir en prod » à chaque passage en prod.
+# Microsoft valide ensuite la version (quelques heures à quelques jours), puis le Store met à jour les tablettes.
+#
+# Il faut quatre secrets GitHub, créés une seule fois :
+#   STORE_TENANT_ID, STORE_SELLER_ID, STORE_CLIENT_ID, STORE_CLIENT_SECRET
+# Un compte développeur individuel convient (vérifié le 27/12/2026 auprès d'autres projets) : l'espace partenaires
+# demande seulement un annuaire Microsoft Entra, que tout compte Azure gratuit possède déjà. On y crée un
+# administrateur (…@….onmicrosoft.com), on l'associe dans Paramètres du compte → Locataires, puis on ajoute une
+# application avec le rôle Gestionnaire, et une clé.
+#
+# À la main, « essai » coché : vérifie les clés et lit l'état du produit, SANS RIEN ENVOYER.
+name: Microsoft Store
+
+on:
+  workflow_call:
+    inputs:
+      tag: { type: string, required: true }
+      essai: { type: boolean, required: false, default: false }
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version à envoyer (vide : celle qui est en prod)"
+        required: false
+        default: ""
+      essai:
+        description: "Essai : vérifier les clés, sans rien envoyer"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  envoi:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      STORE_APP_ID: 9N0PL01VFJLG
+      TAG: ${{ inputs.tag }}
+      ESSAI: ${{ inputs.essai }}
+      GH_TOKEN: ${{ github.token }}
+      STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
+      STORE_SELLER_ID: ${{ secrets.STORE_SELLER_ID }}
+      STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
+      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+    steps:
+      - name: Les quatre clés sont-elles là ?
+        id: pret
+        shell: pwsh
+        run: |
+          $manque = @('STORE_TENANT_ID','STORE_SELLER_ID','STORE_CLIENT_ID','STORE_CLIENT_SECRET') | Where-Object { -not [Environment]::GetEnvironmentVariable($_) }
+          if ($manque.Count -eq 0) { "oui=1" >> $env:GITHUB_OUTPUT; Write-Host "::notice::Les quatre clés du Store sont là." }
+          else { Write-Host "::notice::Envoi automatique pas encore réglé, il manque : $($manque -join ', ') (dépôt à la main)." }
+
+      - name: Outil du Microsoft Store
+        if: steps.pret.outputs.oui == '1'
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+
+      - name: Connexion à l'espace partenaires
+        if: steps.pret.outputs.oui == '1'
+        shell: pwsh
+        run: |
+          msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::L'espace partenaires refuse ces clés."; exit 1 }
+          $etat = (msstore apps get $env:STORE_APP_ID 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0) { Write-Host $etat; Write-Host "::error::Connecté, mais le produit EYZI ne répond pas : l'application a-t-elle le rôle Gestionnaire ?"; exit 1 }
+          $attente = $etat -match 'pendingApplicationSubmission'
+          Write-Host "::notice::Connexion au Store : bonne. Une version est déjà en attente chez Microsoft : $(if ($attente) { 'oui' } else { 'non' })."
+
+      - name: Paquet de la version
+        if: steps.pret.outputs.oui == '1' && env.ESSAI != 'true'
+        shell: pwsh
+        run: |
+          if (-not $env:TAG) { $env:TAG = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name; "TAG=$env:TAG" >> $env:GITHUB_ENV }
+          New-Item -ItemType Directory -Force paquet | Out-Null
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Eyzi-Store-*.msix" --dir paquet
+          $f = Get-ChildItem paquet -Filter *.msix | Select-Object -First 1
+          if (-not $f) { Write-Host "::error::Pas de paquet Store dans la version $env:TAG"; exit 1 }
+          Write-Host "Paquet : $($f.Name) ($([math]::Round($f.Length / 1MB)) Mo)"
+
+      - name: Envoi au Microsoft Store
+        if: steps.pret.outputs.oui == '1' && env.ESSAI != 'true'
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem paquet -Filter *.msix | Select-Object -First 1
+          msstore publish $f.FullName --appId $env:STORE_APP_ID
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::Le Store a refusé l'envoi. S'il reste un brouillon commencé à la main dans l'espace partenaires, il faut le supprimer là-bas."; exit 1 }
+          Write-Host "::notice::$env:TAG est partie au Microsoft Store : elle attend la validation de Microsoft."

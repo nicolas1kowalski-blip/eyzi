@@ -88,14 +88,15 @@ jobs:
             GH_TOKEN="$VERSIONS_TOKEN" gh release edit "$t" --repo "$DEPOT_VERSIONS" --prerelease=true || true
           done
 
-      # Le pense-bête de chaque promotion : le paquet à déposer à la main dans l'espace partenaires
-      # Microsoft (le compte développeur individuel ne permet pas l'envoi automatique). Il s'affiche
-      # en haut de la page de l'exécution, avec le lien direct du fichier.
+      # Le pense-bête, tant que l'envoi automatique n'est pas réglé (store.yml) : le paquet à déposer à la main
+      # dans l'espace partenaires Microsoft, avec le lien direct du fichier, en haut de la page de l'exécution.
       - name: À déposer sur le Microsoft Store
         env:
+          AUTO: ${{ secrets.STORE_CLIENT_SECRET }}
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.promo.outputs.tag }}
         run: |
+          if [ -n "$AUTO" ]; then echo "## $TAG est en prod, et part toute seule au Microsoft Store (étape « store »)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           URL=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
             --jq '.assets[] | select(.name | test("^Eyzi-Store-.*\\.msix$")) | .url' | head -n 1)
           {
@@ -113,55 +114,10 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # La même version part au Microsoft Store : le paquet MSIX de la version promue est déposé dans
-  # l'espace partenaires et envoyé en certification (Microsoft le valide, puis le Store met à jour
-  # les tablettes installées par le Store). Il faut quatre secrets GitHub, créés une fois dans
-  # l'espace partenaires (Paramètres du compte → Utilisateurs → Applications Microsoft Entra) :
-  #   STORE_TENANT_ID, STORE_SELLER_ID, STORE_CLIENT_ID, STORE_CLIENT_SECRET
-  # Sans eux, cette étape ne fait rien et la promotion reste ce qu'elle était.
+  # La même version part au Microsoft Store (store.yml). Sans les quatre clés du Store, cette étape ne fait rien.
   store:
     needs: promote
-    runs-on: windows-latest
-    env:
-      STORE_APP_ID: 9N0PL01VFJLG
-      TAG: ${{ needs.promote.outputs.tag }}
-      GH_TOKEN: ${{ github.token }}
-      STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
-      STORE_SELLER_ID: ${{ secrets.STORE_SELLER_ID }}
-      STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
-      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
-    steps:
-      - name: Secrets du Store présents ?
-        id: pret
-        shell: pwsh
-        run: |
-          if ($env:STORE_TENANT_ID -and $env:STORE_SELLER_ID -and $env:STORE_CLIENT_ID -and $env:STORE_CLIENT_SECRET) {
-            "oui=1" >> $env:GITHUB_OUTPUT
-          } else {
-            Write-Host "::notice::Secrets du Store absents : le paquet n'est pas envoyé au Microsoft Store (dépôt à la main)."
-          }
-
-      - name: Paquet de la version promue
-        if: steps.pret.outputs.oui == '1'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force paquet | Out-Null
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Eyzi-Store-*.msix" --dir paquet
-          $f = Get-ChildItem paquet -Filter *.msix | Select-Object -First 1
-          if (-not $f) { Write-Error "Pas de paquet Store dans la version $env:TAG"; exit 1 }
-          Write-Host "Paquet : $($f.Name) ($([math]::Round($f.Length / 1MB)) Mo)"
-
-      - name: Outil du Microsoft Store
-        if: steps.pret.outputs.oui == '1'
-        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
-
-      - name: Envoi au Microsoft Store
-        if: steps.pret.outputs.oui == '1'
-        shell: pwsh
-        run: |
-          msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
-          if ($LASTEXITCODE -ne 0) { Write-Error "Connexion à l'espace partenaires refusée"; exit 1 }
-          $f = Get-ChildItem paquet -Filter *.msix | Select-Object -First 1
-          msstore publish $f.FullName --appId $env:STORE_APP_ID
-          if ($LASTEXITCODE -ne 0) { Write-Error "Le Store a refusé l'envoi (une soumission est peut-être déjà en cours de validation)"; exit 1 }
-          Write-Host "::notice::$env:TAG envoyée au Microsoft Store : en attente de la validation de Microsoft."
+    uses: ./.github/workflows/store.yml
+    with:
+      tag: ${{ needs.promote.outputs.tag }}
+    secrets: inherit
