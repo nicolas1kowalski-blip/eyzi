@@ -326,7 +326,7 @@ export default async function handler(req, res) {
       ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photo } }, { type: 'text', text: userText }]
       : userText;
     const systemText = (spontane ? SYSTEM_SPONTANE : rebond ? SYSTEM_REBOND : (nouveau ? SYSTEM2 : SYSTEM) + (photo ? (vue === 'enfant' ? PHOTO_ENFANT : PHOTO_SCENE) : ''))
-      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? (nouveau && !spontane && !rebond ? COURT2 : COURT) : '');
+      + `\nL'enfant s'appelle ${child} et a ${age} ans. Il est ${heure} h : c'est ${moment || 'la journée'}.` + (profil ? `\nCe que la famille dit de ${child} : ${profil}` : '') + (court ? (nouveau && !spontane && !rebond ? COURT2 : COURT) : '') + (nouveau && body.dit !== true && !spontane && !rebond ? `\nN'écris pas "dit".` : '');
     const request = {
       model: MODELE,
       max_tokens: 1500,
