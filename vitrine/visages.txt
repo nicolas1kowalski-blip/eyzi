@@ -27,11 +27,16 @@ regarde "Mamie" 2.5
 attends 4
 photo v-appelle
 proche-clic #refuser
-attends 6
+attends 9
 regarde "Revenir" 2.5
-attends 1
+attends 2
+monde parler
+attends 2
+ailleurs
 regarde "Les gens" 2.5
-attends 1
+attends 2
+ailleurs
+attends 0.6
 photo v-gens
 aller accueil
 attends 1
