@@ -289,6 +289,7 @@ namespace MesPremiersJeux.Lib
                             Ecrire("   VINGT APPUIS : menu " + menus + "/" + tours + " · administration " + admins + "/" + tours + " · ratés " + rates);
                             break;
                         }
+                        case "coin-ferme": Appeler("CloseAdmin", null); ((MainWindow)_w).VitrineFermerCoin(); await Task.Delay(300); break;
                         case "coin-menu": Appeler("RoueTouchee", null); await Task.Delay(300); break;
                         case "clic-ici": mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(50); mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(400); break;
                         case "mouchard": Mouchard(); break;
