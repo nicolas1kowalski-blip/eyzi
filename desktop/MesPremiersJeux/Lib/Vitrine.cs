@@ -269,6 +269,8 @@ namespace MesPremiersJeux.Lib
                             break;
                         }
                         case "coin-exemple": ((MainWindow)_w).VitrineCoinExemple(mots[1]); await Task.Delay(700); Ecrire("   COIN DES PARENTS : " + Etat()); break; // la page comme chez une famille reliée (des identifiants inventés)
+                        case "coin-menu": Appeler("RoueTouchee", null); await Task.Delay(300); break;
+                        case "clic-ici": mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(50); mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(400); break;
                         case "mouchard": Mouchard(); break;
                         case "dessous": { var p = PointFenetre(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5)); Ecrire("   fenêtre sous ce point : " + Dessous((int)p.X, (int)p.Y)); break; }
                         case "coin": Ecrire("   COIN DES PARENTS : " + Etat()); break;

@@ -39,7 +39,7 @@ namespace MesPremiersJeux.Lib
             int doigt = -1;
             el.PreviewTouchDown += (s, e) =>
             {
-                e.Handled = true;                       // pas de souris pour ce doigt
+                e.Handled = true;
                 if (doigt >= 0) return;
                 doigt = e.TouchDevice.Id;
                 el.CaptureTouch(e.TouchDevice);
@@ -56,6 +56,10 @@ namespace MesPremiersJeux.Lib
                 if (dedans && el.IsEnabled) appui();
                 leve?.Invoke();
             };
+            // WPF envoie quand même une « souris » pour ce doigt : elle compterait une deuxième fois.
+            void Double(object s, MouseButtonEventArgs e) { if (e.StylusDevice?.TabletDevice?.Type == TabletDeviceType.Touch) e.Handled = true; }
+            el.PreviewMouseLeftButtonDown += Double;
+            el.PreviewMouseLeftButtonUp += Double;
             el.LostTouchCapture += (s, e) => { if (e.TouchDevice.Id != doigt) return; doigt = -1; leve?.Invoke(); };
         }
 
