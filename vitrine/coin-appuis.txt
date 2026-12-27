@@ -7,24 +7,40 @@ attends 1
 clic-programme SettingsBtn
 vise 0.955 0.075 3
 coin
-# témoin : au regard, avant tout doigt
-regarde "La chanson" 2.5
-attends 1
-messages
+# le menu ouvert, avant tout doigt (sur la machine d'essai, un faux doigt empêche ensuite les clics du regard, menu ou pas)
+coin-menu
+coin
+photo c-menu
+# un clic de programme sur une case du menu : ignoré ; le regard posé dessus : rien
+vise 0.83 0.32 2.5
+clic-ici
+coin
+# l'enfant choisit autre chose : le menu se referme et sa case s'ouvre
+regarde "Le jeu du jour" 2.5
+attends 2
+coin
+photo c-jeu
 aller accueil
 attends 1
-# témoin : un doigt dans le vide, puis le regard (sans le menu)
-touche 0.02 0.55 0.12
-attends 1
+coin-menu
 regarde "La chanson" 2.5
 attends 1
-messages
-photo c-temoin
+coin
+photo c-chanson
 aller accueil
 attends 1
+# les pages, le regard en pause : une case derrière ne répond pas
+coin-exemple telephone
+photo c-telephone
+vise 0.15 0.63 2.5
+coin
+coin-exemple souvenir
+photo c-souvenir
+coin-exemple fin
 regarde "La chanson" 2.5
 attends 1
 messages
+photo c-apres
 aller accueil
 # pendant que l'enfant regarde ailleurs : le curseur bouge sans cesse
 vise 0.4 0.4 0.3
@@ -39,22 +55,7 @@ ferme-admin
 touche-la SettingsBtn 1.3
 ferme-admin
 coin
-# le menu ouvert, l'enfant choisit autre chose : le menu se referme et sa case s'ouvre
-aller accueil
-attends 1
 touche-la SettingsBtn 0.12
-regarde "Le jeu du jour" 2.5
-attends 2
-coin
-messages
-photo c-jeu
-aller accueil
-attends 1
-# un clic de programme sur une case du menu : ignoré
-coin-menu
-vise 0.83 0.32 2.5
-clic-ici
-coin
 # le doigt sur une case du menu, pendant que le regard se promène
 vise 0.3 0.4 0.3
 touche 0.83 0.32 0.12

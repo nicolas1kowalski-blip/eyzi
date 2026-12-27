@@ -206,7 +206,7 @@ namespace MesPremiersJeux.Views
             var s = LesReglages();
             var tel = new StackPanel();
             tel.Children.Add(Texte("Depuis votre téléphone", 22, Encre, FontWeights.Bold, TextAlignment.Center));
-            tel.Children.Add(Avec(Qr(LivreDeVie.LienFamille(s), 236), new Thickness(0, 10, 0, 0)));
+            tel.Children.Add(Avec(Qr(LivreDeVie.LienFamille(s), 262), new Thickness(0, 10, 0, 0)));
             tel.Children.Add(Avec(Texte("Scannez une seule fois, puis touchez « Cahier de vie ». Ensuite, Eyzi reste sur votre téléphone.", 17, Gris, FontWeights.SemiBold, TextAlignment.Center), new Thickness(0, 10, 0, 0)));
             var ici = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             ici.Children.Add(Texte("Depuis cette tablette", 22, Encre, FontWeights.Bold, TextAlignment.Center));
@@ -226,7 +226,7 @@ namespace MesPremiersJeux.Views
             const string sous = "À faire une seule fois, avec le téléphone d'un parent.";
             if (Manque("telephone", "Eyzi sur mon téléphone", sous)) return;
             var gauche = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            gauche.Children.Add(Qr(LivreDeVie.LienFamille(LesReglages()), 270));
+            gauche.Children.Add(Qr(LivreDeVie.LienFamille(LesReglages()), 310));
             gauche.Children.Add(Avec(Texte("Scannez avec l'appareil photo de votre téléphone", 18, Encre, FontWeights.Bold, TextAlignment.Center), new Thickness(0, 12, 0, 0)));
             var prenom = (LesReglages()?.ChildName ?? "").Trim(); if (prenom.Length == 0) prenom = "votre enfant";
             var droite = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -302,7 +302,8 @@ namespace MesPremiersJeux.Views
         private static Image Nette(Image i) { RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i; }
 
         private static TextBlock Texte(string t, double taille, Brush c, FontWeight? gras = null, TextAlignment al = TextAlignment.Left) =>
-            new TextBlock { Text = t, FontSize = taille, Foreground = c, FontWeight = gras ?? FontWeights.Normal, TextAlignment = al, TextWrapping = TextWrapping.Wrap };
+            new TextBlock { Text = Insecable(t), FontSize = taille, Foreground = c, FontWeight = gras ?? FontWeights.Normal, TextAlignment = al, TextWrapping = TextWrapping.Wrap };
+        private static string Insecable(string t) => t.Replace("« ", "«\u00A0").Replace(" »", "\u00A0»").Replace(" :", "\u00A0:").Replace(" ?", "\u00A0?").Replace(" !", "\u00A0!");
         private static T Avec<T>(T e, Thickness m) where T : FrameworkElement { e.Margin = m; return e; }
         private static T Milieu<T>(T e) where T : FrameworkElement { e.VerticalAlignment = VerticalAlignment.Center; return e; }
 

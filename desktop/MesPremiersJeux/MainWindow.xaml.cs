@@ -225,7 +225,7 @@ namespace MesPremiersJeux
             if (_commBtn == null || _yesNo == null) return;
             // L'administration aussi : posées par-dessus, les tuiles cachaient « Quitter Eyzi » et le numéro de version.
             // L'écoute de même : elles couvraient les boutons de l'adulte, et le regard ne les vise pas à travers la surcouche.
-            if (CommBoard.IsOpen || AdminHost.Visibility == Visibility.Visible || EcouteHost.Visibility == Visibility.Visible)
+            if (CommBoard.IsOpen || _coinPause || AdminHost.Visibility == Visibility.Visible || EcouteHost.Visibility == Visibility.Visible)
             {
                 _commBtn.Visibility = Visibility.Collapsed;
                 _yesNo.Visibility = Visibility.Collapsed;
@@ -1311,6 +1311,7 @@ namespace MesPremiersJeux
                 _coinPause = page;
                 if (page) { GazeGate.Push(); _modalAvantCoin = GazeTargets.ModalRoot; GazeTargets.ModalRoot = CoinHost; }
                 else { if (ReferenceEquals(GazeTargets.ModalRoot, CoinHost)) GazeTargets.ModalRoot = _modalAvantCoin; _modalAvantCoin = null; GazeGate.Pop(); }
+                if (_settings != null) ApplyTiles();      // « Oui / Non » et « Parler » ne passent pas devant la page
             };
             _coin.Ajoute += () => { if (_settings.RecevoirAppels && Licence.HasModule(_settings, "parler")) ConnecterAppels(); };
             _coin.Reglages += quoi =>
