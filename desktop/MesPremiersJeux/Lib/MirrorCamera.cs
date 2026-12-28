@@ -76,7 +76,7 @@ namespace MesPremiersJeux.Lib
                     if (!System.IO.File.Exists(local)) using (var w = new System.Net.WebClient()) w.DownloadFile(c[0], local);
                     while (!_stopped)
                         using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable("EYZI_FFMPEG") ?? "ffmpeg",
-                            "-loglevel error -re -ss " + c[1] + " -i \"" + local + "\" -vf \"fps=20,scale=" + l + ":" + h + ":force_original_aspect_ratio=increase,crop=" + l + ":" + h + "\" -pix_fmt bgra -f rawvideo -") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true }))
+                            "-loglevel error -re -ss " + c[1] + " -i \"" + local + "\" -vf \"fps=20,scale=" + l + ":" + h + ":force_original_aspect_ratio=increase,crop=" + l + ":" + h + ":(iw-ow)/2:(ih-oh)*0.05\" -pix_fmt bgra -f rawvideo -") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true }))
                         {
                             var f = p.StandardOutput.BaseStream; int n = 0, k;
                             while (!_stopped && (k = f.Read(b, n, b.Length - n)) > 0) if ((n += k) == b.Length) { n = 0; Frame?.Invoke(l, h, b); }

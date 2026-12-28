@@ -42,7 +42,7 @@ namespace MesPremiersJeux.Games
         private bool _nouvelle, _ferme;
         private List<VisageVu> _visages = new List<VisageVu>();
         private double _duree;                                 // le temps que prend la recherche du visage, en moyenne (ms)
-        private int _images, _cherche;
+        private int _images, _cherche, _cherches;
         private byte[] _aPart;
 
         public MagicMirrorGame(Action celebrate)
@@ -98,7 +98,7 @@ namespace MesPremiersJeux.Games
             if (c == null) return;
             c.Frame -= Recoit;
             try { c.Stop(); } catch { }
-            if (_images > 0) Log.Write("miroir", _images + " images, " + _duree.ToString("0") + " ms pour trouver le visage");
+            if (_images > 0) Log.Write("miroir", _images + " images, visage cherché " + _cherches + " fois, " + _duree.ToString("0") + " ms à chaque fois");
         }
 
         private static SuiviVisage Suivi()
@@ -152,7 +152,7 @@ namespace MesPremiersJeux.Games
                 List<VisageVu> r; lock (suivi) r = suivi.Regarde(pixels, l, h, debut / 1000);
                 double t = _montre.Elapsed.TotalMilliseconds - debut;
                 _duree = _images < 4 ? Math.Min(60, t) : _duree * .93 + t * .07;      // les toutes premières comptent moins : le code se prépare
-                if (_images == 60) Log.Write("miroir", "Visage trouvé en " + _duree.ToString("0") + " ms");
+                if (++_cherches == 60) Log.Write("miroir", "Visage trouvé en " + _duree.ToString("0") + " ms");
                 return r;
             }
             catch (Exception ex) { if (_pannes++ < 3) Log.Write("miroir", "Visage : " + ex); return null; }
