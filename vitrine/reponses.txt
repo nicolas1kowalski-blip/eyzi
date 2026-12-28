@@ -1,18 +1,11 @@
 # Les réponses : la case montre deux mots, la voix dit la phrase entière ; et les images choisies à l'œil.
 attends 6
 question "Tu veux du jus ou de l'eau ?" "Du jus"
-question "Tu veux du jus ou de l'eau ?"
-photo choix
-question "Tu mets ton pull rouge ou ton pull bleu ?"
-photo pulls
 question "Il y a eu un gros orage cette nuit, tu l'as entendu ?" "Oui"
-question "Tu as encore soif ?" "Non"
-question "Tu as mal où ?" "Le ventre"
-question "Avec quoi ?" "Du fromage=Je veux du fromage avec mes pâtes."
-cases "Des nouvelles baskets=basket" "Je suis tombée=tomber" "Un câlin=câlin" "Dessiner=dessiner" "Le pull rouge=pull rouge" "Autre chose=autre chose"
+cases "J'aime ça=aimer" "Je n'aime pas=ne pas aimer" "J'adore=adorer" "Je t'aime=amour" "C'est beau=beau" "Autre chose=autre chose"
 photo images1
-cases "Je te tape=taper" "J'ai froid=froid" "Rien=pâtes" "Mes lunettes de bain=lunettes de bain" "Un dessin animé=dessin animé" "Autre chose=autre chose"
+cases "Mon jouet est cassé=jouet" "Maman me manque=maman" "J'ai mal à la tête=tête" "J'ai mal au genou=genou" "J'ai trop mangé=manger" "Autre chose=autre chose"
 photo images2
-cases "Je veux encore jouer=encore" "Un peu froide=un peu" "La serviette=serviette" "J'ai peur=peur" "Du riz=riz" "Autre chose=autre chose"
+cases "Je veux ça=vouloir" "J'ai joué=jouer" "En haut=haut" "Derrière=derrière" "Fermé=fermé" "Autre chose=autre chose"
 photo images3
 fin
