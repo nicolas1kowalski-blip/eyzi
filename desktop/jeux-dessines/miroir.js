@@ -297,8 +297,9 @@ S.h_perruque = [0, 1].flatMap(rang => [...Array(rang ? 13 : 15)].map((_, i) => {
 
 // ───────────── Autour du cou (l'origine est sous le menton) ─────────────
 S.k_collerette = [
-  P(autour(15, 150, 50, 196, 78, 6), GR(0, 0, 200, [0, '#FFFFFF'], [.6, '#F1E9FF'], [1, '#C9B2FF']), 6.5), ...[...Array(15)].map((_, i) => { const [u, v] = pol(6 + i * 24, 1); return T(`M${r1(u * 80)},${r1(v * 22)} L${r1(u * 150)},${r1(v * 50)}`, '#B79BFF', 5, .8); }),
-  P(rr(-92, -30, 184, 40, 20), GV(-30, 10, '#FF7AA6', '#D9205C'), 5.5), P(ci(0, 34, 19), '#F0483E', 5), brille('M-8,26 q4,-5 9,-5', 5),
+  P(autour(17, 156, 54, 200, 84, 6) + ' ' + el(0, -26, 84, 24), GR(0, 0, 200, [0, '#FFFFFF'], [.6, '#F1E9FF'], [1, '#C9B2FF']), 6.5),
+  ...[...Array(17)].map((_, i) => { const [u, v] = pol(6 + i * 360 / 17, 1); return T(`M${r1(u * 96)},${r1(v * 30 - 12)} L${r1(u * 158)},${r1(v * 55)}`, '#B79BFF', 5, .8); }), T(el(0, -26, 90, 29), '#FF7AA6', 8),
+  ...[['#F0483E', 26, 17], ['#48A0F8', 66, 15]].flatMap(([f, y, r]) => [P(ci(0, y, r), GR(-5, y - 6, 26, [0, '#FFFFFF'], [.4, f], [1, f]), 5)]),
 ];
 S.k_arc = [...deux(c => [P(c1(c, 'M8,-12 C40,-62 104,-64 112,-44 C120,-16 120,16 112,44 C104,64 40,62 8,12 Z'), GV(-60, 60, '#FF5F6B', '#8E5AF2'), 6.5), ...['#FF9F43', '#FFE066', '#5FD07A', '#48B0F8'].map((f, i) => T(c1(c, `M24,${r1(-9 + i * 6)} Q66,${r1(-34 + i * 22.6)} 110,${r1(-27 + i * 18)}`), f, 12)), T(c1(c, 'M8,-12 C40,-62 104,-64 112,-44 C120,-16 120,16 112,44 C104,64 40,62 8,12 Z'), N, 6.5)]), P(rr(-21, -26, 42, 52, 15), OR(-26, 26), 6), brille('M-10,-14 q6,-4 12,-4', 6)];
 S.k_cloche = [
@@ -372,7 +373,7 @@ const LISTES = {
     D_('e_ski', 'des lunettes de ski', [-134, -68, 134, 54], 'Y'), D_('e_coquins', 'des yeux coquins', [-122, -96, 122, 48], 'Y', { pupille: 'pupille 12', yeux: paire(55, 6, 42, 38, 1.15) }), D_('e_3d', 'des lunettes de cinéma', [-128, -54, 128, 50], 'Y'),
   ],
   nez: [
-    P_('nez', 'n_clown', 'N', { ref: 74 }), P_('nez', 'n_cochon', 'N', { ref: 82 }), D_('n_chat', 'des moustaches de chat', [-150, -44, 150, 56], 'N'), D_('n_trompe', "une trompe d'éléphant", [-56, -60, 130, 170], 'NC', { ref: 116, ay: -6 }), P_('nez', 'n_carotte', 'NC', { ref: 82 }), D_('n_bec', 'un bec de canard', [-96, -40, 96, 102], 'N', { ref: 112, ay: 14 }),
+    P_('nez', 'n_clown', 'N', { ref: 82 }), P_('nez', 'n_cochon', 'N', { ref: 82 }), D_('n_chat', 'des moustaches de chat', [-150, -44, 150, 56], 'N'), D_('n_trompe', "une trompe d'éléphant", [-56, -60, 130, 170], 'NC', { ref: 116, ay: -6 }), P_('nez', 'n_carotte', 'NC', { ref: 82 }), D_('n_bec', 'un bec de canard', [-96, -40, 96, 102], 'N', { ref: 112, ay: 14 }),
     D_('n_chien', 'un museau de chien', [-80, -40, 80, 82], 'N', { ref: 100 }), D_('n_papillon', 'un papillon sur le nez', [-94, -72, 94, 70], 'N'), P_('nez', 'n_fraise', 'N', { ref: 74 }), P_('nez', 'n_long', 'NC', { ref: 80 }),
   ],
   bouche: [

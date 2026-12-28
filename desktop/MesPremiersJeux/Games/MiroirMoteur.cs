@@ -549,8 +549,8 @@ namespace MesPremiersJeux.Games
                 case "B":
                     {
                         x = v.BoucheX * .5 + (v.LevreHautX + v.LevreBasX) * .25; y = v.BoucheY * .5 + (v.LevreHautY + v.LevreBasY) * .25;
-                        double large = Borne(v.BoucheLargeur / (e * .84), .92, 1.3);                          // un vrai sourire élargit le faux
-                        sx = ct * large; sy = large * (1 + .75 * Borne((v.Bouche - .06) / .6)); break;          // et il s'ouvre avec sa bouche
+                        double large = Mel(1, Borne(v.BoucheLargeur / (e * .84), .9, 1.35), .5);                          // un vrai sourire élargit le faux
+                        sx = ct * large; sy = large * (1 + .42 * Borne((v.Bouche - .06) / .6)); break;          // et il s'ouvre avec sa bouche
                     }
                 case "J": x = v.BoucheX * .5 + (v.LevreHautX + v.LevreBasX) * .25; y = v.BoucheY * .5 + (v.LevreHautY + v.LevreBasY) * .25; unite = l; sx = Mel(1, ct, .7); sy = Borne(haut / (l * 2.85), .8, 1.25); break;
                 case "V":
@@ -576,8 +576,13 @@ namespace MesPremiersJeux.Games
                     }
             }
             sx *= unite / p.Ref; sy *= unite / p.Ref;
-            // un chapeau trop haut pour ce qui reste au-dessus de la tête rapetisse un peu, plutôt que d'être coupé par le cadre
-            if (p.Ou == "H" || p.Ou == "Q") { double k = Borne((y - MirY - 10) / Math.Max(1, (p.AY - p.Y0) * sy), .66, 1); sx *= k; sy *= k; }
+            // un chapeau trop haut pour ce qui reste au-dessus de la tête descend un peu sur le front, puis se tasse, plutôt que d'être coupé
+            if (p.Ou == "H" || p.Ou == "Q")
+            {
+                double faut = (p.AY - p.Y0) * sy, reste = y - MirY - 10, manque = Math.Max(0, faut - reste), d = Math.Min(manque * .5, unite * (p.Ou == "H" ? .2 : .1));
+                x += vx * d; y += vy * d;
+                double k = Borne((reste + d) / Math.Max(1, faut), .62, 1); sy *= k; sx *= Mel(1, k, .25);
+            }
             // une bulle reste tout entière dans le miroir
             if (p.Ou == "R") x = Borne(x, MirX + 10 + (sx < 0 ? p.X1 * -sx : 0), MirX + MirL - 10 - (sx > 0 ? p.X1 * sx : 0));
         }
@@ -637,7 +642,7 @@ namespace MesPremiersJeux.Games
                 double ferme = p.Yeux.Count == 1 ? Math.Max(t.FermeG, t.FermeD) : (o[0] < 0 ? t.FermeD : t.FermeG);      // en miroir, son œil gauche est à gauche
                 ferme = ferme < .12 ? 0 : ferme;
                 if (ferme <= 0 || t.Op < .5) { plein.Op = cil.Op = 0; continue; }
-                double rx = o[2] + 4, ry = o[3] + 4, yc = -ry + 2 * ry * Borne(ferme, 0, .999), a0 = Math.Asin(Borne(yc / ry, -1, 1));
+                double rx = o[2] - 2.5, ry = o[3] - 2.5, yc = -ry + 2 * ry * Borne(ferme, 0, .999), a0 = Math.Asin(Borne(yc / ry, -1, 1));
                 const int n = 16; var pts = new double[(n + 1) * 2];
                 for (int k = 0; k <= n; k++)
                 {

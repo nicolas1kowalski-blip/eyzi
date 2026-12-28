@@ -79,6 +79,7 @@ namespace MesPremiersJeux.Games
         {
             Eteins(); _ferme = false;
             _mot.Text = "La caméra s'allume…";
+            if (_suivi != null) lock (_suivi) _suivi.Oublie();      // une nouvelle partie : personne n'est encore devant le miroir
             _camera = new MirrorCamera();
             _camera.Frame += Recoit;
             _camera.Failed += raison => Dispatcher.BeginInvoke(new Action(() =>
