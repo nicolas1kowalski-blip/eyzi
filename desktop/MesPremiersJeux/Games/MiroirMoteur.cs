@@ -495,6 +495,12 @@ namespace MesPremiersJeux.Games
             {
                 double haut = Math.Sqrt((v.FrontX - v.MentonX) * (v.FrontX - v.MentonX) + (v.FrontY - v.MentonY) * (v.FrontY - v.MentonY));
                 double k = Borne(MirH * .37 / Math.Max(20, haut), Couvre, Couvre * 2.3), x = _camL - (v.FrontX + v.MentonX) / 2, y = (v.FrontY + v.MentonY) / 2;
+                if (_bruts.Count > 1)
+                {
+                    // quelqu'un à côté de l'enfant : on garde les deux dans le miroir
+                    var w = _bruts[1]; double x2 = _camL - (w.FrontX + w.MentonX) / 2;
+                    k = Borne(Math.Min(k, MirL * .52 / Math.Max(20, Math.Abs(x2 - x))), Couvre, Couvre * 2.3); x = (x + x2) / 2;
+                }
                 // où il serait avec le cadrage visé maintenant : tant qu'il reste vers le milieu, on ne bouge pas
                 double dx = _pxVise + x * _kVise - CX, dy = _pyVise + y * _kVise - (CY + 34);
                 if (!_cadre || Math.Abs(dx) > MirL * .13 || Math.Abs(dy) > MirH * .12 || k / _kVise > 1.3 || k / _kVise < .78) _bouge = true;
