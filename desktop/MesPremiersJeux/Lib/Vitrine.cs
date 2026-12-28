@@ -392,6 +392,8 @@ namespace MesPremiersJeux.Lib
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault(); v?.DemanderEtat(); await Task.Delay(500); Ecrire("   À L'ÉCRAN : " + (v?.Etat ?? "pas de page")); break; }
                         case "photo-doudou":
                             { var v = Descendants(_w).OfType<DoudouView>().FirstOrDefault()?.Vue; if (v?.CoreWebView2 == null) { Ecrire("   pas de page"); break; } using (var s = File.Create(Path.Combine(_dir, "photos", mots[1] + ".png"))) { var prise = v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s); if (await Task.WhenAny(prise, Task.Delay(15000)) == prise) Ecrire("   image " + mots[1]); else { Ecrire("   image " + mots[1] + " : pas de réponse"); break; } } break; }
+                        case "camera": MirrorCamera.Fausse = mots.Count > 1 && mots[1] != "aucune" ? mots[1] + "|" + (mots.Count > 2 ? mots[2] : "0") : null; break; // une vidéo libre à la place de la caméra : « camera https://… 1.5 »
+                        case "zone": Ecrire(Appuyer == null ? "   pas de jeu dessiné" : "   zone " + mots[1]); Appuyer?.Invoke(mots[1]); await Task.Delay(300); break; // une zone d'un jeu dessiné, par son nom
                         case "photo-appel": await PhotoAppel(mots.Count > 1 ? mots[1] : "appel"); break;
                         case "montre": // fait défiler jusqu'à un élément nommé
                             (_w.FindName(mots.Count > 1 ? mots[1] : "") as FrameworkElement)?.BringIntoView(); await Task.Delay(500); break;
@@ -973,6 +975,8 @@ namespace MesPremiersJeux.Lib
 
         /// <summary>Un jeu dessiné (VecToile) dit ici où se trouve la bonne réponse, en coordonnées d'écran (ou rien).</summary>
         public static Func<Point?> BonneCible;
+        /// <summary>Choisit une zone du jeu dessiné ouvert (« c:3 », « surprise »…).</summary>
+        public static Action<string> Appuyer;
 
         /// <summary>Joue comme un enfant qui a compris : le regard va sur la bonne réponse (et parfois, d'abord, sur une
         /// autre) ; entre deux questions, il regarde le jeu sans rien choisir. Pour les jeux dessinés ; sinon, au hasard.</summary>

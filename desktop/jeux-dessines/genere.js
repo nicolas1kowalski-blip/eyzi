@@ -2,6 +2,7 @@
 //   jet.js   → ../MesPremiersJeux/Games/JetArt.cs      (Le jet d'eau)
 //   peche.js → ../MesPremiersJeux/Games/PecheArt.cs    (La pêche)
 //   patate.js → ../MesPremiersJeux/Games/PatateArt.cs  (Patatou)
+//   miroir.js → ../MesPremiersJeux/Games/MiroirArt.cs (Le miroir magique)
 //   corps.js → ../MesPremiersJeux/Games/CorpsArt.cs    (Dans mon corps)
 //   chamboule.js → ../MesPremiersJeux/Games/ChambouleArt.cs (Chamboule-tout)
 //   nombres.js → ../MesPremiersJeux/Games/NombresArt.cs  (les décors des activités de nombres)
@@ -24,7 +25,7 @@ const n = v => String(Math.round(v * 100) / 100);
 // un dégradé devient un texte : « L;x1;y1;x2;y2|position;couleur;opacité|… » ou « R;cx;cy;r|… »
 const degrade = g => (g.g === 'L' ? ['L', g.x1, g.y1, g.x2, g.y2] : ['R', g.cx, g.cy, g.r]).map(v => typeof v === 'number' ? n(v) : v).join(';') + '|' + g.s.map(a => [n(a[0]), coul(a[1]), n(a[2] ?? 1)].join(';')).join('|');
 
-for (const [source, classe, jeu] of [['jet', 'JetArt', "Le jet d'eau"], ['peche', 'PecheArt', 'La pêche'], ['patate', 'PatateArt', 'Patatou'], ['corps', 'CorpsArt', 'Dans mon corps'], ['chamboule', 'ChambouleArt', 'Chamboule-tout'], ['nombres', 'NombresArt', 'Les nombres (Apprendre)'], ['maison', 'MaisonArt', 'Range la maison'], ['valise', 'ValiseArt', 'La valise du voyageur'], ['reperes', 'ReperesArt', 'Sur, sous, devant, derrière'], ['ordre', 'OrdreArt', "Dans l'ordre"], ['formes', 'FormesArt', 'Les formes'], ['avent', 'AventArt', "Le calendrier de l'Avent"], ['cameleon', 'CameleonArt', 'Le caméléon'], ['course', 'CourseArt', 'La course'], ['cuisine', 'CuisineArt', 'La cuisine'], ['loto', 'LotoArt', 'Le loto']]) {
+for (const [source, classe, jeu] of [['jet', 'JetArt', "Le jet d'eau"], ['peche', 'PecheArt', 'La pêche'], ['patate', 'PatateArt', 'Patatou'], ['miroir', 'MiroirArt', 'Le miroir magique'], ['corps', 'CorpsArt', 'Dans mon corps'], ['chamboule', 'ChambouleArt', 'Chamboule-tout'], ['nombres', 'NombresArt', 'Les nombres (Apprendre)'], ['maison', 'MaisonArt', 'Range la maison'], ['valise', 'ValiseArt', 'La valise du voyageur'], ['reperes', 'ReperesArt', 'Sur, sous, devant, derrière'], ['ordre', 'OrdreArt', "Dans l'ordre"], ['formes', 'FormesArt', 'Les formes'], ['avent', 'AventArt', "Le calendrier de l'Avent"], ['cameleon', 'CameleonArt', 'Le caméléon'], ['course', 'CourseArt', 'La course'], ['cuisine', 'CuisineArt', 'La cuisine'], ['loto', 'LotoArt', 'Le loto']]) {
   if (!fs.existsSync(path.join(__dirname, source + '.js'))) continue;
   const { S, SCENES, CIELS, LISTES } = require('./' + source + '.js');
   let o = `// FICHIER FABRIQUÉ par desktop/jeux-dessines/genere.js à partir de desktop/jeux-dessines/${source}.js — ne pas le modifier à la main.

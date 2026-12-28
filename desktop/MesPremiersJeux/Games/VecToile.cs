@@ -33,6 +33,11 @@ namespace MesPremiersJeux.Games
         private readonly Canvas _boutons = new Canvas();      // les zones du moteur : des boutons invisibles, pour le regard
         private int _zonesVues = -1;
         private readonly int[] _etats;
+        /// <summary>La page (1600 × 900), et la feuille d'un de ses calques : pour un jeu qui y glisse autre chose qu'un dessin (l'image de la caméra).</summary>
+        public Canvas Monde => _monde;
+        public Canvas FeuilleDe(VecCalque calque) => _calques[Array.IndexOf(_moteur.Calques, calque)];
+        /// <summary>Appelés avant que le jeu avance, et une fois l'image dessinée.</summary>
+        public Action AvantImage, ApresImage;
         private readonly Dictionary<VecObjet, Vue> _vues = new Dictionary<VecObjet, Vue>();
         private readonly GradientStop _cielHaut = new GradientStop(Colors.LightSkyBlue, 0), _cielBas = new GradientStop(Colors.White, 0.56),
             _solHaut = new GradientStop(Colors.Green, 0.56), _solBas = new GradientStop(Colors.Green, 1);
@@ -130,6 +135,7 @@ namespace MesPremiersJeux.Games
             _tic.Tick += (s, e) => Tic();
 #if VITRINE
             // la vitrine (Lib/Vitrine.cs, « joue-bien ») demande où est la bonne réponse, pour jouer comme un enfant qui a compris
+            Lib.Vitrine.Appuyer = id => _moteur.Appuie(id);
             Lib.Vitrine.BonneCible = () =>
             {
                 if (!_racine.IsVisible || !_moteur.ProchaineCible(out double x, out double y)) return null;
@@ -241,8 +247,10 @@ namespace MesPremiersJeux.Games
             // une exception, et le jeu resterait figé sur la dernière image.
             try
             {
+                AvantImage?.Invoke();
                 for (double reste = dt; reste > 0.0005; reste -= 0.05) _moteur.Avance(Math.Min(0.05, reste));
                 Dessine();
+                ApresImage?.Invoke();
             }
             catch (Exception ex)
             {

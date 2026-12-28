@@ -64,6 +64,8 @@
     <None Include="..\..\site\doudou\pompon.bin" Link="Doudou3D\pompon.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\doudou\filou.bin" Link="Doudou3D\filou.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Appel\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Le miroir magique : les deux réseaux qui trouvent le visage (MediaPipe, licence Apache 2.0, voir Visage\LICENCE.txt). -->
+    <None Update="Visage\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\visio.js" Link="Appel\visio.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\effets.js" Link="Appel\effets.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\ia.js" Link="Appel\ia.js" CopyToOutputDirectory="PreserveNewest" />
@@ -84,9 +86,10 @@
          Nécessite le « WebView2 Runtime » installé sur le poste (présent par
          défaut sur Windows 10/11 récents). Toute version 1.0.* convient. -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2210.55" />
-    <!-- Caméra et détection de visages fournies par Windows 10 (miroir magique) :
-         les API WinRT, utilisables depuis une application de bureau. -->
+    <!-- Caméra fournie par Windows 10 (miroir magique) : les API WinRT, utilisables depuis une application de bureau. -->
     <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.1" />
+    <!-- Le calcul par paquets de nombres (Vector<T>) : le suivi du visage du miroir magique, assez rapide sans carte graphique. -->
+    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
     <!-- L'écoute (reconnaissance vocale et mot-clé « Dis Eyzi ») : Azure Speech SDK, natif x64 copié par le paquet. -->
     <PackageReference Include="Microsoft.CognitiveServices.Speech" Version="1.41.1" />
   </ItemGroup>

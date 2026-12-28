@@ -7,34 +7,29 @@ using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Media.Capture;
 using Windows.Media.Capture.Frames;
-using Windows.Media.FaceAnalysis;
 using Windows.Media.MediaProperties;
 using Windows.Storage.Streams;
 
 namespace MesPremiersJeux.Lib
 {
     /// <summary>
-    /// 📷 La caméra avant de la tablette, pour le miroir magique : les images
-    /// (BGRA, une quinzaine par seconde) et la position des visages, grâce au
-    /// détecteur de visages fourni par Windows (hors ligne, rien ne sort de la
-    /// tablette). Tout vient d'un fil de fond : l'appelant repasse sur le fil
-    /// d'affichage. Si la caméra manque ou est interdite (réglages de
-    /// confidentialité Windows), « Failed » le dit, et le jeu continue sans image.
+    /// 📷 La caméra avant de la tablette, pour le miroir magique : les images (BGRA, une vingtaine par
+    /// seconde). Rien ne sort de la tablette, rien n'est enregistré. Tout vient d'un fil de fond, une image
+    /// à la fois : tant que l'appelant travaille sur une image, les suivantes sont sautées. Si la caméra
+    /// manque ou est interdite (réglages de confidentialité Windows), « Failed » le dit.
     /// </summary>
     public sealed class MirrorCamera
     {
-        public struct Face { public double X, Y, W, H; }
-
-        public event Action<int, int, byte[]> Frame;   // largeur, hauteur, pixels BGRA
-        public event Action<List<Face>> Faces;          // visages, en pixels de l'image
+        /// <summary>Largeur, hauteur, pixels BGRA. Le tableau est réutilisé pour l'image suivante : l'appelant copie ce qu'il garde.</summary>
+        public event Action<int, int, byte[]> Frame;
         public event Action<string> Failed;
 
         private MediaCapture _mc;
         private MediaFrameReader _reader;
-        private FaceDetector _det;
         private volatile bool _stopped;
-        private int _detecting;
-        private int _frameNo;
+        private int _occupe;
+        private byte[] _pixels;
+        private Windows.Storage.Streams.Buffer _tampon;
         private DateTime _lastFrame = DateTime.MinValue;
         private TypedEventHandler<MediaFrameReader, MediaFrameArrivedEventArgs> _onFrame;
 
@@ -67,8 +62,37 @@ namespace MesPremiersJeux.Lib
             Failed?.Invoke(msg);
         }
 
+#if VITRINE
+        /// <summary>La vitrine n'a pas de caméra : une vidéo libre la remplace (« adresse|instant »), lue par ffmpeg.</summary>
+        public static string Fausse;
+        private void JoueLaVideo(string quoi)
+        {
+            new Thread(() =>
+            {
+                try
+                {
+                    var c = quoi.Split('|'); const int l = 960, h = 720; var b = new byte[l * h * 4];
+                    var local = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "camera-" + Math.Abs(c[0].GetHashCode()) + ".mp4");
+                    if (!System.IO.File.Exists(local)) using (var w = new System.Net.WebClient()) w.DownloadFile(c[0], local);
+                    while (!_stopped)
+                        using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable("EYZI_FFMPEG") ?? "ffmpeg",
+                            "-loglevel error -re -ss " + c[1] + " -i \"" + local + "\" -vf \"fps=20,scale=" + l + ":" + h + ":force_original_aspect_ratio=increase,crop=" + l + ":" + h + "\" -pix_fmt bgra -f rawvideo -") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true }))
+                        {
+                            var f = p.StandardOutput.BaseStream; int n = 0, k;
+                            while (!_stopped && (k = f.Read(b, n, b.Length - n)) > 0) if ((n += k) == b.Length) { n = 0; Frame?.Invoke(l, h, b); }
+                            try { if (!p.HasExited) p.Kill(); } catch { }
+                        }
+                }
+                catch (Exception ex) { Log.Write("miroir", "Vidéo d'essai : " + ex.Message); Failed?.Invoke("Vidéo d'essai : " + ex.Message); }
+            }) { IsBackground = true }.Start();
+        }
+#endif
+
         public void Start()
         {
+#if VITRINE
+            if (Fausse != null) { JoueLaVideo(Fausse); return; }
+#endif
             try
             {
                 Then(DeviceInformation.FindAllAsync(DeviceClass.VideoCapture), devices =>
@@ -92,26 +116,26 @@ namespace MesPremiersJeux.Lib
                                   ?? _mc.FrameSources.Values.FirstOrDefault(s => s.Info.SourceKind == MediaFrameSourceKind.Color)
                                   ?? _mc.FrameSources.Values.FirstOrDefault();
                         if (src == null) { Failed?.Invoke("La caméra ne fournit pas d'image."); return; }
-                        // Une image modeste suffit (et ménage la tablette) : la plus proche de 640 de large.
+                        // Une image nette sans épuiser la tablette : autour de 960 à 1280 de large, à 15 images par seconde au moins.
+                        double Cadence(MediaFrameFormat f) => f.FrameRate.Numerator / Math.Max(1.0, f.FrameRate.Denominator);
                         var fmt = src.SupportedFormats
-                            .Where(f => f.VideoFormat != null && f.VideoFormat.Width >= 320)
-                            .OrderBy(f => Math.Abs((int)f.VideoFormat.Width - 640))
-                            .ThenByDescending(f => f.FrameRate.Numerator / Math.Max(1.0, f.FrameRate.Denominator))
+                            .Where(f => f.VideoFormat != null && f.VideoFormat.Width >= 320 && f.VideoFormat.Width <= 1920)
+                            .OrderBy(f => Math.Abs((int)f.VideoFormat.Width - 1120) + (Cadence(f) < 14.5 ? 2000 : 0))
+                            .ThenByDescending(f => Math.Min(30, Cadence(f)))
                             .FirstOrDefault();
+                        if (fmt != null) Log.Write("miroir", "Image : " + fmt.VideoFormat.Width + "×" + fmt.VideoFormat.Height + " à " + Cadence(fmt).ToString("0") + " par seconde (" + fmt.Subtype + ")");
                         Action afterFormat = () =>
                         {
                             Then(_mc.CreateFrameReaderAsync(src, MediaEncodingSubtypes.Bgra8), reader =>
                             {
                                 _reader = reader;
-                                Then(FaceDetector.CreateAsync(), det =>
+                                if (_stopped) { Stop(); return; }      // le jeu s'est fermé pendant que la caméra s'allumait
+                                _onFrame = OnFrameArrived;
+                                _reader.FrameArrived += _onFrame;
+                                Then(_reader.StartAsync(), status =>
                                 {
-                                    _det = det;
-                                    _onFrame = OnFrameArrived;
-                                    _reader.FrameArrived += _onFrame;
-                                    Then(_reader.StartAsync(), status =>
-                                    {
-                                        if (status != MediaFrameReaderStartStatus.Success) Failed?.Invoke("La caméra n'a pas démarré (" + status + ").");
-                                    }, Fail);
+                                    if (_stopped) return;
+                                    if (status != MediaFrameReaderStartStatus.Success) { Log.Write("miroir", "La caméra n'a pas démarré : " + status); Failed?.Invoke("La caméra n'a pas démarré (" + status + ")."); }
                                 }, Fail);
                             }, Fail);
                         };
@@ -125,16 +149,16 @@ namespace MesPremiersJeux.Lib
 
         private void OnFrameArrived(MediaFrameReader sender, MediaFrameArrivedEventArgs e)
         {
-            if (_stopped) return;
-            var now = DateTime.UtcNow;
-            if ((now - _lastFrame).TotalMilliseconds < 60) return; // ~15 images par seconde suffisent
-            _lastFrame = now;
+            if (_stopped || Interlocked.CompareExchange(ref _occupe, 1, 0) != 0) return;
             try
             {
+                var now = DateTime.UtcNow;
+                if ((now - _lastFrame).TotalMilliseconds < 38) return;      // une vingtaine d'images par seconde suffisent
                 using (var f = sender.TryAcquireLatestFrame())
                 {
                     var bmp = f?.VideoMediaFrame?.SoftwareBitmap;
                     if (bmp == null) return;
+                    _lastFrame = now;
                     SoftwareBitmap bgra = bmp;
                     bool converted = false;
                     if (bmp.BitmapPixelFormat != BitmapPixelFormat.Bgra8)
@@ -142,30 +166,18 @@ namespace MesPremiersJeux.Lib
                         bgra = SoftwareBitmap.Convert(bmp, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore);
                         converted = true;
                     }
-                    int w = bgra.PixelWidth, h = bgra.PixelHeight;
-                    var pixels = new byte[w * h * 4];
-                    var buf = new Windows.Storage.Streams.Buffer((uint)pixels.Length);
-                    bgra.CopyToBuffer(buf);
-                    DataReader.FromBuffer(buf).ReadBytes(pixels);
+                    int w = bgra.PixelWidth, h = bgra.PixelHeight, n = w * h * 4;
+                    if (_pixels == null || _pixels.Length != n) { _pixels = new byte[n]; _tampon = new Windows.Storage.Streams.Buffer((uint)n); }
+                    bgra.CopyToBuffer(_tampon);
+                    using (var lecteur = DataReader.FromBuffer(_tampon)) lecteur.ReadBytes(_pixels);
                     if (converted) bgra.Dispose();
-                    Frame?.Invoke(w, h, pixels);
-
-                    // Les visages : une image sur trois, jamais deux détections à la fois.
-                    if (++_frameNo % 3 == 0 && _det != null && Interlocked.CompareExchange(ref _detecting, 1, 0) == 0)
-                    {
-                        var gray = SoftwareBitmap.Convert(bmp, BitmapPixelFormat.Gray8);
-                        Then(_det.DetectFacesAsync(gray), faces =>
-                        {
-                            var list = faces.Select(fc => new Face { X = fc.FaceBox.X, Y = fc.FaceBox.Y, W = fc.FaceBox.Width, H = fc.FaceBox.Height }).ToList();
-                            gray.Dispose();
-                            _detecting = 0;
-                            if (!_stopped) Faces?.Invoke(list);
-                        }, ex => { gray.Dispose(); _detecting = 0; });
-                    }
+                    if (!_stopped) Frame?.Invoke(w, h, _pixels);
                 }
             }
-            catch (Exception ex) { Log.Write("miroir", "Image : " + ex.Message); }
+            catch (Exception ex) { if (_pannes++ < 3) Log.Write("miroir", "Image : " + ex.Message); }
+            finally { _occupe = 0; }
         }
+        private int _pannes;
 
         public void Stop()
         {

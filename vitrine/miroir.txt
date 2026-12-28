@@ -1,0 +1,79 @@
+# Le miroir magique : une vidéo libre (Mixkit n° 42323, licence gratuite, une adulte) remplace la caméra.
+attends 8
+camera https://assets.mixkit.co/videos/42323/42323-720.mp4 1.2
+essai games "Miroir magique"
+attends 7
+photo 01-ouverture
+zone c:0
+attends 2.2
+photo 02-yeux
+zone c:0
+attends 2
+zone c:0
+attends 1
+photo 03-complet
+attends 2
+zone f:3
+zone c:0
+attends 1.6
+zone f:5
+zone c:3
+attends 1.6
+photo 04-lapin
+zone photo
+attends 1
+zone f:0
+zone c:2
+attends 1.5
+photo 05-papillon
+zone f:2
+zone c:3
+zone f:3
+zone c:1
+attends 1.6
+photo 06-lion-barbe
+zone nu
+attends 1.5
+photo 07-tout-enleve
+zone surprise
+attends 3.6
+photo 08-surprise
+zone nu
+zone f:6
+zone c:2
+attends 1.2
+zone c:6
+attends 1.2
+photo 09-arc-et-large
+zone c:5
+attends 1
+zone c:8
+attends 1.2
+photo 10-vieille-photo-envers
+zone c:-2
+attends 0.6
+photo 11-page-2
+zone c:11
+attends 1.6
+photo 12-ouah
+zone nu
+attends 0.5
+# des choix faits comme un enfant : le regard se pose sur les cartes
+joue 4 1.4
+photo 13-au-regard
+aller accueil
+attends 1
+camera aucune
+essai games "Miroir magique"
+attends 5
+photo 14-sans-camera
+zone c:0
+attends 1.5
+photo 15-bonhomme
+aller accueil
+attends 1
+essai games "Patatou"
+attends 4
+photo 16-patatou-intact
+aller accueil
+fin

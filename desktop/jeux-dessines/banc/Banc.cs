@@ -358,13 +358,17 @@ static class Banc
         return "#FF00FF";
     }
 
-    static string Svg(VecMoteur m)
+    /// <summary>L'image du jeu. « derriere » : ce qui se dessine sous tous les calques (l'image de la caméra, pour le miroir magique).</summary>
+    internal static string Svg(VecMoteur m, string derriere = "")
     {
         var defs = new StringBuilder(); var corps = new StringBuilder(); int id = 0;
         double h = m.Horizon / VecMoteur.H * 100;
         defs.Append($"<linearGradient id=\"fond\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{m.CielHaut}\"/><stop offset=\"{N(h)}%\" stop-color=\"{m.CielBas}\"/><stop offset=\"{N(h)}%\" stop-color=\"{m.Sol}\"/><stop offset=\"1\" stop-color=\"{m.Sol}\"/></linearGradient>");
-        corps.Append("<rect width=\"1600\" height=\"900\" fill=\"url(#fond)\"/>");
+        corps.Append("<rect width=\"1600\" height=\"900\" fill=\"url(#fond)\"/>" + derriere);
         foreach (var calque in m.Calques)
+        {
+            // le miroir fou déforme aussi ce que l'enfant porte
+            bool fou = m is MiroirMoteur w && calque == w.Porte; if (fou) { var q = (MiroirMoteur)m; corps.Append($"<g transform=\"translate({N(MiroirMoteur.DefCX)},{N(MiroirMoteur.DefCY)}) skewX({N(q.Biais)}) scale({q.DefX.ToString("0.####", Inv)},{q.DefY.ToString("0.####", Inv)}) translate({N(-MiroirMoteur.DefCX)},{N(-MiroirMoteur.DefCY)})\">"); }
             foreach (var o in calque.Objets)
             {
                 if (o.Op <= 0.003) continue;
@@ -413,6 +417,8 @@ static class Banc
                 }
                 corps.Append("</g>");
             }
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1600\" height=\"900\" viewBox=\"0 0 1600 900\"><defs>" + defs + "</defs>" + corps + "</svg>";
+            if (fou) corps.Append("</g>");
+        }
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1600\" height=\"900\" viewBox=\"0 0 1600 900\" fill-rule=\"evenodd\"><defs>" + defs + "</defs>" + corps + "</svg>";
     }
 }
