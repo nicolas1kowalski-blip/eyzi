@@ -161,3 +161,26 @@ body.accueil{background:var(--bg)}
   .galerie::-webkit-scrollbar{display:none}
   .galerie .cap{scroll-snap-align:center}
 }
+
+/* ---------- ce qui arrive : une route en trois étapes ---------- */
+.avenir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;align-items:start}
+.etape{--c:var(--jouer);position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:34px 18px 20px;box-shadow:0 12px 34px var(--ombre)}
+.etape.e2{--c:var(--apprendre)}.etape.e3{--c:var(--parler)}
+.etape:before{content:"";position:absolute;left:-17px;right:-1px;top:-4px;height:8px;background:var(--c)}
+.etape.e1:before{left:22px}.etape.e3:before{right:22px}
+.etape:after{content:"";position:absolute;left:20px;top:-14px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;background:var(--bg2);border:8px solid var(--c)}
+.avenir h3{margin:0 0 14px;font-size:25px;line-height:1.1}
+.avenir ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.avenir li,.avenir .accord{display:flex;gap:12px;align-items:flex-start;margin:0}
+.avenir i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--code);display:flex;align-items:center;justify-content:center;font-size:20px;font-style:normal}
+.avenir b{display:block;color:var(--ink);font-size:17.5px;line-height:1.25}
+.avenir span{display:block;color:var(--muted);font-size:15.5px;margin-top:3px}
+.avenir .accord{grid-column:1/-1;border:2px dashed var(--line);border-radius:24px;padding:18px}
+@media(max-width:900px){
+  .avenir{grid-template-columns:1fr;gap:0;padding-left:26px}
+  .etape{margin-bottom:18px;padding-top:20px}
+  .etape:before,.etape.e1:before,.etape.e3:before{left:-22px;right:auto;top:26px;bottom:-46px;width:8px;height:auto}
+  .etape.e3:before{bottom:18px}
+  .etape:after{left:-32px;top:20px}
+  .avenir .accord{margin-left:-26px}
+}
