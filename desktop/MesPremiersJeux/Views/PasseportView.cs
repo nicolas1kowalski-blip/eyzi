@@ -111,7 +111,8 @@ namespace MesPremiersJeux.Views
                 var r = l[i]; var premiere = Passeport.De(r.Id).FirstOrDefault(f => f.Photo != null) ?? Passeport.De(r.Id)[0];
                 var c = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 c.Children.Add(Image(premiere, r, w - 34, h - (lig == 1 ? 110 : 88), 22, 640));
-                var t2 = Texte(r.Nom, w > 300 ? 34 : r.Nom.Length > 14 ? 22 : 29, Encre, FontWeights.Black); t2.Margin = new Thickness(0, 8, 0, 0); t2.TextWrapping = TextWrapping.NoWrap; c.Children.Add(t2);
+                var t2 = Texte(r.Nom, w > 300 ? 34 : r.Nom.Length > 14 ? 24 : 29, Encre, FontWeights.Black); t2.TextWrapping = TextWrapping.NoWrap;
+                c.Children.Add(new Viewbox { Child = t2, StretchDirection = StretchDirection.DownOnly, MaxWidth = w - 30, MaxHeight = 50, Margin = new Thickness(0, 8, 0, 0) });
                 Poser(Bouton(r.Nom, c, r.Teinte, () => Rubrique(r)), x0 + (i % col) * (w + 14), 100 + (i / col) * (h + 14), w, h);
             }
             if (dire) Speech.Say(Bonjour(nom, portrait));

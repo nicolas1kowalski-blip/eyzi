@@ -43,6 +43,7 @@ namespace MesPremiersJeux.Views
         private LivreDeVie.Souvenir _s;
         private int _ip, _iq;
         private readonly PasseportView _passeport = new PasseportView { Visibility = Visibility.Collapsed };      // 🪪 posé par-dessus, tant qu'il est ouvert
+        private readonly Viewbox _vue;      // l'étagère et les souvenirs : retirés de l'écran quand le passeport est ouvert, sinon le regard viserait leurs cartes à travers
         private bool PasseportOuvert => _passeport.Visibility == Visibility.Visible;
 
         public VieView()
@@ -50,22 +51,23 @@ namespace MesPremiersJeux.Views
             Background = _clair;
             var root = new Grid();
             root.Children.Add(_fond);
-            root.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Child = _page });
+            _vue = new Viewbox { Stretch = Stretch.Uniform, Child = _page };
+            root.Children.Add(_vue);
             root.Children.Add(_fete);
             root.Children.Add(_passeport);
             Content = root;
             _passeport.Prenom = () => Settings.Load().ChildName;
             _passeport.Fini += FermerPasseport;
             _suite.Tick += (s, e) => { _suite.Stop(); _iq++; Question(); };
-            IsVisibleChanged += (s, e) => { if ((bool)e.NewValue) Etagere(); else { _suite.Stop(); _s = null; _passeport.Visibility = Visibility.Collapsed; } };
+            IsVisibleChanged += (s, e) => { if ((bool)e.NewValue) Etagere(); else { _suite.Stop(); _s = null; _passeport.Visibility = Visibility.Collapsed; _vue.Visibility = Visibility.Visible; } };
         }
 
         /// <summary>De nouveaux souvenirs sont arrivés : l'étagère se met à jour si elle est à l'écran.</summary>
         public void Recharger() { if (IsVisible && _s == null && !PasseportOuvert) Etagere(); }
 
         /// <summary>🪪 L'enfant se présente (depuis l'étagère, ou depuis « Me présenter » dans Parler).</summary>
-        public void OuvrirPasseport() { if (Passeport.Vide) return; _suite.Stop(); _s = null; _passeport.Visibility = Visibility.Visible; _passeport.Ouvrir(); }
-        private void FermerPasseport() { _passeport.Visibility = Visibility.Collapsed; Etagere(); }
+        public void OuvrirPasseport() { if (Passeport.Vide) return; _suite.Stop(); _s = null; _vue.Visibility = Visibility.Collapsed; _passeport.Visibility = Visibility.Visible; _passeport.Ouvrir(); }
+        private void FermerPasseport() { _passeport.Visibility = Visibility.Collapsed; _vue.Visibility = Visibility.Visible; Etagere(); }
 
         /// <summary>Sur l'étagère, le passeport est toujours la première carte : sa place ne change jamais.</summary>
         private Button CartePasseport()

@@ -67,6 +67,7 @@ regarde "Me présenter" 2.2
 attends 3
 photo 13-depuis-parler
 vise 0.8 0.3 0.6
+cibles
 regarde "Je me présente" 2.2
 attends 2
 photo 14-presentation-1
