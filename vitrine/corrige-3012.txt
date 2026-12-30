@@ -1,27 +1,27 @@
-# Les humeurs : les cinq familles se voient, et rien ne se recouvre ; « Ma journée » : la case choisie s’entoure, le résumé se lit en entier.
+# Les dernières retouches des chevauchements, en photos.
 attends 10
-aller humeurs
-attends 2
-chevauche humeurs
-photo h-humeurs
-regarde "Je fais" 2.4
+essai games "Les paires"
+attends 2.6
+chevauche les-paires
+photo r-paires
+essai games "Les paires à deux"
+attends 2.6
+chevauche les-paires-deux
+photo r-paires-deux
+monde creer
 attends 1.5
-chevauche humeurs-faire
-photo h-faire
+regarde "Collage" 2.4
+attends 2.5
+chevauche collage
+photo r-collage
+monde creer
+attends 1.5
+regarde "Sculpture" 2.4
+attends 2.5
+chevauche sculpture
+photo r-sculpture
 monde parler
 attends 2
-regarde "Ma journée" 2.4
+regarde "Comment je me sens" 2.4
 attends 1
-regarde "La piscine" 2.4
-attends 0.4
-photo h-1
-regarde "Les copains" 2.4
-attends 1
-regarde "La promenade" 2.4
-attends 1
-regarde "La musique" 2.4
-attends 1
-chevauche journee
-regarde "Raconter" 2.4
-attends 1.5
-photo h-raconte
+photo r-echelle

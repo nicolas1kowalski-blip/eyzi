@@ -54,6 +54,7 @@ namespace MesPremiersJeux.Views.Creer
             // ----- le choix de l'atelier
             _menu = new Grid();
             var choix = new UniformGrid { Columns = 2, Margin = new Thickness(40, 64, 40, 24) };
+            Lib.Chrome.AuDessusDeLaBande(choix, true);
             var t1 = MenuKit.ThemeTile("🏺", "Le tour de potier", Color.FromRgb(0xFF, 0xE3, 0xC9), "👀  🫙  🔥");
             t1.Click += (s, e) => Essayer(OuvrirPotier);
             var t2 = MenuKit.ThemeTile("🗿", "La statue", Color.FromRgb(0xE6, 0xE6, 0xEA), "🪨  🏛️  🧊");

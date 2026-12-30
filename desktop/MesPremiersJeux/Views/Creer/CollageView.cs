@@ -213,7 +213,7 @@ namespace MesPremiersJeux.Views.Creer
 
         private Button TuileTampon(Tampon t, FrameworkElement visuel)
         {
-            var b = new Button { Style = (Style)Application.Current.Resources["AnswerButton"], Width = double.NaN, Height = double.NaN, MinHeight = 70, Margin = new Thickness(4), Background = Brushes.White, Content = new Viewbox { Stretch = Stretch.Uniform, Margin = new Thickness(8), Child = visuel }, ToolTip = t.Nom };
+            var b = new Button { Style = (Style)Application.Current.Resources["AnswerButton"], Width = double.NaN, Height = double.NaN, MinHeight = 44, Margin = new Thickness(3), Background = Brushes.White, Content = new Viewbox { Stretch = Stretch.Uniform, Margin = new Thickness(1), Child = visuel }, ToolTip = t.Nom };
             b.Click += (s, e) => { Choisir(t); Speech.Say(t.Nom); };
             return b;
         }
