@@ -31,7 +31,7 @@ vise 0.5 0.6 0.6
 regarde "Suivant" 2.2
 attends 2
 photo 08-suivant
-regarde "Retour" 2
+aller accueil
 attends 1
 aller vie
 attends 1
@@ -40,6 +40,8 @@ attends 2
 regarde "J'aime" 2.2
 attends 2
 photo 09-j-aime
+aller accueil
+attends 1
 aller vie
 attends 1
 regarde "Mon passeport" 2.2
@@ -47,6 +49,8 @@ attends 2
 regarde "Je n'aime pas" 2.2
 attends 2
 photo 10-je-n-aime-pas
+aller accueil
+attends 1
 aller vie
 attends 1
 regarde "Mon passeport" 2.2
@@ -62,6 +66,7 @@ photo 12-parler
 regarde "Me présenter" 2.2
 attends 3
 photo 13-depuis-parler
+vise 0.8 0.3 0.6
 regarde "Je me présente" 2.2
 attends 2
 photo 14-presentation-1
@@ -78,6 +83,7 @@ coin-menu
 attends 1
 photo 17-menu-parents
 coin-ferme
+aller accueil
 vie-exemple
 aller vie
 attends 2

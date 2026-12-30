@@ -30,7 +30,7 @@ namespace MesPremiersJeux.Lib
             R("moi", "Moi", "😊", "moi", 0xFF, 0xE3, 0x8A, "portrait age maison doudou"),
             R("aime", "J'aime", "❤️", "aimer", 0xFF, 0xC9, 0xD6, ""),
             R("pas", "Je n'aime pas", "🙅", "ne pas aimer", 0xD5, 0xDB, 0xEA, ""),
-            R("famille", "Ma famille", "👪", "famille", 0xFF, 0xD9, 0xB0, "papa maman frere soeur mamie papi tante oncle cousin cousine marraine parrain chien chat"),
+            R("famille", "Ma famille", "🏡", "famille", 0xFF, 0xD9, 0xB0, "papa maman frere soeur mamie papi tante oncle cousin cousine marraine parrain chien chat"),
             R("ecole", "Mon école", "🏫", "école", 0xBF, 0xEB, 0xD6, "ecole classe maitresse maitre aesh copine copain"),
             R("aides", "Ceux qui m'aident", "🤝", "aider", 0xC6, 0xE2, 0xFC, "nounou aidedevie kine ortho psychomot ergo docteur infirmiere educatrice taxi"),
             R("comprendre", "Pour me comprendre", "💬", "communiquer", 0xDC, 0xD0, 0xFB, "oui non parle mal calme"),

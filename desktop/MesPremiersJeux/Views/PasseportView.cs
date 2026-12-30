@@ -95,11 +95,11 @@ namespace MesPremiersJeux.Views
             var plus = CoinParents.PetitPlus("Ajouter", "passeport"); plus.HorizontalAlignment = HorizontalAlignment.Right; plus.VerticalAlignment = VerticalAlignment.Center;
             var tete = Entete("Ma vie", "📖", () => Fini?.Invoke(), "Mon passeport", "", plus); tete.VerticalAlignment = VerticalAlignment.Top; _page.Children.Add(tete);
 
-            // À gauche, moi : regarder la photo dit bonjour (et ouvre « Moi » s'il y a autre chose à dire).
+            // À gauche, moi : regarder la photo dit tout de moi, d'un coup (« Bonjour ! Je m'appelle Laura. J'ai 4 ans. »).
             var pile = new StackPanel();
             pile.Children.Add(Image(portrait ?? new Passeport.Fiche(), moi, 350, 300, 26, 700));
             var t = Texte(nom.Length > 0 ? nom : "Moi", 44, Encre, FontWeights.Black); t.Margin = new Thickness(0, 6, 0, 0); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; pile.Children.Add(t);
-            Poser(Bouton(nom.Length > 0 ? nom : "Moi", pile, Colors.White, () => { if (fiches.Count > 1) Rubrique(moi); else Speech.Say(Bonjour(nom, portrait)); }), 18, 100, 380, 384);
+            Poser(Bouton(nom.Length > 0 ? nom : "Moi", pile, Colors.White, () => Speech.Say(Bonjour(nom, portrait) + string.Concat(fiches.Where(f => f.Role != "portrait").Take(5).Select(f => " " + f.Texte)))), 18, 100, 380, 384);
             Poser(Bouton("Je me présente", Texte("▶  Je me présente", 34, Encre, FontWeights.Black), Jaune, Visite), 18, 494, 380, 104);
 
             // À droite, les rubriques remplies (six au plus), sans aller sous la tuile « Parler ».
@@ -111,10 +111,7 @@ namespace MesPremiersJeux.Views
                 var r = l[i]; var premiere = Passeport.De(r.Id).FirstOrDefault(f => f.Photo != null) ?? Passeport.De(r.Id)[0];
                 var c = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 c.Children.Add(Image(premiere, r, w - 34, h - (lig == 1 ? 110 : 88), 22, 640));
-                var ligne = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0) };
-                var em = Art.ForEmoji(r.Emoji, 34); if (em != null) { em.Margin = new Thickness(0, 0, 8, 0); ligne.Children.Add(em); }
-                ligne.Children.Add(Texte(r.Nom, 27, Encre, FontWeights.Black));
-                c.Children.Add(new Viewbox { Child = ligne, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = w - 34, MaxHeight = 50 });
+                var t2 = Texte(r.Nom, w > 300 ? 34 : r.Nom.Length > 14 ? 22 : 29, Encre, FontWeights.Black); t2.Margin = new Thickness(0, 8, 0, 0); t2.TextWrapping = TextWrapping.NoWrap; c.Children.Add(t2);
                 Poser(Bouton(r.Nom, c, r.Teinte, () => Rubrique(r)), x0 + (i % col) * (w + 14), 100 + (i / col) * (h + 14), w, h);
             }
             if (dire) Speech.Say(Bonjour(nom, portrait));
