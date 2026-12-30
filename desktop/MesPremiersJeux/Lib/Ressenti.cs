@@ -79,13 +79,13 @@ namespace MesPremiersJeux.Lib
             catch (Exception ex) { Log.Write("ressenti", "Écriture : " + ex.Message); }
         }
 
-        /// <summary>L'enfant a choisi une marche. S'il en choisit une autre dans la minute, c'est qu'il se corrige : la dernière compte.</summary>
+        /// <summary>L'enfant a choisi une marche. S'il en choisit une autre dans la minute sans avoir dit pourquoi, c'est qu'il se corrige : la dernière compte.</summary>
         public static void Noter(int niveau) => Noter(niveau, DateTime.Now);
         public static void Noter(int niveau, DateTime quand, string raison = "")
         {
             if (niveau < 1 || niveau > 4) return;
             var l = Toutes(); var der = l.Count > 0 ? l[l.Count - 1] : null;
-            if (der != null && quand >= der.Quand && (quand - der.Quand).TotalSeconds < 60) { der.Quand = quand; der.Niveau = niveau; der.Raison = raison; }
+            if (der != null && quand >= der.Quand && (quand - der.Quand).TotalSeconds < 60 && der.Raison.Length == 0) { der.Quand = quand; der.Niveau = niveau; der.Raison = raison; }
             else l.Add(new Note { Quand = quand, Niveau = niveau, Raison = raison });
             Ecrire();
         }

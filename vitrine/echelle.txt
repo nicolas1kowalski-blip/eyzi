@@ -28,6 +28,7 @@ photo e-5
 ressenti
 regarde "Comment je me sens" 2.4
 attends 1
+photo e-5b
 regarde "Ça ne va pas" 2.4
 attends 5
 regarde "Je veux un câlin" 2.4

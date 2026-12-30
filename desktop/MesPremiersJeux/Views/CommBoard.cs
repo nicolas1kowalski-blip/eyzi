@@ -526,6 +526,7 @@ namespace MesPremiersJeux.Views
                 var t = deux ? TabButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint) : BigButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint);
                 t.Width = double.NaN;
                 t.Height = double.NaN;
+                if (Cats[idx].Key == "echelle" && t.Content is Viewbox vb && vb.Child is StackPanel sp) { sp.Children.RemoveAt(0); sp.Children.Insert(0, Escalier()); }
                 t.Click += (s, e) => { if (Cats[idx].Key == "appeler") { AppelerDemande?.Invoke(); return; } if (Cats[idx].Key == "passeport") { PresenterDemande?.Invoke(); return; } ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
                 _tabsPanel.Children.Add(t);
                 _tabs.Add(t);
@@ -961,6 +962,14 @@ namespace MesPremiersJeux.Views
             t.Start();
         }
         private int _tourEchelle;
+
+        /// <summary>L'icône de l'onglet : le petit escalier de quatre couleurs.</summary>
+        private static FrameworkElement Escalier()
+        {
+            var p = new StackPanel { Orientation = Orientation.Horizontal, Height = 50, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 4) };
+            for (int n = 1; n <= 4; n++) p.Children.Add(new Border { Width = 24, Height = 62 - 12 * n, CornerRadius = new CornerRadius(7), Margin = new Thickness(2, 0, 2, 0), Background = Ressenti.Couleur(n), VerticalAlignment = VerticalAlignment.Bottom });
+            return p;
+        }
 
         private static Button Marche(int n)
         {
