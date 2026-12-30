@@ -4,14 +4,14 @@
 
 const FAMILLE = 'papa|maman|mamie|mémé|papi|papy|pépé|tata|tatie|tonton|nounou';
 const R = (s) => new RegExp(s, 'iu');
-const GENS = R(`^(?:${FAMILLE}|copains?|copines?|amie?s?|cousine?s?|frères?|sœurs?|bébé|maîtresse|maître|voisine?s?|grands-parents|parrain|marraine|famille|enfants|aesh)(?!\\p{L})`);
+const GENS = R(`^(?:${FAMILLE}|copains?|copines?|amie?s?|cousine?s?|frères?|sœurs?|bébé|maîtresse|maître|voisine?s?|grands-parents|parrain|marraine|famille|enfants|aesh|chiens?|chats?)(?!\\p{L})`);
 const CHEZ = R('^(?:docteur|médecin|kiné|kinésithérapeute|orthophoniste|dentiste|coiffeur|coiffeuse|psychomotricienne?|ergothérapeute|infirmière|pharmacien)(?!\\p{L})');
 const LIEUX = R("^(?:piscine|parc|école|crèche|plage|mer|montagne|campagne|zoo|ferme|cinéma|cirque|musée|marché|magasin|supermarché|boulangerie|pharmacie|bibliothèque|médiathèque|ludothèque|forêt|maison|jardin|théâtre|aquarium|hôpital|récré|récréation|centre|gymnase|stade|square|bois|lac|rivière|manège|fête foraine|ville)(?!\\p{L})");
 const VU = R('^(?:télé|télévision|dessins? animés?|films?|photos?|spectacle|vidéos?|oiseaux|étoiles)(?!\\p{L})');
 const ENTENDU = R('^(?:musique|chansons?|histoires?|comptines?|contes?)(?!\\p{L})');
 const JOUETS = R('^(?:ballon|poupées?|cubes|légos?|legos?|briques|voitures?|petites voitures|train|dînette|marchande|playmobils?|cache-cache|loto|billes|quilles|toboggan|raquettes|cartes|eau|sable|bac à sable)(?!\\p{L})');
-const DU = R('^(?:vélo|tricycle|trottinette|sport|gym|gymnastique|motricité|danse|peinture|pâte à modeler|natation|judo|poney|cheval|équitation|musculation|yoga|bricolage|coloriage|collage|dessin|cuisine|balançoire|trampoline|toboggan|ski|luge|patin|tambour|piano|guitare|poterie|couture|jardinage|lecture)(?!\\p{L})');
-const FAIT_LE = R('^(?:sieste|fête|ménage|vaisselle|course|clown|fou|folle|sapin|singe|lit|table|tour|galipette|grasse matinée|même chose)(?!\\p{L})');
+const DU = R('^(?:vélo|foot|football|basket|rugby|tennis|bulles|tricycle|trottinette|sport|gym|gymnastique|motricité|danse|peinture|pâte à modeler|natation|judo|poney|cheval|équitation|musculation|yoga|bricolage|coloriage|collage|dessin|cuisine|balançoire|trampoline|toboggan|ski|luge|patin|tambour|piano|guitare|poterie|couture|jardinage|lecture)(?!\\p{L})');
+const FAIT_LE = R('^(?:courses|devoirs|magasins|sieste|fête|ménage|vaisselle|course|clown|fou|folle|sapin|singe|lit|table|tour|galipette|grasse matinée|même chose)(?!\\p{L})');
 
 const PARTICIPES = { dormir: 'dormi', courir: 'couru', lire: 'lu', rire: 'ri', peindre: 'peint', boire: 'bu', voir: 'vu', faire: 'fait', prendre: 'pris', écrire: 'écrit', construire: 'construit', finir: 'fini', apprendre: 'appris', découvrir: 'découvert', ouvrir: 'ouvert', attendre: 'attendu', entendre: 'entendu', dire: 'dit', recevoir: 'reçu', applaudir: 'applaudi', réussir: 'réussi', vomir: 'vomi', choisir: 'choisi' };
 const AVEC_ETRE = { aller: 'allée', sortir: 'sortie', partir: 'partie', venir: 'venue', rester: 'restée', tomber: 'tombée', rentrer: 'rentrée', monter: 'montée', arriver: 'arrivée' };
@@ -22,6 +22,7 @@ const LIEU_DIT = /^(au |aux |à |chez |dans |en |sur |sous )/i;
 /** « la piscine » → « à la piscine », « le parc » → « au parc », « l'école » → « à l'école ». */
 function vers(bas) {
   if (LIEU_DIT.test(bas) || /^(dehors|là-bas|ici|nulle part)/.test(bas)) return bas;
+  if (/^la forêt$/.test(bas)) return 'en forêt';
   return bas.replace(/^(?:le |du )/, 'au ').replace(/^les /, 'aux ').replace(/^(?:de )?(la |l')/, 'à $1').replace(/^(?:un|une|des|mon|ma|mes|notre|nos) /, (m) => (/^(un|une|des)/.test(m) ? 'dans ' : 'à ') + m);
 }
 const chez = (bas) => (/^chez /.test(bas) ? bas : 'chez ' + bas.replace(/^du /, 'le '));
@@ -57,16 +58,28 @@ export function raconter(bas) {
   if (VU.test(nu)) return `j'ai regardé ${bas}`;
   if (ENTENDU.test(nu)) return `j'ai écouté ${bas.replace(/^la musique$/, 'de la musique').replace(/^l'histoire$/, 'une histoire')}`;
   if (/^(livres?|bd)(?!\p{L})/u.test(nu)) return `j'ai lu ${bas.replace(/^les /, 'des ').replace(/^le /, 'un ')}`;
-  if (/^tablette/.test(nu)) return "j'ai joué sur la tablette";
+  if (/^(tablette|ordinateur|téléphone)/.test(nu)) return `j'ai joué sur ${defini ? bas : 'la tablette'}`;
   if (/^(doudou|peluches?|poupées?$)/.test(nu) && /^(mon|ma|mes) /.test(bas)) return `j'ai joué avec ${bas}`;
   if (/^cuisine$/.test(nu) && defini) return "j'ai cuisiné";
   if (/^dessin$/.test(nu) && defini) return "j'ai dessiné";
-  if (/^(sieste|dodo)$/.test(nu)) return "j'ai fait la sieste";
+  if (/^dodo$/.test(nu)) return "j'ai fait dodo";
+  if (/^sieste$/.test(nu)) return "j'ai fait la sieste";
   if (/^(câlins?|bisous?)/.test(nu)) return `j'ai fait ${/^(un|des) /.test(bas) ? bas : /s$/.test(nu) ? 'des ' + nu : 'un ' + nu}`;
   if (JOUETS.test(nu) && (defini || LIEU_DIT.test(bas))) return `j'ai joué ${vers(bas)}`;
   if (DU.test(nu) && defini) return `j'ai fait ${bas.replace(/^le /, 'du ').replace(/^les /, 'des ').replace(/^(la |l')/, 'de $1')}`;
   if (defini) return FAIT_LE.test(nu) ? `j'ai fait ${bas}` : '';
   if (/^(mon|ma|mes|un|une|des|du|de la|de l'|d')/.test(bas)) return `j'ai fait ${bas}`;
+  return '';
+}
+
+/** Une envie, avec son vrai verbe : « La piscine » → « aller à la piscine », « Le vélo » → « faire du vélo », « La télé » → « regarder la télé ». */
+function envie(bas) {
+  if (/^\p{L}+(er|ir|re) /u.test(bas) || /^(me |m')/.test(bas)) return bas;
+  if (/^dehors$/.test(bas)) return 'aller dehors';
+  const d = raconter(bas); let m;
+  if ((m = d.match(/^je suis allée (.+)$/))) return 'aller ' + m[1];
+  if ((m = d.match(/^je me suis promenée(.*)$/))) return 'me promener' + m[1];
+  if ((m = d.match(/^j'ai (fait|joué|regardé|écouté|pris|lu|vu|cuisiné|dessiné|mangé)(.*)$/))) return { fait: 'faire', joué: 'jouer', regardé: 'regarder', écouté: 'écouter', pris: 'prendre', lu: 'lire', vu: 'voir', cuisiné: 'cuisiner', dessiné: 'dessiner', mangé: 'manger' }[m[1]] + m[2];
   return '';
 }
 
@@ -79,7 +92,7 @@ export function redresser(phrase) {
   return (m[1] ? m[1] + dit : dit[0].toUpperCase() + dit.slice(1)) + m[3] + m[4];
 }
 
-const sansMaj = (t) => (R(`^(?:${FAMILLE}|personne|dehors|nulle part|rien|avec|chez|dans|en|sur|sous|aux?|à|tout le monde|toute? seule?)(?!\\p{L})`).test(t) || ARTICLE.test(t) || /^\p{L}+(er|ir|re)( |$)/u.test(t) || /^(me |m'|se |s')/i.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+const sansMaj = (t) => (R(`^(?:${FAMILLE}|personne|dehors|nulle part|rien|dodo|avec|chez|dans|en|sur|sous|aux?|à|tout le monde|toute? seule?)(?!\\p{L})`).test(t) || ARTICLE.test(t) || /^\p{L}+(er|ir|re)( |$)/u.test(t) || /^(me |m'|se |s')/i.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 
 /** La réponse à une question au PASSÉ (« Tu as mangé quoi ? » → « J'ai mangé des pâtes ») ou sur une PERSONNE (« Tu veux jouer avec qui ? »). Vide si on n'est pas sûr. */
 export function repondreJuste(texte, question) {
@@ -88,14 +101,18 @@ export function repondreJuste(texte, question) {
   const bas = sansMaj(t), maj = (s) => s[0].toUpperCase() + s.slice(1), qui = / qui /.test(q), avecQui = / avec qui /.test(q), personne = /^personne$/.test(bas);
   const veut = q.match(/ (?:veux|voudrais|aimerais)(?:-tu| tu)?(?: bien)? /);
   if (veut) {
-    if (!qui) return /^dehors$/.test(bas) ? 'Je veux aller dehors' : '';
+    if (!qui) {
+      if (/^dehors$/.test(bas)) return 'Je veux aller dehors';
+      if (/ (faire|aller|où) /.test(q)) { const e = envie(bas); return e ? `Je veux ${e}` : ''; }      // « La piscine » : « Je veux aller à la piscine »
+      return /^\p{L}+(er|ir|re) /u.test(bas) ? `Je veux ${bas}` : '';
+    }
     const inf = (q.match(/ (jouer|aller|manger|lire|dormir|danser|chanter|parler|dessiner|te promener|regarder la télé|rester|voir|appeler|inviter|embrasser) /) || [])[1];
-    if (!inf) return '';
+    if (!inf) return GENS.test(bas.replace(ARTICLE, '')) ? `Je veux ${bas}` : '';
     const moi = inf.replace(/^te /, 'me ');
     if (avecQui) return personne ? `Je veux ${moi} toute seule` : `Je veux ${moi} ${/^avec /.test(bas) ? bas : 'avec ' + bas}`;
     return /^(voir|appeler|inviter|embrasser)$/.test(inf) ? (personne ? `Je ne veux ${moi} personne` : `Je veux ${moi} ${bas}`) : '';
   }
-  if (/ (envie|besoin|faim|soif|peur|mal) /.test(q)) return '';
+  if (!qui && / (envie|besoin|faim|soif|peur|mal) /.test(q)) return '';
   let m = q.match(/ (?:tu|vous|on) étai[st]|étais-tu /);
   if (m && / où /.test(q)) return LIEU_DIT.test(bas) || /^(dehors|nulle part)$/.test(bas) ? maj(/^nulle/.test(bas) ? "je n'étais nulle part" : `j'étais ${bas}`) : '';
   if (/ (?:tu es|t'es|es-tu|es tu|vous êtes|on est|tu as été|t'as été) (?:déjà )?(?:allée?s?|partie?s?|sortie?s?|où|avec|chez)? ?/.test(q) && / (?:allée?s?|partie?s?|sortie?s?|été) /.test(q)) {
@@ -107,9 +124,17 @@ export function repondreJuste(texte, question) {
     return ARTICLE.test(bas) && LIEUX.test(nu) ? `Je suis allée ${vers(bas)}` : '';
   }
   m = q.match(new RegExp(` (?:tu as|tu l'as|t'as|as-tu|as tu|vous avez|avez-vous|on a) (?:bien |déjà |encore |aussi |surtout |le plus |tout )?(${VERBES_Q}) `, 'u'));
-  if (!m) return qui && / qui (?:est|t'a|t'as|a|va|vient|t'|c'est|était) | c'est qui /.test(q) && (GENS.test(bas) || R(`^(?:${FAMILLE})`).test(bas)) ? `C'est ${bas}` : '';
+  if (!m && / raconte/.test(q)) { const dit = raconter(bas); return dit ? maj(dit) : ''; }      // « Raconte-moi ta journée ! »
+  if (!m && / (?:tu aimes|aimes-tu|tu adores)(?: bien)? /.test(q) && !qui) return /^(le |la |les |l'|mon |ma |mes )/.test(bas) || /^\p{L}+(er|ir|re)( |$)/u.test(bas) ? `J'aime ${bas}` : '';
+  if (!m && / (?:tu fais quoi|fais-tu|que fais tu|tu es en train de faire quoi) /.test(q)) {
+    const e = bas.match(/^(\p{L}+)er( .*)?$/u);
+    if (/^dormir$/.test(bas)) return 'Je dors';
+    if (/^lire/.test(bas)) return 'Je lis' + bas.slice(4);
+    return e && !/^(all|promen|envoy|essay|pes|lev)$/.test(e[1]) ? `Je ${e[1]}e${e[2] || ''}`.replace(/^Je (?=[aeiouyhéèêâîôû])/, "J'") : /^(un|une|des|du|de la) /.test(bas) && !ENTENDU.test(bas.replace(ARTICLE, '')) ? `Je fais ${bas}` : '';
+  }
+  if (!m) return qui && / qui (?:est|t'a|t'as|a|va|vient|t'|c'est|était) | c'est qui /.test(q) && GENS.test(bas.replace(ARTICLE, '')) ? `C'est ${bas}` : '';
   const v = m[1].replace(/^(goûté|gouté|dîné|déjeuné)$/, 'mangé');
-  if (avecQui) return personne || /^toute? seule?$/.test(bas) ? `J'ai ${v} toute seule`.replace('été', 'été') : `J'ai ${v === 'fait' ? 'fait ça' : v} ${/^avec /.test(bas) ? bas : 'avec ' + bas}`;
+  if (avecQui) return personne || /^toute? seule?$/.test(bas) ? `J'ai ${v} toute seule` : `J'ai ${v === 'fait' ? 'fait ça' : v} ${/^avec /.test(bas) ? bas : 'avec ' + bas}`;
   if (qui && /^(vu|rencontré|invité|entendu|regardé|dessiné)$/.test(v)) return personne ? `Je n'ai ${v} personne` : `J'ai ${v} ${bas}`;
   if (qui) return '';
   if (/^rien$/.test(bas)) return `Je n'ai rien ${v}`;
@@ -122,12 +147,13 @@ export function repondreJuste(texte, question) {
   if (v === 'joué') {
     if (LIEU_DIT.test(bas) || /^(dehors|avec )/.test(bas)) return `J'ai joué ${bas}`;
     const nu = bas.replace(ARTICLE, '');
-    if (/^(mon|ma|mes|un|une|des) /.test(bas)) return /^(un|une|des) /.test(bas) && (/^(puzzles?|bulles|coloriages?|dessins?|constructions?)/.test(nu) || ENTENDU.test(nu)) ? maj(raconter(bas)) : `J'ai joué avec ${bas}`;
+    if (/^(mon|ma|mes|un|une|des) /.test(bas)) return /^(un|une|des) /.test(bas) && (/^(puzzles?|bulles|coloriages?|dessins?|constructions?|courses?)/.test(nu) || ENTENDU.test(nu)) ? maj(raconter(bas)) : `J'ai joué avec ${bas}`;
     if (/^(de la |du |de l')/.test(bas)) return maj(raconter(bas));
     if (ARTICLE.test(bas)) return `J'ai joué ${vers(bas)}`;
     if (/^cache-cache$/i.test(bas)) return "J'ai joué à cache-cache";
     const dit = raconter(bas); return dit ? maj(dit) : '';
   }
+  if (v === 'dormi' && /^(mon|ma) (lit|chambre|poussette)/.test(bas)) return `J'ai dormi dans ${bas}`;
   if (/^(été|dormi|travaillé|dansé|chanté)$/.test(v)) return LIEU_DIT.test(bas) || /^(dehors|avec )/.test(bas) ? `J'ai ${v} ${bas}` : v === 'chanté' && ARTICLE.test(bas) ? `J'ai chanté ${bas}` : '';
   if (ARTICLE.test(bas) || (LIEU_DIT.test(bas) && / où /.test(q)) || (bas === 'dehors' && / où /.test(q))) return `J'ai ${v} ${bas}`;
   return '';

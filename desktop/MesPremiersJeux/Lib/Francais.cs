@@ -16,19 +16,18 @@ namespace MesPremiersJeux.Lib
         private static Regex R(string s) => new Regex(s, I | RegexOptions.Compiled);
 
         private static readonly Regex
-            Gens = R("^(?:" + Famille + "|copains?|copines?|amie?s?|cousine?s?|frères?|sœurs?|bébé|maîtresse|maître|voisine?s?|grands-parents|parrain|marraine|famille|enfants|aesh)" + Fin),
-            DeLaFamille = R("^(?:" + Famille + ")" + Fin),
+            Gens = R("^(?:" + Famille + "|copains?|copines?|amie?s?|cousine?s?|frères?|sœurs?|bébé|maîtresse|maître|voisine?s?|grands-parents|parrain|marraine|famille|enfants|aesh|chiens?|chats?)" + Fin),
             Chez = R("^(?:docteur|médecin|kiné|kinésithérapeute|orthophoniste|dentiste|coiffeur|coiffeuse|psychomotricienne?|ergothérapeute|infirmière|pharmacien)" + Fin),
             Lieux = R("^(?:piscine|parc|école|crèche|plage|mer|montagne|campagne|zoo|ferme|cinéma|cirque|musée|marché|magasin|supermarché|boulangerie|pharmacie|bibliothèque|médiathèque|ludothèque|forêt|maison|jardin|théâtre|aquarium|hôpital|récré|récréation|centre|gymnase|stade|square|bois|lac|rivière|manège|fête foraine|ville)" + Fin),
             Vu = R("^(?:télé|télévision|dessins? animés?|films?|photos?|spectacle|vidéos?|oiseaux|étoiles)" + Fin),
             Entendu = R("^(?:musique|chansons?|histoires?|comptines?|contes?)" + Fin),
             Jouets = R("^(?:ballon|poupées?|cubes|légos?|legos?|briques|voitures?|petites voitures|train|dînette|marchande|playmobils?|cache-cache|loto|billes|quilles|toboggan|raquettes|cartes|eau|sable|bac à sable)" + Fin),
-            Du = R("^(?:vélo|tricycle|trottinette|sport|gym|gymnastique|motricité|danse|peinture|pâte à modeler|natation|judo|poney|cheval|équitation|musculation|yoga|bricolage|coloriage|collage|dessin|cuisine|balançoire|trampoline|toboggan|ski|luge|patin|tambour|piano|guitare|poterie|couture|jardinage|lecture)" + Fin),
-            FaitLe = R("^(?:sieste|fête|ménage|vaisselle|course|clown|fou|folle|sapin|singe|lit|table|tour|galipette|grasse matinée|même chose)" + Fin),
+            Du = R("^(?:vélo|foot|football|basket|rugby|tennis|bulles|tricycle|trottinette|sport|gym|gymnastique|motricité|danse|peinture|pâte à modeler|natation|judo|poney|cheval|équitation|musculation|yoga|bricolage|coloriage|collage|dessin|cuisine|balançoire|trampoline|toboggan|ski|luge|patin|tambour|piano|guitare|poterie|couture|jardinage|lecture)" + Fin),
+            FaitLe = R("^(?:courses|devoirs|magasins|sieste|fête|ménage|vaisselle|course|clown|fou|folle|sapin|singe|lit|table|tour|galipette|grasse matinée|même chose)" + Fin),
             Article = R("^(du |de la |de l'|des |d'|un |une |le |la |les |l'|mon |ma |mes |notre |nos )"),
             LieuDit = R("^(au |aux |à |chez |dans |en |sur |sous )"),
             Infinitif = R(@"^\p{L}+(er|ir|re)( |$)"),
-            SansMajuscule = R("^(?:" + Famille + "|personne|dehors|nulle part|rien|avec|chez|dans|en|sur|sous|aux?|à|tout le monde|toute? seule?)" + Fin);
+            SansMajuscule = R("^(?:" + Famille + "|personne|dehors|nulle part|rien|dodo|avec|chez|dans|en|sur|sous|aux?|à|tout le monde|toute? seule?)" + Fin);
 
         private static readonly Dictionary<string, string> Participes = Table("dormir:dormi courir:couru lire:lu rire:ri peindre:peint boire:bu voir:vu faire:fait prendre:pris écrire:écrit construire:construit finir:fini apprendre:appris découvrir:découvert ouvrir:ouvert attendre:attendu entendre:entendu dire:dit recevoir:reçu applaudir:applaudi réussir:réussi vomir:vomi choisir:choisi");
         private static readonly Dictionary<string, string> AvecEtre = Table("aller:allée sortir:sortie partir:partie venir:venue rester:restée tomber:tombée rentrer:rentrée monter:montée arriver:arrivée");
@@ -51,6 +50,7 @@ namespace MesPremiersJeux.Lib
         private static string Vers(string bas)
         {
             if (LieuDit.IsMatch(bas) || Va(bas, "^(dehors|là-bas|ici|nulle part)")) return bas;
+            if (Va(bas, "^la forêt$")) return "en forêt";
             if (Va(bas, "^(le |du )")) return "au " + bas.Substring(3);
             if (Va(bas, "^les ")) return "aux " + bas.Substring(4);
             if (Va(bas, "^(de )?(la |l')")) return "à " + Change(bas, "^de ", "");
@@ -94,16 +94,30 @@ namespace MesPremiersJeux.Lib
             if (Vu.IsMatch(nu)) return "j'ai regardé " + bas;
             if (Entendu.IsMatch(nu)) return "j'ai écouté " + Change(Change(bas, "^la musique$", "de la musique"), "^l'histoire$", "une histoire");
             if (Va(nu, @"^(livres?|bd)" + Fin)) return "j'ai lu " + Change(Change(bas, "^les ", "des "), "^le ", "un ");
-            if (Va(nu, "^tablette")) return "j'ai joué sur la tablette";
+            if (Va(nu, "^(tablette|ordinateur|téléphone)")) return "j'ai joué sur " + (defini ? bas : "la tablette");
             if (Va(nu, "^(doudou|peluches?|poupées?$)") && Va(bas, "^(mon|ma|mes) ")) return "j'ai joué avec " + bas;
             if (Va(nu, "^cuisine$") && defini) return "j'ai cuisiné";
             if (Va(nu, "^dessin$") && defini) return "j'ai dessiné";
-            if (Va(nu, "^(sieste|dodo)$")) return "j'ai fait la sieste";
+            if (Va(nu, "^dodo$")) return "j'ai fait dodo";
+            if (Va(nu, "^sieste$")) return "j'ai fait la sieste";
             if (Va(nu, "^(câlins?|bisous?)")) return "j'ai fait " + (Va(bas, "^(un|des) ") ? bas : Va(nu, "s$") ? "des " + nu : "un " + nu);
             if (Jouets.IsMatch(nu) && (defini || LieuDit.IsMatch(bas))) return "j'ai joué " + Vers(bas);
             if (Du.IsMatch(nu) && defini) return "j'ai fait " + (Va(bas, "^le ") ? "du " + bas.Substring(3) : Va(bas, "^les ") ? "des " + bas.Substring(4) : "de " + bas);
             if (defini) return FaitLe.IsMatch(nu) ? "j'ai fait " + bas : "";
             return Va(bas, "^(mon|ma|mes|un|une|des|du|de la|de l'|d')") ? "j'ai fait " + bas : "";
+        }
+
+        private static readonly Dictionary<string, string> Infinitifs = Table("fait:faire joué:jouer regardé:regarder écouté:écouter pris:prendre lu:lire vu:voir cuisiné:cuisiner dessiné:dessiner mangé:manger");
+        /// <summary>Une envie, avec son vrai verbe : « La piscine » → « aller à la piscine », « Le vélo » → « faire du vélo », « La télé » → « regarder la télé ».</summary>
+        private static string Envie(string bas)
+        {
+            if (Va(bas, @"^\p{L}+(er|ir|re) ") || Va(bas, "^(me |m')")) return bas;
+            if (Va(bas, "^dehors$")) return "aller dehors";
+            var d = Raconter(bas);
+            if (d.StartsWith("je suis allée ", System.StringComparison.Ordinal)) return "aller " + d.Substring(14);
+            if (d.StartsWith("je me suis promenée", System.StringComparison.Ordinal)) return "me promener" + d.Substring(19);
+            var m = Regex.Match(d, "^j'ai (fait|joué|regardé|écouté|pris|lu|vu|cuisiné|dessiné|mangé)(.*)$");
+            return m.Success ? Infinitifs[m.Groups[1].Value] + m.Groups[2].Value : "";
         }
 
         private static readonly Regex RxFait = R(@"^((?:aujourd'hui|ce matin|cet après-midi|ce soir|hier|cette semaine|à l'école)[, ]+)?j['’]ai fait ((?:les? |la |l['’])\p{L}[\p{L}'-]*?)((?: (?:avec|chez|à|au|aux|dans|en|ce|cet|hier|sur|toute?|et) .*)?)([ .!…]*)$");
@@ -132,14 +146,19 @@ namespace MesPremiersJeux.Lib
             Match m;
             if (QVeut.IsMatch(q))
             {
-                if (!qui) return Va(bas, "^dehors$") ? "Je veux aller dehors" : "";
+                if (!qui)
+                {
+                    if (Va(bas, "^dehors$")) return "Je veux aller dehors";
+                    if (Va(q, " (faire|aller|où) ")) { var e = Envie(bas); return e.Length > 0 ? "Je veux " + e : ""; }      // « La piscine » : « Je veux aller à la piscine »
+                    return Va(bas, @"^\p{L}+(er|ir|re) ") ? "Je veux " + bas : "";
+                }
                 m = QInfinitif.Match(q);
-                if (!m.Success) return "";
+                if (!m.Success) return Gens.IsMatch(nu) ? "Je veux " + bas : "";
                 var moi = Regex.Replace(m.Groups[1].Value, "^te ", "me ");
                 if (avecQui) return personne ? "Je veux " + moi + " toute seule" : "Je veux " + moi + " " + Avec(bas);
                 return Va(moi, "^(voir|appeler|inviter|embrasser)$") ? personne ? "Je ne veux " + moi + " personne" : "Je veux " + moi + " " + bas : "";
             }
-            if (Va(q, " (envie|besoin|faim|soif|peur|mal) ")) return "";
+            if (!qui && Va(q, " (envie|besoin|faim|soif|peur|mal) ")) return "";
             if (ou && Va(q, " (?:tu|vous|on) étai[st]|étais-tu "))
                 return Va(bas, "^nulle part$") ? "Je n'étais nulle part" : LieuDit.IsMatch(bas) || bas == "dehors" ? "J'étais " + bas : "";
             if (QAllee.IsMatch(q) && QAllee2.IsMatch(q))
@@ -151,7 +170,20 @@ namespace MesPremiersJeux.Lib
                 return article && Lieux.IsMatch(nu) ? "Je suis allée " + Vers(bas) : "";
             }
             m = QPasse.Match(q);
-            if (!m.Success) return qui && QQui.IsMatch(q) && (Gens.IsMatch(bas) || DeLaFamille.IsMatch(bas)) ? "C'est " + bas : "";
+            if (!m.Success)
+            {
+                if (q.Contains(" raconte")) return Maj(Raconter(bas));      // « Raconte-moi ta journée ! »
+                if (!qui && Va(q, " (?:tu aimes|aimes-tu|tu adores)(?: bien)? ")) return Va(bas, "^(le |la |les |l'|mon |ma |mes )") || infinitif ? "J'aime " + bas : "";
+                if (Va(q, " (?:tu fais quoi|fais-tu|que fais tu|tu es en train de faire quoi) "))
+                {
+                    if (Va(bas, "^dormir$")) return "Je dors";
+                    if (Va(bas, "^lire")) return "Je lis" + bas.Substring(4);
+                    var e = Regex.Match(bas, @"^(\p{L}+)er( .*)?$", I);
+                    if (e.Success && !Va(e.Groups[1].Value, "^(all|promen|envoy|essay|pes|lev)$")) return (Va(e.Groups[1].Value, "^[aeiouyhéèêâîôû]") ? "J'" : "Je ") + e.Groups[1].Value + "e" + e.Groups[2].Value;
+                    return Va(bas, "^(un|une|des|du|de la) ") && !Entendu.IsMatch(nu) ? "Je fais " + bas : "";
+                }
+                return qui && QQui.IsMatch(q) && Gens.IsMatch(nu) ? "C'est " + bas : "";
+            }
             var v = Regex.Replace(m.Groups[1].Value, "^(goûté|gouté|dîné|déjeuné)$", "mangé");
             if (avecQui) return personne || Va(bas, "^toute? seule?$") ? "J'ai " + v + " toute seule" : "J'ai " + (v == "fait" ? "fait ça" : v) + " " + Avec(bas);
             if (qui) return Va(v, "^(vu|rencontré|invité|entendu|regardé|dessiné)$") ? personne ? "Je n'ai " + v + " personne" : "J'ai " + v + " " + bas : "";
@@ -165,10 +197,11 @@ namespace MesPremiersJeux.Lib
                 case "joué":
                     if (LieuDit.IsMatch(bas) || Va(bas, "^(dehors|avec )")) return "J'ai joué " + bas;
                     if (Va(bas, "^(mon|ma|mes|un|une|des) "))
-                        return Va(bas, "^(un|une|des) ") && (Va(nu, "^(puzzles?|bulles|coloriages?|dessins?|constructions?)") || Entendu.IsMatch(nu)) ? Maj(Raconter(bas)) : "J'ai joué avec " + bas;
+                        return Va(bas, "^(un|une|des) ") && (Va(nu, "^(puzzles?|bulles|coloriages?|dessins?|constructions?|courses?)") || Entendu.IsMatch(nu)) ? Maj(Raconter(bas)) : "J'ai joué avec " + bas;
                     if (Va(bas, "^(de la |du |de l')")) return Maj(Raconter(bas));
                     if (article) return "J'ai joué " + Vers(bas);
                     return Va(bas, "^cache-cache$") ? "J'ai joué à cache-cache" : Maj(Raconter(bas));
+                case "dormi" when Va(bas, "^(mon|ma) (lit|chambre|poussette)"): return "J'ai dormi dans " + bas;
                 case "été": case "dormi": case "travaillé": case "dansé": case "chanté":
                     return LieuDit.IsMatch(bas) || Va(bas, "^(dehors|avec )") ? "J'ai " + v + " " + bas : v == "chanté" && article ? "J'ai chanté " + bas : "";
             }
