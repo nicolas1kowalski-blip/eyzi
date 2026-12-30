@@ -226,7 +226,7 @@ namespace MesPremiersJeux
             if (_commBtn == null || _yesNo == null) return;
             // L'administration aussi : posées par-dessus, les tuiles cachaient « Quitter Eyzi » et le numéro de version.
             // L'écoute de même : elles couvraient les boutons de l'adulte, et le regard ne les vise pas à travers la surcouche.
-            if (CommBoard.IsOpen || _coinPause || AdminHost.Visibility == Visibility.Visible || EcouteHost.Visibility == Visibility.Visible)
+            if (CommBoard.IsOpen || _coinPause || AdminHost.Visibility == Visibility.Visible || EcouteHost.Visibility == Visibility.Visible || AdoActif)
             {
                 _commBtn.Visibility = Visibility.Collapsed;
                 _yesNo.Visibility = Visibility.Collapsed;
@@ -540,6 +540,7 @@ namespace MesPremiersJeux
             // fenêtré elle est inopérable au regard. Le bouton ⛶ reste
             // disponible pour en sortir volontairement (maintenance).
             if (!_isFullscreen) ToggleFullscreen();
+            try { PreparerAdo(); } catch (Exception ex) { Lib.Log.Write("ado", "Non préparé : " + ex.Message); } // le mode ado, à part (dossier Ado), éteint par défaut
 
             // Et elle Y RESTE : si la fenêtre revient d'une réduction (ou si
             // Windows change son état), le mode kiosque est réaffirmé.

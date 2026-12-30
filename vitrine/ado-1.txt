@@ -1,0 +1,146 @@
+# Le mode ado : éteint au départ, allumé par le bouton de l'administration, chaque page, puis retour au mode enfant.
+attends 7
+ado etat
+photo 00-enfant-avant
+admin enfant
+ado carte
+attends 1
+photo 01-administration
+ado bouton
+attends 3
+ado etat
+photo 02-accueil
+cibles
+regarde "Apprendre" 2.2
+attends 2
+photo 03-apprendre
+regarde "Les sciences" 2.2
+attends 2
+photo 04-sciences
+regarde "Mon cœur bat" 2.2
+attends 2
+photo 05-question
+regarde "On y va" 2.2
+attends 2
+photo 06-je-regarde
+regarde "Le cerveau" 2.2
+attends 3
+photo 07-de-pres
+regarde "J'ai vu" 2.2
+attends 2
+photo 08-un-point-vu
+regarde "Passer" 2.2
+attends 2
+photo 09-je-fais-bouger
+regarde "Je cours" 2.2
+attends 9
+photo 10-je-cours
+regarde "J'essaie" 2.2
+attends 2
+photo 11-j-essaie
+regarde "Quand je dors" 2.2
+attends 1
+photo 12-pas-tout-a-fait
+regarde "Quand je cours" 2.2
+attends 1
+photo 13-oui
+regarde "La suite" 2.2
+attends 2
+photo 14-question-2
+regarde "Mon poing" 2.2
+attends 1
+regarde "La suite" 2.2
+attends 2
+photo 15-j-en-parle
+regarde "Fini" 2.2
+attends 2
+ado etat
+ado page accueil
+attends 1
+regarde "Parler" 2.2
+attends 2
+photo 16-parler
+regarde "Vite" 2.2
+attends 2
+photo 17-vite
+regarde "J'ai soif" 2.2
+attends 2
+photo 18-phrase
+regarde "La phrase en grand" 2.2
+attends 2
+photo 19-en-grand
+regarde "Retour" 2.2
+attends 1
+regarde "La suite" 2.2
+attends 2
+photo 20-page-2
+ado cases 12
+ado page parler
+attends 1
+regarde "Vite" 2.2
+attends 2
+photo 21-douze-cases
+ado cases 4
+ado page parler
+attends 2
+photo 22-quatre-cases
+ado cases 6
+ado page univers
+attends 2
+photo 23-univers
+regarde "Route" 2.2
+attends 2
+photo 24-route
+regarde "Ma façon de parler" 2.2
+attends 2
+photo 25-ton
+ado theme route
+attends 1
+photo 26-accueil-route
+ado theme montagne
+attends 1
+photo 27-accueil-montagne
+ado theme stade
+attends 1
+photo 28-accueil-stade
+ado theme concert
+attends 1
+photo 29-accueil-concert
+ado theme contraste
+attends 1
+photo 30-accueil-contraste
+ado page parler
+attends 1
+photo 31-parler-contraste
+ado lecon espace:1
+attends 1
+photo 32-lecon-contraste
+ado theme ocean
+ado page detente
+attends 1
+photo 33-detente
+regarde "La mer" 2.2
+attends 2
+trace huit 4 0.3 0.4 0.9 0.8
+photo 34-mer
+regarde "Retour" 2.2
+attends 1
+ado etat
+admin enfant
+ado carte
+attends 1
+photo 35-administration-ado
+ado bouton
+attends 3
+ado etat
+photo 36-enfant-apres
+regarde "L'ami du jour" 2.2
+attends 9
+monde jouer
+attends 2
+photo 37-jouer
+essai games "Le même"
+attends 5
+ou-est-on
+photo 38-un-jeu
+fin

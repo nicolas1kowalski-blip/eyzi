@@ -1,0 +1,293 @@
+# Le mode ado : les dix-huit leçons, chaque temps en photo.
+attends 7
+ado oui
+attends 2
+ado famille monde
+attends 1.2
+photo f-monde
+ado famille sciences
+attends 1.2
+photo f-sciences
+ado famille culture
+attends 1.2
+photo f-culture
+ado famille vie
+attends 1.2
+photo f-vie
+ado famille societe
+attends 1.2
+photo f-societe
+ado lecon geographie:0
+attends 0.9
+photo geographie-0
+ado lecon geographie:1
+attends 0.9
+photo geographie-1
+ado lecon geographie:2
+attends 0.9
+photo geographie-2
+ado lecon geographie:3
+attends 0.9
+photo geographie-3
+ado lecon geographie:4
+attends 0.9
+photo geographie-4
+ado lecon histoire:0
+attends 0.9
+photo histoire-0
+ado lecon histoire:1
+attends 0.9
+photo histoire-1
+ado lecon histoire:2
+attends 0.9
+photo histoire-2
+ado lecon histoire:3
+attends 0.9
+photo histoire-3
+ado lecon histoire:4
+attends 0.9
+photo histoire-4
+ado lecon terre:0
+attends 0.9
+photo terre-0
+ado lecon terre:1
+attends 0.9
+photo terre-1
+ado lecon terre:2
+attends 0.9
+photo terre-2
+ado lecon terre:3
+attends 0.9
+photo terre-3
+ado lecon terre:4
+attends 0.9
+photo terre-4
+ado lecon vivant:0
+attends 0.9
+photo vivant-0
+ado lecon vivant:1
+attends 0.9
+photo vivant-1
+ado lecon vivant:2
+attends 0.9
+photo vivant-2
+ado lecon vivant:3
+attends 0.9
+photo vivant-3
+ado lecon vivant:4
+attends 0.9
+photo vivant-4
+ado lecon matiere:0
+attends 0.9
+photo matiere-0
+ado lecon matiere:1
+attends 0.9
+photo matiere-1
+ado lecon matiere:2
+attends 0.9
+photo matiere-2
+ado lecon matiere:3
+attends 0.9
+photo matiere-3
+ado lecon matiere:4
+attends 0.9
+photo matiere-4
+ado lecon espace:0
+attends 0.9
+photo espace-0
+ado lecon espace:1
+attends 0.9
+photo espace-1
+ado lecon espace:2
+attends 0.9
+photo espace-2
+ado lecon espace:3
+attends 0.9
+photo espace-3
+ado lecon espace:4
+attends 0.9
+photo espace-4
+ado lecon art:0
+attends 0.9
+photo art-0
+ado lecon art:1
+attends 0.9
+photo art-1
+ado lecon art:2
+attends 0.9
+photo art-2
+ado lecon art:3
+attends 0.9
+photo art-3
+ado lecon art:4
+attends 0.9
+photo art-4
+ado lecon musique:0
+attends 0.9
+photo musique-0
+ado lecon musique:1
+attends 0.9
+photo musique-1
+ado lecon musique:2
+attends 0.9
+photo musique-2
+ado lecon musique:3
+attends 0.9
+photo musique-3
+ado lecon musique:4
+attends 0.9
+photo musique-4
+ado lecon sport:0
+attends 0.9
+photo sport-0
+ado lecon sport:1
+attends 0.9
+photo sport-1
+ado lecon sport:2
+attends 0.9
+photo sport-2
+ado lecon sport:3
+attends 0.9
+photo sport-3
+ado lecon sport:4
+attends 0.9
+photo sport-4
+ado lecon langues:0
+attends 0.9
+photo langues-0
+ado lecon langues:1
+attends 0.9
+photo langues-1
+ado lecon langues:2
+attends 0.9
+photo langues-2
+ado lecon langues:3
+attends 0.9
+photo langues-3
+ado lecon langues:4
+attends 0.9
+photo langues-4
+ado lecon argent:0
+attends 0.9
+photo argent-0
+ado lecon argent:1
+attends 0.9
+photo argent-1
+ado lecon argent:2
+attends 0.9
+photo argent-2
+ado lecon argent:3
+attends 0.9
+photo argent-3
+ado lecon argent:4
+attends 0.9
+photo argent-4
+ado lecon lire:0
+attends 0.9
+photo lire-0
+ado lecon lire:1
+attends 0.9
+photo lire-1
+ado lecon lire:2
+attends 0.9
+photo lire-2
+ado lecon lire:3
+attends 0.9
+photo lire-3
+ado lecon lire:4
+attends 0.9
+photo lire-4
+ado lecon quotidien:0
+attends 0.9
+photo quotidien-0
+ado lecon quotidien:1
+attends 0.9
+photo quotidien-1
+ado lecon quotidien:2
+attends 0.9
+photo quotidien-2
+ado lecon quotidien:3
+attends 0.9
+photo quotidien-3
+ado lecon quotidien:4
+attends 0.9
+photo quotidien-4
+ado lecon corps:0
+attends 0.9
+photo corps-0
+ado lecon corps:1
+attends 0.9
+photo corps-1
+ado lecon corps:2
+attends 0.9
+photo corps-2
+ado lecon corps:3
+attends 0.9
+photo corps-3
+ado lecon corps:4
+attends 0.9
+photo corps-4
+ado lecon droits:0
+attends 0.9
+photo droits-0
+ado lecon droits:1
+attends 0.9
+photo droits-1
+ado lecon droits:2
+attends 0.9
+photo droits-2
+ado lecon droits:3
+attends 0.9
+photo droits-3
+ado lecon droits:4
+attends 0.9
+photo droits-4
+ado lecon medias:0
+attends 0.9
+photo medias-0
+ado lecon medias:1
+attends 0.9
+photo medias-1
+ado lecon medias:2
+attends 0.9
+photo medias-2
+ado lecon medias:3
+attends 0.9
+photo medias-3
+ado lecon medias:4
+attends 0.9
+photo medias-4
+ado lecon metiers:0
+attends 0.9
+photo metiers-0
+ado lecon metiers:1
+attends 0.9
+photo metiers-1
+ado lecon metiers:2
+attends 0.9
+photo metiers-2
+ado lecon metiers:3
+attends 0.9
+photo metiers-3
+ado lecon metiers:4
+attends 0.9
+photo metiers-4
+ado lecon questions:0
+attends 0.9
+photo questions-0
+ado lecon questions:1
+attends 0.9
+photo questions-1
+ado lecon questions:2
+attends 0.9
+photo questions-2
+ado lecon questions:3
+attends 0.9
+photo questions-3
+ado lecon questions:4
+attends 0.9
+photo questions-4
+ado non
+attends 1
+ado etat
+fin

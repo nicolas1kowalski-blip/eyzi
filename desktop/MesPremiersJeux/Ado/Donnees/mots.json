@@ -1,0 +1,1526 @@
+[
+ {
+  "nom": "Vite",
+  "dit": "Les besoins et l'urgence",
+  "couleur": "#DB3327",
+  "cases": [
+   {
+    "l": "J'ai mal",
+    "t": [
+     "J'ai mal.",
+     "J'ai mal, là.",
+     "J'ai trop mal."
+    ],
+    "picto": 2367,
+    "seul": false
+   },
+   {
+    "l": "Viens",
+    "t": [
+     "Tu peux venir ?",
+     "Tu viens deux secondes ?",
+     "Viens, steuplaît."
+    ],
+    "picto": 11708,
+    "seul": false
+   },
+   {
+    "l": "Stop",
+    "t": [
+     "Arrête, s'il te plaît.",
+     "Arrête, là.",
+     "Stop, arrête !"
+    ],
+    "picto": 8289,
+    "seul": false
+   },
+   {
+    "l": "J'ai soif",
+    "t": [
+     "J'ai soif.",
+     "J'ai soif, tu me donnes à boire ?",
+     "J'ai trop soif."
+    ],
+    "picto": 7273,
+    "seul": false
+   },
+   {
+    "l": "J'ai faim",
+    "t": [
+     "J'ai faim.",
+     "J'ai faim, on mange bientôt ?",
+     "J'ai trop la dalle."
+    ],
+    "picto": 35559,
+    "seul": false
+   },
+   {
+    "l": "Toilettes",
+    "t": [
+     "J'ai besoin d'aller aux toilettes.",
+     "Je dois aller aux toilettes.",
+     "Faut que j'aille aux toilettes."
+    ],
+    "picto": 2430,
+    "seul": false
+   },
+   {
+    "l": "Me changer",
+    "t": [
+     "J'ai besoin qu'on me change, en privé.",
+     "J'ai besoin qu'on me change, en privé.",
+     "J'ai besoin qu'on me change, en privé."
+    ],
+    "picto": 2781,
+    "seul": true
+   },
+   {
+    "l": "Ma position",
+    "t": [
+     "Je veux changer de position.",
+     "Je suis mal installé{|e}, tu me bouges ?",
+     "Bouge-moi, je suis trop mal mis{|e}."
+    ],
+    "picto": 37097,
+    "seul": false
+   },
+   {
+    "l": "J'ai chaud",
+    "t": [
+     "J'ai chaud.",
+     "J'ai trop chaud.",
+     "Je crève de chaud."
+    ],
+    "picto": 2300,
+    "seul": false
+   },
+   {
+    "l": "J'ai froid",
+    "t": [
+     "J'ai froid.",
+     "J'ai froid, tu me couvres ?",
+     "Je suis gelé{|e}."
+    ],
+    "picto": 35557,
+    "seul": false
+   },
+   {
+    "l": "Fatigué{|e}",
+    "t": [
+     "Je suis fatigué{|e}.",
+     "Je suis crevé{|e}.",
+     "Je suis mort{|e} de fatigue."
+    ],
+    "picto": 2314,
+    "seul": false
+   },
+   {
+    "l": "Respirer",
+    "t": [
+     "J'ai du mal à respirer.",
+     "J'ai du mal à respirer.",
+     "J'ai du mal à respirer."
+    ],
+    "picto": 33908,
+    "seul": true
+   }
+  ]
+ },
+ {
+  "nom": "Laisse-moi",
+  "dit": "Refuser, poser une limite",
+  "couleur": "#7A46F0",
+  "cases": [
+   {
+    "l": "Je ne veux pas",
+    "t": [
+     "Je ne veux pas.",
+     "J'ai pas envie.",
+     "Pas envie, laisse tomber."
+    ],
+    "picto": 6156,
+    "seul": false
+   },
+   {
+    "l": "Pas maintenant",
+    "t": [
+     "Pas maintenant.",
+     "Pas maintenant, plus tard.",
+     "Là, non. Plus tard."
+    ],
+    "picto": 13080,
+    "seul": false
+   },
+   {
+    "l": "Tranquille",
+    "t": [
+     "Laisse-moi tranquille, s'il te plaît.",
+     "Laisse-moi tranquille.",
+     "Lâche-moi un peu."
+    ],
+    "picto": 7076,
+    "seul": false
+   },
+   {
+    "l": "Ne me touche pas",
+    "t": [
+     "Ne me touche pas.",
+     "Ne me touche pas.",
+     "Ne me touche pas."
+    ],
+    "picto": 11595,
+    "seul": true
+   },
+   {
+    "l": "Préviens-moi",
+    "t": [
+     "Préviens-moi avant de me toucher.",
+     "Dis-moi avant de me toucher.",
+     "Préviens avant, s'te plaît."
+    ],
+    "picto": 26622,
+    "seul": false
+   },
+   {
+    "l": "Ça suffit",
+    "t": [
+     "Ça suffit.",
+     "C'est bon, ça suffit.",
+     "C'est bon, stop."
+    ],
+    "picto": 28429,
+    "seul": false
+   },
+   {
+    "l": "Moins fort",
+    "t": [
+     "Parle moins fort, s'il te plaît.",
+     "Tu parles trop fort.",
+     "Doucement, mes oreilles !"
+    ],
+    "picto": 5936,
+    "seul": false
+   },
+   {
+    "l": "Moins vite",
+    "t": [
+     "Va moins vite, s'il te plaît.",
+     "Doucement, va moins vite.",
+     "Hé, doucement."
+    ],
+    "picto": 4676,
+    "seul": false
+   },
+   {
+    "l": "Laisse-moi finir",
+    "t": [
+     "Laisse-moi finir.",
+     "Attends, j'ai pas fini.",
+     "Attends, je finis !"
+    ],
+    "picto": 8109,
+    "seul": false
+   },
+   {
+    "l": "Pas comme ça",
+    "t": [
+     "Fais-le autrement, s'il te plaît.",
+     "Pas comme ça.",
+     "Nan, pas comme ça."
+    ],
+    "picto": 32394,
+    "seul": false
+   },
+   {
+    "l": "Pas toi",
+    "t": [
+     "Je préfère que ce soit quelqu'un d'autre.",
+     "Je préfère que ce soit quelqu'un d'autre.",
+     "Je préfère que ce soit quelqu'un d'autre."
+    ],
+    "picto": 39930,
+    "seul": true
+   },
+   {
+    "l": "Je veux sortir d'ici",
+    "t": [
+     "Je veux sortir d'ici.",
+     "On peut sortir d'ici ?",
+     "Sors-moi de là."
+    ],
+    "picto": 2806,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Mon avis",
+  "dit": "Dire ce qu'il pense",
+  "couleur": "#0E8F68",
+  "cases": [
+   {
+    "l": "Trop bien",
+    "t": [
+     "C'est très bien.",
+     "C'est trop bien !",
+     "C'est une tuerie !"
+    ],
+    "picto": 11599,
+    "seul": false
+   },
+   {
+    "l": "C'est nul",
+    "t": [
+     "Je trouve ça nul.",
+     "C'est nul.",
+     "C'est éclaté."
+    ],
+    "picto": 5504,
+    "seul": false
+   },
+   {
+    "l": "Bof",
+    "t": [
+     "C'est moyen.",
+     "Bof.",
+     "Mouais, bof."
+    ],
+    "picto": 38050,
+    "seul": false
+   },
+   {
+    "l": "J'adore",
+    "t": [
+     "J'adore ça.",
+     "J'adore !",
+     "Je suis fan !"
+    ],
+    "picto": 39091,
+    "seul": false
+   },
+   {
+    "l": "Je déteste",
+    "t": [
+     "Je déteste ça.",
+     "J'aime pas du tout.",
+     "Ça me saoule."
+    ],
+    "picto": 22005,
+    "seul": false
+   },
+   {
+    "l": "D'accord",
+    "t": [
+     "Je suis d'accord.",
+     "Ça marche.",
+     "Grave !"
+    ],
+    "picto": 5397,
+    "seul": false
+   },
+   {
+    "l": "Pas d'accord",
+    "t": [
+     "Je ne suis pas d'accord.",
+     "Moi, je suis pas d'accord.",
+     "Nan, pas du tout."
+    ],
+    "picto": 37182,
+    "seul": false
+   },
+   {
+    "l": "C'est drôle",
+    "t": [
+     "C'est drôle.",
+     "Trop drôle !",
+     "Mdr, je suis mort{|e} !"
+    ],
+    "picto": 30393,
+    "seul": false
+   },
+   {
+    "l": "C'est beau",
+    "t": [
+     "C'est beau.",
+     "C'est super beau.",
+     "C'est trop stylé."
+    ],
+    "picto": 11194,
+    "seul": false
+   },
+   {
+    "l": "C'est ennuyeux",
+    "t": [
+     "Je trouve ça ennuyeux.",
+     "C'est long, je m'ennuie.",
+     "C'est trop relou."
+    ],
+    "picto": 6873,
+    "seul": false
+   },
+   {
+    "l": "Ça m'intéresse",
+    "t": [
+     "Ça m'intéresse.",
+     "Ah ouais, intéressant.",
+     "Ça, ça m'intéresse grave."
+    ],
+    "picto": 27705,
+    "seul": false
+   },
+   {
+    "l": "Bizarre",
+    "t": [
+     "C'est bizarre.",
+     "C'est trop bizarre.",
+     "C'est chelou."
+    ],
+    "picto": 11355,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Je décide",
+  "dit": "Choisir pour soi",
+  "couleur": "#1677C9",
+  "cases": [
+   {
+    "l": "Je choisis",
+    "t": [
+     "Je veux choisir.",
+     "C'est moi qui choisis.",
+     "Attends, c'est moi qui choisis."
+    ],
+    "picto": 11694,
+    "seul": false
+   },
+   {
+    "l": "C'est mon choix",
+    "t": [
+     "C'est mon choix.",
+     "C'est mon choix, c'est comme ça.",
+     "C'est ma vie, c'est moi qui décide."
+    ],
+    "picto": 2617,
+    "seul": false
+   },
+   {
+    "l": "Mes habits",
+    "t": [
+     "Je veux choisir mes habits.",
+     "Je choisis mes fringues.",
+     "Mon style, c'est moi qui gère."
+    ],
+    "picto": 7233,
+    "seul": false
+   },
+   {
+    "l": "Ma coiffure",
+    "t": [
+     "Je veux choisir ma coiffure.",
+     "Je choisis ma coupe.",
+     "Ma coupe, c'est moi qui gère."
+    ],
+    "picto": 2512,
+    "seul": false
+   },
+   {
+    "l": "La musique",
+    "t": [
+     "Je veux choisir la musique.",
+     "C'est moi qui mets la musique.",
+     "Laisse, c'est moi le DJ."
+    ],
+    "picto": 2746,
+    "seul": false
+   },
+   {
+    "l": "Mon repas",
+    "t": [
+     "Je veux choisir ce que je mange.",
+     "Je choisis ce que je mange.",
+     "Je veux voir le menu !"
+    ],
+    "picto": 5513,
+    "seul": false
+   },
+   {
+    "l": "Je réfléchis",
+    "t": [
+     "Je veux y réfléchir.",
+     "Attends, je réfléchis.",
+     "Deux secondes, je réfléchis."
+    ],
+    "picto": 38796,
+    "seul": false
+   },
+   {
+    "l": "Changer d'avis",
+    "t": [
+     "J'ai changé d'avis.",
+     "En fait, j'ai changé d'avis.",
+     "En fait, nan."
+    ],
+    "picto": 17054,
+    "seul": false
+   },
+   {
+    "l": "En parler",
+    "t": [
+     "On en parle ensemble ?",
+     "Il faut qu'on en parle.",
+     "Faut qu'on parle."
+    ],
+    "picto": 3345,
+    "seul": false
+   },
+   {
+    "l": "Tout{|e} seul{|e}",
+    "t": [
+     "Je veux essayer tout{|e} seul{|e}.",
+     "Laisse, j'essaie.",
+     "Attends, je gère."
+    ],
+    "picto": 11750,
+    "seul": false
+   },
+   {
+    "l": "Aide-moi",
+    "t": [
+     "Tu peux m'aider ?",
+     "Tu me donnes un coup de main ?",
+     "File-moi un coup de main."
+    ],
+    "picto": 4570,
+    "seul": false
+   },
+   {
+    "l": "Demande-moi",
+    "t": [
+     "Demande-moi d'abord.",
+     "Tu pourrais me demander avant.",
+     "Hé, tu me demandes avant."
+    ],
+    "picto": 9840,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Avec les autres",
+  "dit": "Se lier, plaisanter, taquiner",
+  "couleur": "#D9357F",
+  "cases": [
+   {
+    "l": "Salut",
+    "t": [
+     "Bonjour !",
+     "Salut !",
+     "Yo, ça va ?"
+    ],
+    "picto": 4740,
+    "seul": false
+   },
+   {
+    "l": "Ça va ?",
+    "t": [
+     "Comment vas-tu ?",
+     "Ça va ?",
+     "Tranquille ?"
+    ],
+    "picto": 27363,
+    "seul": false
+   },
+   {
+    "l": "Tu fais quoi ?",
+    "t": [
+     "Qu'est-ce que tu fais ?",
+     "Tu fais quoi ?",
+     "Tu fais quoi de beau ?"
+    ],
+    "picto": 32751,
+    "seul": false
+   },
+   {
+    "l": "On y va ?",
+    "t": [
+     "On y va ensemble ?",
+     "On y va ?",
+     "Go, on y va !"
+    ],
+    "picto": 2432,
+    "seul": false
+   },
+   {
+    "l": "On s'appelle ?",
+    "t": [
+     "On s'appelle plus tard ?",
+     "On s'appelle ?",
+     "Appelle-moi !"
+    ],
+    "picto": 38375,
+    "seul": false
+   },
+   {
+    "l": "Tu me manques",
+    "t": [
+     "Tu me manques.",
+     "Tu me manques trop.",
+     "Tu me manques grave."
+    ],
+    "picto": 36909,
+    "seul": false
+   },
+   {
+    "l": "Je t'aime bien",
+    "t": [
+     "Je t'aime bien.",
+     "T'es cool, toi.",
+     "T'es trop cool."
+    ],
+    "picto": 8487,
+    "seul": false
+   },
+   {
+    "l": "Merci",
+    "t": [
+     "Merci beaucoup.",
+     "Merci !",
+     "Merci, t'es au top."
+    ],
+    "picto": 8128,
+    "seul": false
+   },
+   {
+    "l": "Désolé{|e}",
+    "t": [
+     "Je suis désolé{|e}.",
+     "Désolé{|e}.",
+     "Déso."
+    ],
+    "picto": 11625,
+    "seul": false
+   },
+   {
+    "l": "Je rigole",
+    "t": [
+     "Je plaisante.",
+     "Je rigole !",
+     "Je te charrie !"
+    ],
+    "picto": 21537,
+    "seul": false
+   },
+   {
+    "l": "Bien joué",
+    "t": [
+     "Bien joué !",
+     "Bravo, bien joué !",
+     "T'as géré !"
+    ],
+    "picto": 4563,
+    "seul": false
+   },
+   {
+    "l": "À plus",
+    "t": [
+     "Au revoir.",
+     "À plus !",
+     "À plus, tchao !"
+    ],
+    "picto": 5896,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Je ressens",
+  "dit": "Des émotions plus fines",
+  "couleur": "#C97700",
+  "cases": [
+   {
+    "l": "Content{|e}",
+    "t": [
+     "Je suis content{|e}.",
+     "Je suis trop content{|e}.",
+     "Je suis au max !"
+    ],
+    "picto": 3245,
+    "seul": false
+   },
+   {
+    "l": "Triste",
+    "t": [
+     "Je suis triste.",
+     "Ça me rend triste.",
+     "J'ai le moral à zéro."
+    ],
+    "picto": 2606,
+    "seul": false
+   },
+   {
+    "l": "En colère",
+    "t": [
+     "Je suis en colère.",
+     "Ça m'énerve !",
+     "J'ai la rage."
+    ],
+    "picto": 28671,
+    "seul": false
+   },
+   {
+    "l": "Stressé{|e}",
+    "t": [
+     "Je suis stressé{|e}.",
+     "Je stresse.",
+     "Je stresse trop."
+    ],
+    "picto": 11312,
+    "seul": false
+   },
+   {
+    "l": "J'ai peur",
+    "t": [
+     "J'ai peur.",
+     "J'ai peur, reste là.",
+     "Je flippe."
+    ],
+    "picto": 39668,
+    "seul": false
+   },
+   {
+    "l": "Vexé{|e}",
+    "t": [
+     "Je suis vexé{|e}.",
+     "Ça m'a vexé{|e}.",
+     "J'ai mal pris ce que t'as dit."
+    ],
+    "picto": 30642,
+    "seul": false
+   },
+   {
+    "l": "Jalou{x|se}",
+    "t": [
+     "Je suis jalou{x|se}.",
+     "Je suis un peu jalou{x|se}.",
+     "J'avoue, je suis jalou{x|se}."
+    ],
+    "picto": 36911,
+    "seul": false
+   },
+   {
+    "l": "Gêné{|e}",
+    "t": [
+     "Je suis gêné{|e}.",
+     "Ça me gêne.",
+     "C'est trop la gêne."
+    ],
+    "picto": 31750,
+    "seul": false
+   },
+   {
+    "l": "Je me sens seul{|e}",
+    "t": [
+     "Je me sens seul{|e}.",
+     "Je me sens un peu seul{|e}.",
+     "Je me sens trop seul{|e}."
+    ],
+    "picto": 39247,
+    "seul": false
+   },
+   {
+    "l": "Amoureu{x|se}",
+    "t": [
+     "Je suis amoureu{x|se}.",
+     "Quelqu'un me plaît.",
+     "J'ai un crush."
+    ],
+    "picto": 4558,
+    "seul": false
+   },
+   {
+    "l": "Fi{er|ère}",
+    "t": [
+     "Je suis fi{er|ère} de moi.",
+     "Je suis trop fi{er|ère} de moi.",
+     "J'ai trop géré !"
+    ],
+    "picto": 31408,
+    "seul": false
+   },
+   {
+    "l": "J'en ai marre",
+    "t": [
+     "J'en ai assez.",
+     "J'en ai marre.",
+     "J'en peux plus."
+    ],
+    "picto": 39871,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Mon corps",
+  "dit": "La douleur et la santé, avec précision",
+  "couleur": "#E8433A",
+  "cases": [
+   {
+    "l": "La tête",
+    "t": [
+     "J'ai mal à la tête.",
+     "J'ai mal à la tête.",
+     "J'ai mal à la tête."
+    ],
+    "picto": 28651,
+    "seul": true
+   },
+   {
+    "l": "Le ventre",
+    "t": [
+     "J'ai mal au ventre.",
+     "J'ai mal au ventre.",
+     "J'ai mal au ventre."
+    ],
+    "picto": 28765,
+    "seul": true
+   },
+   {
+    "l": "Le dos",
+    "t": [
+     "J'ai mal au dos.",
+     "J'ai mal au dos.",
+     "J'ai mal au dos."
+    ],
+    "picto": 7775,
+    "seul": true
+   },
+   {
+    "l": "La jambe",
+    "t": [
+     "J'ai mal à la jambe.",
+     "J'ai mal à la jambe.",
+     "J'ai mal à la jambe."
+    ],
+    "picto": 28770,
+    "seul": true
+   },
+   {
+    "l": "Les dents",
+    "t": [
+     "J'ai mal aux dents.",
+     "J'ai mal aux dents.",
+     "J'ai mal aux dents."
+    ],
+    "picto": 10263,
+    "seul": true
+   },
+   {
+    "l": "Ailleurs",
+    "t": [
+     "J'ai mal ailleurs, demande-moi où.",
+     "J'ai mal ailleurs, demande-moi où.",
+     "J'ai mal ailleurs, demande-moi où."
+    ],
+    "picto": 2728,
+    "seul": true
+   },
+   {
+    "l": "Un peu",
+    "t": [
+     "J'ai un peu mal.",
+     "J'ai un peu mal.",
+     "J'ai un peu mal."
+    ],
+    "picto": 5546,
+    "seul": true
+   },
+   {
+    "l": "Très mal",
+    "t": [
+     "J'ai très mal.",
+     "J'ai très mal.",
+     "J'ai très mal."
+    ],
+    "picto": 5521,
+    "seul": true
+   },
+   {
+    "l": "Depuis ce matin",
+    "t": [
+     "J'ai mal depuis ce matin.",
+     "J'ai mal depuis ce matin.",
+     "J'ai mal depuis ce matin."
+    ],
+    "picto": 25704,
+    "seul": true
+   },
+   {
+    "l": "Mon médicament",
+    "t": [
+     "J'ai besoin de mon médicament.",
+     "J'ai besoin de mon médicament.",
+     "J'ai besoin de mon médicament."
+    ],
+    "picto": 8359,
+    "seul": true
+   },
+   {
+    "l": "Envie de vomir",
+    "t": [
+     "J'ai envie de vomir.",
+     "J'ai envie de vomir.",
+     "J'ai envie de vomir."
+    ],
+    "picto": 2777,
+    "seul": true
+   },
+   {
+    "l": "Mes règles",
+    "t": [
+     "J'ai mes règles.",
+     "J'ai mes règles.",
+     "J'ai mes règles."
+    ],
+    "picto": 8165,
+    "seul": true
+   }
+  ]
+ },
+ {
+  "nom": "C'est privé",
+  "dit": "L'intimité et la sécurité",
+  "couleur": "#5A6B7B",
+  "cases": [
+   {
+    "l": "Ferme la porte",
+    "t": [
+     "Ferme la porte, s'il te plaît.",
+     "Ferme la porte, s'il te plaît.",
+     "Ferme la porte, s'il te plaît."
+    ],
+    "picto": 24021,
+    "seul": true
+   },
+   {
+    "l": "Être seul{|e}",
+    "t": [
+     "Je veux être seul{|e} un moment.",
+     "Je veux être seul{|e} un moment.",
+     "Je veux être seul{|e} un moment."
+    ],
+    "picto": 7253,
+    "seul": true
+   },
+   {
+    "l": "Frappe avant",
+    "t": [
+     "Frappe avant d'entrer.",
+     "Frappe avant d'entrer.",
+     "Frappe avant d'entrer."
+    ],
+    "picto": 31947,
+    "seul": true
+   },
+   {
+    "l": "Ne regarde pas",
+    "t": [
+     "Ne me regarde pas, s'il te plaît.",
+     "Ne me regarde pas, s'il te plaît.",
+     "Ne me regarde pas, s'il te plaît."
+    ],
+    "picto": 34822,
+    "seul": true
+   },
+   {
+    "l": "C'est mon corps",
+    "t": [
+     "C'est mon corps.",
+     "C'est mon corps.",
+     "C'est mon corps."
+    ],
+    "picto": 38632,
+    "seul": true
+   },
+   {
+    "l": "Quelqu'un d'autre",
+    "t": [
+     "Je veux que quelqu'un d'autre m'aide.",
+     "Je veux que quelqu'un d'autre m'aide.",
+     "Je veux que quelqu'un d'autre m'aide."
+    ],
+    "picto": 39930,
+    "seul": true
+   },
+   {
+    "l": "C'est personnel",
+    "t": [
+     "C'est personnel, je ne veux pas en parler.",
+     "C'est personnel, je ne veux pas en parler.",
+     "C'est personnel, je ne veux pas en parler."
+    ],
+    "picto": 39841,
+    "seul": true
+   },
+   {
+    "l": "On m'a fait du mal",
+    "t": [
+     "Quelqu'un m'a fait du mal.",
+     "Quelqu'un m'a fait du mal.",
+     "Quelqu'un m'a fait du mal."
+    ],
+    "picto": 17179,
+    "seul": true
+   },
+   {
+    "l": "On se moque de moi",
+    "t": [
+     "On se moque de moi.",
+     "On se moque de moi.",
+     "On se moque de moi."
+    ],
+    "picto": 26704,
+    "seul": true
+   },
+   {
+    "l": "Pas en sécurité",
+    "t": [
+     "Je ne me sens pas en sécurité.",
+     "Je ne me sens pas en sécurité.",
+     "Je ne me sens pas en sécurité."
+    ],
+    "picto": 25315,
+    "seul": true
+   },
+   {
+    "l": "Parler à quelqu'un",
+    "t": [
+     "Je veux parler à quelqu'un de confiance.",
+     "Je veux parler à quelqu'un de confiance.",
+     "Je veux parler à quelqu'un de confiance."
+    ],
+    "picto": 3345,
+    "seul": true
+   },
+   {
+    "l": "Une question",
+    "t": [
+     "J'ai une question sur mon corps.",
+     "J'ai une question sur mon corps.",
+     "J'ai une question sur mon corps."
+    ],
+    "picto": 7217,
+    "seul": true
+   }
+  ]
+ },
+ {
+  "nom": "Je raconte",
+  "dit": "Dire ce qu'il a vécu",
+  "couleur": "#0E7F95",
+  "cases": [
+   {
+    "l": "Devine quoi",
+    "t": [
+     "J'ai quelque chose à te raconter.",
+     "Devine quoi !",
+     "Attends, faut que je te raconte !"
+    ],
+    "picto": 3345,
+    "seul": false
+   },
+   {
+    "l": "Aujourd'hui",
+    "t": [
+     "C'était aujourd'hui.",
+     "C'était aujourd'hui.",
+     "C'était aujourd'hui."
+    ],
+    "picto": 7131,
+    "seul": true
+   },
+   {
+    "l": "Hier",
+    "t": [
+     "C'était hier.",
+     "C'était hier.",
+     "C'était hier."
+    ],
+    "picto": 6926,
+    "seul": true
+   },
+   {
+    "l": "À l'école",
+    "t": [
+     "C'était à l'école.",
+     "C'était à l'école.",
+     "C'était à l'école."
+    ],
+    "picto": 33078,
+    "seul": true
+   },
+   {
+    "l": "À la maison",
+    "t": [
+     "C'était à la maison.",
+     "C'était chez moi.",
+     "C'était chez moi."
+    ],
+    "picto": 2317,
+    "seul": false
+   },
+   {
+    "l": "Avec mes potes",
+    "t": [
+     "J'étais avec mes amis.",
+     "J'étais avec mes potes.",
+     "J'étais avec la bande."
+    ],
+    "picto": 6975,
+    "seul": false
+   },
+   {
+    "l": "En famille",
+    "t": [
+     "J'étais avec ma famille.",
+     "J'étais avec ma famille.",
+     "J'étais avec ma famille."
+    ],
+    "picto": 2392,
+    "seul": true
+   },
+   {
+    "l": "C'était bien",
+    "t": [
+     "C'était bien.",
+     "C'était trop bien.",
+     "C'était ouf !"
+    ],
+    "picto": 5397,
+    "seul": false
+   },
+   {
+    "l": "C'était nul",
+    "t": [
+     "Je n'ai pas aimé.",
+     "C'était nul.",
+     "C'était éclaté."
+    ],
+    "picto": 5504,
+    "seul": false
+   },
+   {
+    "l": "J'ai rigolé",
+    "t": [
+     "J'ai bien ri.",
+     "J'ai trop rigolé.",
+     "J'étais mort{|e} de rire."
+    ],
+    "picto": 30393,
+    "seul": false
+   },
+   {
+    "l": "Une dispute",
+    "t": [
+     "On s'est disputés.",
+     "On s'est pris la tête.",
+     "On s'est embrouillés."
+    ],
+    "picto": 4634,
+    "seul": false
+   },
+   {
+    "l": "La photo",
+    "t": [
+     "Regarde la photo.",
+     "Je te montre la photo.",
+     "Mate la photo !"
+    ],
+    "picto": 7107,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Mes passions",
+  "dit": "Des exemples, à remplacer par les siens",
+  "couleur": "#5C8A14",
+  "cases": [
+   {
+    "l": "Le foot",
+    "t": [
+     "J'aime le foot.",
+     "On regarde le match ?",
+     "On mate le match ?"
+    ],
+    "picto": 7137,
+    "seul": false
+   },
+   {
+    "l": "Ma musique",
+    "t": [
+     "J'aime cette musique.",
+     "Mets ma playlist.",
+     "Monte le son !"
+    ],
+    "picto": 24795,
+    "seul": false
+   },
+   {
+    "l": "Mon jeu vidéo",
+    "t": [
+     "J'aime les jeux vidéo.",
+     "On fait une partie ?",
+     "On se fait une partie ?"
+    ],
+    "picto": 2354,
+    "seul": false
+   },
+   {
+    "l": "Ma série",
+    "t": [
+     "Je veux voir ma série.",
+     "On regarde ma série ?",
+     "Allez, un épisode !"
+    ],
+    "picto": 2782,
+    "seul": false
+   },
+   {
+    "l": "Les animaux",
+    "t": [
+     "J'aime les animaux.",
+     "J'adore les animaux.",
+     "Trop mignon, celui-là !"
+    ],
+    "picto": 6901,
+    "seul": false
+   },
+   {
+    "l": "Les voitures",
+    "t": [
+     "J'aime les voitures.",
+     "T'as vu cette voiture ?",
+     "T'as vu la caisse ?"
+    ],
+    "picto": 2339,
+    "seul": false
+   },
+   {
+    "l": "Dessiner",
+    "t": [
+     "J'aime dessiner.",
+     "Je veux dessiner.",
+     "Laisse parler l'artiste !"
+    ],
+    "picto": 8088,
+    "seul": false
+   },
+   {
+    "l": "Danser",
+    "t": [
+     "J'aime danser.",
+     "On danse ?",
+     "On met le feu !"
+    ],
+    "picto": 2652,
+    "seul": false
+   },
+   {
+    "l": "La mode",
+    "t": [
+     "J'aime la mode.",
+     "J'aime bien ton look.",
+     "Trop stylé, ton look !"
+    ],
+    "picto": 37997,
+    "seul": false
+   },
+   {
+    "l": "Cuisiner",
+    "t": [
+     "J'aime cuisiner.",
+     "On cuisine ensemble ?",
+     "C'est moi le chef !"
+    ],
+    "picto": 2342,
+    "seul": false
+   },
+   {
+    "l": "Voyager",
+    "t": [
+     "J'aime voyager.",
+     "Je veux partir en voyage.",
+     "On se casse où ?"
+    ],
+    "picto": 38298,
+    "seul": false
+   },
+   {
+    "l": "Les films",
+    "t": [
+     "J'aime les films.",
+     "On se fait un film ?",
+     "Soirée film !"
+    ],
+    "picto": 4602,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "Je demande",
+  "dit": "Poser des questions",
+  "couleur": "#3E7BFF",
+  "cases": [
+   {
+    "l": "Pourquoi ?",
+    "t": [
+     "Pourquoi ?",
+     "Pourquoi ?",
+     "Mais pourquoi ?"
+    ],
+    "picto": 24763,
+    "seul": false
+   },
+   {
+    "l": "C'est quoi ?",
+    "t": [
+     "Qu'est-ce que c'est ?",
+     "C'est quoi ?",
+     "C'est quoi, ce truc ?"
+    ],
+    "picto": 38229,
+    "seul": false
+   },
+   {
+    "l": "C'est qui ?",
+    "t": [
+     "Qui est-ce ?",
+     "C'est qui ?",
+     "C'est qui, déjà ?"
+    ],
+    "picto": 9853,
+    "seul": false
+   },
+   {
+    "l": "On va où ?",
+    "t": [
+     "Où est-ce qu'on va ?",
+     "On va où ?",
+     "On bouge où ?"
+    ],
+    "picto": 7764,
+    "seul": false
+   },
+   {
+    "l": "C'est quand ?",
+    "t": [
+     "Quand est-ce que c'est ?",
+     "C'est quand ?",
+     "C'est pour quand ?"
+    ],
+    "picto": 22621,
+    "seul": false
+   },
+   {
+    "l": "C'est long ?",
+    "t": [
+     "Combien de temps ça dure ?",
+     "Ça dure combien de temps ?",
+     "C'est encore long ?"
+    ],
+    "picto": 17052,
+    "seul": false
+   },
+   {
+    "l": "Et après ?",
+    "t": [
+     "Qu'est-ce qu'on fait après ?",
+     "On fait quoi après ?",
+     "Et après, on fait quoi ?"
+    ],
+    "picto": 7818,
+    "seul": false
+   },
+   {
+    "l": "Tu parles de moi ?",
+    "t": [
+     "Est-ce que vous parlez de moi ?",
+     "Vous parlez de moi ?",
+     "Hé, je suis là !"
+    ],
+    "picto": 2617,
+    "seul": false
+   },
+   {
+    "l": "Je peux ?",
+    "t": [
+     "Est-ce que je peux ?",
+     "Je peux ?",
+     "Allez, je peux ?"
+    ],
+    "picto": 11750,
+    "seul": false
+   },
+   {
+    "l": "Et toi ?",
+    "t": [
+     "Et toi, qu'en penses-tu ?",
+     "Et toi ?",
+     "Et toi, t'en penses quoi ?"
+    ],
+    "picto": 2608,
+    "seul": false
+   },
+   {
+    "l": "C'est vrai ?",
+    "t": [
+     "Est-ce que c'est vrai ?",
+     "C'est vrai ?",
+     "Sérieux ?"
+    ],
+    "picto": 24607,
+    "seul": false
+   },
+   {
+    "l": "Qui vient ?",
+    "t": [
+     "Qui va venir ?",
+     "Qui vient ?",
+     "Y a qui ?"
+    ],
+    "picto": 11708,
+    "seul": false
+   }
+  ]
+ },
+ {
+  "nom": "On ne se comprend pas",
+  "dit": "Réparer l'échange",
+  "couleur": "#A35BD6",
+  "cases": [
+   {
+    "l": "Ce n'est pas ça",
+    "t": [
+     "Ce n'est pas ce que je voulais dire.",
+     "C'est pas ça.",
+     "Nan, c'est pas ça."
+    ],
+    "picto": 22198,
+    "seul": false
+   },
+   {
+    "l": "C'est ça !",
+    "t": [
+     "Oui, c'est ça.",
+     "C'est ça !",
+     "Voilà, exact !"
+    ],
+    "picto": 21381,
+    "seul": false
+   },
+   {
+    "l": "Attends",
+    "t": [
+     "Laisse-moi du temps.",
+     "Attends, je cherche.",
+     "Deux secondes !"
+    ],
+    "picto": 22631,
+    "seul": false
+   },
+   {
+    "l": "Répète",
+    "t": [
+     "Tu peux répéter ?",
+     "Tu répètes ?",
+     "Hein ? Répète."
+    ],
+    "picto": 37163,
+    "seul": false
+   },
+   {
+    "l": "Pas compris",
+    "t": [
+     "Je ne comprends pas.",
+     "J'ai pas compris.",
+     "J'ai rien compris."
+    ],
+    "picto": 7180,
+    "seul": false
+   },
+   {
+    "l": "Plus simple",
+    "t": [
+     "Explique-moi plus simplement.",
+     "Explique plus simplement.",
+     "En plus simple, steuplaît."
+    ],
+    "picto": 8579,
+    "seul": false
+   },
+   {
+    "l": "Autre question",
+    "t": [
+     "Pose-moi la question autrement.",
+     "Demande-le autrement.",
+     "Dis-le autrement."
+    ],
+    "picto": 36051,
+    "seul": false
+   },
+   {
+    "l": "Presque",
+    "t": [
+     "Tu y es presque.",
+     "Presque !",
+     "Tu chauffes !"
+    ],
+    "picto": 30383,
+    "seul": false
+   },
+   {
+    "l": "Je ne sais pas",
+    "t": [
+     "Je ne sais pas.",
+     "Je sais pas.",
+     "Aucune idée."
+    ],
+    "picto": 11696,
+    "seul": false
+   },
+   {
+    "l": "Montre-moi",
+    "t": [
+     "Montre-moi, s'il te plaît.",
+     "Montre, pour voir.",
+     "Vas-y, montre."
+    ],
+    "picto": 6612,
+    "seul": false
+   },
+   {
+    "l": "Il manque un mot",
+    "t": [
+     "Il me manque un mot.",
+     "J'ai pas le bon mot.",
+     "J'ai pas le mot, là."
+    ],
+    "picto": 38796,
+    "seul": false
+   },
+   {
+    "l": "Laisse tomber",
+    "t": [
+     "Ce n'est pas grave, on arrête.",
+     "Laisse tomber.",
+     "Laisse, c'est pas grave."
+    ],
+    "picto": 27393,
+    "seul": false
+   }
+  ]
+ }
+]

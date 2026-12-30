@@ -35,6 +35,8 @@ namespace MesPremiersJeux.Lib
         public static Func<int> GetDwell;
         public static Action<int> SetDwell;
         public static bool AutoDwell = true;
+        /// <summary>Le mode ado est ouvert : ses regards ne vont pas dans le carnet de l'enfant. Toujours faux en mode enfant.</summary>
+        public static bool EnPause;
         public const int DwellMin = 600, DwellMax = 1800, DwellStep = 50;
         private const int TuneEvery = 25; // sélections entre deux décisions
         private static int _winSel, _winAbort, _winWrong;
@@ -46,6 +48,7 @@ namespace MesPremiersJeux.Lib
         /// l'arrivée du regard sur la cible et le clic.</summary>
         public static void RecordSelection(Point screen, double seconds)
         {
+            if (EnPause) return;
             Add("sel", 1);
             Add("selSec", Math.Max(0, Math.Min(30, seconds)));
             Add("zs" + Zone(screen), 1);
@@ -56,6 +59,7 @@ namespace MesPremiersJeux.Lib
         /// <summary>Une fixation bien entamée puis abandonnée (« presque choisi »).</summary>
         public static void RecordAbort(Point screen)
         {
+            if (EnPause) return;
             Add("abort", 1);
             Add("za" + Zone(screen), 1);
             _winAbort++;

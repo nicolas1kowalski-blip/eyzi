@@ -50,6 +50,12 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: La cloison entre le mode ado et le mode enfant
+        shell: pwsh
+        run: |
+          python desktop/tools/cloison.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Compilation
         shell: pwsh
         run: |

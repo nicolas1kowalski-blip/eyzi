@@ -1,0 +1,2038 @@
+{
+ "familles": [
+  {
+   "id": "monde",
+   "nom": "Le monde",
+   "couleur": "#2B7DB0"
+  },
+  {
+   "id": "sciences",
+   "nom": "Les sciences",
+   "couleur": "#0E8F7A"
+  },
+  {
+   "id": "culture",
+   "nom": "La culture",
+   "couleur": "#C2358A"
+  },
+  {
+   "id": "vie",
+   "nom": "La vraie vie",
+   "couleur": "#D9731A"
+  },
+  {
+   "id": "societe",
+   "nom": "La société",
+   "couleur": "#6A46C2"
+  }
+ ],
+ "lecons": [
+  {
+   "id": "geographie",
+   "famille": "monde",
+   "matiere": "Géographie",
+   "titre": "La France vue du ciel",
+   "question": "La France, elle ressemble à quoi vue d’en haut ?",
+   "couleur": "#2B7DB0",
+   "sensible": false,
+   "image": "geographie.jpg",
+   "points": [
+    {
+     "x": 824,
+     "y": 210,
+     "titre": "Paris",
+     "dit": "C’est la capitale. Plus de deux millions de personnes y habitent. La tour Eiffel mesure trois cent trente mètres."
+    },
+    {
+     "x": 493,
+     "y": 253,
+     "titre": "La Bretagne",
+     "dit": "Ici, la terre avance dans l’océan Atlantique. Les phares guident les bateaux la nuit."
+    },
+    {
+     "x": 1085,
+     "y": 478,
+     "titre": "Les Alpes",
+     "dit": "Ce sont les plus hautes montagnes de France. Le mont Blanc dépasse quatre mille huit cents mètres."
+    },
+    {
+     "x": 957,
+     "y": 743,
+     "titre": "La Méditerranée",
+     "dit": "Une mer presque fermée, plus chaude que l’océan. De l’autre côté, c’est l’Afrique."
+    }
+   ],
+   "agir": {
+    "consigne": "Monte de plus en plus haut.",
+    "etapes": [
+     {
+      "titre": "En montgolfière",
+      "dit": "À cinq cents mètres, on voit encore les maisons et les chemins.",
+      "image": "geographie-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "En avion",
+      "dit": "À dix kilomètres, on passe au-dessus des nuages.",
+      "image": "geographie-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Dans la station spatiale",
+      "dit": "À quatre cents kilomètres, on voit que la Terre est ronde.",
+      "image": "geographie-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Depuis la Lune",
+      "dit": "À trois cent quatre-vingt mille kilomètres, la Terre est une petite bille bleue.",
+      "image": "geographie-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Où est la plus haute montagne de France ?",
+     "choix": [
+      {
+       "image": "p3",
+       "texte": "Dans les Alpes",
+       "juste": true
+      },
+      {
+       "image": "p2",
+       "texte": "En Bretagne",
+       "juste": false
+      },
+      {
+       "image": "p1",
+       "texte": "À Paris",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, c’est le mont Blanc, dans les Alpes."
+    },
+    {
+     "question": "D’où voit-on que la Terre est ronde ?",
+     "choix": [
+      {
+       "image": "e1",
+       "texte": "De la montgolfière",
+       "juste": false
+      },
+      {
+       "image": "e3",
+       "texte": "De la station spatiale",
+       "juste": true
+      }
+     ],
+     "oui": "Oui. Il faut monter très haut pour voir la courbe de la Terre."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Tu savais que le mont Blanc dépasse quatre mille huit cents mètres ?",
+    "Moi, j’aimerais voir la Terre depuis l’espace.",
+    "On irait où, toi et moi ?"
+   ]
+  },
+  {
+   "id": "histoire",
+   "famille": "monde",
+   "matiere": "Histoire",
+   "titre": "Une journée au Moyen Âge",
+   "question": "On vivait comment, il y a huit cents ans ?",
+   "couleur": "#B9705A",
+   "sensible": false,
+   "image": "histoire.jpg",
+   "points": [
+    {
+     "x": 803,
+     "y": 300,
+     "titre": "Le donjon",
+     "dit": "C’est la tour la plus haute et la plus solide. Le seigneur s’y réfugie quand on attaque."
+    },
+    {
+     "x": 803,
+     "y": 640,
+     "titre": "Le pont-levis",
+     "dit": "On le relève avec des chaînes. Plus de pont, plus personne ne passe."
+    },
+    {
+     "x": 330,
+     "y": 720,
+     "titre": "Les paysans",
+     "dit": "Ils sont les plus nombreux. Ils cultivent la terre, et ils donnent une partie de la récolte au seigneur."
+    },
+    {
+     "x": 1130,
+     "y": 720,
+     "titre": "Le garde",
+     "dit": "Il surveille l’entrée, le jour et la nuit. Son casque et son bouclier pèsent lourd."
+    }
+   ],
+   "agir": {
+    "consigne": "Fais avancer la journée.",
+    "etapes": [
+     {
+      "titre": "Le matin",
+      "dit": "Au lever du soleil, tout le monde part aux champs. Il n’y a pas de réveil : c’est le coq !",
+      "image": "histoire-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le midi",
+      "dit": "C’est jour de marché. On vend des légumes, du pain, des tissus.",
+      "image": "histoire-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le soir",
+      "dit": "On mange une soupe épaisse avec du pain, autour du feu. Les pommes de terre n’existent pas encore ici.",
+      "image": "histoire-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La nuit",
+      "dit": "C’est le couvre-feu : on couvre les braises pour éviter les incendies. Il fait très noir.",
+      "image": "histoire-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "À quoi sert le donjon ?",
+     "choix": [
+      {
+       "image": "p1",
+       "texte": "À se protéger",
+       "juste": true
+      },
+      {
+       "image": "e2",
+       "texte": "À vendre des légumes",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, c’est l’endroit le plus sûr du château."
+    },
+    {
+     "question": "Qu’est-ce qu’on ne mangeait pas au Moyen Âge, en France ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Du pain",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "De la soupe",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Des frites",
+       "juste": true
+      }
+     ],
+     "oui": "Oui ! Les pommes de terre viennent d’Amérique. Elles sont arrivées bien plus tard."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Au Moyen Âge, il n’y avait pas de frites. L’horreur !",
+    "J’aurais bien aimé vivre dans un château.",
+    "Et toi, tu aurais été chevalier ou paysan ?"
+   ]
+  },
+  {
+   "id": "terre",
+   "famille": "monde",
+   "matiere": "La Terre et le climat",
+   "titre": "Les volcans",
+   "question": "Pourquoi un volcan explose ?",
+   "couleur": "#C2453F",
+   "sensible": false,
+   "image": "terre.jpg",
+   "points": [
+    {
+     "x": 800,
+     "y": 765,
+     "titre": "Le magma",
+     "dit": "Sous la terre, il fait si chaud que la roche fond. On l’appelle le magma."
+    },
+    {
+     "x": 800,
+     "y": 462,
+     "titre": "La cheminée",
+     "dit": "Le magma monte par ce tunnel. Les gaz le poussent, comme dans une bouteille de soda secouée."
+    },
+    {
+     "x": 800,
+     "y": 160,
+     "titre": "L’éruption",
+     "dit": "Quand la pression est trop forte, ça sort : des gaz, des cendres et des roches."
+    },
+    {
+     "x": 485,
+     "y": 570,
+     "titre": "La lave",
+     "dit": "Dehors, le magma s’appelle la lave. Elle peut dépasser mille degrés."
+    }
+   ],
+   "agir": {
+    "consigne": "Réveille le volcan.",
+    "etapes": [
+     {
+      "titre": "Il dort",
+      "dit": "Un volcan peut rester calme pendant des centaines d’années.",
+      "image": "terre-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Il gronde",
+      "dit": "La terre tremble un peu, de la fumée sort. Les scientifiques donnent l’alerte.",
+      "image": "terre-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Il explose",
+      "dit": "La lave coule sur les pentes. Il faut être très loin !",
+      "image": "terre-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Tout repousse",
+      "dit": "La cendre nourrit la terre. Des années après, la forêt revient.",
+      "image": "terre-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Comment s’appelle la roche fondue, sous la terre ?",
+     "choix": [
+      {
+       "image": "p1",
+       "texte": "Le magma",
+       "juste": true
+      },
+      {
+       "image": "e4",
+       "texte": "La forêt",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, le magma. Dehors, il devient la lave."
+    },
+    {
+     "question": "Que se passe-t-il juste avant une éruption ?",
+     "choix": [
+      {
+       "image": "e1",
+       "texte": "Rien du tout",
+       "juste": false
+      },
+      {
+       "image": "e2",
+       "texte": "La terre tremble",
+       "juste": true
+      },
+      {
+       "image": "e4",
+       "texte": "Les arbres poussent",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Ces petits tremblements préviennent les gens."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "La lave, ça dépasse mille degrés !",
+    "Un volcan, c’est comme une bouteille de soda qu’on secoue.",
+    "Tu habiterais près d’un volcan, toi ?"
+   ]
+  },
+  {
+   "id": "vivant",
+   "famille": "sciences",
+   "matiere": "Le vivant",
+   "titre": "Mon cœur bat",
+   "question": "Pourquoi mon cœur bat plus vite quand je cours ?",
+   "couleur": "#D13B4C",
+   "sensible": false,
+   "image": "vivant.jpg",
+   "points": [
+    {
+     "x": 930,
+     "y": 630,
+     "titre": "Le cœur",
+     "dit": "C’est un muscle gros comme ton poing. Il bat environ cent mille fois par jour."
+    },
+    {
+     "x": 630,
+     "y": 610,
+     "titre": "Les poumons",
+     "dit": "Ils prennent l’air. Le sang vient y chercher l’oxygène, puis il repart."
+    },
+    {
+     "x": 800,
+     "y": 130,
+     "titre": "Le cerveau",
+     "dit": "C’est lui qui règle le rythme du cœur, sans que tu y penses."
+    },
+    {
+     "x": 290,
+     "y": 690,
+     "titre": "Les artères",
+     "dit": "Elles emmènent le sang partout dans le corps, jusqu’au bout des doigts."
+    }
+   ],
+   "agir": {
+    "consigne": "Change d’activité, et regarde le cœur.",
+    "etapes": [
+     {
+      "titre": "Je dors",
+      "dit": "Le cœur va doucement : à peu près soixante battements par minute.",
+      "image": "vivant-1.jpg",
+      "son": "",
+      "pouls": 60
+     },
+     {
+      "titre": "Je lis",
+      "dit": "Je suis au calme : à peu près soixante-quinze battements.",
+      "image": "vivant-2.jpg",
+      "son": "",
+      "pouls": 75
+     },
+     {
+      "titre": "J’ai peur",
+      "dit": "Un film qui fait peur, et le cœur accélère. Le corps se prépare à réagir.",
+      "image": "vivant-3.jpg",
+      "son": "",
+      "pouls": 110
+     },
+     {
+      "titre": "Je cours",
+      "dit": "Les muscles demandent plus d’oxygène. Le cœur peut dépasser cent cinquante battements.",
+      "image": "vivant-4.jpg",
+      "son": "",
+      "pouls": 155
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Quand le cœur bat-il le plus vite ?",
+     "choix": [
+      {
+       "image": "e1",
+       "texte": "Quand je dors",
+       "juste": false
+      },
+      {
+       "image": "e4",
+       "texte": "Quand je cours",
+       "juste": true
+      }
+     ],
+     "oui": "Oui. Les muscles ont besoin de plus d’oxygène."
+    },
+    {
+     "question": "Mon cœur est gros comme…",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Un petit pois",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Mon poing",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Un ballon",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, à peu près comme ton poing fermé."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Mon cœur bat cent mille fois par jour.",
+    "Là, mon cœur bat vite !",
+    "Et toi, qu’est-ce qui fait battre ton cœur ?"
+   ]
+  },
+  {
+   "id": "matiere",
+   "famille": "sciences",
+   "matiere": "La matière",
+   "titre": "Ça flotte ou ça coule ?",
+   "question": "Un énorme bateau flotte, et un petit caillou coule. Pourquoi ?",
+   "couleur": "#2479B4",
+   "sensible": false,
+   "image": "matiere.jpg",
+   "points": [
+    {
+     "x": 460,
+     "y": 280,
+     "titre": "Le bateau",
+     "dit": "Il est lourd, mais il est creux et plein d’air. Il pousse beaucoup d’eau, et l’eau le porte."
+    },
+    {
+     "x": 800,
+     "y": 310,
+     "titre": "Le bouchon",
+     "dit": "Le liège est rempli de minuscules bulles d’air. Il est bien plus léger que l’eau."
+    },
+    {
+     "x": 1110,
+     "y": 330,
+     "titre": "L’orange",
+     "dit": "Sa peau garde de l’air, alors elle flotte. Si on l’épluche, elle coule !"
+    },
+    {
+     "x": 640,
+     "y": 700,
+     "titre": "Le caillou",
+     "dit": "Il est petit, mais il est plein. Pour sa taille, il est plus lourd que l’eau."
+    }
+   ],
+   "agir": {
+    "consigne": "Qu’est-ce qu’on met dans l’eau ?",
+    "etapes": [
+     {
+      "titre": "Une pomme",
+      "dit": "Elle flotte ! Il y a beaucoup d’air dans une pomme.",
+      "image": "matiere-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Une pièce",
+      "dit": "Elle coule tout de suite. Le métal est très lourd pour sa taille.",
+      "image": "matiere-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Une boule de pâte",
+      "dit": "De la pâte à modeler, bien ronde, bien pleine : elle coule.",
+      "image": "matiere-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La même pâte, en bateau",
+      "dit": "C’est la même pâte, mais creuse. Maintenant, elle flotte !",
+      "image": "matiere-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Qu’est-ce qui coule ?",
+     "choix": [
+      {
+       "image": "p4",
+       "texte": "Le caillou",
+       "juste": true
+      },
+      {
+       "image": "p2",
+       "texte": "Le bouchon",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Il est plein, et plus lourd que l’eau pour sa taille."
+    },
+    {
+     "question": "Comment faire flotter une boule de pâte à modeler ?",
+     "choix": [
+      {
+       "image": "e3",
+       "texte": "La laisser en boule",
+       "juste": false
+      },
+      {
+       "image": "e4",
+       "texte": "La creuser comme un bateau",
+       "juste": true
+      }
+     ],
+     "oui": "Oui ! Creuse, elle pousse plus d’eau, et l’eau la porte."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Une orange flotte, mais épluchée, elle coule !",
+    "On fait l’expérience dans l’évier ?",
+    "À ton avis, un œuf, ça flotte ?"
+   ]
+  },
+  {
+   "id": "espace",
+   "famille": "sciences",
+   "matiere": "L’espace",
+   "titre": "Marcher sur la Lune",
+   "question": "Qui a marché sur la Lune, et comment ?",
+   "couleur": "#33408F",
+   "sensible": false,
+   "image": "espace.jpg",
+   "points": [
+    {
+     "x": 930,
+     "y": 600,
+     "titre": "L’astronaute",
+     "dit": "En juillet 1969, Neil Armstrong est le premier humain à marcher sur la Lune. Buzz Aldrin le suit."
+    },
+    {
+     "x": 470,
+     "y": 480,
+     "titre": "Le module lunaire",
+     "dit": "Il s’est posé tout doucement avec deux hommes dedans. Il a aussi servi à repartir."
+    },
+    {
+     "x": 1250,
+     "y": 230,
+     "titre": "La Terre",
+     "dit": "Vue de la Lune, notre planète est toute petite, et bleue à cause des océans."
+    },
+    {
+     "x": 640,
+     "y": 770,
+     "titre": "Les traces de pas",
+     "dit": "Sur la Lune, il n’y a ni vent ni pluie. Les traces de 1969 y sont sûrement encore."
+    }
+   ],
+   "agir": {
+    "consigne": "Suis le voyage d’Apollo 11.",
+    "etapes": [
+     {
+      "titre": "Le décollage",
+      "dit": "Le 16 juillet 1969, une fusée haute comme un immeuble de trente-cinq étages s’envole.",
+      "image": "espace-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le voyage",
+      "dit": "Il faut à peu près trois jours pour parcourir trois cent quatre-vingt mille kilomètres.",
+      "image": "espace-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "L’arrivée",
+      "dit": "Le 20 juillet, le module se pose. Il ne reste presque plus de carburant !",
+      "image": "espace-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le retour",
+      "dit": "Le 24 juillet, la capsule tombe dans l’océan Pacifique, avec trois parachutes.",
+      "image": "espace-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Pourquoi les traces de pas restent-elles sur la Lune ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Il n’y a pas de vent",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Quelqu’un les repasse",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Pas de vent, pas de pluie : rien ne les efface."
+    },
+    {
+     "question": "Combien de temps dure le voyage jusqu’à la Lune ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Une heure",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Trois jours",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Dix ans",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, à peu près trois jours pour Apollo 11."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Sur la Lune, je sauterais six fois plus haut !",
+    "Trois jours de voyage, sans pause pipi !",
+    "Tu partirais dans l’espace, toi ?"
+   ]
+  },
+  {
+   "id": "art",
+   "famille": "culture",
+   "matiere": "L’art",
+   "titre": "Le street art",
+   "question": "Un dessin sur un mur, c’est de l’art ?",
+   "couleur": "#C2358A",
+   "sensible": false,
+   "image": "art.jpg",
+   "points": [
+    {
+     "x": 600,
+     "y": 320,
+     "titre": "La fresque",
+     "dit": "C’est une très grande peinture sur un mur. Tout le quartier peut la voir, sans payer."
+    },
+    {
+     "x": 360,
+     "y": 760,
+     "titre": "La bombe de peinture",
+     "dit": "On appuie, et la couleur sort en brouillard. Il faut un masque pour ne pas la respirer."
+    },
+    {
+     "x": 1255,
+     "y": 400,
+     "titre": "Le pochoir",
+     "dit": "On découpe une forme dans du carton, puis on peint par-dessus. On peut la refaire partout !"
+    },
+    {
+     "x": 990,
+     "y": 650,
+     "titre": "L’artiste",
+     "dit": "Avant de peindre, il faut demander l’autorisation. Sinon, c’est interdit."
+    }
+   ],
+   "agir": {
+    "consigne": "Fais apparaître la fresque.",
+    "etapes": [
+     {
+      "titre": "Le mur vide",
+      "dit": "Un vieux mur gris. L’artiste imagine ce qu’elle va raconter.",
+      "image": "art-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le croquis",
+      "dit": "Elle trace d’abord les grandes lignes, à la bombe blanche.",
+      "image": "art-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Les couleurs",
+      "dit": "Elle remplit les grandes zones, du plus clair au plus foncé.",
+      "image": "art-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La fresque finie",
+      "dit": "Les contours, les détails, et voilà : le quartier a changé de tête.",
+      "image": "art-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Qu’est-ce qui permet de refaire le même dessin plusieurs fois ?",
+     "choix": [
+      {
+       "image": "p3",
+       "texte": "Le pochoir",
+       "juste": true
+      },
+      {
+       "image": "p2",
+       "texte": "La bombe toute seule",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, le pochoir garde la forme."
+    },
+    {
+     "question": "Par quoi l’artiste commence-t-elle ?",
+     "choix": [
+      {
+       "image": "e4",
+       "texte": "Les détails",
+       "juste": false
+      },
+      {
+       "image": "e2",
+       "texte": "Le croquis",
+       "juste": true
+      }
+     ],
+     "oui": "Oui, d’abord les grandes lignes."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "J’adorerais peindre un mur géant.",
+    "Ce dessin, je le trouve beau. Et toi ?",
+    "On va voir des fresques en ville ?"
+   ]
+  },
+  {
+   "id": "musique",
+   "famille": "culture",
+   "matiere": "La musique",
+   "titre": "D’où vient le rap ?",
+   "question": "Qui a inventé le rap ?",
+   "couleur": "#8A35B0",
+   "sensible": false,
+   "image": "musique.jpg",
+   "points": [
+    {
+     "x": 420,
+     "y": 660,
+     "titre": "Le DJ",
+     "dit": "Il fait tourner les disques. En 1973, dans le Bronx, DJ Kool Herc répète le passage que tout le monde adore danser."
+    },
+    {
+     "x": 800,
+     "y": 600,
+     "titre": "Le rappeur",
+     "dit": "On dit aussi le MC. Au début, il parle au micro pour chauffer la salle. Puis ses phrases deviennent des rimes."
+    },
+    {
+     "x": 1150,
+     "y": 650,
+     "titre": "La danse",
+     "dit": "Le breakdance est né dans les mêmes fêtes. En 2024, il était aux Jeux olympiques de Paris."
+    },
+    {
+     "x": 600,
+     "y": 370,
+     "titre": "Le Bronx",
+     "dit": "C’est un quartier de New York. Le hip-hop y est né, dans des fêtes entre voisins."
+    }
+   ],
+   "agir": {
+    "consigne": "Construis le morceau, couche par couche.",
+    "etapes": [
+     {
+      "titre": "La batterie",
+      "dit": "Boum, clac ! C’est elle qui donne le rythme.",
+      "image": "musique-1.jpg",
+      "son": "rap-1",
+      "pouls": 0
+     },
+     {
+      "titre": "La basse",
+      "dit": "Des notes très graves. On les sent presque dans le ventre.",
+      "image": "musique-2.jpg",
+      "son": "rap-2",
+      "pouls": 0
+     },
+     {
+      "titre": "Le clavier",
+      "dit": "Il donne l’ambiance : douce, triste, ou joyeuse.",
+      "image": "musique-3.jpg",
+      "son": "rap-3",
+      "pouls": 0
+     },
+     {
+      "titre": "La mélodie",
+      "dit": "Une petite mélodie par-dessus, et le morceau est prêt pour le rappeur.",
+      "image": "musique-4.jpg",
+      "son": "rap-4",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Où est né le hip-hop ?",
+     "choix": [
+      {
+       "image": "p4",
+       "texte": "À New York",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "À Rome",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "À Tokyo",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, dans le Bronx, en 1973."
+    },
+    {
+     "question": "Qu’est-ce qui donne le rythme ?",
+     "choix": [
+      {
+       "image": "e1",
+       "texte": "La batterie",
+       "juste": true
+      },
+      {
+       "image": "e3",
+       "texte": "Le clavier",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Boum, clac !"
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Mets du rap !",
+    "Le hip-hop est né en 1973, dans le Bronx.",
+    "C’est quoi, ton morceau préféré ?"
+   ]
+  },
+  {
+   "id": "sport",
+   "famille": "culture",
+   "matiere": "Le sport",
+   "titre": "Les règles du foot",
+   "question": "On joue comment, au foot ?",
+   "couleur": "#2F8A45",
+   "sensible": false,
+   "image": "sport.jpg",
+   "points": [
+    {
+     "x": 800,
+     "y": 380,
+     "titre": "Le gardien",
+     "dit": "C’est le seul qui peut prendre le ballon avec les mains, dans sa surface, devant le but."
+    },
+    {
+     "x": 280,
+     "y": 600,
+     "titre": "L’arbitre",
+     "dit": "Il fait respecter les règles. Carton jaune : attention. Carton rouge : tu sors."
+    },
+    {
+     "x": 1110,
+     "y": 600,
+     "titre": "L’attaquante",
+     "dit": "Elle essaie de marquer. Chaque équipe a onze personnes sur le terrain."
+    },
+    {
+     "x": 800,
+     "y": 760,
+     "titre": "Le ballon",
+     "dit": "On le joue avec les pieds, la tête, la poitrine. Jamais avec la main ni le bras !"
+    }
+   ],
+   "agir": {
+    "consigne": "Fais avancer l’action.",
+    "etapes": [
+     {
+      "titre": "Le coup d’envoi",
+      "dit": "Le ballon est au milieu. L’arbitre siffle : c’est parti pour deux fois quarante-cinq minutes.",
+      "image": "sport-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La passe",
+      "dit": "On joue ensemble : une bonne passe vaut mieux que courir tout seul.",
+      "image": "sport-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le tir",
+      "dit": "Elle vise le coin, là où c’est difficile pour le gardien.",
+      "image": "sport-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "But !",
+      "dit": "Le ballon a passé toute la ligne : le but compte. Le stade explose !",
+      "image": "sport-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Qui peut prendre le ballon avec les mains ?",
+     "choix": [
+      {
+       "image": "p1",
+       "texte": "Le gardien",
+       "juste": true
+      },
+      {
+       "image": "p3",
+       "texte": "L’attaquante",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, et seulement dans sa surface."
+    },
+    {
+     "question": "Combien de personnes par équipe sur le terrain ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Cinq",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Onze",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Vingt",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, onze contre onze."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "But !",
+    "Il y a faute, là !",
+    "On regarde le match ensemble ?"
+   ]
+  },
+  {
+   "id": "langues",
+   "famille": "culture",
+   "matiere": "Les langues",
+   "titre": "Dire bonjour dans le monde",
+   "question": "Comment on dit bonjour ailleurs ?",
+   "couleur": "#2B6CB0",
+   "sensible": false,
+   "image": "langues.jpg",
+   "points": [
+    {
+     "x": 577,
+     "y": 541,
+     "titre": "Brésil",
+     "dit": "Au Brésil, on parle portugais. Bonjour, c’est « Olá »."
+    },
+    {
+     "x": 913,
+     "y": 331,
+     "titre": "Égypte",
+     "dit": "En Égypte, on parle arabe. « Salam », ça veut dire « paix »."
+    },
+    {
+     "x": 1370,
+     "y": 263,
+     "titre": "Japon",
+     "dit": "Au Japon, on dit « Konnichiwa », et on se penche un peu en avant."
+    },
+    {
+     "x": 442,
+     "y": 289,
+     "titre": "États-Unis",
+     "dit": "Aux États-Unis, on dit « Hello », ou « Hi » avec les amis."
+    }
+   ],
+   "agir": {
+    "consigne": "Il est midi à Paris, en hiver. Et ailleurs ?",
+    "etapes": [
+     {
+      "titre": "Paris : midi",
+      "dit": "Le soleil est haut. C’est l’heure de manger.",
+      "image": "langues-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "New York : 6 heures du matin",
+      "dit": "Le jour se lève à peine. Presque tout le monde dort encore.",
+      "image": "langues-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Rio : 8 heures du matin",
+      "dit": "C’est l’été là-bas, quand c’est l’hiver chez nous !",
+      "image": "langues-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Tokyo : 20 heures",
+      "dit": "Il fait déjà nuit. Les Japonais ont fini leur journée.",
+      "image": "langues-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Où dit-on « Konnichiwa » ?",
+     "choix": [
+      {
+       "image": "p3",
+       "texte": "Au Japon",
+       "juste": true
+      },
+      {
+       "image": "p1",
+       "texte": "Au Brésil",
+       "juste": false
+      },
+      {
+       "image": "p4",
+       "texte": "Aux États-Unis",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, au Japon."
+    },
+    {
+     "question": "Quand il est midi à Paris, quelle heure est-il à Tokyo ?",
+     "choix": [
+      {
+       "image": "e2",
+       "texte": "C’est le matin",
+       "juste": false
+      },
+      {
+       "image": "e4",
+       "texte": "C’est le soir",
+       "juste": true
+      }
+     ],
+     "oui": "Oui. La Terre tourne, et le soleil ne se couche pas partout en même temps."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Hello !",
+    "Konnichiwa !",
+    "Et toi, tu parles quelle langue ?"
+   ]
+  },
+  {
+   "id": "argent",
+   "famille": "vie",
+   "matiere": "L’argent",
+   "titre": "Combien ça coûte ?",
+   "question": "Avec dix euros, je peux acheter quoi ?",
+   "couleur": "#D9731A",
+   "sensible": false,
+   "image": "argent.jpg",
+   "points": [
+    {
+     "x": 900,
+     "y": 360,
+     "titre": "Le prix",
+     "dit": "L’étiquette dit combien ça coûte. Ici, le casque coûte vingt-cinq euros."
+    },
+    {
+     "x": 300,
+     "y": 570,
+     "titre": "Les pièces",
+     "dit": "Elles valent d’un centime à deux euros. Cent centimes, ça fait un euro."
+    },
+    {
+     "x": 680,
+     "y": 690,
+     "titre": "Les billets",
+     "dit": "Cinq, dix, vingt, cinquante… Plus le nombre est grand, plus on peut acheter."
+    },
+    {
+     "x": 1080,
+     "y": 740,
+     "titre": "La carte",
+     "dit": "Elle paie avec l’argent qui est à la banque. Le code est secret : on ne le donne à personne."
+    }
+   ],
+   "agir": {
+    "consigne": "Dépense tes dix euros.",
+    "etapes": [
+     {
+      "titre": "Au départ",
+      "dit": "J’ai un billet de dix euros.",
+      "image": "argent-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Un jus à 3 euros",
+      "dit": "Dix moins trois : il me reste sept euros.",
+      "image": "argent-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Un magazine à 4 euros",
+      "dit": "Sept moins quatre : il me reste trois euros.",
+      "image": "argent-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Un casque à 25 euros",
+      "dit": "Je n’ai pas assez. Je peux mettre de l’argent de côté, un peu chaque mois.",
+      "image": "argent-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "J’ai dix euros. J’achète un jus à trois euros. Il me reste…",
+     "choix": [
+      {
+       "image": "",
+       "texte": "7 euros",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "13 euros",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Dix moins trois, ça fait sept."
+    },
+    {
+     "question": "Le code de la carte, je le donne à qui ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "À tout le monde",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "À personne",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Au vendeur",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, il est secret. Même le vendeur ne doit pas le voir."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Combien ça coûte ?",
+    "Je voudrais l’acheter avec mon argent.",
+    "Je mets de l’argent de côté."
+   ]
+  },
+  {
+   "id": "lire",
+   "famille": "vie",
+   "matiere": "Lire et écrire",
+   "titre": "Les messages",
+   "question": "Comment lire un message, et y répondre ?",
+   "couleur": "#4C5FD0",
+   "sensible": false,
+   "image": "lire.jpg",
+   "points": [
+    {
+     "x": 510,
+     "y": 160,
+     "titre": "Qui m’écrit ?",
+     "dit": "On regarde d’abord le nom et la photo. Ici, c’est Inès."
+    },
+    {
+     "x": 775,
+     "y": 386,
+     "titre": "Le message",
+     "dit": "On le lit en entier. Le point d’interrogation veut dire : c’est une question."
+    },
+    {
+     "x": 585,
+     "y": 690,
+     "titre": "Les emojis",
+     "dit": "Un petit visage montre l’émotion. Il aide à comprendre si on rigole."
+    },
+    {
+     "x": 1030,
+     "y": 670,
+     "titre": "Ma réponse",
+     "dit": "Un seul mot peut suffire : « Oui ! » On a le droit de prendre son temps."
+    }
+   ],
+   "agir": {
+    "consigne": "Le message s’allonge. Lis-le.",
+    "etapes": [
+     {
+      "titre": "Un mot",
+      "dit": "Salut !",
+      "image": "lire-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Une question",
+      "dit": "Salut ! Ça va ?",
+      "image": "lire-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Une invitation",
+      "dit": "Salut ! Ça va ? Cinéma samedi ?",
+      "image": "lire-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Ma réponse",
+      "dit": "Oui, à quatorze heures !",
+      "image": "lire-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Que propose Inès ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "La piscine",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Le cinéma",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Le restaurant",
+       "juste": false
+      }
+     ],
+     "oui": "Oui : « Cinéma samedi ? »"
+    },
+    {
+     "question": "Quelqu’un que je ne connais pas m’écrit. Qu’est-ce que je fais ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Je le montre à quelqu’un de confiance",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Je lui donne mon adresse",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. On ne donne jamais son adresse à un inconnu."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Tu veux bien lire mon message avec moi ?",
+    "Je voudrais écrire à quelqu’un.",
+    "Laisse-moi le temps de répondre."
+   ]
+  },
+  {
+   "id": "quotidien",
+   "famille": "vie",
+   "matiere": "La vie quotidienne",
+   "titre": "S’habiller selon la météo",
+   "question": "Il fait quel temps ? Je mets quoi ?",
+   "couleur": "#B8662A",
+   "sensible": false,
+   "image": "quotidien.jpg",
+   "points": [
+    {
+     "x": 450,
+     "y": 235,
+     "titre": "La fenêtre",
+     "dit": "Le plus simple : on regarde dehors. Il pleut !"
+    },
+    {
+     "x": 800,
+     "y": 545,
+     "titre": "La météo",
+     "dit": "Le téléphone donne la température. Quatorze degrés : il fait frais."
+    },
+    {
+     "x": 1240,
+     "y": 300,
+     "titre": "L’armoire",
+     "dit": "Plusieurs couches, c’est pratique. On enlève un pull si on a chaud."
+    },
+    {
+     "x": 470,
+     "y": 745,
+     "titre": "Les chaussures",
+     "dit": "Des bottes quand il pleut, des sandales quand il fait chaud."
+    }
+   ],
+   "agir": {
+    "consigne": "Change le temps, et regarde la tenue.",
+    "etapes": [
+     {
+      "titre": "30 degrés",
+      "dit": "Tee-shirt, short, casquette, crème solaire. Et on boit beaucoup d’eau.",
+      "image": "quotidien-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "14 degrés, il pleut",
+      "dit": "Un imperméable, des bottes et un parapluie.",
+      "image": "quotidien-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "10 degrés, du vent",
+      "dit": "Une veste bien fermée, et une écharpe.",
+      "image": "quotidien-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Moins 2 degrés",
+      "dit": "Bonnet, gants, gros manteau. La tête et les mains se refroidissent vite.",
+      "image": "quotidien-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Il fait moins deux degrés. Je mets quoi ?",
+     "choix": [
+      {
+       "image": "e4",
+       "texte": "Bonnet et gants",
+       "juste": true
+      },
+      {
+       "image": "e1",
+       "texte": "Un short",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Brrr !"
+    },
+    {
+     "question": "Il pleut. De quoi j’ai besoin ?",
+     "choix": [
+      {
+       "image": "e2",
+       "texte": "Un parapluie",
+       "juste": true
+      },
+      {
+       "image": "e1",
+       "texte": "De la crème solaire",
+       "juste": false
+      },
+      {
+       "image": "e3",
+       "texte": "Une écharpe",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, et des bottes si possible."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Je veux choisir mes habits moi-même.",
+    "J’ai froid.",
+    "J’ai trop chaud, enlève-moi une couche."
+   ]
+  },
+  {
+   "id": "corps",
+   "famille": "vie",
+   "matiere": "Le corps qui change",
+   "titre": "La puberté",
+   "question": "Pourquoi mon corps change ?",
+   "couleur": "#C2584A",
+   "sensible": true,
+   "image": "corps.jpg",
+   "points": [
+    {
+     "x": 470,
+     "y": 580,
+     "titre": "La taille",
+     "dit": "Le corps grandit d’un coup. Les bras, les jambes, tout s’allonge. C’est fatigant, on a besoin de dormir."
+    },
+    {
+     "x": 800,
+     "y": 250,
+     "titre": "Les règles",
+     "dit": "Chez les filles, un peu de sang coule quelques jours par mois. C’est normal, ce n’est pas une maladie."
+    },
+    {
+     "x": 1000,
+     "y": 560,
+     "titre": "La peau et les poils",
+     "dit": "Des boutons, des poils, une odeur plus forte : ça arrive à presque tout le monde."
+    },
+    {
+     "x": 1270,
+     "y": 400,
+     "titre": "La voix",
+     "dit": "Elle devient plus grave, surtout chez les garçons. Parfois, elle déraille !"
+    }
+   ],
+   "agir": {
+    "consigne": "Regarde grandir.",
+    "etapes": [
+     {
+      "titre": "L’enfance",
+      "dit": "Le corps grandit doucement, un peu chaque année.",
+      "image": "corps-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La puberté commence",
+      "dit": "Entre huit et treize ans chez les filles, entre neuf et quatorze ans chez les garçons.",
+      "image": "corps-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Chacun son rythme",
+      "dit": "Certains grandissent tôt, d’autres plus tard. Tous les corps sont différents.",
+      "image": "corps-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "J’en parle",
+      "dit": "Si quelque chose m’inquiète, j’en parle à une personne de confiance, ou au médecin.",
+      "image": "corps-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Qui décide pour mon corps ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Moi",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "N’importe qui",
+       "juste": false
+      }
+     ],
+     "oui": "Oui. Mon corps est à moi. J’ai le droit de dire non."
+    },
+    {
+     "question": "Avoir des boutons, c’est…",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Normal",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Une punition",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Très rare",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, ça arrive à presque tout le monde."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Mon corps est à moi.",
+    "Je voudrais fermer la porte, s’il te plaît.",
+    "J’ai une question, mais elle me gêne un peu."
+   ]
+  },
+  {
+   "id": "droits",
+   "famille": "societe",
+   "matiere": "Mes droits",
+   "titre": "Les droits de l’enfant",
+   "question": "J’ai quoi comme droits, à mon âge ?",
+   "couleur": "#4C5FD0",
+   "sensible": false,
+   "image": "droits.jpg",
+   "points": [
+    {
+     "x": 420,
+     "y": 460,
+     "titre": "Apprendre",
+     "dit": "Tous les enfants ont le droit d’aller à l’école, handicap ou pas."
+    },
+    {
+     "x": 1180,
+     "y": 440,
+     "titre": "Être soigné",
+     "dit": "On a le droit de voir un médecin, et de comprendre ce qu’il nous fait."
+    },
+    {
+     "x": 330,
+     "y": 765,
+     "titre": "Être tous égaux",
+     "dit": "Fille, garçon, d’ici ou d’ailleurs, debout ou en fauteuil : les mêmes droits."
+    },
+    {
+     "x": 880,
+     "y": 660,
+     "titre": "Donner son avis",
+     "dit": "On doit m’écouter, même si je parle avec un écran ou avec mes yeux."
+    }
+   ],
+   "agir": {
+    "consigne": "Découvre quatre droits.",
+    "etapes": [
+     {
+      "titre": "Apprendre",
+      "dit": "L’école doit s’adapter à moi, et pas seulement l’inverse.",
+      "image": "droits-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Jouer et se reposer",
+      "dit": "Oui, le repos et les loisirs sont aussi des droits !",
+      "image": "droits-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Être protégé",
+      "dit": "Si quelqu’un me fait du mal, le 119 répond jour et nuit. Pour le harcèlement, c’est le 3018.",
+      "image": "droits-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "M’exprimer",
+      "dit": "Avec ma voix, avec mes mains, ou avec mes yeux : tout compte.",
+      "image": "droits-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Mon avis compte si je parle…",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Seulement avec la bouche",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Avec ma voix, mes mains ou mes yeux",
+       "juste": true
+      }
+     ],
+     "oui": "Oui. Toutes les façons de communiquer comptent."
+    },
+    {
+     "question": "Quel numéro appeler en cas de danger pour un enfant ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Le 119",
+       "juste": true
+      },
+      {
+       "image": "",
+       "texte": "Le 1000",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Aucun",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, le 119. C’est gratuit, jour et nuit."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "J’ai le droit de donner mon avis.",
+    "Parle-moi à moi, pas à la personne à côté.",
+    "Je ne suis pas d’accord."
+   ]
+  },
+  {
+   "id": "medias",
+   "famille": "societe",
+   "matiere": "Les médias",
+   "titre": "Vrai ou faux ?",
+   "question": "Un requin à la piscine : on y croit ?",
+   "couleur": "#6A46C2",
+   "sensible": false,
+   "image": "medias.jpg",
+   "points": [
+    {
+     "x": 800,
+     "y": 160,
+     "titre": "Le titre",
+     "dit": "Des majuscules, trois points d’exclamation… On veut me faire cliquer très vite."
+    },
+    {
+     "x": 610,
+     "y": 460,
+     "titre": "La photo",
+     "dit": "Une image peut être truquée, ou venir d’un autre endroit."
+    },
+    {
+     "x": 1170,
+     "y": 320,
+     "titre": "L’auteur",
+     "dit": "Qui a écrit ça ? Si on ne sait pas, on se méfie."
+    },
+    {
+     "x": 1090,
+     "y": 610,
+     "titre": "La date",
+     "dit": "Le premier avril ! Ce jour-là, il y a beaucoup de blagues."
+    }
+   ],
+   "agir": {
+    "consigne": "Mène l’enquête.",
+    "etapes": [
+     {
+      "titre": "Je m’arrête",
+      "dit": "Avant de partager, je respire. Est-ce que ça me paraît possible ?",
+      "image": "medias-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Je cherche l’auteur",
+      "dit": "Pas de nom, pas de journal : c’est louche.",
+      "image": "medias-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Je compare",
+      "dit": "Je regarde ailleurs. Personne d’autre n’en parle.",
+      "image": "medias-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Je décide",
+      "dit": "C’est faux. Je ne le partage pas.",
+      "image": "medias-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Je vois une info très étonnante. Je fais quoi d’abord ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Je la partage vite",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Je vérifie",
+       "juste": true
+      }
+     ],
+     "oui": "Oui. On vérifie d’abord, on partage après."
+    },
+    {
+     "question": "Une photo, c’est toujours une preuve ?",
+     "choix": [
+      {
+       "image": "",
+       "texte": "Oui, toujours",
+       "juste": false
+      },
+      {
+       "image": "",
+       "texte": "Non, elle peut être truquée",
+       "juste": true
+      }
+     ],
+     "oui": "Oui, tu as raison de te méfier."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Tu es sûr que c’est vrai ?",
+    "On vérifie ensemble ?",
+    "Qui a dit ça ?"
+   ]
+  },
+  {
+   "id": "metiers",
+   "famille": "societe",
+   "matiere": "Les métiers",
+   "titre": "Derrière un concert",
+   "question": "Qui travaille pour qu’un concert ait lieu ?",
+   "couleur": "#3A3F9F",
+   "sensible": false,
+   "image": "metiers.jpg",
+   "points": [
+    {
+     "x": 800,
+     "y": 580,
+     "titre": "La chanteuse",
+     "dit": "C’est elle qu’on voit. Mais autour, des dizaines de personnes travaillent dans l’ombre."
+    },
+    {
+     "x": 450,
+     "y": 750,
+     "titre": "L’ingénieure du son",
+     "dit": "Elle règle chaque micro, chaque instrument. Trop fort, pas assez : elle ajuste."
+    },
+    {
+     "x": 1180,
+     "y": 570,
+     "titre": "Le technicien",
+     "dit": "Il installe tout le matériel, et il répare si quelque chose tombe en panne."
+    },
+    {
+     "x": 640,
+     "y": 200,
+     "titre": "L’éclairagiste",
+     "dit": "Il choisit les couleurs et les faisceaux. La lumière raconte aussi la chanson."
+    }
+   ],
+   "agir": {
+    "consigne": "Suis la journée du concert.",
+    "etapes": [
+     {
+      "titre": "Le matin",
+      "dit": "On décharge les camions, et on monte la scène.",
+      "image": "metiers-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "L’après-midi",
+      "dit": "On teste le son : un, deux, un, deux… On appelle ça les balances.",
+      "image": "metiers-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "Le soir",
+      "dit": "Les lumières s’éteignent, la foule crie. C’est parti !",
+      "image": "metiers-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "La nuit",
+      "dit": "On démonte tout, et on repart vers une autre ville.",
+      "image": "metiers-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [
+    {
+     "question": "Qui règle les micros ?",
+     "choix": [
+      {
+       "image": "p2",
+       "texte": "L’ingénieure du son",
+       "juste": true
+      },
+      {
+       "image": "p4",
+       "texte": "L’éclairagiste",
+       "juste": false
+      }
+     ],
+     "oui": "Oui, c’est son métier."
+    },
+    {
+     "question": "Que fait-on juste avant le concert ?",
+     "choix": [
+      {
+       "image": "e4",
+       "texte": "On démonte la scène",
+       "juste": false
+      },
+      {
+       "image": "e2",
+       "texte": "On teste le son",
+       "juste": true
+      }
+     ],
+     "oui": "Oui, ce sont les balances."
+    }
+   ],
+   "debat": [],
+   "dire": [
+    "Plus tard, j’aimerais travailler dans la musique.",
+    "C’est quoi, ton métier ?",
+    "Moi, je serais plutôt aux lumières."
+   ]
+  },
+  {
+   "id": "questions",
+   "famille": "societe",
+   "matiere": "Les grandes questions",
+   "titre": "C’est quoi, un ami ?",
+   "question": "À quoi on reconnaît un ami ?",
+   "couleur": "#C2584A",
+   "sensible": false,
+   "image": "questions.jpg",
+   "points": [
+    {
+     "x": 290,
+     "y": 650,
+     "titre": "Rire ensemble",
+     "dit": "Avec un ami, on rit parfois pour rien du tout."
+    },
+    {
+     "x": 760,
+     "y": 480,
+     "titre": "Se parler",
+     "dit": "On peut tout lui dire. Et on peut aussi se taire, sans que ce soit gênant."
+    },
+    {
+     "x": 1270,
+     "y": 510,
+     "titre": "Se disputer",
+     "dit": "Ça arrive, même aux meilleurs amis. Ce qui compte, c’est l’après."
+    },
+    {
+     "x": 920,
+     "y": 755,
+     "titre": "Être différents",
+     "dit": "Pas besoin d’être pareils, ni d’aimer les mêmes choses."
+    }
+   ],
+   "agir": {
+    "consigne": "Quatre moments d’une amitié.",
+    "etapes": [
+     {
+      "titre": "On rigole",
+      "dit": "Une blague que personne d’autre ne comprend.",
+      "image": "questions-1.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "On se fâche",
+      "dit": "Chacun dans son coin. Ça fait mal au ventre.",
+      "image": "questions-2.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "On se pardonne",
+      "dit": "Quelqu’un fait le premier pas. Souvent, c’est le plus dur.",
+      "image": "questions-3.jpg",
+      "son": "",
+      "pouls": 0
+     },
+     {
+      "titre": "On est loin",
+      "dit": "Un message, un appel, et l’amitié continue.",
+      "image": "questions-4.jpg",
+      "son": "",
+      "pouls": 0
+     }
+    ]
+   },
+   "essais": [],
+   "debat": [
+    {
+     "phrase": "Un ami, ça doit toujours être d’accord avec moi.",
+     "suite": "On peut ne pas être d’accord, et rester amis."
+    },
+    {
+     "phrase": "On peut avoir un ami beaucoup plus âgé.",
+     "suite": "L’âge ne décide pas de tout."
+    },
+    {
+     "phrase": "Un ami, ça garde les secrets.",
+     "suite": "Sauf si quelqu’un est en danger : là, il faut en parler à un adulte."
+    }
+   ],
+   "dire": [
+    "Tu es mon ami.",
+    "J’aimerais avoir plus d’amis.",
+    "On fait la paix ?"
+   ]
+  }
+ ]
+}

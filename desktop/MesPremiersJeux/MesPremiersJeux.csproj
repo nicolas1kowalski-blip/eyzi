@@ -35,6 +35,9 @@
   <ItemGroup>
     <!-- Police enfantine « Fredoka One » embarquée (licence OFL, voir Fonts/OFL.txt). -->
     <Resource Include="Fonts\*.ttf" />
+    <!-- Le mode ado : sa police (Kanit, licence OFL, voir Ado/Fonts/OFL.txt) et ses données, à part de tout le reste. -->
+    <Resource Include="Ado\Fonts\*.ttf" />
+    <None Update="Ado\Donnees\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Images embarquées (oiseaux…) : copiées à côté de l'exécutable à la
          compilation. Les jeux les trouvent tout seuls ; une image du parent
          dans Contenu\Images garde la priorité. -->
