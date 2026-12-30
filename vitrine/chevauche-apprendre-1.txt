@@ -1,0 +1,68 @@
+# Dans chaque activité d’Apprendre : aucune case sous une autre (première moitié).
+attends 10
+essai edu "Mon prénom"
+attends 2.6
+chevauche mon-prnom
+essai edu "Les lettres"
+attends 2.6
+chevauche les-lettres
+essai edu "L'abécédaire"
+attends 2.6
+chevauche l-abcdaire
+essai edu "J'écris !"
+attends 2.6
+chevauche j-cris
+essai edu "Les syllabes"
+attends 2.6
+chevauche les-syllabes
+essai edu "La maison des sons"
+attends 2.6
+chevauche la-maison-des-sons
+essai edu "Le son de la fin"
+attends 2.6
+chevauche le-son-de-la-fin
+essai edu "L'imagier"
+attends 2.6
+chevauche l-imagier
+essai edu "Mon prénom écrit"
+attends 2.6
+chevauche mon-prnom-crit
+essai edu "Le mot et l'image"
+attends 2.6
+chevauche le-mot-et-l-image
+essai edu "Les lettres mobiles"
+attends 2.6
+chevauche les-lettres-mobiles
+essai edu "Fête des nombres"
+attends 2.6
+chevauche fte-des-nombres
+essai edu "Les nombres"
+attends 2.6
+chevauche les-nombres
+essai edu "Le nombre dans tous ses états"
+attends 2.6
+chevauche le-nombre-dans-tous-ses-tats
+essai edu "La bande numérique"
+attends 2.6
+chevauche la-bande-numrique
+essai edu "Le panier"
+attends 2.6
+chevauche le-panier
+essai edu "Un de plus, un de moins"
+attends 2.6
+chevauche un-de-plus-un-de-moins
+essai edu "Partager en deux"
+attends 2.6
+chevauche partager-en-deux
+essai edu "Couleurs magiques"
+attends 2.6
+chevauche couleurs-magiques
+essai edu "Grand ou petit"
+attends 2.6
+chevauche grand-ou-petit
+essai edu "Les suites"
+attends 2.6
+chevauche les-suites
+essai edu "Le collier de perles"
+attends 2.6
+chevauche le-collier-de-perles

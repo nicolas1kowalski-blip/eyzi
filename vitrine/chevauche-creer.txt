@@ -1,0 +1,52 @@
+# Dans les ateliers de Créer et dans un livre : aucune case sous une autre.
+attends 10
+aller creer
+attends 1.5
+regarde "Peindre" 2.4
+attends 2.5
+chevauche peindre
+photo c-peindre
+aller creer
+attends 1.5
+regarde "Collage" 2.4
+attends 2.5
+chevauche collage
+photo c-collage
+aller creer
+attends 1.5
+regarde "Sculpture" 2.4
+attends 2.5
+chevauche sculpture
+photo c-sculpture
+aller creer
+attends 1.5
+regarde "Fabrique de musique" 2.4
+attends 2.5
+chevauche fabrique-de-musique
+photo c-fabrique-de-musique
+aller creer
+attends 1.5
+regarde "Ma galerie" 2.4
+attends 2.5
+chevauche ma-galerie
+photo c-ma-galerie
+aller creer
+attends 1.5
+regarde "Instruments" 2.4
+attends 1.5
+regarde "Le piano" 2.4
+attends 2.5
+chevauche piano
+photo c-piano
+aller coloring
+attends 2
+regarde "la fleur" 2.4
+attends 2
+chevauche coloriage
+photo c-coloriage
+aller stories
+attends 2
+regarde "Étincelle" 2.4
+attends 3
+chevauche livre
+photo c-livre

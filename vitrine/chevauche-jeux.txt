@@ -1,0 +1,92 @@
+# Dans chaque jeu : « Parler » (petit, en bas à droite) ne doit être posé sur aucune case.
+attends 10
+essai games "Bulles magiques"
+attends 2.6
+chevauche bulles-magiques
+essai games "Feux d'artifice"
+attends 2.6
+chevauche feux-d-artifice
+essai games "Fenêtre magique"
+attends 2.6
+chevauche fentre-magique
+essai games "Oiseaux chanteurs"
+attends 2.6
+chevauche oiseaux-chanteurs
+essai games "La course"
+attends 2.6
+chevauche la-course
+essai games "La cuisine"
+attends 2.6
+chevauche la-cuisine
+essai games "Le jet d'eau"
+attends 2.6
+chevauche le-jet-d-eau
+essai games "Ballons 3D"
+attends 2.6
+chevauche ballons-3d
+essai games "Tartes à la crème"
+attends 2.6
+chevauche tartes-la-crme
+essai games "La pêche"
+attends 2.6
+chevauche la-pche
+essai games "Chamboule-tout"
+attends 2.6
+chevauche chamboule-tout
+essai games "Miroir magique"
+attends 2.6
+chevauche miroir-magique
+essai games "Patatou"
+attends 2.6
+chevauche patatou
+essai games "Le même"
+attends 2.6
+chevauche le-mme
+essai games "Les ombres"
+attends 2.6
+chevauche les-ombres
+essai games "Puzzle"
+attends 2.6
+chevauche puzzle
+essai games "Cherche et trouve"
+attends 2.6
+chevauche cherche-et-trouve
+essai games "Les familles"
+attends 2.6
+chevauche les-familles
+essai games "Les paires"
+attends 2.6
+chevauche les-paires
+essai games "Les paires à deux"
+attends 2.6
+chevauche les-paires-deux
+essai games "Les gobelets"
+attends 2.6
+chevauche les-gobelets
+essai games "Les ficelles"
+attends 2.6
+chevauche les-ficelles
+essai games "Couleurs"
+attends 2.6
+chevauche couleurs
+essai games "Formes"
+attends 2.6
+chevauche formes
+essai games "Compter"
+attends 2.6
+chevauche compter
+essai games "Morpion"
+attends 2.6
+chevauche morpion
+essai games "Puissance 4"
+attends 2.6
+chevauche puissance-4
+essai games "Le jeu de l'oie"
+attends 2.6
+chevauche le-jeu-de-l-oie
+essai games "Petits chevaux"
+attends 2.6
+chevauche petits-chevaux
+essai games "Le loto"
+attends 2.6
+chevauche le-loto

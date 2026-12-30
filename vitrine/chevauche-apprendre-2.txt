@@ -1,0 +1,68 @@
+# Dans chaque activité d’Apprendre : aucune case sous une autre (seconde moitié).
+attends 10
+essai edu "Reproduis le modèle"
+attends 2.6
+chevauche reproduis-le-modle
+essai edu "Le corps"
+attends 2.6
+chevauche le-corps
+essai edu "Les émotions"
+attends 2.6
+chevauche les-motions
+essai edu "Le corps humain"
+attends 2.6
+chevauche le-corps-humain
+essai edu "Range la maison"
+attends 2.6
+chevauche range-la-maison
+essai edu "Sur, sous, devant, derrière"
+attends 2.6
+chevauche sur-sous-devant-derrire
+essai edu "Où habite-t-il ?"
+attends 2.6
+chevauche o-habite-t-il
+essai edu "Dans l'ordre"
+attends 2.6
+chevauche dans-l-ordre
+essai edu "Les bons plats"
+attends 2.6
+chevauche les-bons-plats
+essai edu "La valise du voyageur"
+attends 2.6
+chevauche la-valise-du-voyageur
+essai edu "Le tour du monde"
+attends 2.6
+chevauche le-tour-du-monde
+essai edu "Jour et nuit"
+attends 2.6
+chevauche jour-et-nuit
+essai edu "Les planètes"
+attends 2.6
+chevauche les-plantes
+essai edu "Les oiseaux chanteurs"
+attends 2.6
+chevauche les-oiseaux-chanteurs
+essai edu "Le petit orchestre"
+attends 2.6
+chevauche le-petit-orchestre
+essai edu "Le xylophone et la chanson"
+attends 2.6
+chevauche le-xylophone-et-la-chanson
+essai edu "Je joue d'un instrument"
+attends 2.6
+chevauche je-joue-d-un-instrument
+essai edu "La guitare et ses chansons"
+attends 2.6
+chevauche la-guitare-et-ses-chansons
+essai edu "Le piano et ses chansons"
+attends 2.6
+chevauche le-piano-et-ses-chansons
+essai edu "Hello ! Les petits mots"
+attends 2.6
+chevauche hello-les-petits-mots
+essai edu "The animals"
+attends 2.6
+chevauche the-animals
+essai edu "Colours and numbers"
+attends 2.6
+chevauche colours-and-numbers

@@ -931,8 +931,8 @@ namespace MesPremiersJeux.Views
         private static void SetNavContent(Button btn, string glyph, string label)
         {
             var sp = new StackPanel();
-            var g = new TextBlock { Text = glyph, FontSize = 36, HorizontalAlignment = HorizontalAlignment.Center };
-            Emoji.Fix(g);
+            // l'image elle-même : dans un texte, elle débordait sur le mot d'en dessous
+            var g = Art.ForEmoji(glyph, 42); g.HorizontalAlignment = HorizontalAlignment.Center; g.Margin = new Thickness(0, 0, 0, 3);
             sp.Children.Add(g);
             sp.Children.Add(new TextBlock { Text = label, FontSize = 16, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Dark, Margin = new Thickness(0, -2, 0, 0) });
             btn.Content = sp;
