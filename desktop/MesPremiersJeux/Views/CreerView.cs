@@ -44,6 +44,7 @@ namespace MesPremiersJeux.Views
             Tuile("🎧", "Mes musiques", Color.FromRgb(0xDE, 0xF7, 0xEA), "🎶  🎧  🎤", () => Navigate?.Invoke("music"));
             Tuile("🖼️", "Ma galerie", Color.FromRgb(0xFF, 0xF8, 0xE0), "🖌️  🏺  🎼", () => { var g = Galerie(); g.Ouvrir(); Ouvrir(g, "galerie"); });
             _root.Children.Add(_menuRoot);
+            foreach (var page in new[] { _menuRoot, _listRoot }) Lib.Chrome.AuDessusDeLaBande(page);
 
             // Niveau 2 : les instruments (l'école de musique)
             _listRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

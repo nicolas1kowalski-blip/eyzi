@@ -152,6 +152,7 @@ namespace MesPremiersJeux.Views
             // --- Bibliothèque (choix du livre) ---
             _menuRoot = new Grid { Margin = new Thickness(12) };
             _menu = new PagedMenu(4, 2);
+            Lib.Chrome.AuDessusDeLaBande(_menuRoot);
             _menuRoot.Children.Add(_menu);
             root.Children.Add(_menuRoot);
 

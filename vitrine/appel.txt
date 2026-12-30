@@ -36,6 +36,59 @@ photo-appel appel
 regarde "Coucou !" 2.5
 attends 1.5
 proche-voit
+chevauche appel
+regarde "J'envoie" 2.5
+attends 3
+chevauche envoie
+photo envoie
+regarde "Des étoiles" 2.5
+attends 0.8
+photo-appel etoiles
+proche-voit
+attends 4
+regarde "Un feu d'artifice" 2.5
+attends 0.8
+photo-appel artifice
+attends 3
+regarde "Retour" 2.5
+attends 3
+regarde "Je demande" 2.5
+attends 3
+photo demande
+regarde "Tu viens quand" 2.5
+attends 1.5
+proche-voit
+regarde "Retour" 2.5
+attends 3
+regarde "Autre chose" 2.5
+attends 3
+chevauche autre
+photo autre
+regarde "Ma journée" 2.5
+attends 3
+photo journee
+regarde "Je suis allée" 2.5
+attends 1.5
+proche-voit
+regarde "Retour" 2.5
+attends 3
+regarde "On joue" 2.5
+attends 3
+photo joue
+regarde "Une grimace" 2.5
+attends 1.5
+proche-voit
+proche-clic "#envois button:nth-of-type(2)"
+attends 0.9
+photo surprise-de-mamie
+photo-appel coeurs-de-mamie
+attends 4
+proche-ecrit "Tu as mangé quoi ?"
+attends 5
+photo question-passe
+regarde "Des pâtes" 2.5
+attends 1.5
+proche-voit
 proche-ecrit "Mamie demande : tu veux un bisou ou une chanson ?"
 attends 5
 photo question

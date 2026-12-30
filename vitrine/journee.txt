@@ -1,0 +1,22 @@
+# « Ma journée » : chaque chose avec sa vraie phrase, puis le résumé du jour.
+attends 10
+monde parler
+attends 2
+regarde "Ma journée" 2.4
+attends 1
+photo j-page
+regarde "La piscine" 2.4
+attends 1.2
+photo j-1
+regarde "Les copains" 2.4
+attends 1.2
+photo j-2
+regarde "La promenade" 2.4
+attends 1.2
+photo j-3
+regarde "La cantine" 2.4
+attends 1.2
+photo j-4
+regarde "Raconter" 2.4
+attends 1.5
+photo j-raconte

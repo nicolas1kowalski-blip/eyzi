@@ -73,6 +73,7 @@
     <None Update="Visage\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\visio.js" Link="Appel\visio.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\effets.js" Link="Appel\effets.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\site\web\data\appel-mots.json" Link="Appel\appel-mots.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\site\web\js\ia.js" Link="Appel\ia.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

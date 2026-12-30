@@ -769,8 +769,11 @@ namespace MesPremiersJeux.Views
                 return;
             }
             // la case montre deux mots, la voix dit la phrase entière (« Du fromage » → « Je veux du fromage. »)
-            var dit = mot != null && !string.IsNullOrEmpty(mot.Dit) ? mot.Dit : Phrases.Dite(r.Texte, r.Dit, _etat == "rebond" || type == "theme" || type == "spontane" ? "" : _enCours?.Question, _settings.ChildGarcon);
-            if (mot == null || !VoiceBank.Play("comm-" + mot.Cle)) Speech.SayAlways(dit);
+            var question = _etat == "rebond" || type == "theme" || type == "spontane" ? "" : _enCours?.Question;
+            // Au passé (« Tu as mangé quoi ? »), la phrase du tableau (« Je veux manger ») ne convient pas : on répond à la question.
+            var tableau = mot != null && Francais.Repondre(r.Texte, question).Length > 0 ? null : mot;
+            var dit = tableau != null && !string.IsNullOrEmpty(tableau.Dit) ? Phrases.Accorder(tableau.Dit, _settings.ChildGarcon) : Phrases.Dite(r.Texte, r.Dit, question, _settings.ChildGarcon);
+            if (tableau == null || !VoiceBank.Play("comm-" + tableau.Cle)) Speech.SayAlways(dit);
             ReponsesPref.Choisie(r.Texte);
             if (_etat == "rebond")
             {

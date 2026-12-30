@@ -79,7 +79,7 @@ namespace MesPremiersJeux.Ado
     /// <summary>Une cible du mode ado : grande, arrondie, un cadre clair quand on la regarde. Rien d'autre ne bouge.</summary>
     public sealed class AdoBouton : Button
     {
-        private readonly Border _cadre; private readonly ScaleTransform _ech = new ScaleTransform(1, 1); private bool _vu;
+        private readonly Border _cadre; private bool _vu;
         public readonly Grid Dedans = new Grid();
         public readonly Border Corps;
 
@@ -89,10 +89,9 @@ namespace MesPremiersJeux.Ado
         {
             Template = Nu; Width = w; Height = h; Focusable = false; Cursor = System.Windows.Input.Cursors.Hand; Tag = "ado:" + nom;
             System.Windows.Automation.AutomationProperties.SetName(this, nom);
-            RenderTransformOrigin = new Point(.5, .5); RenderTransform = _ech;
             Corps = new Border { CornerRadius = new CornerRadius(rayon), Background = fond, Child = Dedans };
             if (t.Contraste) { Corps.BorderBrush = Kit.Pinceau(t.Accent); Corps.BorderThickness = new Thickness(5); }
-            _cadre = new Border { CornerRadius = new CornerRadius(rayon + 10), BorderThickness = new Thickness(9), BorderBrush = Kit.Pinceau(t.Contraste || jaune ? Colors.White : Kit.Couleur("#FFD23F")), Margin = new Thickness(-10), Opacity = 0, IsHitTestVisible = false };
+            _cadre = new Border { CornerRadius = new CornerRadius(rayon + 2), BorderThickness = new Thickness(10), BorderBrush = Kit.Pinceau(t.Contraste || jaune ? Colors.White : Kit.Couleur("#FFD23F")), Margin = new Thickness(-2) /* sur le bord de la case : elle ne grossit pas et ne touche jamais sa voisine */, Opacity = 0, IsHitTestVisible = false };
             Content = new Grid { Children = { Corps, _cadre } };
             Click += (s, e) => { if (IsEnabled) fait?.Invoke(); };
             MouseEnter += (s, e) => Regarder(true); MouseLeave += (s, e) => Regarder(false);
@@ -105,8 +104,6 @@ namespace MesPremiersJeux.Ado
             _vu = oui;
             var d = TimeSpan.FromMilliseconds(130);
             _cadre.BeginAnimation(OpacityProperty, new DoubleAnimation(oui ? 1 : 0, d));
-            var a = new DoubleAnimation(oui ? 1.03 : 1, d);
-            _ech.BeginAnimation(ScaleTransform.ScaleXProperty, a); _ech.BeginAnimation(ScaleTransform.ScaleYProperty, a);
         }
     }
 

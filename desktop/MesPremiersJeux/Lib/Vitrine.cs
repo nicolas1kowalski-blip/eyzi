@@ -219,6 +219,18 @@ namespace MesPremiersJeux.Lib
                             break;
                         case "photo": Photo(mots.Count > 1 ? mots[1] : "photo-" + n, mots.Count > 2 && mots[2] == "regard"); break;
                         case "cibles": EcrireCibles(); break;
+                        case "chevauche": // deux cases qui se recouvrent sur la page ouverte : le regard ne saurait pas laquelle il vise
+                            {
+                                var l = Cibles().ToList(); int touches = 0;
+                                for (int i = 0; i < l.Count; i++) for (int j = i + 1; j < l.Count; j++)
+                                {
+                                    var r = Rect.Intersect(l[i].Ecran, l[j].Ecran);
+                                    if (r.IsEmpty || r.Width < 6 || r.Height < 6) continue;
+                                    touches++; Ecrire("   CHEVAUCHE " + (mots.Count > 1 ? mots[1] + " : " : "") + l[i].Resume + "  ×  " + l[j].Resume + "  (" + r.Width.ToString("0") + " × " + r.Height.ToString("0") + ")");
+                                }
+                                Ecrire("   " + (mots.Count > 1 ? mots[1] + " : " : "") + l.Count + " cases, " + touches + " chevauchement(s)");
+                                break;
+                            }
                         case "regarde": await Regarder(mots.Count > 1 ? mots[1] : "", Nombre(mots, 2, 1.8), true); break;
                         case "regarde-jeu":
                             {

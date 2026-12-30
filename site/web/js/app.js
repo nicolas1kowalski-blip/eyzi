@@ -701,6 +701,7 @@ function ouvrirLaLigne() {
   if (parent()) return;      // le téléphone d'un parent n'est pas celui de l'enfant : il ne sonne pas quand Mamie appelle l'enfant
   if (!V.visioPossible()) return;
   ligne = ligne || new V.Ligne();
+  if (!motsAppel) chargerMotsAppel();
   prendreVisages();
   etat.proches.forEach((p) => {
     if (contacts.has(p.id)) return;
@@ -711,7 +712,7 @@ function ouvrirLaLigne() {
       quandTelephones: (n) => { const x = $('#attente-mot'); if (x && appel && appel.p === p) x.textContent = n ? `Le téléphone de ${p.nom} sonne, même en veille.` : `Pour l'adulte : ${p.nom} doit ouvrir son lien. Pour que son téléphone sonne tout seul la prochaine fois, il suffit d'y toucher « Faire sonner ce téléphone ».`; },
       quandEtat: (e, raison, detail) => suivreAppel(p, e, raison, detail),
       quandFlux: (f) => { if (appel && appel.eux) { appel.flux = f; jouer(appel.eux, f); } },
-      quandMot: (m) => { if (m && m.t === 'question' && appel && appel.question) appel.question(String(m.q || '').slice(0, 200)); },
+      quandMot: (m) => { if (m && m.t === 'question' && appel && appel.question) appel.question(String(m.q || '').slice(0, 200)); else if (m && m.t === 'surprise' && appel && appel.surprise) appel.surprise(String(m.q || '').slice(0, 60)); },
     }));
   });
 }
@@ -802,10 +803,10 @@ function pageAttente(p, c, e) {
   });
 }
 
-const M_APPEL = [
-  { texte: 'Coucou !', mot: 'bonjour', emoji: '👋', phrase: 'Coucou !' }, { texte: 'Un bisou', mot: 'bisou', emoji: '😘', phrase: 'Je te fais un gros bisou !' },
-  { texte: 'Raconte-moi', mot: 'parler', emoji: '🗣️', phrase: 'Raconte-moi quelque chose !' }, { texte: 'Je suis contente', mot: 'content', emoji: '😊', phrase: 'Je suis contente de te voir !' },
-  { texte: 'Je suis fatiguée', mot: 'fatigue', emoji: '😴', phrase: 'Je suis fatiguée.' }, { texte: 'Une chanson', mot: 'chanter', emoji: '🎵', phrase: 'Chante-moi une chanson !' }];
+// Ce que l'enfant peut dire de lui-même pendant l'appel : une liste partagée avec l'application Windows.
+let motsAppel = null;
+const chargerMotsAppel = () => fetch(new URL('../data/appel-mots.json', import.meta.url)).then((r) => r.json()).then((d) => { motsAppel = d.pages; }).catch(() => {});
+const M_APPEL = [{ texte: 'Coucou !', mot: 'bonjour', emoji: '👋', phrase: 'Coucou !' }, { texte: 'Un bisou', mot: 'bisou', emoji: '😘', phrase: 'Je te fais un gros bisou !' }, { texte: 'Je suis contente', mot: 'content', emoji: '😊', phrase: 'Je suis contente de te voir !' }]; // sans la liste
 const RANGEE_APPEL = [
   { texte: 'Oui', mot: 'oui', emoji: '✅', phrase: 'Oui !' }, { texte: 'Non', mot: 'non', emoji: '❌', phrase: 'Non !' }, { texte: 'Encore', mot: 'encore', emoji: '🔁', phrase: 'Encore !' },
   { texte: "Je t'aime", mot: 'amour', emoji: '❤️', phrase: "Je t'aime !" }, { texte: 'Au revoir', mot: 'au revoir', emoji: '👋', phrase: 'Au revoir !' }];
@@ -834,7 +835,7 @@ function pageAppel(p, c) {
     const pris = new Map();
     cases.forEach((cas) => {
       const b = caseEl(cas, { question, pris });
-      b.onclick = () => (cas.texte === 'Autre chose' && question ? (c.mot({ t: 'reponse', texte: 'Je veux dire autre chose.', q: question }), dire('Je veux dire autre chose.'), poserCases(M_APPEL)) : repondre(cas, b, question, page));
+      b.onclick = () => (cas.texte === 'Autre chose' && question ? (c.mot({ t: 'reponse', texte: 'Je veux dire autre chose.', q: question }), dire('Je veux dire autre chose.'), montrerMots('autre')) : repondre(cas, b, question, page));
       grille.append(b);
     });
     if (question) $('#titre').textContent = question;
@@ -842,6 +843,24 @@ function pageAppel(p, c) {
     disposer(grille, cases.length, { max: 3 });
     regard.nouvellePage(droite);
   };
+  // Neuf places, toujours les mêmes : huit pour les mots, la dernière pour « Autre chose » ou « Retour ».
+  const montrerMots = (cle) => {
+    const page = motsAppel && motsAppel[cle]; if (!page) { poserCases(M_APPEL); return; }
+    tour++;
+    $('#titre').textContent = page.titre || `Avec ${p.nom}`;
+    grille.textContent = '';
+    const l = page.cases.map((x) => ({ texte: x.t, phrase: x.p, picto: x.i || 'emoji', barre: !!x.b, emoji: x.e, va: x.va }));
+    if (page.retour) l.push({ texte: 'Retour', emoji: '⬅️', picto: 'emoji', va: page.retour });
+    l.forEach((cas) => {
+      const b = caseEl(cas, { classe: cas.va ? 'porte' : '' }); b.classList.remove('autre');
+      b.onclick = () => { if (!cas.va) { repondre(cas, b, '', null); return; } if (cas.texte !== 'Retour') dire(acc(cas.texte)); montrerMots(cas.va); };
+      grille.append(b);
+    });
+    dispositions.length = 0;
+    disposer(grille, l.length, { max: 3 });
+    regard.nouvellePage(droite);
+  };
+  appel.surprise = (q) => { if (effet(q, image)) { $('#titre').textContent = `${p.nom} : ${q}`; dire(q); } };
   appel.question = async (q) => {
     const moi = ++tour;
     $('#titre').textContent = q;
@@ -864,7 +883,10 @@ function pageAppel(p, c) {
       espace.before(image2);
     },
   });
-  poserCases(M_APPEL);
+  montrerMots('accueil');
+  if (!motsAppel) chargerMotsAppel().then(() => { if (appel && appel.eux === eux && motsAppel && !tour) montrerMots('accueil'); });
+  const annoncer = (n = 0) => { if (appel && appel.eux === eux && !c.mot({ t: 'sait' }) && n < 20) setTimeout(() => annoncer(n + 1), 500); };      // le proche peut envoyer des étoiles
+  annoncer();
   if (c.flux) { appel.flux = c.flux; jouer(eux, c.flux); }
 }
 

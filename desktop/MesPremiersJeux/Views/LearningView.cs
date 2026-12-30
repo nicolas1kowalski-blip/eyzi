@@ -41,7 +41,7 @@ namespace MesPremiersJeux.Views
             _pathRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _pathRoot.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            var header = new DockPanel { Margin = new Thickness(150, 10, 16, 0), LastChildFill = true };
+            var header = new DockPanel { Margin = new Thickness(184, 10, 16, 0), LastChildFill = true };
             var go = new Button
             {
                 Style = (Style)Application.Current.Resources["AnswerButton"],

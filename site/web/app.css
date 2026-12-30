@@ -89,6 +89,7 @@ button { cursor: pointer; }
 .case.endormi { opacity: .42; }
 .case.choisie { border-color: var(--jaune); background: var(--jaune-pale); }
 .case.autre { background: #F3F0FB; border-style: dashed; }
+.case.porte { background: #E9E0FF; border-color: #CDBBF7; }   /* une case qui ouvre d'autres cases */
 .case.ajout { border-style: dashed; color: var(--doux); background: transparent; box-shadow: none; }
 .barre::before, .barre::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 78%; height: 8px; border-radius: 4px; background: var(--rouge);
@@ -253,8 +254,9 @@ a.btn { text-decoration: none; }
 }
 
 /* 📹 Les appels vidéo : l'image à gauche, les cases à droite, les mots de toujours en bas */
-.visio { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(8px, 1.6vmin, 16px); height: 100%; min-height: 0; }
+.visio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(8px, 1.6vmin, 16px); height: 100%; min-height: 0; }
 .visio-cases { min-height: 0; }
+.visio-cases .case { padding: 8px 5px 6px; } .visio-cases .case .mot { font-size: clamp(14px, min(15cqh, 12.5cqw), 40px); overflow-wrap: normal; }
 .visio-image { position: relative; min-height: 0; border-radius: var(--rayon); overflow: hidden; background: #1B1430; }
 .visio-image video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .visio-image .nous { position: absolute; right: 12px; bottom: 12px; width: 22%; height: auto; aspect-ratio: 4 / 3; border-radius: 14px; border: 3px solid #fff; transform: scaleX(-1); background: #34225B; }

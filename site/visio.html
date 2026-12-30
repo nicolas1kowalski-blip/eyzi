@@ -38,6 +38,9 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; } [hi
 #attente { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: rgba(34, 22, 63, .6); }
 .bas { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); display: grid; gap: 10px; background: #fff; color: var(--encre); }
 .puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; } .puces::-webkit-scrollbar { display: none; }
+.envois { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; } .envois::-webkit-scrollbar { display: none; } .envois span { flex: none; font-size: 15px; color: var(--doux); }
+.envois button { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--trait); background: #fff; border-radius: 14px; font-size: 24px; line-height: 1; padding: 0; } .envois button:disabled { opacity: .4; }
+.envois i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #8FB4E8; background: radial-gradient(circle at 32% 28%, #fff 0 12%, #DCEBFF 40%, #C9D3FF 100%); }
 .puces button { flex: none; border: 2px solid var(--trait); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 16px; }
 form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2px solid var(--trait); border-radius: 16px; padding: 12px 14px; font-size: 18px; } form button { border: 0; border-radius: 16px; background: var(--violet); color: #fff; font-weight: 600; padding: 0 18px; }
 .commandes { display: flex; gap: 8px; justify-content: center; } .commandes button { border: 2px solid var(--trait); background: #fff; border-radius: 14px; padding: 10px 14px; font-size: 16px; }
@@ -71,6 +74,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
     <button id="toucher" type="button" class="gros toucher" hidden>🔊 Touchez pour entendre</button>
   </div>
   <div class="bas">
+    <div class="envois" id="envois" hidden><span id="envois-mot"></span></div>
     <div class="puces" id="puces"></div>
     <form id="poser" autocomplete="off"><input id="question" maxlength="200" enterkeyhint="send"><button>Envoyer</button></form>
     <div class="commandes"><button id="micro" type="button">🎙 Micro</button><button id="camera" type="button">📷 Caméra</button><button id="raccrocher" type="button" class="fin">📞 Raccrocher</button></div>
@@ -119,6 +123,7 @@ else {
     quandPresence: montrerPresence,
     quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().then(() => { $('#toucher').hidden = true; }).catch(() => { $('#toucher').hidden = false; }); },
     quandMot(m) {
+      if (m && m.t === 'sait') { $('#envois').hidden = false; return; }      // cet Eyzi sait montrer des étoiles (les versions d'avant, non)
       if (!m || m.t !== 'reponse') return;
       const r = $('#reponse'); r.textContent = '';
       const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
@@ -131,7 +136,7 @@ else {
       $('#libre').hidden = e !== 'libre'; $('#sonne').hidden = e !== 'sonne'; $('#appelle').hidden = e !== 'appelle';
       $('#attente').hidden = e === 'en-ligne'; $('#attente').textContent = e === 'coupe' ? 'La connexion revient…' : 'Connexion…';
       if (enCours && c.medias) $('#nous').srcObject = c.medias;
-      if (e === 'libre') { $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); if (['impossible', 'silence', 'coupe'].includes(raison) && detail) { const d = document.createElement('small'); d.style.cssText = 'display:block;margin-top:8px;opacity:.6;font-size:13px'; d.textContent = 'Détail : ' + detail; $('#message').append(d); } }
+      if (e === 'libre') { $('#envois').hidden = true; $('#reponse').hidden = true; $('#eux').srcObject = $('#nous').srcObject = null; ['#micro', '#camera'].forEach((x) => $(x).classList.remove('coupe')); dire(raisonDite(raison, Enfant)); if (['impossible', 'silence', 'coupe'].includes(raison) && detail) { const d = document.createElement('small'); d.style.cssText = 'display:block;margin-top:8px;opacity:.6;font-size:13px'; d.textContent = 'Détail : ' + detail; $('#message').append(d); } }
       if (e === 'appelle') dire(`J'appelle ${enfant}…`);
       if (e === 'en-ligne' || e === 'libre') { repondreAvant = 0; rangerNotif(); }
       if (e === 'libre') $('#toucher').hidden = true;
@@ -216,6 +221,13 @@ else {
   const envoyer = (q) => { if (q && c.mot({ t: 'question', q })) { const r = $('#reponse'); r.textContent = ''; const s = document.createElement('small'); s.textContent = `${Enfant} regarde les réponses…`; r.append(s, document.createTextNode(q)); r.hidden = false; } };
   $('#poser').onsubmit = (e) => { e.preventDefault(); envoyer($('#question').value.trim()); $('#question').value = ''; $('#question').blur(); };
   ['Tu vas bien ?', 'Tu as bien joué ?', 'Tu veux une chanson ?', 'Tu veux que je te raconte une histoire ?', 'Tu me fais un bisou ?', "Qu'est-ce que tu as mangé ?"].forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => envoyer(q); $('#puces').append(b); });
+  // ---------- ✨ des étoiles, des bulles… qui volent sur l'écran de l'enfant (et sur le sien)
+  $('#envois-mot').textContent = 'Envoyer :';
+  [['⭐', 'Des étoiles pour toi !'], ['❤️', 'Plein de cœurs pour toi !'], ['😘', 'Plein de bisous pour toi !'], ['', 'Des bulles pour toi !'], ['🎈', 'Des ballons pour toi !'], ['🌸', 'Des fleurs pour toi !'], ['🎆', "Un feu d'artifice pour toi !"], ['🎉', 'Des confettis pour toi !']].forEach(([signe, q]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', q.replace(' pour toi !', '')); b.append(signe || document.createElement('i'));
+    b.onclick = () => { if (!c.mot({ t: 'surprise', q })) return; effet(q, document.querySelector('.image')); document.querySelectorAll('#envois button').forEach((x) => { x.disabled = true; setTimeout(() => { x.disabled = false; }, 3500); }); };
+    $('#envois').append(b);
+  });
   addEventListener('online', () => ligne.reveiller());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ligne.reveiller(); });
 }

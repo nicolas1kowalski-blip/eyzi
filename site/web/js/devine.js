@@ -3,6 +3,8 @@
 // chose » et « Je veux dire… ». Les mêmes règles et les mêmes mots que
 // l'application Windows (Lib/Suggest.cs, Lib/Themes.cs, Lib/Spontane.cs).
 
+import { redresser, repondreJuste } from './francais.js';
+
 const R = (texte, mot = '', emoji = '', phrase = '') => ({ texte, mot, emoji, ...(phrase ? { phrase } : {}) });
 const AUTRE = () => R('Autre chose', '', '💭');
 
@@ -213,7 +215,8 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
     l.push(AUTRE());
   } else if (type === 'ouverte') {
     const t = String(q || '').toLowerCase();
-    if (/mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj/.test(t)) {
+    if (/(^| )avec qui( |$|\?)/.test(t)) { add('Papa', '👨'); add('Maman', '👩'); add('Mamie', '👵'); add('Papi', '👴'); add('Toute seule', '🙋'); }
+    else if (/mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj/.test(t)) {
       const repas = /dîner|diner|(?<!petit[- ])déj|soir|midi/.test(t);
       const matin = /petit[- ]déj|matin/.test(t) || (heure < 10 && !repas && !/goûter|gouter/.test(t));
       const gouter = /goûter|gouter/.test(t) || (heure >= 15 && heure < 18 && !repas && !matin);
@@ -221,7 +224,7 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
       else if (gouter) { add('Une compote', '🍎'); add('Un gâteau', '🍪'); add('Un pain au chocolat', '🥐'); add('Un yaourt', '🥣'); add('Un fruit', '🍓'); }
       else { add('Des pâtes', '🍝'); add('De la purée', '🥔'); add('Du poulet', '🍗'); add('Un yaourt', '🥣'); add('Une compote', '🍎'); }
       l.push(AUTRE());
-    } else if (/boire|soif|bois/.test(t)) { add("De l'eau", '💧'); add('Du jus', '🧃'); add('Du lait', '🥛'); add('Un chocolat', '☕'); l.push(AUTRE()); }
+    } else if (/boire|soif|bois|as bu/.test(t)) { add("De l'eau", '💧'); add('Du jus', '🧃'); add('Du lait', '🥛'); add('Un chocolat', '☕'); l.push(AUTRE()); }
     else if (/(^|[^\p{L}])(mal|bobo|douleur)([^\p{L}]|$)/u.test(t)) {
       add('La tête', '🤕', "J'ai mal à la tête"); add('Le ventre', '🤢', "J'ai mal au ventre"); add('La jambe', '🦵', "J'ai mal à la jambe");
       add('Le bras', '💪', "J'ai mal au bras"); add('Les dents', '🦷', "J'ai mal aux dents"); add('Nulle part', '🙂', "Je n'ai mal nulle part");
@@ -229,6 +232,8 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
     else if (/(^|[^\p{L}])où([^\p{L}]|$)|aller/u.test(t)) { add('Dehors', '🌳'); add('Dans ma chambre', '🛏️'); add('Au parc', '🛝'); add('Chez mamie', '🏡'); add('Nulle part', '🏠'); }
     else if (/comment ça va|comment tu vas|ça va/.test(t)) { add('Bien', '😊', 'Ça va bien'); add('Pas bien', '😢', 'Ça ne va pas'); add('Fatiguée', '😴', 'Je suis fatiguée'); add("J'ai mal", '🤕'); add('Contente', '🥳', 'Je suis contente'); }
     else if (/raconte|explique/.test(t)) { add("J'ai joué", '🎮'); add("J'ai mangé", '🍽️'); add("J'ai dessiné", '🎨'); add("J'ai vu les copains", '🧒'); add("C'était bien", '😊'); l.push(AUTRE()); }
+    else if (/jou(é|er|es) à quoi|à quoi .*jou/.test(t)) { add('Au ballon', '⚽'); add('Aux cubes', '🧱'); add('À la poupée', '🪆'); add('Aux petites voitures', '🚗'); add('Dehors', '🌳'); l.push(AUTRE()); }
+    else if (/as (regardé|vu)/.test(t)) { add('Un dessin animé', '📺'); add('Un livre', '📖'); add('Des photos', '🖼️'); add('Des animaux', '🐶'); add('Les copains', '🧒'); l.push(AUTRE()); }
     else { add('Jouer', '🎮'); add('Une histoire', '📖'); add('De la musique', '🎵'); add('Dehors', '🌳'); add('Un câlin', '🤗'); l.push(AUTRE()); }
   } else if (type === 'consigne') { add("D'accord", '👍'); add('Non', '❌'); add('Attends', '✋'); }
   else if (type === 'fermee') { add('Oui', '✅'); add('Non', '❌'); add('Je ne sais pas', '🤷'); }
@@ -350,7 +355,7 @@ export const THEMES = [
 // L'accord pour un garçon : les mots sont écrits au féminin, comme dans l'application.
 const MASCULIN = [
   [/\bcontente\b/g, 'content'], [/\bContente\b/g, 'Content'], [/\bfatiguée\b/g, 'fatigué'], [/\bFatiguée\b/g, 'Fatigué'],
-  [/\bfière\b/g, 'fier'], [/\bmouillée\b/g, 'mouillé'], [/\bembêtée\b/g, 'embêté'], [/\bprête\b/g, 'prêt'], [/\btoute seule\b/g, 'tout seul'],
+  [/(suis (?:déjà |bien )?)(sortie|partie|venue)(?![\p{L}])/gu, (_, a, m) => a + m.slice(0, -1)], [/\bfière\b/g, 'fier'], [/\bmouillée\b/g, 'mouillé'], [/\bembêtée\b/g, 'embêté'], [/\bprête\b/g, 'prêt'], [/\btoute seule\b/g, 'tout seul'],
   [/Je suis surprise/g, 'Je suis surpris'], [/Tu es fatiguée/g, 'Tu es fatigué'],
 ];
 export function accorder(texte, genre) {
@@ -364,23 +369,25 @@ export function accorder(texte, genre) {
   return t;
 }
 
-const COMMENCE_PAR_PHRASE = /^(je |j'|tu |t'|on |c'est|ça |il |elle |moi|et |pourquoi|où |qui |quand|regarde|arrête|aide|merci|encore|oui|non|d'accord|attends|maintenant|vite|bonjour|au revoir|bravo|super)/i;
+const COMMENCE_PAR_PHRASE = /^(je |j'|tu |t'|on |c'est|ça |il |elle |moi|et |pourquoi|où |qui |quand|regarde(?!r)|arrête(?!r)|aide(?!r)|merci|encore|oui|non|d'accord|attends|maintenant|vite|bonjour|au revoir|bravo|super)/i;
 const ARTICLE_DEBUT = /^(un |une |des |du |de la |de l'|le |la |les |l'|mon |ma |mes )/i;
 
 /** La phrase dite à voix haute quand l'enfant choisit une case (à la première personne). */
 export function phraseDe(c, question) {
   const t = (c.texte || '').trim();
   if (question && /^(oui|non)$/i.test(t)) { const e = ouiNon(question); if (e) return e[t.toLowerCase()]; if (!c.phrase) return t + ' !'; }
-  if (c.phrase) return c.phrase;
+  if (c.phrase) return redresser(c.phrase);
   if (!t) return t;
   const q = String(question || '').toLowerCase();
-  if (COMMENCE_PAR_PHRASE.test(t) || /[?!]$/.test(t)) return t;
+  if (COMMENCE_PAR_PHRASE.test(t) || /[?!]$/.test(t)) return redresser(t);
   const bas = t[0].toLowerCase() + t.slice(1);
   if (/(^|[^\p{L}])(mal|bobo)([^\p{L}]|$)/u.test(q)) {
     const m = bas.match(/^(le |la |les |l')(.+)$/);
     if (m) return "J'ai mal " + ({ 'le ': 'au ', 'la ': 'à la ', 'les ': 'aux ', "l'": "à l'" }[m[1]]) + m[2];
   }
   if (/(^| )c'est /.test(q) && / ou /.test(q) && ARTICLE_DEBUT.test(t)) return "C'est " + bas;
+  const juste = repondreJuste(t, question);      // « Tu as mangé quoi ? » : « J'ai mangé des pâtes », pas « Je veux »
+  if (juste) return juste;
   if (/(^| )(va|vas|aller) /.test(q + ' ') && /^(au|aux|à|chez|dans|en) /i.test(t)) return 'Je veux aller ' + bas;
   if (/veux|voudrais|préfère|aimerais|envie|mang|boire|bois|goûter|gouter|faire|jouer/.test(q) && (ARTICLE_DEBUT.test(t) || /^[\p{L}-]+(er|ir|re)$/u.test(t))) return 'Je veux ' + bas;
   return t;

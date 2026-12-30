@@ -149,7 +149,8 @@ namespace MesPremiersJeux.Lib
             return host;
         }
 
-        private static FrameworkElement ParId(int id, double size, FrameworkElement secours, bool barre)
+        /// <summary>Un picto choisi à l'œil, par son numéro.</summary>
+        public static FrameworkElement ParId(int id, double size, FrameworkElement secours, bool barre)
         {
             var img = new Image { Width = size, Height = size, Stretch = Stretch.Uniform };
             var host = new Grid { Width = size, Height = size };

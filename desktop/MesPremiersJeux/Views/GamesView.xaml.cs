@@ -118,6 +118,7 @@ namespace MesPremiersJeux.Views
         public GamesView()
         {
             InitializeComponent();
+            foreach (var page in new FrameworkElement[] { MenuRoot, ListRoot }) Lib.Chrome.AuDessusDeLaBande(page);
 
             // Décor de fond avec profondeur (ciel, nuages, collines), derrière tout.
             if (Content is Grid rootGrid) rootGrid.Children.Insert(0, DecorBackground.ForGames());

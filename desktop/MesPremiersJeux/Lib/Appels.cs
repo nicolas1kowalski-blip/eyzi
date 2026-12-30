@@ -36,6 +36,8 @@ namespace MesPremiersJeux.Lib
         /// <summary>Pourquoi le dernier appel n'a pas abouti (les sortes de chemins trouvés, sans aucune adresse) : pour l'accompagnant et l'éditeur.</summary>
         public static string Detail { get; private set; } = "";
         public static event Action<string> Question;
+        /// <summary>Le proche envoie des étoiles, des bulles… : elles volent sur l'image, et la tablette le dit.</summary>
+        public static event Action<string> Surprise;
         public static event Action Presence, Image, CarnetChange;
         public static event Action<string, bool> Bascule;
         /// <summary>Combien de téléphones du proche sonnent, page fermée (0 : aucun n'a accepté de sonner).</summary>
@@ -234,6 +236,7 @@ namespace MesPremiersJeux.Lib
                     case "telephones": if (p != null) { int.TryParse(V("n"), out var combien); Log.Write("appel", "Téléphones qui sonnent : " + combien); Telephones?.Invoke(p, combien); } break;
                     case "visage": VisageArrive?.Invoke(); break;
                     case "question": Question?.Invoke(V("q")); break;
+                    case "surprise": Surprise?.Invoke(V("q")); break;
                     case "image": Log.Write("appel", "Image reçue, " + V("l") + " points de large"); Image?.Invoke(); break;
                     case "bascule": Bascule?.Invoke(V("genre"), V("oui") == "oui"); break;
                     case "serveurs": _ = DonnerServeurs(); break;

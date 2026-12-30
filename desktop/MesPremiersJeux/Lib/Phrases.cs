@@ -118,7 +118,7 @@ namespace MesPremiersJeux.Lib
             return true;
         }
 
-        private static readonly Regex RxPhrase = new Regex("^(je |j'|tu |t'|on |c'est|ça |il |elle |moi|et |pourquoi|où |qui |quand|regarde|arrête|aide|merci|encore|oui|non|d'accord|attends|maintenant|vite|bonjour|au revoir|bravo|super)", I);
+        private static readonly Regex RxPhrase = new Regex("^(je |j'|tu |t'|on |c'est|ça |il |elle |moi|et |pourquoi|où |qui |quand|regarde(?!r)|arrête(?!r)|aide(?!r)|merci|encore|oui|non|d'accord|attends|maintenant|vite|bonjour|au revoir|bravo|super)", I);
         private static readonly Regex RxArticle = new Regex("^(un |une |des |du |de la |de l'|le |la |les |l'|mon |ma |mes )", I);
 
         /// <summary>La phrase dite à voix haute quand l'enfant choisit une case. « dit » : celle que l'IA a écrite, si elle l'a fait.</summary>
@@ -133,8 +133,8 @@ namespace MesPremiersJeux.Lib
                 if (OuiNon(question, out var o, out var n)) return t.ToLowerInvariant() == "oui" ? o : n;
                 if (dit.Length == 0) return t + " !";
             }
-            if (dit.Length > 0) return dit;
-            if (t.Length == 0 || RxPhrase.IsMatch(t) || Regex.IsMatch(t, "[?!]$")) return t;
+            if (dit.Length > 0) return Francais.Redresser(dit);
+            if (t.Length == 0 || RxPhrase.IsMatch(t) || Regex.IsMatch(t, "[?!]$")) return Francais.Redresser(t);
             var q = (question ?? "").Replace('’', '\'').ToLowerInvariant();
             var bas = char.ToLowerInvariant(t[0]) + t.Substring(1);
             if (Regex.IsMatch(q, @"(^|[^\p{L}])(mal|bobo)([^\p{L}]|$)"))
@@ -143,6 +143,8 @@ namespace MesPremiersJeux.Lib
                 if (m.Success) { var a = m.Groups[1].Value; return "J'ai mal " + (a == "le " ? "au " : a == "la " ? "à la " : a == "les " ? "aux " : "à l'") + m.Groups[2].Value; }
             }
             if (Regex.IsMatch(q, "(^| )c'est ") && q.Contains(" ou ") && RxArticle.IsMatch(t)) return "C'est " + bas;
+            var juste = Francais.Repondre(t, question);      // « Tu as mangé quoi ? » : « J'ai mangé des pâtes », pas « Je veux »
+            if (juste.Length > 0) return juste;
             if (Regex.IsMatch(q + " ", "(^| )(va|vas|aller) ") && Regex.IsMatch(t, "^(au|aux|à|chez|dans|en) ", I)) return "Je veux aller " + bas;
             if (Regex.IsMatch(q, "veux|voudrais|préfère|aimerais|envie|mang|boire|bois|goûter|gouter|faire|jouer") && (RxArticle.IsMatch(t) || Regex.IsMatch(t, @"^[\p{L}-]+(er|ir|re)$", I))) return "Je veux " + bas;
             return t;
@@ -152,6 +154,7 @@ namespace MesPremiersJeux.Lib
         private static readonly Regex RxFille = new Regex(@"((?:^|[^\p{L}])(?:je suis|j'étais|je serai)" + Avant + @"(content|fatigué|fâché|tombé|allé|allongé|rentré|resté|seul|prêt|inquiet|heureux|excité|énervé|déçu|perdu|surpris|assis|blessé|embêté|mouillé|réveillé)(?![\p{L}])", I);
         private static readonly Regex RxGarcon = new Regex(@"((?:^|[^\p{L}])(?:suis|serai|étais)(?: (?:très|trop|un peu|déjà|bien|pas|encore|plus|toute|tellement))* \p{L}+é)e(?![\p{L}])", I);
         private static readonly Regex RxGarcon2 = new Regex(@"((?:^|[^\p{L}])suis(?: (?:très|trop|un peu|bien|pas|plus|tellement))* )(heureuse|curieuse|jalouse|malheureuse)(?![\p{L}])", I);
+        private static readonly Regex RxGarcon3 = new Regex(@"(suis (?:déjà |bien )?)(sortie|partie|venue)(?![\p{L}])", I);
         private static readonly KeyValuePair<string, string>[] Masculin = "contente:content Contente:Content fatiguée:fatigué Fatiguée:Fatigué fière:fier mouillée:mouillé embêtée:embêté prête:prêt surprise:surpris"
             .Split(' ').Select(x => x.Split(':')).Select(x => new KeyValuePair<string, string>(x[0], x[1])).ToArray();
 
@@ -161,6 +164,7 @@ namespace MesPremiersJeux.Lib
             if (string.IsNullOrEmpty(texte)) return texte;
             if (!garcon) return RxFille.Replace(texte, m => { var v = m.Groups[2].Value; return m.Groups[1].Value + (v == "inquiet" ? "inquiète" : v == "heureux" ? "heureuse" : v + "e"); });
             var t = RxGarcon2.Replace(RxGarcon.Replace(texte, "$1"), m => m.Groups[1].Value + Regex.Replace(m.Groups[2].Value, "se$", "x")).Replace("toute seule", "tout seul");
+            t = RxGarcon3.Replace(t, m => m.Groups[1].Value + m.Groups[2].Value.Substring(0, m.Groups[2].Length - 1));
             foreach (var x in Masculin)
                 t = Regex.Replace(t, (x.Key == "surprise" ? "(?<=[Jj]e suis )" : @"(?<![\p{L}])") + x.Key + @"(?![\p{L}])", x.Value);
             return t;

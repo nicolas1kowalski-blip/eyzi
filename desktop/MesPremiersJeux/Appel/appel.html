@@ -39,6 +39,9 @@ function dessiner(c) {
   if (!c) { $('#eux').srcObject = null; $('#dit').hidden = true; }
 }
 
+/** Dit au proche ce que cette version sait faire (recevoir des étoiles) ; la ligne met parfois un instant à s'ouvrir. */
+function annoncer(c, n = 0) { if (actif === c && !c.mot({ t: 'sait' }) && n < 20) setTimeout(() => annoncer(c, n + 1), 500); }
+
 function suivre(liste) {
   liste.forEach((p) => {
     if (contacts.has(p.id)) return;
@@ -51,12 +54,16 @@ function suivre(liste) {
         else actif = c;
         $('#dit').hidden = etat !== 'coupe'; $('#dit').textContent = 'La connexion revient…';
         if (etat === 'connecte' || etat === 'en-ligne') dessiner(c);
+        if (etat === 'en-ligne') annoncer(c);
         dire({ t: 'etat', id: p.id, etat, raison: raison || '', detail: detail || '' });
       },
       quandVisage: () => dire({ t: 'visage', id: p.id }),
       quandTelephones: (n) => dire({ t: 'telephones', id: p.id, n: String(n) }),
       quandFlux(f) { $('#eux').srcObject = f; $('#eux').play().catch(() => {}); },
-      quandMot(m) { if (m && m.t === 'question') dire({ t: 'question', q: String(m.q || '').slice(0, 200) }); },
+      quandMot(m) {
+        if (m && m.t === 'question') dire({ t: 'question', q: String(m.q || '').slice(0, 200) });
+        else if (m && m.t === 'surprise') { const q = String(m.q || '').slice(0, 60); if (effet(q, document.body)) dire({ t: 'surprise', q }); }
+      },
     });
     contacts.set(p.id, c);
   });

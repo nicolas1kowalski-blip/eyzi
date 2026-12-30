@@ -38,6 +38,7 @@ namespace MesPremiersJeux.Views
         private sealed class Item
         {
             public string Key, Label, Say, Img, Emoji;
+            public string Raconte;          // « Ma journée » : la phrase entière, sans majuscule (« je suis allée à la piscine »)
             public string Mot;              // le mot français à chercher dans ARASAAC, quand le libellé est une phrase
             public char Nat;                // la nature du mot, pour le code couleur (voir Couleur) ; 0 = d'après la clé
             public bool Alert;              // fait sonner avant de parler (appel, douleur)
@@ -68,7 +69,7 @@ namespace MesPremiersJeux.Views
             foreach (var it in all)
             {
                 if (it == null || string.IsNullOrEmpty(it.Key) || !vus.Add(it.Key)) continue;
-                res.Add(new Mot { Cle = it.Key, Label = it.Label, Dit = it.Say, Img = it.Img, Emoji = it.Emoji, Photo = it.Photo });
+                res.Add(new Mot { Cle = it.Key, Label = it.Label, Dit = it.Raconte == null ? it.Say : null /* au passé : ne répond pas à « Tu veux aller où ? » */, Img = it.Img, Emoji = it.Emoji, Photo = it.Photo });
             }
             return res;
         }
@@ -432,13 +433,16 @@ namespace MesPremiersJeux.Views
         private static readonly List<Item> DayItems = new List<Item>
         {
             I("raconte", "Raconter", "Aujourd'hui...", "livre", "📣"),
-            I("ecole", "L'école", "l'école", "bus", "🏫"), I("cantine", "La cantine", "la cantine", "assiette", "🍽"),
-            I("copains", "Les copains", "les copains", "ballon-foot", "🧒"), I("promenade", "La promenade", "la promenade", "velo", "🚶"),
-            I("piscine", "La piscine", "la piscine", "maillot", "🏊"), I("bain2", "Le bain", "le bain", "baignoire", "🛁"),
-            I("tele2", "La télé", "la télé", "radio", "📺"), I("musique2", "La musique", "la musique", "note-musique", "🎵"),
-            I("jeux", "Les jeux", "les jeux", "cubes", "🧸"), I("calin", "Un câlin", "un câlin", "coeur", "🤗"),
-            I("docteur", "Le docteur", "le docteur", "ambulance", "🩺"),
+            J("ecole", "L'école", "je suis allée à l'école", "bus", "🏫"), J("cantine", "La cantine", "j'ai mangé à la cantine", "assiette", "🍽"),
+            J("copains", "Les copains", "j'ai vu mes copains", "ballon-foot", "🧒"), J("promenade", "La promenade", "je me suis promenée", "velo", "🚶"),
+            J("piscine", "La piscine", "je suis allée à la piscine", "maillot", "🏊"), J("bain2", "Le bain", "j'ai pris mon bain", "baignoire", "🛁"),
+            J("tele2", "La télé", "j'ai regardé la télé", "radio", "📺"), J("musique2", "La musique", "j'ai écouté de la musique", "note-musique", "🎵"),
+            J("jeux", "Les jeux", "j'ai bien joué", "cubes", "🧸"), J("calin", "Un câlin", "j'ai fait un câlin", "coeur", "🤗"),
+            J("docteur", "Le docteur", "je suis allée chez le docteur", "ambulance", "🩺"),
         };
+        /// <summary>Une chose de la journée, avec sa vraie phrase : « J'ai fait » ne va pas devant tout (« je suis allée à la piscine »).</summary>
+        private static Item J(string key, string label, string raconte, string img, string emoji) =>
+            new Item { Key = key, Label = label, Say = char.ToUpperInvariant(raconte[0]) + raconte.Substring(1) + ".", Raconte = raconte, Img = img, Emoji = emoji };
         private static readonly List<Item> _day = new List<Item>();
         private static DateTime _dayDate = DateTime.MinValue;
 
@@ -459,6 +463,35 @@ namespace MesPremiersJeux.Views
             I("w-dodo", "Dodo", "dormir", "lune", "🌙"), I("w-bain", "Le bain", "le bain", "baignoire", "🛁"),
             I("w-calin", "Un câlin", "un câlin", "coeur", "🤗"), I("w-chat", "Le chat", "le chat", "chat", "🐱"),
         };
+        /// <summary>Le début et le mot, mis ensemble comme on le dit : « Je veux » + « dehors » → « Je veux aller dehors », « Encore » + « le jus » → « Encore du jus ».</summary>
+        private static string Assembler(string debut, Item mot)
+        {
+            bool gens = mot.Key.StartsWith("pers-");
+            string qui = mot.Label, m = mot.Key;
+            string Un() { switch (m) { case "w-jus": return "du jus"; case "w-gateau": return "du gâteau"; case "w-pomme": return "une pomme"; case "w-livre": return "un livre"; case "w-musique": return "de la musique"; default: return mot.Say; } }
+            switch (debut)
+            {
+                case "s-veux": return "Je veux " + (gens ? qui : m == "w-dehors" ? "aller dehors" : m == "w-bain" ? "prendre un bain" : m == "w-chat" ? "voir le chat" : Un()) + " !";
+                case "s-aime": case "s-pasaime":
+                    return (debut == "s-aime" ? "J'aime " : "Je n'aime pas ") + (gens ? qui : m == "w-dehors" ? "être dehors" : m == "w-calin" ? "les câlins" : m == "w-livre" ? "les livres" : m == "w-pomme" ? "les pommes" : mot.Say) + (debut == "s-aime" ? " !" : ".");
+                case "s-encore": return "Encore " + (gens ? qui : Un()) + " !";
+                case "s-donne":
+                    if (gens) return "Appelle " + qui + ", s'il te plaît !";
+                    return (m == "w-dehors" ? "Emmène-moi dehors" : m == "w-dodo" ? "Mets-moi au lit" : m == "w-calin" ? "Fais-moi un câlin" : m == "w-musique" ? "Mets-moi de la musique" : "Donne-moi " + Un()) + " !";
+                case "s-vois": return (m == "w-musique" ? "J'entends la musique" : m == "w-dehors" ? "Je regarde dehors" : m == "w-dodo" ? "Je vois mon lit" : "Je vois " + (gens ? qui : mot.Say)) + " !";
+                case "s-fini":
+                    if (gens) return "J'ai fini avec " + qui + ".";
+                    switch (m)
+                    {
+                        case "w-jus": return "J'ai fini mon jus."; case "w-gateau": return "J'ai fini mon gâteau."; case "w-pomme": return "J'ai fini ma pomme."; case "w-livre": return "J'ai fini mon livre.";
+                        case "w-ballon": return "J'ai fini de jouer au ballon."; case "w-doudou": return "J'ai fini avec mon doudou."; case "w-musique": return "J'ai fini d'écouter la musique."; case "w-dehors": return "J'ai fini de jouer dehors.";
+                        case "w-dodo": return "J'ai fini de dormir."; case "w-bain": return "J'ai fini mon bain."; case "w-calin": return "J'ai fini mon câlin."; default: return "J'ai fini avec " + mot.Say + ".";
+                    }
+                case "s-ou": return m == "w-dehors" ? "On va dehors ?" : "Où est " + (gens ? qui : m == "w-dodo" ? "mon lit" : m == "w-calin" ? "mon câlin" : mot.Say) + " ?";
+            }
+            return mot.Say;
+        }
+        private bool _garcon;  // les accords de ce que l'enfant dit
         private Item _starter; // le début de phrase choisi (null = on choisit le début)
 
         private readonly UniformGrid _grid = new UniformGrid { Columns = 4, Rows = 3, Margin = new Thickness(2, 0, 0, 0) };
@@ -808,6 +841,7 @@ namespace MesPremiersJeux.Views
         public void Open()
         {
             IsOpen = true;
+            _garcon = Settings.Load().ChildGarcon;
             BuildTabs();
             _starter = null;
             ShowCategory(0);
@@ -880,8 +914,8 @@ namespace MesPremiersJeux.Views
             Remplir(words, Orange, page, p => ShowSentence(cat, p), (item, cell) =>
             {
                 if (_starter == null) return; // la phrase vient d'être dite : on attend le retour aux débuts
-                string obj = item.Key.StartsWith("pers-") ? item.Label : item.Say;
-                var sentence = new Item { Key = "phrase", Label = _starter.Say + " " + obj, Say = _starter.Say + " " + obj + " !", Img = item.Img, Emoji = item.Emoji, Photo = item.Photo };
+                var dit = Assembler(_starter.Key, item);
+                var sentence = new Item { Key = "phrase", Label = dit, Say = dit, Img = item.Img, Emoji = item.Emoji, Photo = item.Photo };
                 SayItem(sentence, record: true, btn: cell);
                 GazeStats.RecordComm("phrase-" + _starter.Key + "-" + item.Key);
                 _starter = null;
@@ -911,7 +945,7 @@ namespace MesPremiersJeux.Views
                 {
                     if (item.Key == "raconte") { TellDay(cell); return; }
                     if (!_day.Contains(item)) { _day.Add(item); GazeStats.RecordComm("jour-" + item.Key); }
-                    var said = new Item { Key = "jour-" + item.Key, Label = item.Label, Say = "J'ai fait " + item.Say + " !", Img = item.Img, Emoji = item.Emoji };
+                    var said = new Item { Key = "jour-" + item.Key, Label = item.Label, Say = item.Say, Img = item.Img, Emoji = item.Emoji };
                     SayItem(said, record: false, btn: cell);
                     ShowDay(cat);
                 };
@@ -922,7 +956,7 @@ namespace MesPremiersJeux.Views
         private void TellDay(Button btn)
         {
             string story = _day.Count == 0 ? "Aujourd'hui... je n'ai encore rien raconté !"
-                : "Aujourd'hui, j'ai fait " + (_day.Count == 1 ? _day[0].Say : string.Join(", ", _day.Take(_day.Count - 1).Select(d => d.Say)) + " et " + _day.Last().Say) + " !";
+                : "Aujourd'hui, " + (_day.Count == 1 ? _day[0].Raconte : string.Join(", ", _day.Take(_day.Count - 1).Select(d => d.Raconte)) + " et " + _day.Last().Raconte) + ".";
             SayItem(new Item { Key = "raconte", Label = "Ma journée", Say = story, Img = "livre", Emoji = "📣" }, record: true, btn: btn);
         }
 
@@ -1027,10 +1061,11 @@ namespace MesPremiersJeux.Views
         private void SayItem(Item it, bool record, Button btn = null)
         {
             _last = it;
-            _msgText.Text = it.Say;
+            string dit = Phrases.Accorder(it.Say, _garcon);
+            _msgText.Text = dit;
             _msgPic.Content = Pic(it, 80);
             if (record) GazeStats.RecordComm(it.Key);
-            if (record) Dite?.Invoke(it.Say);
+            if (record) Dite?.Invoke(dit);
 
             // Appel, douleur, peur : une petite sonnerie d'abord, pour que
             // l'adulte tourne la tête.
@@ -1043,7 +1078,7 @@ namespace MesPremiersJeux.Views
             }
             // La voix de papa/maman pour cette case (comm-<clé>-1.wav), sinon la synthèse.
             var delay = it.Alert ? 800 : 0;
-            Action speak = () => { if (!VoiceBank.Play("comm-" + it.Key)) Speech.SayAlways(it.Say); };
+            Action speak = () => { if (!VoiceBank.Play("comm-" + it.Key)) Speech.SayAlways(dit); };
             if (delay == 0) speak();
             else
             {

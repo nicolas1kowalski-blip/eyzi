@@ -519,7 +519,8 @@ namespace MesPremiersJeux.Lib
                 case "ouverte":
                 {
                     var t = (q ?? "").ToLowerInvariant();
-                    if (Regex.IsMatch(t, @"mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj"))
+                    if (Regex.IsMatch(t, @"\bavec qui\b")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Toute seule", "🙋"); }
+                    else if (Regex.IsMatch(t, @"mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj"))
                     {
                         int h = DateTime.Now.Hour;
                         bool repas = Regex.IsMatch(t, @"dîner|diner|(?<!petit[- ])déj|soir|midi"); // « ce soir » dit à 17 h : le dîner, pas le goûter
@@ -529,12 +530,14 @@ namespace MesPremiersJeux.Lib
                         else if (gouter) { Add("Une compote", "🍎"); Add("Un gâteau", "🍪"); Add("Un pain au chocolat", "🥐"); Add("Un yaourt", "🥣"); Add("Un fruit", "🍓"); Add("Autre chose", "💭"); }
                         else { Add("Des pâtes", "🍝"); Add("De la purée", "🥔"); Add("Du poulet", "🍗"); Add("Un yaourt", "🥣"); Add("Une compote", "🍎"); Add("Autre chose", "💭"); }
                     }
-                    else if (Regex.IsMatch(t, @"boire|soif|bois")) { Add("De l'eau", "💧"); Add("Du jus", "🧃"); Add("Du lait", "🥛"); Add("Un chocolat", "☕"); Add("Autre chose", "💭"); }
+                    else if (Regex.IsMatch(t, @"boire|soif|bois|as bu")) { Add("De l'eau", "💧"); Add("Du jus", "🧃"); Add("Du lait", "🥛"); Add("Un chocolat", "☕"); Add("Autre chose", "💭"); }
                     else if (Regex.IsMatch(t, @"\bmal\b|bobo|douleur")) { Add("La tête", "🤕"); Add("Le ventre", "🤢"); Add("La jambe", "🦵"); Add("Le bras", "💪"); Add("Les dents", "🦷"); Add("Nulle part", "🙂"); }
                     else if (Regex.IsMatch(t, @"\bqui\b|avec qui")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Personne", "🙅"); }
                     else if (Regex.IsMatch(t, @"\boù\b|aller")) { Add("Dehors", "🌳"); Add("Dans ma chambre", "🛏️"); Add("Au parc", "🛝"); Add("Chez mamie", "🏡"); Add("Nulle part", "🏠"); }
                     else if (Regex.IsMatch(t, @"comment ça va|comment tu vas|ça va")) { Add("Bien", "😊"); Add("Pas bien", "😢"); Add("Fatiguée", "😴"); Add("J'ai mal", "🤕"); Add("Contente", "🥳"); }
                     else if (Regex.IsMatch(t, "raconte|explique")) { Add("J'ai joué", "🎮"); Add("J'ai mangé", "🍽️"); Add("J'ai dessiné", "🎨"); Add("J'ai vu les copains", "🧒"); Add("C'était bien", "😊"); Add("Autre chose", "💭"); }
+                    else if (Regex.IsMatch(t, "jou(é|er|es) à quoi|à quoi .*jou")) { Add("Au ballon", "⚽"); Add("Aux cubes", "🧱"); Add("À la poupée", "🪆"); Add("Aux petites voitures", "🚗"); Add("Dehors", "🌳"); Add("Autre chose", "💭"); }
+                    else if (Regex.IsMatch(t, "as (regardé|vu)")) { Add("Un dessin animé", "📺"); Add("Un livre", "📖"); Add("Des photos", "🖼️"); Add("Des animaux", "🐶"); Add("Les copains", "🧒"); Add("Autre chose", "💭"); }
                     else { Add("Jouer", "🎮"); Add("Une histoire", "📖"); Add("De la musique", "🎵"); Add("Dehors", "🌳"); Add("Un câlin", "🤗"); Add("Autre chose", "💭"); }
                     break;
                 }

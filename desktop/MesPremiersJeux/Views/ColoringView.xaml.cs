@@ -54,6 +54,7 @@ namespace MesPremiersJeux.Views
             if (Content is Grid rootGrid) rootGrid.Children.Insert(0, DecorBackground.ForColoring());
 
             _gallery = new PagedMenu(4, 2);
+            Lib.Chrome.AuDessusDeLaBande(MenuRoot);
             MenuRoot.Children.Add(_gallery);
 
             LoadPages();

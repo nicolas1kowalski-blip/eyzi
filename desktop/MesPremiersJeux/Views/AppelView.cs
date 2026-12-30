@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -19,7 +22,7 @@ namespace MesPremiersJeux.Views
     /// </summary>
     public sealed class AppelView : UserControl
     {
-        private static readonly Brush Dark = Gele(0x3B, 0x2A, 0x5A), Gris = Gele(0x5F, 0x56, 0x78), Vert = Gele(0x2E, 0x9E, 0x4F), Jaune = Gele(0xFF, 0xD2, 0x4D), Pale = Gele(0xE9, 0xE1, 0xF6);
+        private static readonly Brush Dark = Gele(0x3B, 0x2A, 0x5A), Gris = Gele(0x5F, 0x56, 0x78), Vert = Gele(0x2E, 0x9E, 0x4F), Jaune = Gele(0xFF, 0xD2, 0x4D), Pale = Gele(0xE9, 0xE1, 0xF6), Lilas = Gele(0xE4, 0xD8, 0xFF);
         private static Brush Gele(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
 
         /// <summary>L'écran demande à passer devant (un appel arrive), ou à se fermer.</summary>
@@ -97,6 +100,7 @@ namespace MesPremiersJeux.Views
 
             Appels.Etat += SurEtat;
             Appels.Question += q => { if (_etat == "en-ligne" || _etat == "coupe") PoserQuestion(q); };
+            Appels.Surprise += q => { if (_etat != "en-ligne" || _avec == null) return; _titre.Text = _avec.Nom + " : " + q; Speech.SayAlways(q); };
             Appels.Telephones += (p, n) => { if (_etat == "appelle" && _avec != null && p.Id == _avec.Id) _note.Text = n > 0 ? "Le téléphone de " + p.Nom + " sonne, même en veille." : p.Nom + " doit ouvrir son lien. Pour que son téléphone sonne tout seul, il suffit d'y toucher « Faire sonner ce téléphone »."; };
             Appels.Presence += () => { if (_ouvert && _etat == "libre") MontrerPresences(); };
             Appels.CarnetChange += () => { if (_ouvert && _etat == "libre") PageQui(); };
@@ -128,7 +132,7 @@ namespace MesPremiersJeux.Views
         private void Page(string titre, bool image, bool rangee, int colonnes, int lignes)
         {
             _titre.Text = titre;
-            _colImage.Width = image ? new GridLength(1.25, GridUnitType.Star) : new GridLength(0);
+            _colImage.Width = image ? new GridLength(1.1, GridUnitType.Star) : new GridLength(0);
             _image.Visibility = image ? Visibility.Visible : Visibility.Hidden;
             _rangee.Visibility = rangee ? Visibility.Visible : Visibility.Collapsed;
             _cases.Children.Clear(); _rangee.Children.Clear();
@@ -204,30 +208,59 @@ namespace MesPremiersJeux.Views
         }
 
         private bool Garcon => _s != null && _s.ChildGarcon;
-        private (string Texte, string Phrase, string Mot, string Emoji)[] Debuts => new[]
-        {
-            ("Coucou !", "Coucou !", "bonjour", "👋"), ("Un bisou", "Je te fais un gros bisou !", "bisou", "😘"),
-            ("Raconte-moi", "Raconte-moi quelque chose !", "parler", "🗣️"), (Garcon ? "Je suis content" : "Je suis contente", (Garcon ? "Je suis content" : "Je suis contente") + " de te voir !", "content", "😊"),
-            (Garcon ? "Je suis fatigué" : "Je suis fatiguée", Garcon ? "Je suis fatigué." : "Je suis fatiguée.", "fatigue", "😴"), ("Une chanson", "Chante-moi une chanson !", "chanter", "🎵"),
-        };
         private static readonly (string Texte, string Phrase, string Mot, string Emoji)[] Toujours =
         {
             ("Oui", "Oui !", "oui", "✅"), ("Non", "Non !", "non", "❌"), ("Encore", "Encore !", "encore", "🔁"), ("Je t'aime", "Je t'aime !", "amour", "❤️"), ("Au revoir", "Au revoir !", "au revoir", "👋"),
         };
 
-        private void PageAppel()
+        // Ce que l'enfant peut dire de lui-même pendant l'appel : une liste partagée avec la version web (site/web/data/appel-mots.json).
+        [DataContract] private sealed class JCase { [DataMember] public string t, p, e, va; [DataMember] public int i, b; }
+        [DataContract] private sealed class JPage { [DataMember] public string titre, retour; [DataMember] public JCase[] cases; }
+        [DataContract] private sealed class JMots { [DataMember] public Dictionary<string, JPage> pages; }
+        private static Dictionary<string, JPage> _pages;
+        private static Dictionary<string, JPage> Pages()
         {
-            Page("Avec " + _avec.Nom, true, true, 2, 3);
-            _note.Text = "";
-            foreach (var t in Toujours) { var x = t; Button b = null; b = Case(Dessin(t.Mot, t.Texte, t.Emoji), t.Texte, () => Repondre(b, x.Phrase, "", x.Texte), _rangee, true); }
-            CasesDeDepart();
+            if (_pages != null) return _pages;
+            try
+            {
+                using (var f = File.OpenRead(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Appel", "appel-mots.json")))
+                    _pages = ((JMots)new DataContractJsonSerializer(typeof(JMots), new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true }).ReadObject(f)).pages;
+            }
+            catch (Exception ex) { Log.Write("appel", "Les mots de l'appel : " + ex.Message); _pages = new Dictionary<string, JPage>(); }
+            return _pages;
         }
 
-        private void CasesDeDepart()
+        private void PageAppel()
         {
+            Page("Avec " + _avec.Nom, true, true, 3, 3);
+            _note.Text = "";
+            foreach (var t in Toujours) { var x = t; Button b = null; b = Case(Dessin(t.Mot, t.Texte, t.Emoji), t.Texte, () => Repondre(b, x.Phrase, "", x.Texte), _rangee, true); }
+            Montrer("accueil");
+        }
+
+        /// <summary>Une page de ce qu'il peut dire. Neuf places, toujours les mêmes : les huit premières pour les mots, la dernière pour « Autre chose » ou « Retour ».</summary>
+        private void Montrer(string cle)
+        {
+            if (!Pages().TryGetValue(cle, out var page) || page.cases == null) return;
+            _tour++;      // une question encore en route ne vient plus poser ses cases ici
             _cases.Children.Clear();
-            foreach (var t in Debuts) { var x = t; Button b = null; b = Case(Dessin(t.Mot, t.Texte, t.Emoji), t.Texte, () => Repondre(b, x.Phrase, "", x.Texte), _cases); }
+            _cases.Columns = 3; _cases.Rows = 3;
+            _titre.Text = string.IsNullOrEmpty(page.titre) ? "Avec " + _avec?.Nom : page.titre;
+            foreach (var c in page.cases.Take(page.retour == null ? 9 : 8))
+            {
+                var x = c; var texte = Phrases.Accorder(c.t, Garcon);
+                if (!string.IsNullOrEmpty(c.va)) { Porte(Dessin(c), texte, () => { Speech.SayAlways(texte + "…"); Montrer(x.va); }); continue; }
+                Button b = null;
+                b = Case(cle == "gens" && Visages.Pour(c.t) != null ? Portrait(c.t) : Dessin(c), texte, () => Repondre(b, Phrases.Accorder(x.p, Garcon), "", texte), _cases);
+            }
+            if (page.retour != null) Porte(Art.Visual("", "⬅️", 200), "Retour", () => Montrer(page.retour));
             Eveiller();
+        }
+        private void Porte(FrameworkElement visuel, string texte, Action action) { var b = Case(visuel, texte, action, _cases); b.Background = Lilas; }
+        private static FrameworkElement Dessin(JCase c)
+        {
+            var secours = Art.Visual("", c.e ?? "💬", 200);
+            return c.i > 0 ? Arasaac.ParId(c.i, 200, secours, c.b == 1) : secours;
         }
 
         private static FrameworkElement Dessin(string mot, string texte, string emoji) => EcouteView.Visuel(new Suggest.Reponse { Texte = texte, Mot = mot, Emoji = emoji, Cle = "", Picto = "" }, null);
@@ -241,6 +274,7 @@ namespace MesPremiersJeux.Views
             _titre.Text = char.ToUpperInvariant(q[0]) + q.Substring(1);
             Speech.SayAlways(q);
             _cases.Children.Clear();
+            _cases.Columns = 2; _cases.Rows = 3;      // moins de réponses, plus grandes
             var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Autre chose" };
             var pris = new Dictionary<string, KeyValuePair<string[], string>>();
             void Ajouter(Suggest.Reponse r)
@@ -265,7 +299,7 @@ namespace MesPremiersJeux.Views
             }
             if (moi != _tour) return;
             foreach (var r in (res ?? Suggest.Defaults(q)).Reponses) Ajouter(r);
-            Case(Art.Visual("", "💭", 200), "Autre chose", () => { Speech.SayAlways("Je veux dire autre chose."); Appels.Dire("Je veux dire autre chose.", q); _titre.Text = "Avec " + _avec?.Nom; CasesDeDepart(); }, _cases);
+            Case(Art.Visual("", "💭", 200), "Autre chose", () => { Speech.SayAlways("Je veux dire autre chose."); Appels.Dire("Je veux dire autre chose.", q); Montrer("autre"); }, _cases);
             Eveiller();
         }
 

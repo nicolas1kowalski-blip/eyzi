@@ -1,0 +1,116 @@
+# Aucune case ne doit en recouvrir une autre : chaque page de menu, mesurée et photographiée (« 0 chevauchement »).
+attends 10
+aller accueil
+attends 2
+chevauche accueil
+photo b-accueil
+monde jouer
+attends 2
+chevauche jouer
+photo b-jouer
+monde jouer
+attends 1
+regarde "J'observe" 2.4
+attends 1.5
+chevauche jouer-1
+photo b-jouer-1
+monde jouer
+attends 1
+regarde "La fête foraine" 2.4
+attends 1.5
+chevauche jouer-2
+photo b-jouer-2
+monde jouer
+attends 1
+regarde "Jeux de société" 2.4
+attends 1.5
+chevauche jouer-3
+photo b-jouer-3
+monde jouer
+attends 1
+regarde "Je regarde" 2.4
+attends 1.5
+chevauche jouer-4
+photo b-jouer-4
+monde apprendre
+attends 2
+chevauche apprendre
+photo b-apprendre
+monde apprendre
+attends 1
+regarde "Les lettres" 2.4
+attends 1.5
+chevauche apprendre-1
+photo b-apprendre-1
+monde apprendre
+attends 1
+regarde "Compter" 2.4
+attends 1.5
+chevauche apprendre-2
+photo b-apprendre-2
+monde apprendre
+attends 1
+regarde "La maison" 2.4
+attends 1.5
+chevauche apprendre-3
+photo b-apprendre-3
+aller creer
+attends 2
+chevauche creer
+photo b-creer
+aller coloring
+attends 2
+chevauche coloring
+photo b-coloring
+aller stories
+attends 2
+chevauche stories
+photo b-stories
+aller humeurs
+attends 2
+chevauche humeurs
+photo b-humeurs
+aller music
+attends 2
+chevauche music
+photo b-music
+aller parcours
+attends 2
+chevauche parcours
+photo b-parcours
+aller parler
+attends 2
+chevauche parler
+photo b-parler
+aller tv
+attends 2
+chevauche tv
+photo b-tv
+aller vie
+attends 2
+chevauche vie
+photo b-vie
+aller creer
+attends 1
+regarde "Instruments" 2.4
+attends 1.5
+chevauche instruments
+photo b-instruments
+lecons
+attends 2
+chevauche lecons
+photo b-lecons
+passeport-exemple
+attends 2
+aller vie
+attends 2
+chevauche vie-passeport
+photo b-vie-passeport
+regarde "Mon passeport" 2.4
+attends 2
+chevauche passeport
+photo b-passeport
+regarde "Ma famille" 2.4
+attends 2
+chevauche passeport-famille
+photo b-passeport-famille

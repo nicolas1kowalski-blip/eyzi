@@ -1,0 +1,126 @@
+{
+ "_": "Ce que l'enfant peut dire pendant un appel. La même liste pour l'application Windows (Views/AppelView.cs) et la version web (js/app.js). t : la case ; p : la phrase dite ; i : le picto ARASAAC choisi à l'oeil (b : barré) ; e : le dessin sinon ; va : la page ouverte.",
+ "pages": {
+  "accueil": {"titre":"", "cases": [
+   {"t":"Coucou !","p":"Coucou !","i":6009,"e":"👋"},
+   {"t":"Un bisou","p":"Je te fais un gros bisou !","i":11527,"e":"😘"},
+   {"t":"Raconte-moi","p":"Raconte-moi quelque chose !","i":3345,"e":"🗣️"},
+   {"t":"Je suis contente","p":"Je suis contente de te voir !","i":3245,"e":"😊"},
+   {"t":"Je suis fatiguée","p":"Je suis fatiguée.","i":2314,"e":"😴"},
+   {"t":"Une chanson","p":"Chante-moi une chanson !","i":2315,"e":"🎵"},
+   {"t":"J'envoie","va":"envoie","e":"✨"},
+   {"t":"Je demande","va":"demande","i":9840,"e":"❓"},
+   {"t":"Autre chose","va":"autre","e":"💭"}
+  ]},
+  "autre": {"titre":"Autre chose","retour":"accueil", "cases": [
+   {"t":"Je me sens","va":"sens","i":12359,"e":"😊"},
+   {"t":"Ma journée","va":"journee","i":7022,"e":"📅"},
+   {"t":"On joue","va":"joue","i":2439,"e":"🎲"},
+   {"t":"Je veux","va":"veux","i":5441,"e":"🙋"},
+   {"t":"J'ai besoin","va":"besoin","i":4570,"e":"🆘"},
+   {"t":"Un bisou à…","va":"gens","i":2392,"e":"👪"},
+   {"t":"Pour l'appel","va":"appel","i":8537,"e":"📹"},
+   {"t":"Petits mots","va":"mots","e":"💬"}
+  ]},
+  "envoie": {"titre":"J'envoie…","retour":"accueil", "cases": [
+   {"t":"Des étoiles","p":"Des étoiles pour toi !","e":"⭐"},
+   {"t":"Des cœurs","p":"Plein de cœurs pour toi !","e":"❤️"},
+   {"t":"Des bisous","p":"Plein de bisous pour toi !","e":"😘"},
+   {"t":"Des bulles","p":"Des bulles pour toi !","i":8389,"e":"🫧"},
+   {"t":"Des ballons","p":"Des ballons pour toi !","e":"🎈"},
+   {"t":"Des fleurs","p":"Des fleurs pour toi !","i":7105,"e":"🌸"},
+   {"t":"Des confettis","p":"Des confettis, on fait la fête !","e":"🎉"},
+   {"t":"Un feu d'artifice","p":"Un feu d'artifice pour toi !","e":"🎆"}
+  ]},
+  "demande": {"titre":"Je demande","retour":"accueil", "cases": [
+   {"t":"Ça va ?","p":"Comment ça va ?","i":10273,"e":"🙂"},
+   {"t":"Tu fais quoi ?","p":"Tu fais quoi ?","i":6190,"e":"❓"},
+   {"t":"Tu es où ?","p":"Tu es où ?","i":7764,"e":"📍"},
+   {"t":"Tu viens quand ?","p":"Tu viens me voir quand ?","i":22621,"e":"📅"},
+   {"t":"Montre-moi","p":"Montre-moi quelque chose !","i":11308,"e":"👉"},
+   {"t":"Tu es avec qui ?","p":"Tu es avec qui ?","i":9857,"e":"👥"},
+   {"t":"Tu as mangé quoi ?","p":"Qu'est-ce que tu as mangé ?","i":4609,"e":"🍽️"},
+   {"t":"Tu m'entends ?","p":"Tu m'entends bien ?","i":2381,"e":"👂"}
+  ]},
+  "sens": {"titre":"Je me sens","retour":"autre", "cases": [
+   {"t":"Je suis contente","p":"Je suis contente !","i":3245,"e":"😊"},
+   {"t":"Je suis triste","p":"Je suis triste.","i":2606,"e":"😢"},
+   {"t":"Je suis en colère","p":"Je suis en colère !","i":35539,"e":"😠"},
+   {"t":"J'ai peur","p":"J'ai peur.","i":10261,"e":"😨"},
+   {"t":"Je suis fatiguée","p":"Je suis fatiguée.","i":2314,"e":"😴"},
+   {"t":"Je m'ennuie","p":"Je m'ennuie.","i":35553,"e":"😐"},
+   {"t":"Je suis calme","p":"Je suis calme.","i":37828,"e":"😌"},
+   {"t":"Tu me manques","p":"Tu me manques !","e":"💗"}
+  ]},
+  "journee": {"titre":"Ma journée","retour":"autre", "cases": [
+   {"t":"J'ai joué","p":"J'ai bien joué !","i":2439,"e":"🧸"},
+   {"t":"Je suis allée à l'école","p":"Je suis allée à l'école.","i":3082,"e":"🏫"},
+   {"t":"Je me suis promenée","p":"Je me suis promenée.","i":37345,"e":"🚶"},
+   {"t":"J'ai bien mangé","p":"J'ai bien mangé !","i":4609,"e":"🍽️"},
+   {"t":"J'ai dormi","p":"J'ai bien dormi.","i":2369,"e":"😴"},
+   {"t":"J'ai vu mes copains","p":"J'ai vu mes copains !","i":6975,"e":"🧒"},
+   {"t":"J'ai regardé la télé","p":"J'ai regardé la télé.","i":2782,"e":"📺"},
+   {"t":"J'ai écouté une histoire","p":"J'ai écouté une histoire.","i":2364,"e":"📖"}
+  ]},
+  "joue": {"titre":"On joue","retour":"autre", "cases": [
+   {"t":"Une grimace","p":"Fais-moi une grimace !","e":"😜"},
+   {"t":"Un animal","p":"Fais le bruit d'un animal !","i":6901,"e":"🐮"},
+   {"t":"Cache-toi","p":"Cache-toi, et fais-moi coucou !","i":4642,"e":"🙈"},
+   {"t":"On danse","p":"On danse !","i":35747,"e":"💃"},
+   {"t":"Compte jusqu'à dix","p":"Compte jusqu'à dix avec moi !","i":2714,"e":"🔢"},
+   {"t":"Une histoire","p":"Raconte-moi une histoire !","i":2364,"e":"📖"},
+   {"t":"Une devinette","p":"Pose-moi une devinette !","i":26150,"e":"❓"},
+   {"t":"Quelque chose de rouge","p":"Trouve quelque chose de rouge !","i":2808,"e":"🔴"}
+  ]},
+  "veux": {"titre":"Je veux","retour":"autre", "cases": [
+   {"t":"Viens me voir","p":"Viens me voir !","i":11708,"e":"🏠"},
+   {"t":"Un câlin","p":"Je veux un gros câlin !","i":4550,"e":"🤗"},
+   {"t":"Aller chez toi","p":"Je veux aller chez toi !","i":2317,"e":"🏡"},
+   {"t":"Reste encore","p":"Reste encore un peu avec moi !","i":24036,"e":"🧍"},
+   {"t":"Voir ta maison","p":"Montre-moi ta maison !","i":33074,"e":"🛋️"},
+   {"t":"Voir des photos","p":"Montre-moi des photos !","i":7107,"e":"🖼️"},
+   {"t":"Un goûter avec toi","p":"Je veux goûter avec toi !","i":4694,"e":"🍪"},
+   {"t":"Me promener avec toi","p":"Je veux me promener avec toi !","i":37345,"e":"🚶"}
+  ]},
+  "besoin": {"titre":"J'ai besoin","retour":"autre", "cases": [
+   {"t":"J'ai mal","p":"J'ai mal !","i":2367,"e":"🤕"},
+   {"t":"J'ai faim","p":"J'ai faim !","i":35559,"e":"😋"},
+   {"t":"J'ai soif","p":"J'ai soif !","i":7273,"e":"🥛"},
+   {"t":"Les toilettes","p":"Je veux aller aux toilettes.","i":2430,"e":"🚽"},
+   {"t":"J'ai chaud","p":"J'ai trop chaud !","i":2300,"e":"🥵"},
+   {"t":"J'ai froid","p":"J'ai froid !","i":35557,"e":"🥶"},
+   {"t":"Aide-moi","p":"Aide-moi, s'il te plaît !","i":4570,"e":"🙋"},
+   {"t":"Une pause","p":"Je veux faire une pause.","i":38213,"e":"⏸️"}
+  ]},
+  "gens": {"titre":"Un bisou à…","retour":"autre", "cases": [
+   {"t":"Maman","p":"Un bisou à maman !","i":2458,"e":"👩"},
+   {"t":"Papa","p":"Un bisou à papa !","i":2497,"e":"👨"},
+   {"t":"Mamie","p":"Un bisou à mamie !","i":2243,"e":"👵"},
+   {"t":"Papi","p":"Un bisou à papi !","i":2244,"e":"👴"},
+   {"t":"Tata","p":"Un bisou à tata !","e":"👩"},
+   {"t":"Tonton","p":"Un bisou à tonton !","e":"👨"},
+   {"t":"Les cousins","p":"Un bisou aux cousins !","e":"🧒"},
+   {"t":"Tout le monde","p":"Un bisou à tout le monde !","i":36081,"e":"👥"}
+  ]},
+  "appel": {"titre":"Pour l'appel","retour":"autre", "cases": [
+   {"t":"Je ne te vois pas","p":"Je ne te vois pas !","i":2474,"b":1,"e":"👀"},
+   {"t":"Je n'entends pas","p":"Je n'entends pas bien.","i":2381,"b":1,"e":"👂"},
+   {"t":"Parle plus fort","p":"Parle plus fort !","i":4686,"e":"🔊"},
+   {"t":"Moins fort","p":"Parle moins fort !","i":5936,"e":"🤫"},
+   {"t":"Rapproche-toi","p":"Rapproche-toi !","i":6879,"e":"🤏"},
+   {"t":"Regarde-moi","p":"Regarde-moi !","i":2474,"e":"👀"},
+   {"t":"Attends","p":"Attends un peu !","i":8109,"e":"✋"},
+   {"t":"J'ai fini","p":"J'ai fini, on arrête l'appel.","i":28429,"e":"👋"}
+  ]},
+  "mots": {"titre":"Petits mots","retour":"autre", "cases": [
+   {"t":"Merci","p":"Merci !","i":8128,"e":"🙏"},
+   {"t":"S'il te plaît","p":"S'il te plaît !","i":38907,"e":"🙏"},
+   {"t":"Bravo","p":"Bravo !","i":4563,"e":"👏"},
+   {"t":"C'est drôle","p":"C'est drôle !","i":30393,"e":"😂"},
+   {"t":"Bonne nuit","p":"Bonne nuit !","i":6942,"e":"🌙"},
+   {"t":"Bon appétit","p":"Bon appétit !","i":11627,"e":"🍽️"},
+   {"t":"Joyeux anniversaire","p":"Joyeux anniversaire !","i":5997,"e":"🎂"},
+   {"t":"À bientôt","p":"À bientôt !","i":5896,"e":"👋"}
+  ]}
+ }
+}
