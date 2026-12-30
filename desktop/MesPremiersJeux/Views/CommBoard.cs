@@ -537,7 +537,7 @@ namespace MesPremiersJeux.Views
             FontWeight = FontWeights.Bold,
             Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)),
             VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap, MaxHeight = 100,
             Margin = new Thickness(18, 0, 0, 0),
             Text = "Je veux dire...",
         };
@@ -572,7 +572,7 @@ namespace MesPremiersJeux.Views
                 ToolTip = "Appuyer pour redire",
                 Effect = new DropShadowEffect { BlurRadius = 14, ShadowDepth = 2, Opacity = 0.18 },
                 // L'image du mot, ramenée à 80 quelle que soit sa taille (une photo de famille en fait 170).
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Viewbox { Width = 80, Height = 80, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center, Child = _msgPic }, _msgText } },
+                Child = new DockPanel { LastChildFill = true, Children = { new Viewbox { Width = 80, Height = 80, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center, Child = _msgPic }, _msgText } },
             };
             msg.MouseLeftButtonUp += (s, e) => { if (_last != null) SayItem(_last, record: false); };
             top.Children.Add(msg);
@@ -934,20 +934,16 @@ namespace MesPremiersJeux.Views
                 var item = it;
                 bool done = _day.Contains(item);
                 var cell = Cell(item, Couleur(item) ?? cat.Tint);
-                if (done)
-                {
-                    // Déjà raconté : la case garde sa couleur (c'est toujours un nom) et s'entoure de vert.
-                    cell.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x9E, 0x4F));
-                    cell.BorderThickness = new Thickness(9);
-                    cell.Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 0, Color = Color.FromRgb(0x4C, 0xC2, 0x6B), Opacity = 0.9 };
-                }
+                // Déjà raconté : la case garde sa couleur (c'est toujours un nom) et s'entoure de vert, sans déborder.
+                void Entourer() { cell.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x9E, 0x4F)); cell.BorderThickness = new Thickness(8); }
+                if (done) Entourer();
                 cell.Click += (s, e) =>
                 {
                     if (item.Key == "raconte") { TellDay(cell); return; }
                     if (!_day.Contains(item)) { _day.Add(item); GazeStats.RecordComm("jour-" + item.Key); }
                     var said = new Item { Key = "jour-" + item.Key, Label = item.Label, Say = item.Say, Img = item.Img, Emoji = item.Emoji };
                     SayItem(said, record: false, btn: cell);
-                    ShowDay(cat);
+                    Entourer();      // redessiner la page posait une deuxième fois toutes les cases, par-dessous
                 };
                 _grid.Children.Add(cell);
             }
@@ -1063,6 +1059,7 @@ namespace MesPremiersJeux.Views
             _last = it;
             string dit = Phrases.Accorder(it.Say, _garcon);
             _msgText.Text = dit;
+            _msgText.FontSize = dit.Length > 80 ? 26 : dit.Length > 46 ? 32 : 40;      // « Aujourd'hui, je suis allée… » se lit en entier, sur deux lignes
             _msgPic.Content = Pic(it, 80);
             if (record) GazeStats.RecordComm(it.Key);
             if (record) Dite?.Invoke(dit);
@@ -1090,8 +1087,8 @@ namespace MesPremiersJeux.Views
             if (btn != null)
             {
                 var sc = new ScaleTransform(1, 1);
-                btn.RenderTransform = sc;
-                var pop = new DoubleAnimation(1, 1.08, TimeSpan.FromMilliseconds(200))
+                btn.RenderTransform = sc; btn.RenderTransformOrigin = new Point(0.5, 0.5);      // sur place : elle gonflait vers la droite, sur sa voisine
+                var pop = new DoubleAnimation(1, 1.04, TimeSpan.FromMilliseconds(200))
                 { AutoReverse = true, EasingFunction = new SineEase() };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
                 sc.BeginAnimation(ScaleTransform.ScaleYProperty, pop);

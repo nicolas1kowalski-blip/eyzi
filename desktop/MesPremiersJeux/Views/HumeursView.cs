@@ -70,6 +70,7 @@ namespace MesPremiersJeux.Views
             page.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             page.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             root.Children.Add(page);
+            Lib.Chrome.AuDessusDeLaBande(page);      // la cinquième famille, « Je fais… », était cachée sous « Oui » et « Non »
 
             // --- À gauche : les pages d'humeurs, chacune avec la tête d'une de ses scènes ---
             var onglets = new UniformGrid { Columns = 1, Rows = Math.Max(1, _pages.Count) };

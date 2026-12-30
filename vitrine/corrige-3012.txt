@@ -1,0 +1,27 @@
+# Les humeurs : les cinq familles se voient, et rien ne se recouvre ; « Ma journée » : la case choisie s’entoure, le résumé se lit en entier.
+attends 10
+aller humeurs
+attends 2
+chevauche humeurs
+photo h-humeurs
+regarde "Je fais" 2.4
+attends 1.5
+chevauche humeurs-faire
+photo h-faire
+monde parler
+attends 2
+regarde "Ma journée" 2.4
+attends 1
+regarde "La piscine" 2.4
+attends 0.4
+photo h-1
+regarde "Les copains" 2.4
+attends 1
+regarde "La promenade" 2.4
+attends 1
+regarde "La musique" 2.4
+attends 1
+chevauche journee
+regarde "Raconter" 2.4
+attends 1.5
+photo h-raconte
