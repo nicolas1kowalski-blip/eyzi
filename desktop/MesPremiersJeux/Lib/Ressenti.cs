@@ -24,11 +24,14 @@ namespace MesPremiersJeux.Lib
         private static readonly Color[] Clairs = { Colors.White, Color.FromRgb(0x7B, 0xE3, 0x9A), Color.FromRgb(0xFF, 0xE2, 0x7A), Color.FromRgb(0xFF, 0xB8, 0x77), Color.FromRgb(0xFF, 0x9A, 0x92) };
         private static readonly Color[] Vifs = { Colors.White, Color.FromRgb(0x3F, 0xC2, 0x6C), Color.FromRgb(0xFF, 0xCB, 0x3A), Color.FromRgb(0xFF, 0x92, 0x40), Color.FromRgb(0xF2, 0x60, 0x5B) };
 
+        /// <summary>La même couleur, très pâle : le fond d'une case de la semaine, sous le smiley.</summary>
+        public static Brush Pale(int niveau) { var c = Clairs[niveau]; var b = new SolidColorBrush(Color.FromRgb((byte)(255 - (255 - c.R) * 0.42), (byte)(255 - (255 - c.G) * 0.42), (byte)(255 - (255 - c.B) * 0.42))); b.Freeze(); return b; }
+
         /// <summary>La couleur d'un niveau, du vert au rouge.</summary>
         public static Brush Couleur(int niveau) { var b = new LinearGradientBrush(Clairs[niveau], Vifs[niveau], 90); b.Freeze(); return b; }
 
         private static readonly BitmapImage[] _dessins = new BitmapImage[5];
-        /// <summary>L'Eyzi de ce niveau (Images\echelle, fabriqué par desktop/humeurs/fabrique-echelle.js).</summary>
+        /// <summary>Le smiley de ce niveau : vert, jaune, orange ou rouge (Images\echelle, fabriqué par desktop/humeurs/fabrique-echelle.js).</summary>
         public static Image Dessin(int niveau, double hauteur)
         {
             try

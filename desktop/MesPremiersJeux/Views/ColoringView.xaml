@@ -45,7 +45,7 @@
             <!-- Droite (bas) : recommencer / plein écran / supprimer — au-dessus
                  du bouton « Parler » 💬 posé dans le coin en bas à droite. -->
             <StackPanel x:Name="BottomTools" Grid.Column="2" Orientation="Vertical"
-                        VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="6,8,10,150" />
+                        VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="6,8,10,90" />
         </Grid>
     </Grid>
 </UserControl>

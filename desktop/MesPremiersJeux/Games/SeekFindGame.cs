@@ -72,7 +72,9 @@ namespace MesPremiersJeux.Games
                 var it = items[i];
                 var (cx, y, taille) = cells[i];
                 double cw = SceneW / 3;
-                double x = cx + 30 + GameKit.RandInt((int)(cw - taille - 60));
+                int libre = (int)(cw - taille - 60);
+                if (cx > SceneW / 2 && y > SceneH / 2) libre = Math.Min(libre, 92);      // devant, à droite : jamais sous le petit « Parler »
+                double x = cx + 30 + GameKit.RandInt(libre);
 
                 var btn = Personnage(it, taille);
                 var chosen = it;

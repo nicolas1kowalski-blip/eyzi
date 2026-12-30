@@ -262,7 +262,6 @@ namespace MesPremiersJeux.Views
                     t.Tick += (s, e) => { t.Stop(); if (tour != _tour || !EnAppel || !ReferenceEquals(_choisie, b)) return; Montrer(x.suite); if (Pages().TryGetValue(x.suite, out var suite)) Speech.SayAlways(suite.titre); };
                     t.Start();
                 }, _cases);
-                if (c.n > 0) b.Background = Ressenti.Couleur(c.n);
             }
             Eveiller();
         }

@@ -42,7 +42,7 @@ namespace MesPremiersJeux.Games
         private static readonly (string Emoji, double X, double Y)[] Perch =
         {
             ("🐦", 150, Branch1 - PerchY), ("🐤", 620, Branch1 - PerchY), ("🦜", 1120, Branch1 - PerchY),
-            ("🦉", 320, Branch2 - PerchY), ("🐧", 780, Branch2 - PerchY), ("🦆", 1210, Branch2 - PerchY),
+            ("🦉", 320, Branch2 - PerchY), ("🐧", 780, Branch2 - PerchY), ("🦆", 1150, Branch2 - PerchY) /* à gauche du petit « Parler » */,
         };
 
         private Canvas _canvas;

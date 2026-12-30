@@ -12,9 +12,11 @@ chevauche fentre-magique
 essai games "Oiseaux chanteurs"
 attends 2.6
 chevauche oiseaux-chanteurs
+photo g-oiseaux-chanteurs
 essai games "La course"
 attends 2.6
 chevauche la-course
+photo g-la-course
 essai games "La cuisine"
 attends 2.6
 chevauche la-cuisine
@@ -51,15 +53,18 @@ chevauche puzzle
 essai games "Cherche et trouve"
 attends 2.6
 chevauche cherche-et-trouve
+photo g-cherche-et-trouve
 essai games "Les familles"
 attends 2.6
 chevauche les-familles
 essai games "Les paires"
 attends 2.6
 chevauche les-paires
+photo g-les-paires
 essai games "Les paires à deux"
 attends 2.6
 chevauche les-paires-deux
+photo g-les-paires-deux
 essai games "Les gobelets"
 attends 2.6
 chevauche les-gobelets

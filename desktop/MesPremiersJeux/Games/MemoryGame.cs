@@ -88,11 +88,13 @@ namespace MesPremiersJeux.Games
                 var stack = new StackPanel();
                 stack.Children.Add(_scoreText);
                 stack.Children.Add(grid);
+                stack.Margin = new Thickness(123, 0, 143, 0);      // ni sous « Menu », ni sous « Parler »
                 ShowTurn();
                 SetBody(stack);
                 Schedule(350, () => Speak("Les paires à deux ! " + _child + " commence !"));
                 return;
             }
+            grid.Margin = new Thickness(0, 75, 0, 75);      // la première carte n'est plus sous « Menu »
             SetBody(grid);
             Schedule(350, () => Speak("Trouve les paires !"));
         }

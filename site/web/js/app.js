@@ -853,7 +853,7 @@ function pageAppel(p, c) {
     const l = page.cases.map((x) => ({ texte: x.t, phrase: x.p, picto: x.i || 'emoji', barre: !!x.b, emoji: x.e, va: x.va, suite: x.suite, n: x.n || 0, ...(x.n ? { image: new URL(`../img/echelle-${x.n}.png`, import.meta.url).href } : {}) }));
     if (page.retour) l.unshift({ texte: 'Retour', emoji: '⬅️', picto: 'emoji', va: page.retour });
     l.forEach((cas) => {
-      const b = caseEl(cas, { classe: cas.va ? 'porte' : cas.n ? 'marche n' + cas.n : '' }); b.classList.remove('autre');
+      const b = caseEl(cas, { classe: cas.va ? 'porte' : '' }); b.classList.remove('autre');
       b.onclick = () => { if (!cas.va) {
         repondre(cas, b, '', null);
         // il dit d'abord sa phrase ; la suite ne vient que s'il est resté là

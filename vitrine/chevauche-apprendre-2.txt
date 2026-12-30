@@ -18,6 +18,7 @@ chevauche range-la-maison
 essai edu "Sur, sous, devant, derrière"
 attends 2.6
 chevauche sur-sous-devant-derrire
+photo g-sur-sous-devant-derrire
 essai edu "Où habite-t-il ?"
 attends 2.6
 chevauche o-habite-t-il

@@ -89,7 +89,6 @@ button { cursor: pointer; }
 .case.endormi { opacity: .42; }
 .case.choisie { border-color: var(--jaune); background: var(--jaune-pale); }
 .case.autre { background: #F3F0FB; border-style: dashed; }
-.case.marche { color: #24163F; } .case.marche.n1 { background: linear-gradient(#7BE39A, #3FC26C); } .case.marche.n2 { background: linear-gradient(#FFE27A, #FFCB3A); } .case.marche.n3 { background: linear-gradient(#FFB877, #FF9240); } .case.marche.n4 { background: linear-gradient(#FF9A92, #F2605B); } .case.marche.choisie { border-color: var(--violet); }
 .case.porte { background: #E9E0FF; border-color: #CDBBF7; }   /* une case qui ouvre d'autres cases */
 .case.ajout { border-style: dashed; color: var(--doux); background: transparent; box-shadow: none; }
 .barre::before, .barre::after {

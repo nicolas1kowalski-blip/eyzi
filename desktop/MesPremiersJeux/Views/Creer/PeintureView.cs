@@ -144,9 +144,11 @@ namespace MesPremiersJeux.Views.Creer
             }
             _outils.Children.Add(rang);
             _outils.Children.Add(new Border { Height = 14 });
-            _outils.Children.Add(Outil("↩️", "Annuler le dernier trait", Annuler));
-            _outils.Children.Add(Outil("🧹", "Tout effacer", () => { MarquerOutil(); Effacer(true); Speech.Say("Une toile toute neuve !"); }));
-            _outils.Children.Add(Outil("💾", "Garder dans ma galerie", Garder));
+            // sur une ligne : l'un sous l'autre, « Garder » sortait de l'écran et « Parler » était posé dessus
+            var fin = new UniformGrid { Columns = 3 };
+            foreach (var b in new[] { Outil("↩️", "Annuler le dernier trait", Annuler), Outil("🧹", "Tout effacer", () => { MarquerOutil(); Effacer(true); Speech.Say("Une toile toute neuve !"); }), Outil("💾", "Garder dans ma galerie", Garder) })
+            { b.Margin = new Thickness(2, 0, 2, 0); fin.Children.Add(b); }
+            _outils.Children.Add(fin);
             MarquerPinceau();
         }
 

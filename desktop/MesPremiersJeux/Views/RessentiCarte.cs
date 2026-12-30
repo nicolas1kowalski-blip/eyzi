@@ -29,7 +29,7 @@ namespace MesPremiersJeux.Views
             _corps.Children.Add(new TextBlock { Text = "Comment " + nom + " se sent", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Titre, Margin = new Thickness(0, 0, 0, 6) });
             if (Ressenti.Toutes().Count == 0)
             {
-                _corps.Children.Add(Phrase("Dans Parler, la page « Comment je me sens » montre quatre marches, du vert au rouge. Chaque choix se notera ici, en couleurs."));
+                _corps.Children.Add(Phrase("Dans Parler, la page « Comment je me sens » montre quatre smileys, du vert au rouge. Chaque choix se notera ici, en couleurs."));
                 return;
             }
             var barre = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -50,7 +50,7 @@ namespace MesPremiersJeux.Views
                 Ressenti.Effacer(); Rafraichir();
             }));
             _corps.Children.Add(bas);
-            _corps.Children.Add(Phrase("Une case prend la couleur du moins bon moment. Ces notes restent sur cette tablette : elles ne partent nulle part. Gardées un an."));
+            _corps.Children.Add(Phrase("Chaque case montre le moins bon moment. Ces notes restent sur cette tablette : elles ne partent nulle part. Gardées un an."));
             Emoji.FixTree(this);
         }
 
@@ -62,6 +62,8 @@ namespace MesPremiersJeux.Views
             var b = new Button { Content = t, FontSize = 15, Padding = new Thickness(14, 9, 14, 9), Margin = new Thickness(0, 0, 8, 6), Foreground = Encre, Background = Pinceau(0xF3, 0xF6, 0xFC), BorderBrush = Pinceau(0xCB, 0xD5, 0xEA), Cursor = System.Windows.Input.Cursors.Hand };
             b.Click += (s, e) => fait(); return b;
         }
+
+        private static Image Smiley(int n, double h) { var im = Ressenti.Dessin(n, h); im.HorizontalAlignment = HorizontalAlignment.Center; im.VerticalAlignment = VerticalAlignment.Center; return im; }
 
         /// <summary>Sept jours, quatre moments.</summary>
         private static Grid Grille(DateTime lundi, double h, bool detail)
@@ -78,9 +80,9 @@ namespace MesPremiersJeux.Views
                 for (int m = 0; m < 4; m++)
                 {
                     var notes = Ressenti.De(d, m); int n = notes.Count == 0 ? 0 : notes.Max(x => x.Niveau);
-                    var c = new Border { Height = h, Margin = new Thickness(3), CornerRadius = new CornerRadius(12), Background = n == 0 ? Vide : Ressenti.Couleur(n) };
-                    // le chiffre, pour qui ne distingue pas bien le vert du rouge, et pour une feuille en noir et blanc
-                    if (n > 0) c.Child = new TextBlock { Text = n.ToString(), FontSize = h * 0.42, FontWeight = FontWeights.Bold, Foreground = Encre, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                    var c = new Border { Height = h, Margin = new Thickness(3), CornerRadius = new CornerRadius(12), Background = n == 0 ? Vide : Ressenti.Pale(n) };
+                    // le smiley : l'humeur se lit aussi au visage, pour qui distingue mal les couleurs, et sur une feuille en noir et blanc
+                    if (n > 0) c.Child = Smiley(n, h * 0.8);
                     if (detail && n > 0) c.ToolTip = string.Join("\n", notes.Select(Ligne));
                     Mettre(c, m + 1, j + 1);
                 }
@@ -94,8 +96,8 @@ namespace MesPremiersJeux.Views
             var w = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             for (int n = 1; n <= 4; n++)
             {
-                w.Children.Add(new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(6), Background = Ressenti.Couleur(n), VerticalAlignment = VerticalAlignment.Center });
-                w.Children.Add(new TextBlock { Text = n + " : " + Ressenti.Titres[n], FontSize = 13.5, Foreground = Encre, Margin = new Thickness(6, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center });
+                w.Children.Add(Smiley(n, 22));
+                w.Children.Add(new TextBlock { Text = Ressenti.Titres[n], FontSize = 13.5, Foreground = Encre, Margin = new Thickness(6, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center });
             }
             return w;
         }
@@ -108,7 +110,7 @@ namespace MesPremiersJeux.Views
             foreach (var n in Ressenti.Toutes().Where(x => x.Niveau >= 3 && x.Quand >= de && x.Quand < a).OrderByDescending(x => x.Quand))
             {
                 var l = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-                l.Children.Add(new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Ressenti.Couleur(n.Niveau), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 8, 0) });
+                var tete = Smiley(n.Niveau, 20); tete.Margin = new Thickness(0, 0, 8, 0); l.Children.Add(tete);
                 l.Children.Add(new TextBlock { Text = n.Quand.ToString("ddd d MMM, HH'h'mm", Fr) + " · " + (n.Raison.Length > 0 ? n.Raison : Ressenti.Titres[n.Niveau]), FontSize = 14.5, Foreground = Encre });
                 yield return l;
             }
@@ -121,7 +123,7 @@ namespace MesPremiersJeux.Views
             var debut = _lundi.AddDays(-21);
             var p = new StackPanel { Width = largeur - 80, Margin = new Thickness(40, 36, 40, 20), Background = Brushes.White };
             p.Children.Add(new TextBlock { Text = "Comment " + Prenom() + " se sent", FontSize = 26, FontWeight = FontWeights.Bold, Foreground = Titre });
-            p.Children.Add(new TextBlock { Text = "Du " + debut.ToString("d MMMM", Fr) + " au " + _lundi.AddDays(6).ToString("d MMMM yyyy", Fr) + ". Choisi par l'enfant sur Eyzi, d'un regard. Une case prend le moins bon moment.", FontSize = 13, Foreground = Gris, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4) });
+            p.Children.Add(new TextBlock { Text = "Du " + debut.ToString("d MMMM", Fr) + " au " + _lundi.AddDays(6).ToString("d MMMM yyyy", Fr) + ". Choisi par l'enfant sur Eyzi, d'un regard. Chaque case montre le moins bon moment.", FontSize = 13, Foreground = Gris, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4) });
             p.Children.Add(Legende());
             for (int s = 0; s < 4; s++)
             {

@@ -526,7 +526,7 @@ namespace MesPremiersJeux.Views
                 var t = deux ? TabButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint) : BigButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint);
                 t.Width = double.NaN;
                 t.Height = double.NaN;
-                if (Cats[idx].Key == "echelle" && t.Content is Viewbox vb && vb.Child is StackPanel sp) { sp.Children.RemoveAt(0); sp.Children.Insert(0, Escalier()); }
+                if (Cats[idx].Key == "echelle" && t.Content is Viewbox vb && vb.Child is StackPanel sp) { sp.Children.RemoveAt(0); sp.Children.Insert(0, QuatreSmileys()); }
                 t.Click += (s, e) => { if (Cats[idx].Key == "appeler") { AppelerDemande?.Invoke(); return; } if (Cats[idx].Key == "passeport") { PresenterDemande?.Invoke(); return; } ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
                 _tabsPanel.Children.Add(t);
                 _tabs.Add(t);
@@ -929,7 +929,7 @@ namespace MesPremiersJeux.Views
             });
         }
 
-        // 🌈 Comment je me sens : un escalier de quatre marches, du vert au rouge. Chaque colonne entière est la cible (toutes de la même taille).
+        // 🌈 Comment je me sens : quatre grandes cases de la même taille, un smiley chacune, du vert au rouge.
         private void ShowEchelle(Category cat)
         {
             _grid.Children.Clear();
@@ -963,30 +963,23 @@ namespace MesPremiersJeux.Views
         }
         private int _tourEchelle;
 
-        /// <summary>L'icône de l'onglet : le petit escalier de quatre couleurs.</summary>
-        private static FrameworkElement Escalier()
+        /// <summary>L'icône de l'onglet : les quatre smileys, en petit.</summary>
+        private static FrameworkElement QuatreSmileys()
         {
-            var p = new StackPanel { Orientation = Orientation.Horizontal, Height = 50, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 4) };
-            for (int n = 1; n <= 4; n++) p.Children.Add(new Border { Width = 24, Height = 62 - 12 * n, CornerRadius = new CornerRadius(7), Margin = new Thickness(2, 0, 2, 0), Background = Ressenti.Couleur(n), VerticalAlignment = VerticalAlignment.Bottom });
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 6) };
+            for (int n = 1; n <= 4; n++) { var im = Ressenti.Dessin(n, 38); im.Margin = new Thickness(1.5, 0, 1.5, 0); p.Children.Add(im); }
             return p;
         }
 
         private static Button Marche(int n)
         {
-            const double L = 240, H = 500; double h = new[] { 0, 336.0, 276, 216, 156 }[n];
-            var fond = new Canvas { Width = L, Height = H };
-            var marche = new Border { Width = L, Height = h, CornerRadius = new CornerRadius(30), Background = Ressenti.Couleur(n) };
-            Canvas.SetTop(marche, H - h); fond.Children.Add(marche);
-            var perso = Ressenti.Dessin(n, 182); perso.Width = L; Canvas.SetTop(perso, H - h - 182 + 20); fond.Children.Add(perso);      // les pieds sur la marche
-            var nom = new TextBlock { Text = Ressenti.Titres[n], Width = L, FontSize = 32, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x24, 0x16, 0x3F)), TextAlignment = TextAlignment.Center };
-            Canvas.SetTop(nom, H - 88); fond.Children.Add(nom);
-            var points = new StackPanel { Orientation = Orientation.Horizontal, Width = 92 };
-            for (int i = 1; i <= 4; i++) points.Children.Add(new System.Windows.Shapes.Ellipse { Width = 15, Height = 15, Margin = new Thickness(4, 0, 4, 0), Fill = new SolidColorBrush(Color.FromRgb(0x24, 0x16, 0x3F)), Opacity = i <= n ? 1 : 0.16 });
-            Canvas.SetLeft(points, (L - 92) / 2); Canvas.SetTop(points, H - 38); fond.Children.Add(points);
+            var contenu = new StackPanel { Width = 240 };
+            var im = Ressenti.Dessin(n, 212); im.HorizontalAlignment = HorizontalAlignment.Center; contenu.Children.Add(im);
+            contenu.Children.Add(new TextBlock { Text = Ressenti.Titres[n], FontSize = 34, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x24, 0x16, 0x3F)), TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 24, 0, 0) });
             return new Button
             {
-                Style = (Style)Application.Current.Resources["AnswerButton"], Margin = new Thickness(5), Background = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)), BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(5),
-                RenderTransformOrigin = new Point(0.5, 0.5), Content = new Viewbox { Stretch = Stretch.Uniform, Child = fond },
+                Style = (Style)Application.Current.Resources["AnswerButton"], Margin = new Thickness(6), Background = Brushes.White, BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(5),
+                RenderTransformOrigin = new Point(0.5, 0.5), Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = contenu },
             };
         }
 

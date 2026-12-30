@@ -243,7 +243,7 @@ namespace MesPremiersJeux
             _commBtn.Visibility = talkOn && !hideTalk ? Visibility.Visible : Visibility.Collapsed;
             double k = inGame ? 0.6 : 0.85; // Parler réduit pendant le jeu (LayoutTransform : le glisser-déposer garde son RenderTransform)
             if (!(_yesNo.LayoutTransform is ScaleTransform)) _yesNo.LayoutTransform = new ScaleTransform(0.85, 0.85);
-            Chrome.Reserver(!inGame && (_yesNo.Visibility == Visibility.Visible || _commBtn.Visibility == Visibility.Visible) ? 122 : 0);      // les pages de menu s'arrêtent au-dessus
+            Chrome.Reserver(!inGame && (_yesNo.Visibility == Visibility.Visible || _commBtn.Visibility == Visibility.Visible) ? 122 : 0, inGame && _commBtn.Visibility == Visibility.Visible ? 88 : 0);      // les pages de menu s'arrêtent au-dessus
             if (!(_commBtn.LayoutTransform is ScaleTransform sc) || Math.Abs(sc.ScaleX - k) > 0.01)
                 _commBtn.LayoutTransform = new ScaleTransform(k, k);
             _commBtn.Opacity = inGame ? 0.82 : 1.0;

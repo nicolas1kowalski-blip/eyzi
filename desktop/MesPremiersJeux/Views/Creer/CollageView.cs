@@ -155,6 +155,7 @@ namespace MesPremiersJeux.Views.Creer
             droite.Children.Add(_apercu);
             droite.Children.Add(_tampons);
             Grid.SetColumn(droite, 2);
+            Chrome.AuDessusDeLaBande(droite, true);      // « Parler » était posé sur le dernier tampon
             root.Children.Add(droite);
             Content = root;
 

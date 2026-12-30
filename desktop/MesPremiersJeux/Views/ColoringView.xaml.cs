@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -186,6 +187,9 @@ namespace MesPremiersJeux.Views
             var full = ToolButton("⛶", "Plein écran");
             full.Click += (s, e) => ToggleFullscreenRequested?.Invoke(this, EventArgs.Empty);
             BottomTools.Children.Add(full);
+
+            // Un bouton de plus pour l'adulte (Supprimer) : tous un peu moins hauts, pour qu'aucun ne passe sur un autre.
+            if (BottomTools.Children.Count > 2) foreach (var b in TopTools.Children.OfType<Button>().Concat(BottomTools.Children.OfType<Button>())) { b.Height = 58; b.Margin = new Thickness(0, 0, 0, 7); }
         }
 
         private static Button ToolButton(string glyph, string tip) => new Button

@@ -1,5 +1,5 @@
 {
- "_": "Ce que l'enfant peut dire pendant un appel. La même liste pour l'application Windows (Views/AppelView.cs) et la version web (js/app.js). t : la case ; p : la phrase dite ; i : le picto ARASAAC choisi à l'oeil (b : barré) ; e : le dessin sinon ; va : la page ouverte ; n : la marche de l'échelle « Comment je me sens » (1 à 4, son dessin et sa couleur) ; suite : la page qui vient après la phrase.",
+ "_": "Ce que l'enfant peut dire pendant un appel. La même liste pour l'application Windows (Views/AppelView.cs) et la version web (js/app.js). t : la case ; p : la phrase dite ; i : le picto ARASAAC choisi à l'oeil (b : barré) ; e : le dessin sinon ; va : la page ouverte ; n : le niveau de « Comment je me sens » (1 à 4, avec son smiley) ; suite : la page qui vient après la phrase.",
  "pages": {
   "accueil": {"titre":"", "cases": [
    {"t":"Coucou !","p":"Coucou !","i":6009,"e":"👋"},

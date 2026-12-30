@@ -254,7 +254,7 @@ namespace MesPremiersJeux.Games
         {
             _zones.Clear();
             if (_phase == Phase.Choix && _tPhase > 0.6)
-                foreach (var a in _choix) _zones.Add(new VecZone { Id = "v:" + a.Couleur, X = a.G.X - 165, Y = 800 - 200, L = 330, H = 230 });
+                foreach (var a in _choix) _zones.Add(new VecZone { Id = "v:" + a.Couleur, X = a.G.X - 165, Y = 800 - 200, L = 330, H = 192 /* s'arrête au-dessus du petit « Parler » */ });
             _etatZones++;
         }
 

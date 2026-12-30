@@ -22,7 +22,7 @@ namespace MesPremiersJeux.Games
     {
         private const double LitX = 800, LitY = 520;
         private const double CarteY = 765, Mini = 0.42;
-        private static double CarteX(int k) => 215 + k * 390;
+        private static double CarteX(int k) => 188 + k * 372;      // un peu à gauche : le coin en bas à droite est au petit « Parler »
 
         public readonly VecCalque Fond = new VecCalque(), Arriere = new VecCalque(), LitFond = new VecCalque(), Milieu = new VecCalque(), LitDevant = new VecCalque(), Avant = new VecCalque(), Cartes = new VecCalque(), Effets = new VecCalque();
         private readonly VecCalque[] _calques;
