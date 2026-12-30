@@ -618,7 +618,11 @@ namespace MesPremiersJeux.Lib
                 try
                 {
                     if (v?.CoreWebView2 == null) { Ecrire("   pas d'image : " + n); continue; }
-                    using (var s = File.Create(Path.Combine(_dir, "photos", n + ".png"))) await v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s);
+                    var s = new MemoryStream();
+                    var prise = v.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, s);
+                    // Le navigateur ne rend parfois jamais l'image d'une page qui ne se redessine pas : on n'attend pas plus de cinq secondes.
+                    if (await Task.WhenAny(prise, Task.Delay(5000)) != prise) { Ecrire("   image " + n + " : pas rendue par le navigateur"); continue; }
+                    await prise; File.WriteAllBytes(Path.Combine(_dir, "photos", n + ".png"), s.ToArray());
                     Ecrire("   image " + n);
                 }
                 catch (Exception ex) { Ecrire("   image " + n + " : " + ex.Message); }
