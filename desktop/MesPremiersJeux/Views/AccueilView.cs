@@ -461,7 +461,7 @@ namespace MesPremiersJeux.Views
                 _amiEchelle.BeginAnimation(ScaleTransform.ScaleXProperty, a);
                 _amiEchelle.BeginAnimation(ScaleTransform.ScaleYProperty, a);
                 SoundFx.PopSound();
-                Speech.Say("L'ami du jour, c'est " + _ami.Nom + " ! " + _ami.Phrase);
+                Speech.Say(("L'ami du jour, c'est " + _ami.Nom + " ! " + _ami.Phrase + " " + AmisPresentation.De(_ami)).Trim()); // … puis où il habite, ce qu'il mange
             };
         }
 
