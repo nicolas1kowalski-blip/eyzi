@@ -122,7 +122,7 @@ function ajouter(rub, role, personne) {
 function corriger(f) { cartes = [{ ...f, mode: 'corrige', main: true, dit: '' }]; remplir(); }
 
 function remplir(manque) {
-  const neuf = cartes[0].mode !== 'corrige';
+  const neuf = cartes[0].mode !== 'corrige'; $('mot').hidden = true;
   page(...cartes.map((c) => {
     const ta = el('textarea', { maxLength: 220, value: c.texte || '' }), places = el('div', { class: 'puces places' });
     const boite = el('section', { class: 'carte' + (manque && manque.includes(c) ? ' manque' : '') });
@@ -132,7 +132,7 @@ function remplir(manque) {
     const photo = el('button', { type: 'button', class: 'photo' + (c.photo ? ' pleine' : ''), 'aria-label': c.photo ? 'Changer la photo' : 'Choisir une photo', onclick: () => { attendue = c; choisir('fichier'); } }, c.photo ? el('img', { src: vue(c), alt: '' }) : '📷 Choisir une photo');
     const g = c.mode === 'personne' ? P.gens(c.role) : null, champ = (nom, ph, v, f) => { const i = el('input', { type: 'text', maxLength: 80, placeholder: ph, value: v || '', autocapitalize: 'sentences', autocomplete: 'off' }); i.oninput = () => { f(i.value); boite.classList.remove('manque'); }; return el('label', { class: 'l' }, nom, i); };
     boite.append(photo);
-    if (g) boite.append(champ(g.cle === 'chien' || g.cle === 'chat' ? 'Son nom' : `Le prénom : ${g.mot}`, 'si tu veux', c.dit, (v) => { c.dit = v; suivre(); }));
+    if (g) boite.append(champ(g.cle === 'chien' || g.cle === 'chat' ? 'Son nom' : `Son prénom (${g.mot})`, 'si tu veux', c.dit, (v) => { c.dit = v; suivre(); }));
     else if (c.mode === 'chose') boite.append(champ('Qu’est-ce que c’est ?', c.rub === 'pas' ? 'le bruit, les épinards…' : 'la piscine, les pâtes, danser…', c.dit, (v) => { c.dit = v; suivre(); }));
     else if (c.mode === 'libre') boite.append(champ('Qui est-ce, ou qu’est-ce que c’est ?', 'ma tante Julie, la piscine, mon AESH…', c.dit, (v) => { c.dit = v; suivre(); }));
     else if (c.mode === 'corrige') boite.append(champ('Le nom sous la photo', '', c.titre, (v) => { c.titre = v; }));
