@@ -238,7 +238,7 @@ namespace MesPremiersJeux.Views
             Montrer("accueil");
         }
 
-        /// <summary>Une page de ce qu'il peut dire. Neuf places, toujours les mêmes : les huit premières pour les mots, la dernière pour « Autre chose » ou « Retour ».</summary>
+        /// <summary>Une page de ce qu'il peut dire. Neuf places, toujours les mêmes : au départ les trois portes sont en bas ; ailleurs, « Retour » est en haut à gauche.</summary>
         private void Montrer(string cle)
         {
             if (!Pages().TryGetValue(cle, out var page) || page.cases == null) return;
@@ -246,6 +246,7 @@ namespace MesPremiersJeux.Views
             _cases.Children.Clear();
             _cases.Columns = 3; _cases.Rows = 3;
             _titre.Text = string.IsNullOrEmpty(page.titre) ? "Avec " + _avec?.Nom : page.titre;
+            if (page.retour != null) Porte(Art.Visual("", "⬅️", 200), "Retour", () => Montrer(page.retour));      // en haut à gauche, comme partout ; jamais là où était « Autre chose »
             foreach (var c in page.cases.Take(page.retour == null ? 9 : 8))
             {
                 var x = c; var texte = Phrases.Accorder(c.t, Garcon);
@@ -253,7 +254,6 @@ namespace MesPremiersJeux.Views
                 Button b = null;
                 b = Case(cle == "gens" && Visages.Pour(c.t) != null ? Portrait(c.t) : Dessin(c), texte, () => Repondre(b, Phrases.Accorder(x.p, Garcon), "", texte), _cases);
             }
-            if (page.retour != null) Porte(Art.Visual("", "⬅️", 200), "Retour", () => Montrer(page.retour));
             Eveiller();
         }
         private void Porte(FrameworkElement visuel, string texte, Action action) { var b = Case(visuel, texte, action, _cases); b.Background = Lilas; }

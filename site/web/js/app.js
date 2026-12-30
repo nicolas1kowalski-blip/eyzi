@@ -843,14 +843,14 @@ function pageAppel(p, c) {
     disposer(grille, cases.length, { max: 3 });
     regard.nouvellePage(droite);
   };
-  // Neuf places, toujours les mêmes : huit pour les mots, la dernière pour « Autre chose » ou « Retour ».
+  // Neuf places, toujours les mêmes : au départ les trois portes sont en bas ; ailleurs, « Retour » est en haut à gauche.
   const montrerMots = (cle) => {
     const page = motsAppel && motsAppel[cle]; if (!page) { poserCases(M_APPEL); return; }
     tour++;
     $('#titre').textContent = page.titre || `Avec ${p.nom}`;
     grille.textContent = '';
     const l = page.cases.map((x) => ({ texte: x.t, phrase: x.p, picto: x.i || 'emoji', barre: !!x.b, emoji: x.e, va: x.va }));
-    if (page.retour) l.push({ texte: 'Retour', emoji: '⬅️', picto: 'emoji', va: page.retour });
+    if (page.retour) l.unshift({ texte: 'Retour', emoji: '⬅️', picto: 'emoji', va: page.retour });
     l.forEach((cas) => {
       const b = caseEl(cas, { classe: cas.va ? 'porte' : '' }); b.classList.remove('autre');
       b.onclick = () => { if (!cas.va) { repondre(cas, b, '', null); return; } if (cas.texte !== 'Retour') dire(acc(cas.texte)); montrerMots(cas.va); };

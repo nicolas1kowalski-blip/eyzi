@@ -41,13 +41,12 @@ regarde "J'envoie" 2.5
 attends 3
 chevauche envoie
 photo envoie
-regarde "Des étoiles" 2.5
-attends 0.8
+regarde "Des étoiles" 1.9
 photo-appel etoiles
+attends 1
 proche-voit
 attends 4
-regarde "Un feu d'artifice" 2.5
-attends 0.8
+regarde "Un feu d'artifice" 1.9
 photo-appel artifice
 attends 3
 regarde "Retour" 2.5
@@ -80,8 +79,8 @@ attends 1.5
 proche-voit
 proche-clic "#envois button:nth-of-type(2)"
 attends 0.9
-photo surprise-de-mamie
 photo-appel coeurs-de-mamie
+photo surprise-de-mamie
 attends 4
 proche-ecrit "Tu as mangé quoi ?"
 attends 5
