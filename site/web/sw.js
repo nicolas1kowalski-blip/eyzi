@@ -1,9 +1,9 @@
 // Eyzi hors ligne : l'application et l'index des pictos sont gardés sur
 // l'appareil ; chaque picto ARASAAC déjà vu est gardé aussi.
-const VERSION = 'eyzi-web-24';
+const VERSION = 'eyzi-web-25';
 const PICTOS = 'eyzi-pictos';
 const COQUILLE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'js/app.js', 'js/pictos.js', 'js/devine.js', 'js/francais.js', 'js/regard.js', 'js/voix.js', 'js/effets.js', 'js/visage.js', 'js/donnees.js', 'js/ia.js', 'js/famille.js', 'js/micro.js', 'js/visio.js',
-  'data/pictos-fr.json', 'data/appel-mots.json', 'img/eyzi-logo.png', 'img/apple-touch-icon.png', 'img/favicon-32.png', 'img/icone-192.png', 'img/icone-512.png',
+  'data/pictos-fr.json', 'data/appel-mots.json', 'img/eyzi-logo.png', 'img/apple-touch-icon.png', 'img/favicon-32.png', 'img/icone-192.png', 'img/echelle-1.png', 'img/echelle-2.png', 'img/echelle-3.png', 'img/echelle-4.png', 'img/icone-512.png',
   'fonts/fredoka-latin-500-normal.woff2', 'fonts/fredoka-latin-600-normal.woff2', 'fonts/fredoka-latin-700-normal.woff2',
   'fonts/baloo-2-latin-500-normal.woff2', 'fonts/baloo-2-latin-700-normal.woff2'];
 

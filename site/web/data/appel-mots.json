@@ -1,5 +1,5 @@
 {
- "_": "Ce que l'enfant peut dire pendant un appel. La même liste pour l'application Windows (Views/AppelView.cs) et la version web (js/app.js). t : la case ; p : la phrase dite ; i : le picto ARASAAC choisi à l'oeil (b : barré) ; e : le dessin sinon ; va : la page ouverte.",
+ "_": "Ce que l'enfant peut dire pendant un appel. La même liste pour l'application Windows (Views/AppelView.cs) et la version web (js/app.js). t : la case ; p : la phrase dite ; i : le picto ARASAAC choisi à l'oeil (b : barré) ; e : le dessin sinon ; va : la page ouverte ; n : la marche de l'échelle « Comment je me sens » (1 à 4, son dessin et sa couleur) ; suite : la page qui vient après la phrase.",
  "pages": {
   "accueil": {"titre":"", "cases": [
    {"t":"Coucou !","p":"Coucou !","i":6009,"e":"👋"},
@@ -13,7 +13,7 @@
    {"t":"Autre chose","va":"autre","e":"💭"}
   ]},
   "autre": {"titre":"Autre chose","retour":"accueil", "cases": [
-   {"t":"Je me sens","va":"sens","i":12359,"e":"😊"},
+   {"t":"Je me sens","va":"echelle","i":12359,"e":"😊"},
    {"t":"Ma journée","va":"journee","i":7022,"e":"📅"},
    {"t":"On joue","va":"joue","i":2439,"e":"🎲"},
    {"t":"Je veux","va":"veux","i":5441,"e":"🙋"},
@@ -42,7 +42,24 @@
    {"t":"Tu as mangé quoi ?","p":"Qu'est-ce que tu as mangé ?","i":4609,"e":"🍽️"},
    {"t":"Tu m'entends ?","p":"Tu m'entends bien ?","i":2381,"e":"👂"}
   ]},
-  "sens": {"titre":"Je me sens","retour":"autre", "cases": [
+  "echelle": {"titre":"Comment je me sens ?","retour":"autre","colonnes":2,"lignes":3, "cases": [
+   {"t":"Plus de mots","va":"sens","i":12359,"e":"😊"},
+   {"t":"Je vais bien","p":"Je vais bien !","n":1,"e":"😄"},
+   {"t":"Moyen","p":"Ça va moyen.","n":2,"e":"😐"},
+   {"t":"Pas très bien","p":"Je ne vais pas très bien.","n":3,"suite":"raisons","e":"🙁"},
+   {"t":"Ça ne va pas","p":"Ça ne va pas du tout !","n":4,"suite":"raisons","e":"😣"}
+  ]},
+  "raisons": {"titre":"Qu'est-ce qui ne va pas ?","retour":"echelle", "cases": [
+   {"t":"J'ai mal","p":"J'ai mal !","i":2367,"e":"🤕"},
+   {"t":"Je suis fatiguée","p":"Je suis fatiguée.","i":2314,"e":"😴"},
+   {"t":"J'ai faim","p":"J'ai faim !","i":35559,"e":"😋"},
+   {"t":"J'ai soif","p":"J'ai soif !","i":7273,"e":"🥛"},
+   {"t":"Je suis triste","p":"Je suis triste.","i":2606,"e":"😢"},
+   {"t":"J'ai peur","p":"J'ai peur.","i":10261,"e":"😨"},
+   {"t":"Trop de bruit","p":"Il y a trop de bruit !","i":7157,"e":"🔊"},
+   {"t":"Je veux un câlin","p":"Je veux un câlin !","i":4550,"e":"🤗"}
+  ]},
+  "sens": {"titre":"Je me sens","retour":"echelle", "cases": [
    {"t":"Je suis contente","p":"Je suis contente !","i":3245,"e":"😊"},
    {"t":"Je suis triste","p":"Je suis triste.","i":2606,"e":"😢"},
    {"t":"Je suis en colère","p":"Je suis en colère !","i":35539,"e":"😠"},

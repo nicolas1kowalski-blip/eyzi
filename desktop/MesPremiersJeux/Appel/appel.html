@@ -82,7 +82,7 @@ app.addEventListener('message', (e) => {
   else if (m.t === 'accepter') c.accepter();
   else if (m.t === 'refuser') c.refuser();
   else if (m.t === 'raccrocher') c.raccrocher();
-  else if (m.t === 'mot') { c.mot({ t: 'reponse', texte: m.texte, q: m.q || '' }); effet(m.texte, document.body); }
+  else if (m.t === 'mot') { c.mot({ t: 'reponse', texte: m.texte, q: m.q || '', n: Number(m.n) || 0 }); effet(m.texte, document.body); }
   else if (m.t === 'basculer') dire({ t: 'bascule', genre: m.genre, oui: c.basculer(m.genre) ? 'oui' : 'non' });
 });
 addEventListener('online', () => ligne.reveiller());

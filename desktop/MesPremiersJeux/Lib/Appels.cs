@@ -213,7 +213,8 @@ namespace MesPremiersJeux.Lib
         public static void Raccrocher() => Envoyer("{\"t\":\"raccrocher\"}");
         public static void Basculer(string genre) => Envoyer("{\"t\":\"basculer\",\"genre\":\"" + genre + "\"}");
         public static void MeCacher(bool oui) => Envoyer("{\"t\":\"cacher\",\"oui\":\"" + (oui ? "oui" : "non") + "\"}");
-        public static void Dire(string phrase, string question) => Envoyer("{\"t\":\"mot\",\"texte\":\"" + Esc(phrase) + "\",\"q\":\"" + Esc(question) + "\"}");
+        /// <summary>Ce que l'enfant dit au proche ; « niveau » : la marche de « Comment je me sens » (1 à 4), qui colore la réponse chez lui.</summary>
+        public static void Dire(string phrase, string question, int niveau = 0) => Envoyer("{\"t\":\"mot\",\"texte\":\"" + Esc(phrase) + "\",\"q\":\"" + Esc(question) + "\",\"n\":\"" + niveau + "\"}");
         /// <summary>Le réseau ou la tablette se réveille : on n'attend pas la prochaine tentative.</summary>
         public static void Reveiller() => Envoyer("{\"t\":\"reveil\"}");
 

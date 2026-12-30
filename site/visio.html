@@ -34,6 +34,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; } [hi
 .image { position: relative; min-height: 0; } .image video { width: 100%; height: 100%; object-fit: contain; display: block; }
 #nous { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); width: 24%; max-width: 170px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; border: 2px solid #fff; transform: scaleX(-1); }
 #reponse { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(255, 255, 255, .96); color: var(--encre); border-radius: 20px; padding: 14px 18px; text-align: center; font-weight: 600; font-size: clamp(24px, 6vw, 38px); line-height: 1.15; }
+#reponse.n1 { background: #A9EDBE; } #reponse.n2 { background: #FFE27A; } #reponse.n3 { background: #FFC08A; } #reponse.n4 { background: #FFA8A1; } #reponse[class] small { color: var(--encre); }
 #reponse small { display: block; font-size: 15px; font-weight: 500; color: var(--doux); }
 #attente { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: rgba(34, 22, 63, .6); }
 .bas { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); display: grid; gap: 10px; background: #fff; color: var(--encre); }
@@ -125,7 +126,7 @@ else {
     quandMot(m) {
       if (m && m.t === 'sait') { $('#envois').hidden = false; return; }      // cet Eyzi sait montrer des étoiles (les versions d'avant, non)
       if (!m || m.t !== 'reponse') return;
-      const r = $('#reponse'); r.textContent = '';
+      const r = $('#reponse'); r.textContent = ''; r.className = m.n >= 1 && m.n <= 4 ? 'n' + Math.round(m.n) : '';      // « Comment je me sens » : la couleur de la marche
       const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
       r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false; effet(m.texte, document.querySelector('.image'));
     },
@@ -218,7 +219,7 @@ else {
   $('#raccrocher').onclick = () => c.raccrocher();
   $('#micro').onclick = () => $('#micro').classList.toggle('coupe', !c.basculer('audio'));
   $('#camera').onclick = () => $('#camera').classList.toggle('coupe', !c.basculer('video'));
-  const envoyer = (q) => { if (q && c.mot({ t: 'question', q })) { const r = $('#reponse'); r.textContent = ''; const s = document.createElement('small'); s.textContent = `${Enfant} regarde les réponses…`; r.append(s, document.createTextNode(q)); r.hidden = false; } };
+  const envoyer = (q) => { if (q && c.mot({ t: 'question', q })) { const r = $('#reponse'); r.textContent = ''; r.className = ''; const s = document.createElement('small'); s.textContent = `${Enfant} regarde les réponses…`; r.append(s, document.createTextNode(q)); r.hidden = false; } };
   $('#poser').onsubmit = (e) => { e.preventDefault(); envoyer($('#question').value.trim()); $('#question').value = ''; $('#question').blur(); };
   ['Tu vas bien ?', 'Tu as bien joué ?', 'Tu veux une chanson ?', 'Tu veux que je te raconte une histoire ?', 'Tu me fais un bisou ?', "Qu'est-ce que tu as mangé ?"].forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => envoyer(q); $('#puces').append(b); });
   // ---------- ✨ des étoiles, des bulles… qui volent sur l'écran de l'enfant (et sur le sien)

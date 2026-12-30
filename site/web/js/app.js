@@ -35,6 +35,7 @@ function emojiEl(c) {
 async function remplirImage(span, c, question, pris) {
   span.textContent = '';
   span.classList.remove('barre');
+  if (c.image) { const im = new Image(); im.alt = ''; im.draggable = false; im.src = c.image; im.onerror = () => { span.textContent = ''; span.append(emojiEl(c)); }; span.append(im); return; }
   if (c.photo) {
     const u = await D.urlPhoto(c.photo);
     if (u) { const im = new Image(); im.className = 'photo'; im.alt = ''; im.src = u; span.append(im); return; }
@@ -83,11 +84,11 @@ function colonnes(n, w, h, max = 8) {
   return mieux;
 }
 
-function disposer(grille, n, { max = 8 } = {}) {
+function disposer(grille, n, { max = 8, fixe = 0 } = {}) {
   const faire = () => {
     const r = grille.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const c = colonnes(n, r.width, r.height, max);
+    const c = fixe || colonnes(n, r.width, r.height, max);
     grille.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`;
     grille.style.gridTemplateRows = `repeat(${Math.ceil(n / c)}, minmax(0, 1fr))`;
   };
@@ -827,7 +828,7 @@ function pageAppel(p, c) {
     b.classList.add('choisie');
     const phrase = acc(phraseDe(cas, question));
     dire(phrase);
-    c.mot({ t: 'reponse', texte: phrase, q: question || '' }); effet(phrase, eux.parentElement);
+    c.mot({ t: 'reponse', texte: phrase, q: question || '', n: cas.n || 0 }); effet(phrase, eux.parentElement);
     if (question && page) { page.choix[cas.texte] = (page.choix[cas.texte] || 0) + 1; D.ecrire(); noterFil(question, page.type, page.cases, cas.texte); }
   };
   const poserCases = (cases, question = '', page = null) => {
@@ -846,18 +847,23 @@ function pageAppel(p, c) {
   // Neuf places, toujours les mêmes : au départ les trois portes sont en bas ; ailleurs, « Retour » est en haut à gauche.
   const montrerMots = (cle) => {
     const page = motsAppel && motsAppel[cle]; if (!page) { poserCases(M_APPEL); return; }
-    tour++;
+    const moi = ++tour;
     $('#titre').textContent = page.titre || `Avec ${p.nom}`;
     grille.textContent = '';
-    const l = page.cases.map((x) => ({ texte: x.t, phrase: x.p, picto: x.i || 'emoji', barre: !!x.b, emoji: x.e, va: x.va }));
+    const l = page.cases.map((x) => ({ texte: x.t, phrase: x.p, picto: x.i || 'emoji', barre: !!x.b, emoji: x.e, va: x.va, suite: x.suite, n: x.n || 0, ...(x.n ? { image: new URL(`../img/echelle-${x.n}.png`, import.meta.url).href } : {}) }));
     if (page.retour) l.unshift({ texte: 'Retour', emoji: '⬅️', picto: 'emoji', va: page.retour });
     l.forEach((cas) => {
-      const b = caseEl(cas, { classe: cas.va ? 'porte' : '' }); b.classList.remove('autre');
-      b.onclick = () => { if (!cas.va) { repondre(cas, b, '', null); return; } if (cas.texte !== 'Retour') dire(acc(cas.texte)); montrerMots(cas.va); };
+      const b = caseEl(cas, { classe: cas.va ? 'porte' : cas.n ? 'marche n' + cas.n : '' }); b.classList.remove('autre');
+      b.onclick = () => { if (!cas.va) {
+        repondre(cas, b, '', null);
+        // il dit d'abord sa phrase ; la suite ne vient que s'il est resté là
+        if (cas.suite) setTimeout(() => { if (moi === tour && b.classList.contains('choisie') && appel && appel.eux === eux) { montrerMots(cas.suite); dire(motsAppel[cas.suite].titre); } }, 2800);
+        return;
+      } if (cas.texte !== 'Retour') dire(acc(cas.texte)); montrerMots(cas.va); };
       grille.append(b);
     });
     dispositions.length = 0;
-    disposer(grille, l.length, { max: 3 });
+    disposer(grille, l.length, { max: 3, fixe: page.colonnes || 0 });
     regard.nouvellePage(droite);
   };
   appel.surprise = (q) => { if (effet(q, image)) { $('#titre').textContent = `${p.nom} : ${q}`; dire(q); } };

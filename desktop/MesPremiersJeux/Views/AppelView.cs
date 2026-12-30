@@ -214,8 +214,8 @@ namespace MesPremiersJeux.Views
         };
 
         // Ce que l'enfant peut dire de lui-même pendant l'appel : une liste partagée avec la version web (site/web/data/appel-mots.json).
-        [DataContract] private sealed class JCase { [DataMember] public string t, p, e, va; [DataMember] public int i, b; }
-        [DataContract] private sealed class JPage { [DataMember] public string titre, retour; [DataMember] public JCase[] cases; }
+        [DataContract] private sealed class JCase { [DataMember] public string t, p, e, va, suite; [DataMember] public int i, b, n; }
+        [DataContract] private sealed class JPage { [DataMember] public string titre, retour; [DataMember] public int colonnes, lignes; [DataMember] public JCase[] cases; }
         [DataContract] private sealed class JMots { [DataMember] public Dictionary<string, JPage> pages; }
         private static Dictionary<string, JPage> _pages;
         private static Dictionary<string, JPage> Pages()
@@ -242,9 +242,9 @@ namespace MesPremiersJeux.Views
         private void Montrer(string cle)
         {
             if (!Pages().TryGetValue(cle, out var page) || page.cases == null) return;
-            _tour++;      // une question encore en route ne vient plus poser ses cases ici
+            int tour = ++_tour;      // une question encore en route ne vient plus poser ses cases ici
             _cases.Children.Clear();
-            _cases.Columns = 3; _cases.Rows = 3;
+            _cases.Columns = page.colonnes > 0 ? page.colonnes : 3; _cases.Rows = page.lignes > 0 ? page.lignes : 3;
             _titre.Text = string.IsNullOrEmpty(page.titre) ? "Avec " + _avec?.Nom : page.titre;
             if (page.retour != null) Porte(Art.Visual("", "⬅️", 200), "Retour", () => Montrer(page.retour));      // en haut à gauche, comme partout ; jamais là où était « Autre chose »
             foreach (var c in page.cases.Take(page.retour == null ? 9 : 8))
@@ -252,13 +252,24 @@ namespace MesPremiersJeux.Views
                 var x = c; var texte = Phrases.Accorder(c.t, Garcon);
                 if (!string.IsNullOrEmpty(c.va)) { Porte(Dessin(c), texte, () => { Speech.SayAlways(texte + "…"); Montrer(x.va); }); continue; }
                 Button b = null;
-                b = Case(cle == "gens" && Visages.Pour(c.t) != null ? Portrait(c.t) : Dessin(c), texte, () => Repondre(b, Phrases.Accorder(x.p, Garcon), "", texte), _cases);
+                b = Case(cle == "gens" && Visages.Pour(c.t) != null ? Portrait(c.t) : Dessin(c), texte, () =>
+                {
+                    if (x.n > 0) Ressenti.Noter(x.n); else if (cle == "raisons") Ressenti.Raisonner(texte);
+                    Repondre(b, Phrases.Accorder(x.p, Garcon), "", texte, x.n);
+                    if (string.IsNullOrEmpty(x.suite)) return;
+                    // il dit d'abord sa phrase ; la suite ne vient que s'il est resté là
+                    var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.8) };
+                    t.Tick += (s, e) => { t.Stop(); if (tour != _tour || !EnAppel || !ReferenceEquals(_choisie, b)) return; Montrer(x.suite); if (Pages().TryGetValue(x.suite, out var suite)) Speech.SayAlways(suite.titre); };
+                    t.Start();
+                }, _cases);
+                if (c.n > 0) b.Background = Ressenti.Couleur(c.n);
             }
             Eveiller();
         }
         private void Porte(FrameworkElement visuel, string texte, Action action) { var b = Case(visuel, texte, action, _cases); b.Background = Lilas; }
         private static FrameworkElement Dessin(JCase c)
         {
+            if (c.n > 0) return Ressenti.Dessin(c.n, 200);
             var secours = Art.Visual("", c.e ?? "💬", 200);
             return c.i > 0 ? Arasaac.ParId(c.i, 200, secours, c.b == 1) : secours;
         }
@@ -303,13 +314,15 @@ namespace MesPremiersJeux.Views
             Eveiller();
         }
 
-        private void Repondre(Button b, string phrase, string question, string texte)
+        private Button _choisie;
+        private void Repondre(Button b, string phrase, string question, string texte, int niveau = 0)
         {
             if (!EnAppel) return;
+            _choisie = b;
             foreach (var x in _cases.Children.OfType<Button>().Concat(_rangee.Children.OfType<Button>())) { x.BorderBrush = Brushes.Transparent; x.BorderThickness = new Thickness(0); }
             if (b != null) { b.BorderBrush = Jaune; b.BorderThickness = new Thickness(8); }
             Speech.SayAlways(phrase);
-            Appels.Dire(phrase, question);
+            Appels.Dire(phrase, question, niveau);
             try { Usage.Count("appel:reponse"); if (question.Length > 0) Habitudes.Choisie(question, texte); } catch { }
         }
 

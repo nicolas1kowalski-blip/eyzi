@@ -63,6 +63,33 @@ regarde "Autre chose" 2.5
 attends 3
 chevauche autre
 photo autre
+regarde "Je me sens" 2.5
+attends 3
+chevauche echelle
+photo echelle
+regarde "Pas très bien" 2.5
+attends 0.6
+photo echelle-choisie
+photo-appel echelle
+proche-voit
+attends 4
+photo raisons
+regarde "Je suis fatiguée" 2.5
+attends 1.5
+proche-voit
+regarde "Retour" 2.5
+attends 3
+regarde "Plus de mots" 2.5
+attends 3
+photo plus-de-mots
+regarde "Je suis calme" 2.5
+attends 1.5
+proche-voit
+regarde "Retour" 2.5
+attends 3
+vise 0.3 0.5 1
+regarde "Retour" 2.5
+attends 3
 regarde "Ma journée" 2.5
 attends 3
 photo journee

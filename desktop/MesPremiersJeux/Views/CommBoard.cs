@@ -425,6 +425,7 @@ namespace MesPremiersJeux.Views
             new Category { Key = "jour", Icon = "📅", Name = "Ma journée", Tint = Pink, Items = () => DayItems },
             new Category { Key = "appeler", Icon = "📹", Name = "Appeler", Tint = Color.FromRgb(0xD8, 0xF5, 0xDF), Items = () => new List<Item>() },
             new Category { Key = "phrase", Icon = "🧩", Name = "Je fais une phrase", Tint = Color.FromRgb(0xE0, 0xE8, 0xFF), Items = () => Starters, MinLevel = 2 },
+            new Category { Key = "echelle", Icon = "🌈", Name = "Comment je me sens", Tint = Color.FromRgb(0xE6, 0xF6, 0xE9), Items = () => new List<Item>() },
             // en dernier : aucune autre page ne change de place quand le passeport arrive
             new Category { Key = "passeport", Icon = "🪪", Name = "Me présenter", Tint = Color.FromRgb(0xFF, 0xE9, 0xB0), Items = () => new List<Item>() },
         };
@@ -871,8 +872,10 @@ namespace MesPremiersJeux.Views
                 _tabs[k].BorderThickness = new Thickness(k == vi ? 7 : 0);
             }
             _grid.Children.Clear();
+            _grid.Columns = 4; _grid.Rows = 3;
             var cat = Cats[i];
             _courante = cat;
+            if (cat.Key == "echelle") { ShowEchelle(cat); return; }
             if (cat.Key == "phrase") { ShowSentence(cat); return; }
             if (cat.Key == "jour") { Pages(0, 1, null); ShowDay(cat); return; }
             if (cat.Key == "themes") { ShowThemes(cat, 0); return; }
@@ -923,6 +926,92 @@ namespace MesPremiersJeux.Views
                 t.Tick += (s2, e2) => { t.Stop(); if (IsOpen && _starter == null && ReferenceEquals(_courante, cat)) ShowSentence(cat); };
                 t.Start();
             });
+        }
+
+        // 🌈 Comment je me sens : un escalier de quatre marches, du vert au rouge. Chaque colonne entière est la cible (toutes de la même taille).
+        private void ShowEchelle(Category cat)
+        {
+            _grid.Children.Clear();
+            _grid.Columns = 4; _grid.Rows = 1;
+            Pages(0, 1, null);
+            _msgText.Text = "Comment je me sens ?"; _msgText.FontSize = 40; _msgPic.Content = null;
+            for (int k = 1; k <= 4; k++)
+            {
+                int n = k;
+                var item = new Item { Key = "echelle-" + n, Label = Ressenti.Titres[n], Say = Ressenti.Phrases[n], Emoji = "🌈", Photo = () => Ressenti.Dessin(n, 170), Alert = n == 4 };
+                var cell = Marche(n);
+                cell.Click += (s, e) =>
+                {
+                    foreach (var b in _grid.Children.OfType<Button>()) { b.BorderBrush = Brushes.Transparent; b.Opacity = b == cell ? 1 : 0.45; }
+                    cell.BorderBrush = new SolidColorBrush(Color.FromRgb(0x7E, 0x3F, 0xF2)); cell.BorderThickness = new Thickness(7);
+                    Ressenti.Noter(n);
+                    SayItem(item, record: true, btn: cell);
+                    if (n >= 3) Apres(cat, n == 4 ? 3600 : 2800, () => ShowRaisons(cat));
+                };
+                _grid.Children.Add(cell);
+            }
+        }
+
+        /// <summary>Une suite, si l'enfant est toujours sur cette page et n'a rien choisi d'autre entre-temps.</summary>
+        private void Apres(Category cat, int ms, Action suite)
+        {
+            int tour = ++_tourEchelle;
+            var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            t.Tick += (s, e) => { t.Stop(); if (tour == _tourEchelle && IsOpen && ReferenceEquals(_courante, cat)) suite(); };
+            t.Start();
+        }
+        private int _tourEchelle;
+
+        private static Button Marche(int n)
+        {
+            const double L = 240, H = 500; double h = new[] { 0, 336.0, 276, 216, 156 }[n];
+            var fond = new Canvas { Width = L, Height = H };
+            var marche = new Border { Width = L, Height = h, CornerRadius = new CornerRadius(30), Background = Ressenti.Couleur(n) };
+            Canvas.SetTop(marche, H - h); fond.Children.Add(marche);
+            var perso = Ressenti.Dessin(n, 182); perso.Width = L; Canvas.SetTop(perso, H - h - 182 + 20); fond.Children.Add(perso);      // les pieds sur la marche
+            var nom = new TextBlock { Text = Ressenti.Titres[n], Width = L, FontSize = 32, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x24, 0x16, 0x3F)), TextAlignment = TextAlignment.Center };
+            Canvas.SetTop(nom, H - 88); fond.Children.Add(nom);
+            var points = new StackPanel { Orientation = Orientation.Horizontal, Width = 92 };
+            for (int i = 1; i <= 4; i++) points.Children.Add(new System.Windows.Shapes.Ellipse { Width = 15, Height = 15, Margin = new Thickness(4, 0, 4, 0), Fill = new SolidColorBrush(Color.FromRgb(0x24, 0x16, 0x3F)), Opacity = i <= n ? 1 : 0.16 });
+            Canvas.SetLeft(points, (L - 92) / 2); Canvas.SetTop(points, H - 38); fond.Children.Add(points);
+            return new Button
+            {
+                Style = (Style)Application.Current.Resources["AnswerButton"], Margin = new Thickness(5), Background = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)), BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(5),
+                RenderTransformOrigin = new Point(0.5, 0.5), Content = new Viewbox { Stretch = Stretch.Uniform, Child = fond },
+            };
+        }
+
+        // « Qu'est-ce qui ne va pas ? » : huit grandes cases. « J'ai mal » mène à « J'ai mal où ? ».
+        private void ShowRaisons(Category cat)
+        {
+            _grid.Children.Clear();
+            _grid.Columns = 4; _grid.Rows = 2;
+            Pages(0, 1, null);
+            _msgText.Text = "Qu'est-ce qui ne va pas ?"; _msgText.FontSize = 40;
+            Speech.SayAlways("Qu'est-ce qui ne va pas ?");
+            Item Copie(Item d, string label) => new Item { Key = d.Key, Label = Phrases.Accorder(label, _garcon), Say = d.Say, Img = d.Img, Emoji = d.Emoji, Mot = d.Mot ?? d.Label, Nat = d.Nat, Alert = d.Alert, Photo = d.Photo };
+            Item Ess(string k) => Essentials.First(x => x.Key == k);
+            Item Res(string k) => Feelings.Concat(FeelingsPlus).First(x => x.Key == k);
+            var choix = new[]
+            {
+                Copie(Ess("mal"), "J'ai mal"), Copie(Res("fatigue"), "Je suis fatiguée"), Copie(Ess("faim"), "J'ai faim"), Copie(Ess("soif"), "J'ai soif"),
+                Copie(Res("triste"), "Je suis triste"), Copie(Res("bruit"), "Trop de bruit"), Copie(Ess("calin"), "Je veux un câlin"),
+                new Item { Key = "autre", Label = "Autre chose", Say = "C'est autre chose.", Img = "", Emoji = "💭" },
+            };
+            foreach (var it in choix)
+            {
+                var item = it;
+                var cell = Cell(item, Couleur(item) ?? cat.Tint);
+                cell.Click += (s, e) =>
+                {
+                    if (item.Key != "autre") Ressenti.Raisonner(item.Label);
+                    SayItem(item, record: item.Key != "autre", btn: cell);
+                    if (item.Key == "mal") Apres(cat, 2600, () => { ShowCategory(Array.FindIndex(Cats, c => c.Name == "J'ai mal où ?")); Speech.SayAlways("J'ai mal où ?"); });
+                    else if (item.Key == "autre") Apres(cat, 1800, () => ShowCategory(Array.FindIndex(Cats, c => c.Name == "Je ressens")));
+                    else _tourEchelle++;
+                };
+                _grid.Children.Add(cell);
+            }
         }
 
         // 📅 Ma journée : chaque picto s'ajoute à l'histoire du jour ; « Raconter » la dit.
@@ -1062,6 +1151,7 @@ namespace MesPremiersJeux.Views
             _msgText.FontSize = dit.Length > 80 ? 26 : dit.Length > 46 ? 32 : 40;      // « Aujourd'hui, je suis allée… » se lit en entier, sur deux lignes
             _msgPic.Content = Pic(it, 80);
             if (record) GazeStats.RecordComm(it.Key);
+            if (record && (it.Key ?? "").StartsWith("mal-")) Ressenti.Raisonner(dit);      // « J'ai mal », puis où : noté avec la marche choisie juste avant
             if (record) Dite?.Invoke(dit);
 
             // Appel, douleur, peur : une petite sonnerie d'abord, pour que
@@ -1087,7 +1177,7 @@ namespace MesPremiersJeux.Views
             if (btn != null)
             {
                 var sc = new ScaleTransform(1, 1);
-                btn.RenderTransform = sc; btn.RenderTransformOrigin = new Point(0.5, 0.5);      // sur place : elle gonflait vers la droite, sur sa voisine
+                btn.RenderTransform = sc; btn.RenderTransformOrigin = new Point(0.5, 0.5);      // à peine : plus gonflée, elle passait sur ses voisines
                 var pop = new DoubleAnimation(1, 1.04, TimeSpan.FromMilliseconds(200))
                 { AutoReverse = true, EasingFunction = new SineEase() };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, pop);

@@ -1,0 +1,53 @@
+# « Comment je me sens » : les quatre marches, la raison, puis la semaine des parents et la feuille à imprimer.
+attends 10
+ressenti vide
+monde parler
+attends 2
+photo e-0
+regarde "Comment je me sens" 2.4
+attends 1.5
+chevauche echelle
+photo e-1
+regarde "Je vais bien" 2.4
+attends 0.5
+photo e-2
+ressenti
+attends 1
+regarde "Moyen" 2.4
+attends 1
+regarde "Pas très bien" 2.4
+attends 4
+chevauche raisons
+photo e-3
+regarde "J'ai mal" 2.4
+attends 4
+photo e-4
+regarde "Le ventre" 2.4
+attends 1.5
+photo e-5
+ressenti
+regarde "Comment je me sens" 2.4
+attends 1
+regarde "Ça ne va pas" 2.4
+attends 5
+regarde "Je veux un câlin" 2.4
+attends 1.5
+photo e-6
+ressenti
+monde jouer
+attends 1
+admin suivi
+attends 1
+photo e-7
+ferme-admin
+ressenti exemple
+admin suivi
+attends 1
+photo e-8
+ressenti feuille
+ferme-admin
+ressenti vide
+admin suivi
+attends 1
+photo e-9
+ferme-admin

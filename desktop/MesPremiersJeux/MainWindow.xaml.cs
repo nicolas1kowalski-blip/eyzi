@@ -1440,6 +1440,7 @@ namespace MesPremiersJeux
             };
             if (key == "vie") RefreshVieAdmin();
             if (key == "nuage") RefreshMotDePasse();
+            if (key == "suivi") { if (RessentiHost.Child is Views.RessentiCarte carte) carte.Rafraichir(true); else RessentiHost.Child = new Views.RessentiCarte(); }
             if (key == "parler") { RefreshWeb(); Appels.Relire(); RefreshProches(); }
             SuivreDoudou(key == "maison");
             if (key == "enfant") LeconsDemoBtn.Content = Learning.Demonstration.Active ? "✅  Terminer la démonstration" : "👩‍🏫  Ouvrir toutes les leçons et y aller";

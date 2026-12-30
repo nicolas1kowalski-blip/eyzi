@@ -876,6 +876,7 @@
                         <!-- 📊 SUIVI -->
                         <StackPanel x:Name="PageSuivi" Style="{StaticResource Page}">
                             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" FontSize="14.5" Text="Ce que l'enfant a fait et appris, et un rapport technique du regard pour l'éditeur." />
+                            <Border x:Name="RessentiHost" Style="{StaticResource Card}" />
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <TextBlock Text="Progrès de l'enfant" Style="{StaticResource CardTitle}" />

@@ -219,6 +219,28 @@ namespace MesPremiersJeux.Lib
                             break;
                         case "photo": Photo(mots.Count > 1 ? mots[1] : "photo-" + n, mots.Count > 2 && mots[2] == "regard"); break;
                         case "cibles": EcrireCibles(); break;
+                        case "ressenti": // « Comment je me sens » : quatre semaines d'exemple ; « ressenti vide » efface ; « ressenti feuille » photographie la page à imprimer ; « ressenti » les écrit
+                            {
+                                string quoi = mots.Count > 1 ? mots[1] : "";
+                                if (quoi == "vide") Ressenti.Effacer();
+                                if (quoi == "exemple")
+                                {
+                                    Ressenti.Effacer(); var alea = new Random(4); var raisons = new[] { "J'ai mal au ventre", "Je suis fatiguée", "J'ai faim", "Trop de bruit", "Je suis triste" };
+                                    for (var d = Ressenti.Lundi(DateTime.Today).AddDays(-21); d <= DateTime.Today; d = d.AddDays(1))
+                                        foreach (var h in new[] { 9, 12, 16, 19 })
+                                        {
+                                            var q = d.AddHours(h).AddMinutes(alea.Next(50)); if (q > DateTime.Now || alea.Next(5) == 0) continue;
+                                            int tir = alea.Next(20), niv = tir < 12 ? 1 : tir < 16 ? 2 : tir < 19 ? 3 : 4; Ressenti.Noter(niv, q, niv >= 3 ? raisons[alea.Next(raisons.Length)] : "");
+                                        }
+                                }
+                                if (quoi == "feuille")
+                                {
+                                    var f = (FrameworkElement)new Views.RessentiCarte().Feuille(794, 1123); var im = new System.Windows.Media.Imaging.RenderTargetBitmap(1588, 2246, 192, 192, System.Windows.Media.PixelFormats.Pbgra32); im.Render(f);
+                                    var png = new System.Windows.Media.Imaging.PngBitmapEncoder(); png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(im)); using (var s = File.Create(Path.Combine(_dir, "photos", "feuille.png"))) png.Save(s);
+                                }
+                                if (quoi == "") foreach (var note in Ressenti.Toutes()) Ecrire("   RESSENTI " + note.Quand.ToString("dd/MM HH:mm") + " niveau " + note.Niveau + " : " + note.Raison);
+                                break;
+                            }
                         case "chevauche": // deux cases qui se recouvrent sur la page ouverte : le regard ne saurait pas laquelle il vise
                             {
                                 var l = Cibles().ToList(); int touches = 0;
