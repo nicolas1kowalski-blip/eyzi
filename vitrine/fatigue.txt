@@ -1,0 +1,34 @@
+# « Tu es fatiguée ? On arrête ? » : « Non, je continue » ramène au jeu, « Oui » mène à la pause, le câlin garde la conversation.
+attends 7
+essai games "Le même"
+attends 6
+ou-est-on
+photo 01-jeu
+fatigue
+attends 5.5
+ou-est-on
+photo 02-question
+regarde "Non, je continue" 2.2
+photo 03-reponse
+attends 5
+ou-est-on
+photo 04-retour-au-jeu
+fatigue
+attends 5.5
+regarde "Oui, je suis fatiguée" 2.2
+attends 6
+ou-est-on
+photo 05-pause
+essai games "Le même"
+attends 5
+fatigue
+attends 5.5
+regarde "Je veux un câlin" 2.2
+attends 5
+ou-est-on
+photo 06-calin
+regarde "Fini" 2.5
+attends 2
+ou-est-on
+photo 07-fini
+fin

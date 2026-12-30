@@ -318,6 +318,8 @@ namespace MesPremiersJeux.Lib
                                 ec.GetType().GetMethod("FinDeFlux", F).Invoke(ec, null);
                                 await Task.Delay(4000); break;
                             }
+                        case "fatigue": Appeler("DemanderSiFatigue", null); await Task.Delay(900); break; // « Tu es fatiguée ? », comme si la veille l'avait demandé
+                        case "ou-est-on": Ecrire("   OÙ EST-ON : " + ((MainWindow)_w).VitrineOuEstOn()); break;
                         case "question": // l'adulte pose une question : la vraie grille (sans licence, les réponses devinées) ; « question "…" "Oui" » : puis l'enfant choisit
                             {
                                 Appeler("OuvrirEcoute", null); await Task.Delay(400);

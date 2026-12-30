@@ -33,6 +33,7 @@ namespace MesPremiersJeux.Views
         private static readonly Brush Rouge = new SolidColorBrush(Color.FromRgb(0xE8, 0x35, 0x2F));
 
         public event Action CloseRequested;   // la maison, « Fini », ou le délai après une réponse
+        public event Action PauseRequested;   // « Oui, je suis fatiguée » : on arrête, et on fait une pause
         public event Action MotsRequested;    // « Mes mots » : le tableau de communication (monde Parler)
 
         private Settings _settings;
@@ -434,9 +435,44 @@ namespace MesPremiersJeux.Views
         /// <summary>😴 La veille fatigue : « Tu es fatiguée ? On arrête ? », sans IA.</summary>
         public void ShowFatigue()
         {
-            var r = Suggest.DefaultsFatigue();
+            var r = Suggest.DefaultsFatigue((_settings ?? Settings.Load()).ChildGarcon);
             ShowProposition(r.Simple, r.Reponses, r.Type);
+            _fatigue = _enCours;
             GazeStats.RecordComm("fatigue-question");
+        }
+
+        private Suggest.Echange _fatigue; // l'échange de « Tu es fatiguée ? », tant qu'il attend sa réponse
+
+        /// <summary>
+        /// La réponse à « Tu es fatiguée ? » n'ouvre pas une conversation : la tablette la dit, l'écran la montre un instant
+        /// (rien d'autre à choisir, pas de micro), puis se ferme. « Non, je continue » ramène à l'activité, là où elle en
+        /// était ; « Oui » mène à la pause.
+        /// </summary>
+        private void FinirFatigue(Suggest.Reponse r, CommBoard.Mot mot, bool continuer)
+        {
+            var monEchange = _enCours;
+            Arreter();
+            Montrer("rebond");
+            _answers.Children.Clear();
+            _wait.Visibility = _photoBox.Visibility = Visibility.Collapsed;
+            Ia(null);
+            _ditBox.Child = new Viewbox { Stretch = Stretch.Uniform, Child = Visuel(r, mot, null) };
+            _ditBox.Visibility = Visibility.Visible;
+            _question.Foreground = Vert;
+            _question.Text = r.Texte + " !";
+            var t0 = DateTime.Now;
+            var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+            t.Tick += (s, e) =>
+            {
+                var depuis = (DateTime.Now - t0).TotalSeconds;
+                if (depuis < 1.2 || (Speech.IsBusy && depuis < 5)) return;
+                t.Stop();
+                if (_enCours != monEchange || _etat != "rebond" || !IsVisible) return; // l'adulte a posé une autre question entre-temps
+                Log.Write("fatigue", continuer ? "« Je continue » : retour à l'activité" : "« Oui » : la pause");
+                Fermer();
+                if (continuer) Fatigue.Reprise(); else PauseRequested?.Invoke();
+            };
+            t.Start();
         }
 
         /// <summary>Une question et ses cases, données d'avance (sans IA).</summary>
@@ -751,6 +787,9 @@ namespace MesPremiersJeux.Views
                 try { Habitudes.Choisie(_enCours?.Question, r.Texte); Usage.Count("ecoute:reponse"); if (type == "theme") Usage.Count("ecoute:theme"); } catch { }
             }
             GazeStats.RecordComm("ecoute-" + type);
+            bool fatigue = _fatigue != null && _enCours == _fatigue && type != "theme";
+            _fatigue = null;
+            if (fatigue && (r.Texte.StartsWith("Oui") || r.Texte.StartsWith("Non"))) { FinirFatigue(r, mot, r.Texte.StartsWith("Non")); return; }
             MontrerRebonds(r, mot);
         }
 

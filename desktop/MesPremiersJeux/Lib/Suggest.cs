@@ -484,11 +484,11 @@ namespace MesPremiersJeux.Lib
         }
 
         /// <summary>😴 La veille fatigue : la question et ses réponses, sans IA.</summary>
-        public static Resultat DefaultsFatigue()
+        public static Resultat DefaultsFatigue(bool garcon = false)
         {
-            var r = new Resultat { Simple = "Tu es fatiguée ? On arrête ?", Type = "humeur" };
+            var r = new Resultat { Simple = garcon ? "Tu es fatigué ? On arrête ?" : "Tu es fatiguée ? On arrête ?", Type = "humeur" };
             void Add(string t, string mot, string e) => r.Reponses.Add(new Reponse { Texte = t, Mot = mot, Emoji = e, Cle = "", Picto = "" });
-            Add("Oui, je suis fatiguée", "fatigue", "😴"); Add("Non, je continue", "jouer", "💪"); Add("Je veux autre chose", "", "💭"); Add("Je veux un câlin", "câlin", "🤗");
+            Add(garcon ? "Oui, je suis fatigué" : "Oui, je suis fatiguée", "fatigue", "😴"); Add("Non, je continue", "jouer", "💪"); Add("Je veux autre chose", "", "💭"); Add("Je veux un câlin", "câlin", "🤗");
             return r;
         }
 

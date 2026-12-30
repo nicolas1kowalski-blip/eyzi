@@ -145,6 +145,7 @@ namespace MesPremiersJeux
             // 👂 L'écoute en surcouche : « Dis Eyzi » n'importe où, la grille se pose sur l'écran, puis l'activité reprend.
             _ecoute = new EcouteView();
             _ecoute.CloseRequested += FermerEcoute;
+            _ecoute.PauseRequested += () => EndPause(true);
             _ecoute.MotsRequested += () => { FermerEcoute(); SelectWorld("parler"); };
             EcouteHost.Children.Add(_ecoute);
 
@@ -356,6 +357,18 @@ namespace MesPremiersJeux
             _ecoute.Open(ecoute);
             Usage.Screen("ecoute");
         }
+
+        /// <summary>😴 « Tu es fatiguée ? On arrête ? », posée par-dessus l'activité en cours.</summary>
+        private void DemanderSiFatigue()
+        {
+            if (_settings == null || !_settings.VeilleFatigue || !Licence.HasModule(_settings, "parler")) return;
+            if (EcouteHost.Visibility == Visibility.Visible || AdminHost.Visibility == Visibility.Visible || PauseHost.Visibility == Visibility.Visible) return;
+            OuvrirEcoute();
+            if (EcouteHost.Visibility == Visibility.Visible) _ecoute.ShowFatigue();
+        }
+
+        /// <summary>Pour la vitrine : la question de fatigue est-elle encore là, et quel écran est dessous ?</summary>
+        internal string VitrineOuEstOn() => "écoute " + (EcouteHost.Visibility == Visibility.Visible ? "OUVERTE" : "fermée") + " · écran " + string.Join("+", _views.Where(kv => kv.Value.IsVisible).Select(kv => kv.Key)) + " · jeu " + (Games.GameControl.Paused ? "EN ATTENTE" : "en marche") + " · voix " + (Speech.Hold ? "RETENUE" : "libre");
 
         /// <summary>Referme l'écoute : l'activité du dessous reprend là où elle en était.</summary>
         private void FermerEcoute()
@@ -652,13 +665,7 @@ namespace MesPremiersJeux
             _remplissage = false;
             RefreshHabitudes();
             // 😴 La veille fatigue : le regard qui se dégrade pendant un jeu → « Tu es fatiguée ? ».
-            Fatigue.Signal += raison => Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (_settings == null || !_settings.VeilleFatigue || !Licence.HasModule(_settings, "parler")) return;
-                if (EcouteHost.Visibility == Visibility.Visible || AdminHost.Visibility == Visibility.Visible || PauseHost.Visibility == Visibility.Visible) return;
-                OuvrirEcoute();
-                if (EcouteHost.Visibility == Visibility.Visible) _ecoute.ShowFatigue();
-            }));
+            Fatigue.Signal += raison => Dispatcher.BeginInvoke(new Action(DemanderSiFatigue));
             Fatigue.Demarrer(() => _settings != null && _settings.VeilleFatigue && Licence.HasModule(_settings, "parler") && IsActive && !_repos
                 && EcouteHost.Visibility != Visibility.Visible && AdminHost.Visibility != Visibility.Visible && PauseHost.Visibility != Visibility.Visible && !CommBoard.IsOpen
                 && _views.Any(kv => kv.Value.IsVisible && (kv.Key == "games" || kv.Key == "edu" || kv.Key == "parcours" || kv.Key == "stories" || kv.Key == "coloring" || kv.Key == "creer")));
