@@ -40,12 +40,12 @@ namespace MesPremiersJeux.Ado
         private AdoBouton Suivant(string nom, Action fait, double x = 1300, double y = 710) => Bouton(Avancer(nom, fait, x, y));
 
         /// <summary>Où l'on en est : cinq points, le nom du temps. Rien à viser.</summary>
-        private void Fil(double y = 18)
+        private void Fil(double x = 610, double y = 18, bool court = false)
         {
             var g = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
             for (int i = 0; i < 5; i++) g.Children.Add(new Ellipse { Width = i == _temps ? 24 : 14, Height = i == _temps ? 24 : 14, Margin = new Thickness(6, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Fill = Kit.Pinceau(i <= _temps ? (T.Contraste ? T.Accent : Kit.Couleur("#FFD23F")) : Color.FromArgb(0x88, 255, 255, 255)) });
-            g.Children.Add(new Border { Width = 14 }); var n = Kit.Texte(Temps[_temps], 28, Colors.White); n.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(n);
-            _c.Poser(new Border { Background = Kit.Pinceau(Color.FromArgb(0xB0, 0x0D, 0x11, 0x30)), CornerRadius = new CornerRadius(26), Padding = new Thickness(20, 6, 24, 8), Child = g, IsHitTestVisible = false }, 610, y);
+            if (!court) { g.Children.Add(new Border { Width = 14 }); var n = Kit.Texte(Temps[_temps], 28, Colors.White); n.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(n); }
+            _c.Poser(new Border { Background = Kit.Pinceau(Color.FromArgb(0xB0, 0x0D, 0x11, 0x30)), CornerRadius = new CornerRadius(26), Padding = new Thickness(20, 6, 24, 8), Child = g, IsHitTestVisible = false }, x, y);
         }
         private Image Vue(string fichier, double w, double h, int large)
         {
@@ -89,7 +89,7 @@ namespace MesPremiersJeux.Ado
             void Ensemble()
             {
                 _tour++; Speech.Stop(); Zoomer(1, 800, 450); dessus.Children.Clear(); var garde = _c.Children.OfType<UIElement>().ToList();
-                Fil();
+                Fil(318, 30, true);
                 for (int i = 0; i < _l.points.Length; i++) { int k = i; var p = _l.points[i]; dessus.Poser(Rond(p, _vus.Contains(i), () => Pres(k)), Math.Max(8, Math.Min(1346, p.x - 123)), Math.Max(8, Math.Min(646, p.y - 123))); }
                 Retourner(); Suivant(_vus.Count == _l.points.Length ? "La suite" : "Passer", () => Aller(2));
                 foreach (var e in _c.Children.OfType<UIElement>().Except(garde).ToList()) { _c.Children.Remove(e); dessus.Children.Add(e); }
@@ -108,8 +108,9 @@ namespace MesPremiersJeux.Ado
         {
             var b = new AdoBouton(p.titre, 246, 246, Kit.Pinceau(Color.FromArgb(0x18, 255, 255, 255)), fait, T, 123);
             b.Corps.BorderBrush = Kit.Pinceau(vu ? Kit.Couleur("#7CE0A3") : T.Contraste ? T.Accent : Colors.White); b.Corps.BorderThickness = new Thickness(8);
-            var t = Kit.Texte(p.titre, 27, Kit.Couleur("#161B3D"), double.NaN, true, TextAlignment.Center); t.TextWrapping = TextWrapping.NoWrap;
-            b.Dedans.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 3, 16, 5), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(-60, 0, -60, 8), Child = t, IsHitTestVisible = false });
+            b.Dedans.Children.Add(new Ellipse { Stroke = Kit.Pinceau(Color.FromArgb(0x9C, 0x16, 0x1B, 0x3D)), StrokeThickness = 4, Margin = new Thickness(-12), IsHitTestVisible = false });
+            var t = Kit.Texte(p.titre, 27, Colors.White, double.NaN, true, TextAlignment.Center); t.TextWrapping = TextWrapping.NoWrap;
+            b.Dedans.Children.Add(new Border { Background = Kit.Pinceau(Color.FromArgb(0xF0, 0x16, 0x1B, 0x3D)), CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 3, 16, 5), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(-60, 0, -60, 8), Child = t, IsHitTestVisible = false });
             if (vu) b.Dedans.Children.Add(new Border { Width = 58, Height = 58, CornerRadius = new CornerRadius(29), Background = Kit.Pinceau("#1FA463"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -22, 0, 0), Child = Kit.Signe(Kit.Coche, 34, Colors.White), IsHitTestVisible = false });
             return b;
         }

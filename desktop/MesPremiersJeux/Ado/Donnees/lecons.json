@@ -364,7 +364,7 @@
    ],
    "debat": [],
    "dire": [
-    "La lave, ça dépasse mille degrés !",
+    "La lave peut dépasser mille degrés !",
     "Un volcan, c’est comme une bouteille de soda qu’on secoue.",
     "Tu habiterais près d’un volcan, toi ?"
    ]
@@ -961,7 +961,7 @@
      "x": 800,
      "y": 760,
      "titre": "Le ballon",
-     "dit": "On le joue avec les pieds, la tête, la poitrine. Jamais avec la main ni le bras !"
+     "dit": "On le joue avec les pieds, la tête, la poitrine. La main, c’est seulement pour la touche."
     }
    ],
    "agir": {

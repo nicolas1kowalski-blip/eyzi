@@ -22,8 +22,8 @@ namespace MesPremiersJeux.Ado
             Carte("Apprendre", "accueil/apprendre.jpg", 1140, 120, 400, 350, () => m.Montrer(new ApprendreAdo(m)));
             Carte("Détente", "accueil/detente.jpg", 60, 520, 400, 350, () => m.Montrer(new DetenteAdo(m)));
             Carte("Mon univers", "accueil/univers.jpg", 1140, 520, 400, 350, () => m.Montrer(new UniversAdo(m)));
-            _heure = this.Poser(Kit.Texte("", 150, Colors.White, 640, true, TextAlignment.Center), 480, 20);
-            _jour = this.Poser(Kit.Texte("", 40, Colors.White, 640, true, TextAlignment.Center), 480, 196);
+            _heure = this.Poser(Kit.Texte("", 112, Colors.White, 640, true, TextAlignment.Center), 480, 4);
+            _jour = this.Poser(Kit.Texte("", 36, Colors.White, 640, true, TextAlignment.Center), 480, 128);
             _tic = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) }; _tic.Tick += (s, e) => Heure(); _tic.Start(); Heure();
         }
         private void Heure() { var d = DateTime.Now; _heure.Text = d.ToString("HH:mm"); _jour.Text = d.ToString("dddd d MMMM", new CultureInfo("fr-FR")); }
@@ -107,13 +107,13 @@ namespace MesPremiersJeux.Ado
         private void Case(string nom, int picto, Color c, double x, double y, double w, double h, Action fait, bool page)
         {
             var b = new AdoBouton(nom, w, h, Kit.Pinceau(page && !T.Contraste ? c : T.Carte), fait, T, h > 250 ? 38 : 30);
-            double bas = h > 250 ? 92 : 62, im = h - bas - (h > 250 ? 42 : 26); bool blanc = page && !T.Contraste;
+            double bas = h > 250 ? 92 : 62, im = h - bas - (h > 250 ? 42 : 34); bool blanc = page && !T.Contraste;
             var rond = new Border { Width = im + 14, Height = im + 14, CornerRadius = new CornerRadius(30), Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, h > 250 ? 18 : 10, 0, 0), IsHitTestVisible = false, Child = new Image { Source = Kit.Image("pictos/" + picto + ".png"), Margin = new Thickness(7) } };
             RenderOptions.SetBitmapScalingMode(rond.Child, BitmapScalingMode.HighQuality);
-            if (!blanc) b.Dedans.Children.Add(new Border { Height = 12, CornerRadius = new CornerRadius(6), Background = Kit.Pinceau(c), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(w * .3, 0, w * .3, 8), IsHitTestVisible = false });
+            if (!blanc) b.Dedans.Children.Add(new Border { Height = h > 250 ? 12 : 8, CornerRadius = new CornerRadius(h > 250 ? 6 : 4), Background = Kit.Pinceau(c), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(w * .3, 0, w * .3, h > 250 ? 8 : 7), IsHitTestVisible = false });
             b.Dedans.Children.Add(rond);
             double t = h > 250 ? 40 : 30; if (nom.Length * t * .56 > w - 24) t = Math.Max(24, (w - 24) / (nom.Length * .56));
-            b.Dedans.Children.Add(new Grid { Height = bas, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false, Children = { Centre(Kit.Texte(nom, t, blanc ? Colors.White : T.Encre, w - 16, true, TextAlignment.Center)) } });
+            b.Dedans.Children.Add(new Grid { Height = bas, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, h > 250 ? 0 : 10), IsHitTestVisible = false, Children = { Centre(Kit.Texte(nom, t, blanc ? Colors.White : T.Encre, w - 16, true, TextAlignment.Center)) } });
             this.Poser(b, x, y);
         }
     }

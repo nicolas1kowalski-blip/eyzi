@@ -85,14 +85,14 @@ namespace MesPremiersJeux.Ado
 
         private static readonly ControlTemplate Nu = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
 
-        public AdoBouton(string nom, double w, double h, Brush fond, Action fait, AdoTheme t, double rayon = 38)
+        public AdoBouton(string nom, double w, double h, Brush fond, Action fait, AdoTheme t, double rayon = 38, bool jaune = false)
         {
             Template = Nu; Width = w; Height = h; Focusable = false; Cursor = System.Windows.Input.Cursors.Hand; Tag = "ado:" + nom;
             System.Windows.Automation.AutomationProperties.SetName(this, nom);
             RenderTransformOrigin = new Point(.5, .5); RenderTransform = _ech;
             Corps = new Border { CornerRadius = new CornerRadius(rayon), Background = fond, Child = Dedans };
             if (t.Contraste) { Corps.BorderBrush = Kit.Pinceau(t.Accent); Corps.BorderThickness = new Thickness(5); }
-            _cadre = new Border { CornerRadius = new CornerRadius(rayon + 10), BorderThickness = new Thickness(9), BorderBrush = Kit.Pinceau(t.Contraste ? Colors.White : Kit.Couleur("#FFD23F")), Margin = new Thickness(-10), Opacity = 0, IsHitTestVisible = false };
+            _cadre = new Border { CornerRadius = new CornerRadius(rayon + 10), BorderThickness = new Thickness(9), BorderBrush = Kit.Pinceau(t.Contraste || jaune ? Colors.White : Kit.Couleur("#FFD23F")), Margin = new Thickness(-10), Opacity = 0, IsHitTestVisible = false };
             Content = new Grid { Children = { Corps, _cadre } };
             Click += (s, e) => { if (IsEnabled) fait?.Invoke(); };
             MouseEnter += (s, e) => Regarder(true); MouseLeave += (s, e) => Regarder(false);

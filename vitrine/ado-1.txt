@@ -20,21 +20,25 @@ photo 04-sciences
 regarde "Mon cœur bat" 2.2
 attends 2
 photo 05-question
+vise 0.5 0.62 0.5
 regarde "On y va" 2.2
 attends 2
 photo 06-je-regarde
 regarde "Le cerveau" 2.2
 attends 3
 photo 07-de-pres
+vise 0.5 0.62 0.5
 regarde "J'ai vu" 2.2
 attends 2
 photo 08-un-point-vu
+vise 0.5 0.62 0.5
 regarde "Passer" 2.2
 attends 2
 photo 09-je-fais-bouger
 regarde "Je cours" 2.2
 attends 9
 photo 10-je-cours
+vise 0.5 0.62 0.5
 regarde "J'essaie" 2.2
 attends 2
 photo 11-j-essaie
@@ -44,11 +48,14 @@ photo 12-pas-tout-a-fait
 regarde "Quand je cours" 2.2
 attends 1
 photo 13-oui
+vise 0.5 0.62 0.5
 regarde "La suite" 2.2
 attends 2
 photo 14-question-2
+vise 0.5 0.62 0.5
 regarde "Mon poing" 2.2
 attends 1
+vise 0.5 0.62 0.5
 regarde "La suite" 2.2
 attends 2
 photo 15-j-en-parle
@@ -71,6 +78,7 @@ attends 2
 photo 19-en-grand
 regarde "Retour" 2.2
 attends 1
+vise 0.5 0.62 0.5
 regarde "La suite" 2.2
 attends 2
 photo 20-page-2

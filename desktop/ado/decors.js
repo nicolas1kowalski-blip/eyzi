@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
 const T = require('./themes.js'), K = require('./kit.js');
 const { rect, rond, ovale, trace, ligne, groupe, ciel, soleil, etoiles, nuage, crete, colline, sapin, halo, hasard, f } = K;
 const dest = path.join(__dirname, '../MesPremiersJeux/Ado/Donnees');
-const vig = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -100 240 200" width="480" height="400" preserveAspectRatio="xMidYMid slice">${d}</svg>`;
+// Les cartes de l'accueil montrent un cadre de 400 × 258 : le dessin y tient en entier.
+const vig = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -93.5 290 187" width="480" height="310" preserveAspectRatio="xMidYMid slice">${d.replace('x="-120" y="-120" width="240" height="240"', 'x="-200" y="-120" width="400" height="240"').replace('M-120 46Q-90 32 -60 46T0 46T60 46T120 46V140H-120Z', 'M-180 46Q-150 32 -120 46T-60 46T0 46T60 46T120 46T180 46V140H-180Z')}</svg>`;
 const V = {
   parler: T.fondu('#FF7A5C', '#D92F6B') + `<path d="M-84 -66H28q24 0 24 24v40q0 24 -24 24H-34l-34 30l4 -30h-20q-24 0 -24 -24v-40q0 -24 24 -24Z" fill="#fff"/><circle cx="-70" cy="-22" r="10" fill="#D92F6B"/><circle cx="-34" cy="-22" r="10" fill="#D92F6B"/><circle cx="2" cy="-22" r="10" fill="#D92F6B"/><path d="M8 34H84q20 0 20 20v12q0 20 -20 20H8q-20 0 -20 -20V54q0 -20 20 -20Z" fill="#FFD23F"/><path d="M8 60h76" stroke="#A3246B" stroke-width="9" stroke-linecap="round"/>`,
   apprendre: T.fondu('#35C7A0', '#0B5E96') + `<circle cy="-8" r="60" fill="#FFE58A"/><path d="M-52 -38A60 60 0 0 1 14 -66Q22 -44 0 -34T-14 -6Q-34 4 -58 4A60 60 0 0 1 -52 -38ZM58 8A60 60 0 0 1 12 51Q-4 34 14 20T58 8Z" fill="#17A67F"/><ellipse cy="-8" rx="98" ry="24" fill="none" stroke="#fff" stroke-width="9" transform="rotate(-18 0 -8)"/><path d="M-57 -26A60 60 0 0 1 57 -26" fill="none"/><path d="M-44 -48A60 60 0 0 1 56 -30L-52 6A60 60 0 0 1 -44 -48Z" fill="#FFE58A"/><path d="M-44 -48A60 60 0 0 1 14 -66Q22 -44 0 -34T-14 -6L-52 6A60 60 0 0 1 -44 -48Z" fill="#17A67F"/><circle cx="92" cy="-46" r="10" fill="#FF6B5E"/><circle cx="-90" cy="58" r="6" fill="#fff"/><circle cx="76" cy="62" r="5" fill="#fff"/><circle cx="-70" cy="-74" r="5" fill="#fff"/>`,
@@ -20,7 +21,7 @@ const LIEUX = {
 };
 (async () => {
   for (const d of ['themes', 'accueil', 'detente', 'pictos']) fs.mkdirSync(path.join(dest, d), { recursive: true });
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), petit = await b.newPage({ viewport: { width: 480, height: 400 } });
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), petit = await b.newPage({ viewport: { width: 480, height: 310 } });
   for (const [n, d] of Object.entries(T.PAYSAGE)) { await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1920" height="1080">${d()}</svg>`); await p.screenshot({ path: path.join(dest, 'themes', n + '.jpg'), type: 'jpeg', quality: 84 }); }
   for (const [n, d] of Object.entries(LIEUX)) { await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1920" height="1080">${d()}</svg>`); await p.screenshot({ path: path.join(dest, 'detente', n + '.jpg'), type: 'jpeg', quality: 84 }); }
   for (const [n, d] of Object.entries(V)) { await petit.setContent('<body style="margin:0">' + vig(d)); await petit.screenshot({ path: path.join(dest, 'accueil', n + '.jpg'), type: 'jpeg', quality: 88 }); }

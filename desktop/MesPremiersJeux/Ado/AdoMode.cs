@@ -32,7 +32,7 @@ namespace MesPremiersJeux.Ado
         protected AdoBouton Avancer(string nom, Action fait, double x = 1300, double y = 710, double w = 260, double h = 160)
         {
             var fond = T.Contraste ? T.Accent : Kit.Couleur("#FFD23F"); var encre = T.Contraste ? Colors.Black : Kit.Couleur("#161B3D");
-            var b = new AdoBouton(nom, w, h, Kit.Pinceau(fond), fait, T);
+            var b = new AdoBouton(nom, w, h, Kit.Pinceau(fond), fait, T, 38, true);
             b.Dedans.Children.Add(Centre(Kit.Texte(nom, nom.Length > 9 ? 34 : 38, encre, w - 24, true, TextAlignment.Center)));
             return this.Poser(b, x, y);
         }
