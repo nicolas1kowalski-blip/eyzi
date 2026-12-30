@@ -424,6 +424,8 @@ namespace MesPremiersJeux.Views
             new Category { Key = "jour", Icon = "📅", Name = "Ma journée", Tint = Pink, Items = () => DayItems },
             new Category { Key = "appeler", Icon = "📹", Name = "Appeler", Tint = Color.FromRgb(0xD8, 0xF5, 0xDF), Items = () => new List<Item>() },
             new Category { Key = "phrase", Icon = "🧩", Name = "Je fais une phrase", Tint = Color.FromRgb(0xE0, 0xE8, 0xFF), Items = () => Starters, MinLevel = 2 },
+            // en dernier : aucune autre page ne change de place quand le passeport arrive
+            new Category { Key = "passeport", Icon = "🪪", Name = "Me présenter", Tint = Color.FromRgb(0xFF, 0xE9, 0xB0), Items = () => new List<Item>() },
         };
 
         // --- 📅 MA JOURNÉE : raconter ce qu'on a fait (les pictos s'ajoutent, puis on raconte). ---
@@ -467,8 +469,10 @@ namespace MesPremiersJeux.Views
 
         /// <summary>L'enfant veut appeler quelqu'un : la fenêtre principale ouvre l'écran des appels.</summary>
         public static event Action AppelerDemande;
+        /// <summary>🪪 L'enfant veut se présenter : la fenêtre principale ouvre son passeport.</summary>
+        public static event Action PresenterDemande;
         /// <summary>« Appeler » n'est là que si la famille a mis quelqu'un dans le carnet.</summary>
-        private static bool Montree(Category c) => c.MinLevel <= Level.Current && (c.Key != "appeler" || Appels.Liste().Count > 0);
+        private static bool Montree(Category c) => c.MinLevel <= Level.Current && (c.Key != "appeler" || Appels.Liste().Count > 0) && (c.Key != "passeport" || !Passeport.Vide);
 
         private void BuildTabs()
         {
@@ -488,7 +492,7 @@ namespace MesPremiersJeux.Views
                 var t = deux ? TabButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint) : BigButton(Cats[idx].Icon, Cats[idx].Name, Cats[idx].Tint);
                 t.Width = double.NaN;
                 t.Height = double.NaN;
-                t.Click += (s, e) => { if (Cats[idx].Key == "appeler") { AppelerDemande?.Invoke(); return; } ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
+                t.Click += (s, e) => { if (Cats[idx].Key == "appeler") { AppelerDemande?.Invoke(); return; } if (Cats[idx].Key == "passeport") { PresenterDemande?.Invoke(); return; } ShowCategory(idx); Speech.SayAlways(Cats[idx].Name + " !"); };
                 _tabsPanel.Children.Add(t);
                 _tabs.Add(t);
             }

@@ -375,6 +375,7 @@ namespace MesPremiersJeux.Lib
 
         /// <summary>La page du cahier de vie, tout droit (pour l'ouvrir sur la tablette elle-même).</summary>
         public static string LienVie(Settings s) => Lien(s, "https://eyzi.fr/vie.html");
+        public static string LienPasseport(Settings s) => Lien(s, "https://eyzi.fr/passeport.html");
 
         private static string Lien(Settings s, string page)
         {

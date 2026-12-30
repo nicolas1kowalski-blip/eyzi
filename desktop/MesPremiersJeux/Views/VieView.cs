@@ -42,6 +42,8 @@ namespace MesPremiersJeux.Views
         private int _debut;
         private LivreDeVie.Souvenir _s;
         private int _ip, _iq;
+        private readonly PasseportView _passeport = new PasseportView { Visibility = Visibility.Collapsed };      // 🪪 posé par-dessus, tant qu'il est ouvert
+        private bool PasseportOuvert => _passeport.Visibility == Visibility.Visible;
 
         public VieView()
         {
@@ -50,13 +52,40 @@ namespace MesPremiersJeux.Views
             root.Children.Add(_fond);
             root.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Child = _page });
             root.Children.Add(_fete);
+            root.Children.Add(_passeport);
             Content = root;
+            _passeport.Prenom = () => Settings.Load().ChildName;
+            _passeport.Fini += FermerPasseport;
             _suite.Tick += (s, e) => { _suite.Stop(); _iq++; Question(); };
-            IsVisibleChanged += (s, e) => { if ((bool)e.NewValue) Etagere(); else { _suite.Stop(); _s = null; } };
+            IsVisibleChanged += (s, e) => { if ((bool)e.NewValue) Etagere(); else { _suite.Stop(); _s = null; _passeport.Visibility = Visibility.Collapsed; } };
         }
 
         /// <summary>De nouveaux souvenirs sont arrivés : l'étagère se met à jour si elle est à l'écran.</summary>
-        public void Recharger() { if (IsVisible && _s == null) Etagere(); }
+        public void Recharger() { if (IsVisible && _s == null && !PasseportOuvert) Etagere(); }
+
+        /// <summary>🪪 L'enfant se présente (depuis l'étagère, ou depuis « Me présenter » dans Parler).</summary>
+        public void OuvrirPasseport() { if (Passeport.Vide) return; _suite.Stop(); _s = null; _passeport.Visibility = Visibility.Visible; _passeport.Ouvrir(); }
+        private void FermerPasseport() { _passeport.Visibility = Visibility.Collapsed; Etagere(); }
+
+        /// <summary>Sur l'étagère, le passeport est toujours la première carte : sa place ne change jamais.</summary>
+        private Button CartePasseport()
+        {
+            const double l = 300;
+            var portrait = Passeport.Portrait ?? Passeport.Toutes().FirstOrDefault(f => f.Photo != null);
+            var photo = new Border { CornerRadius = new CornerRadius(24), Width = l, Height = 280, Background = B(Color.FromRgb(0xFF, 0xE3, 0x8A)) };
+            var img = portrait == null ? null : LivreDeVie.Image(portrait.Photo, 600);
+            if (img != null) photo.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
+            else { var em = Art.ForEmoji("🪪", 150); if (em != null) { em.HorizontalAlignment = HorizontalAlignment.Center; em.VerticalAlignment = VerticalAlignment.Center; photo.Child = em; } }
+            var ligne = new DockPanel { Width = l, Margin = new Thickness(0, 12, 0, 0) };
+            var e2 = Art.ForEmoji("🪪", 44); if (e2 != null) { e2.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(e2, Dock.Left); ligne.Children.Add(e2); }
+            ligne.Children.Add(Texte("Mon passeport", 28, Encre, FontWeights.Bold));
+            var sous = Texte("Je me présente", 20, Gris, FontWeights.SemiBold); sous.Width = l; sous.Margin = new Thickness(0, 4, 0, 4);
+            var b = Bouton(new StackPanel { Children = { photo, ligne, sous } }, Color.FromRgb(0xFF, 0xF6, 0xDC));
+            b.Margin = new Thickness(12, 0, 12, 0);
+            b.Click += (o, e) => { SoundFx.PopSound(); OuvrirPasseport(); };
+            AutomationProperties.SetName(b, "Mon passeport");
+            return b;
+        }
 
         // ------------------------------------------------------------------
         //  Les briques
@@ -148,7 +177,8 @@ namespace MesPremiersJeux.Views
             _fond.Children.Clear();
             Background = _clair;
             _tous = LivreDeVie.Tous();
-            if (_debut >= _tous.Count) _debut = 0;
+            bool passeport = !Passeport.Vide; int nombre = _tous.Count + (passeport ? 1 : 0);
+            if (_debut >= nombre) _debut = 0;
             _page.Children.Clear();
             var dock = new DockPanel { Margin = new Thickness(24, 14, 24, 18) };
             var tete = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 12) };
@@ -166,7 +196,7 @@ namespace MesPremiersJeux.Views
             dock.Children.Add(haut);
             _page.Children.Add(dock);
 
-            if (_tous.Count == 0)
+            if (nombre == 0)
             {
                 var vide = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -40, 0, 0) };
                 var em = Art.ForEmoji("📷", 130);
@@ -179,16 +209,17 @@ namespace MesPremiersJeux.Views
                 return;
             }
 
-            if (_tous.Count > ParEcran)
+            if (nombre > ParEcran)
             {
                 var avant = Fleche("◀", _debut > 0, () => { _debut = Math.Max(0, _debut - ParEcran); Etagere(); }, false);
-                var apres = Fleche("▶", _debut + ParEcran < _tous.Count, () => { _debut += ParEcran; Etagere(); }, false);
+                var apres = Fleche("▶", _debut + ParEcran < nombre, () => { _debut += ParEcran; Etagere(); }, false);
                 avant.Margin = new Thickness(0, 30, 12, 30); apres.Margin = new Thickness(12, 30, 0, 30);
                 DockPanel.SetDock(avant, Dock.Left); DockPanel.SetDock(apres, Dock.Right);
                 dock.Children.Add(avant); dock.Children.Add(apres);
             }
             var grille = new UniformGrid { Columns = ParEcran, Rows = 1 };
-            foreach (var s in _tous.Skip(_debut).Take(ParEcran)) grille.Children.Add(Carte(s));
+            if (passeport && _debut == 0) grille.Children.Add(CartePasseport());
+            foreach (var s in _tous.Skip(Math.Max(0, _debut - (passeport ? 1 : 0))).Take(ParEcran - grille.Children.Count)) grille.Children.Add(Carte(s));
             while (grille.Children.Count < ParEcran) grille.Children.Add(new Border());
             dock.Children.Add(grille);
         }

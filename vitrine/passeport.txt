@@ -1,0 +1,85 @@
+# Le passeport : rien tant qu'il est vide, puis la carte dans « Ma vie », la case dans Parler, et toute la présentation au regard.
+attends 8
+photo 00-accueil-sans
+tableau
+attends 1
+photo 01-parler-sans
+tableau ferme
+passeport-exemple
+aller accueil
+attends 2
+photo 02-accueil
+regarde "Ma vie" 2.2
+attends 2
+photo 03-ma-vie
+regarde "Mon passeport" 2.2
+attends 3
+photo 04-couverture
+cibles
+regarde "Ma famille" 2.2
+attends 2
+photo 05-famille
+regarde "Suivant" 2.2
+attends 2
+photo 06-famille-2
+regarde "Précédent" 2.2
+attends 1
+regarde "Marc" 2.2
+attends 2
+photo 07-papa
+vise 0.5 0.6 0.6
+regarde "Suivant" 2.2
+attends 2
+photo 08-suivant
+regarde "Retour" 2
+attends 1
+aller vie
+attends 1
+regarde "Mon passeport" 2.2
+attends 2
+regarde "J'aime" 2.2
+attends 2
+photo 09-j-aime
+aller vie
+attends 1
+regarde "Mon passeport" 2.2
+attends 2
+regarde "Je n'aime pas" 2.2
+attends 2
+photo 10-je-n-aime-pas
+aller vie
+attends 1
+regarde "Mon passeport" 2.2
+attends 2
+regarde "Pour me comprendre" 2.2
+attends 2
+photo 11-comprendre
+aller accueil
+attends 1
+tableau
+attends 1
+photo 12-parler
+regarde "Me présenter" 2.2
+attends 3
+photo 13-depuis-parler
+regarde "Je me présente" 2.2
+attends 2
+photo 14-presentation-1
+vise 0.5 0.6 0.6
+regarde "Suivant" 2.2
+attends 2
+photo 15-presentation-2
+vise 0.5 0.6 0.6
+regarde "Suivant" 2.2
+attends 2
+photo 16-presentation-3
+coin-ferme
+coin-menu
+attends 1
+photo 17-menu-parents
+coin-ferme
+vie-exemple
+aller vie
+attends 2
+photo 18-avec-un-souvenir
+fin

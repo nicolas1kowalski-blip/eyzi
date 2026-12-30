@@ -381,6 +381,11 @@ namespace MesPremiersJeux.Lib
                                 }
                                 Descendants(_w).OfType<VieView>().FirstOrDefault()?.Recharger(); break;
                             }
+                        case "passeport-exemple": // de vraies fiches chiffrées par la page du téléphone (personnages dessinés), déchiffrées et rangées comme à la relève
+                            foreach (var f in Directory.GetFiles(Path.Combine(Path.GetDirectoryName(Environment.GetEnvironmentVariable("EYZI_VITRINE_PARCOURS") ?? "") ?? "", "passeport-exemple"), "*.enc"))
+                            { var m = Regex.Match(Path.GetFileName(f), @"^([a-z0-9]+)_(\d{17})"); Passeport.Ranger(FamilyCloud.DechiffrerPourEssai("mot de passe famille", "famille123", File.ReadAllBytes(f)), m.Groups[1].Value, m.Groups[2].Value); }
+                            Ecrire("   PASSEPORT : " + string.Join(" · ", Passeport.Toutes().Select(x => x.Rub + "/" + x.Titre + (x.Photo == null ? " (sans photo)" : ""))));
+                            Descendants(_w).OfType<AccueilView>().FirstOrDefault()?.MontrerVie(); Descendants(_w).OfType<VieView>().FirstOrDefault()?.Recharger(); break;
                         case "voix": // voix siwis "Bonjour" : une phrase avec une voix de l'application (gardée dans son/ pendant le film)
                             if (mots[1] == "doudou") Speech.SayDoudou(mots[2]); else { PiperTts.Voice = mots[1]; await Task.Delay(1500); Speech.SayAlways(mots[2]); } await Task.Delay(1500);
                             for (int k = 0; k < 60 && Speech.IsBusy; k++) await Task.Delay(150);

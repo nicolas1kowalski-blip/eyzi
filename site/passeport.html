@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passeport · Eyzi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22163F">
+<link rel="apple-touch-icon" href="img/vie-icon-180.png">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1FB;--card:#fff;--ink:#1D1736;--muted:#6A6585;--line:#E6E0F3;--violet:#5B3FD0;--dark:#22163F;--dark2:#3B2A6B;--yellow:#FFC83D;--chip:#F1ECFF;--chipInk:#3E2A99;--err:#C0392B;--ombre:0 10px 30px rgba(34,22,63,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#120D24;--card:#1E1638;--ink:#F2EEFF;--muted:#B3AACF;--line:#33295A;--violet:#A994FF;--chip:#2C2152;--chipInk:#E0D7FF;--err:#FF9C8E;--ombre:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Fredoka,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+.top{background:radial-gradient(600px 300px at 20% -20%,rgba(126,63,242,.55),transparent 60%),radial-gradient(500px 260px at 100% 0%,rgba(255,200,61,.25),transparent 60%),linear-gradient(160deg,var(--dark),var(--dark2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 26px;border-radius:0 0 28px 28px}
+.top>div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}.top a{color:#D9D0FF;font-size:15px;text-decoration:none;display:inline-block;padding:4px 0}
+.top i{font-style:normal;font-size:38px;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+h1,h2{font-family:"Baloo 2",Fredoka,sans-serif;line-height:1.12;margin:0}h1{font-size:26px}h2{font-size:22px}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--ombre);margin:0 0 16px}
+p{margin:4px 0 0;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:999px;padding:17px 22px;font-weight:700;font-size:19px;min-height:56px}
+.btn+p{margin-top:12px}.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.55}.jaune{background:var(--yellow);color:#1B1430;box-shadow:0 10px 26px rgba(255,200,61,.35)}.clair{background:var(--chip);color:var(--chipInk)}
+.gens{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;margin:12px 0 0}
+.gens button{border:0;background:none;padding:0;text-align:center;font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.gens span{display:grid;place-items:center;aspect-ratio:1;border-radius:20px;background:var(--chip) center 25%/cover;font-size:36px;margin-bottom:6px}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.puces button{border:2px dashed var(--line);background:none;color:var(--chipInk);border-radius:999px;padding:9px 15px;font-weight:600;font-size:16px;min-height:44px}
+.places button{border-style:solid;background:var(--chip);border-color:transparent}.places button[aria-pressed=true]{background:var(--violet);color:#fff}
+@media (prefers-color-scheme:dark){.places button[aria-pressed=true]{color:#1B1430}}
+.photo{display:grid;place-items:center;width:100%;min-height:120px;border-radius:18px;border:2px dashed var(--line);background:none;color:var(--muted);font-weight:600;overflow:hidden;padding:0}
+.photo.pleine{border:0;background:var(--chip)}.photo img{display:block;width:100%;max-height:30vh;object-fit:contain}
+label.l{display:block;font-weight:600;font-size:16px;margin:16px 0 6px}
+input[type=text],textarea{display:block;margin-top:6px;width:100%;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);font-size:19px;outline:none;resize:vertical}
+textarea{min-height:76px}input:focus,textarea:focus{border-color:var(--violet)}
+.manque{outline:3px solid var(--err);outline-offset:4px;border-radius:18px}
+.lien{border:0;background:none;color:var(--muted);text-decoration:underline;padding:12px 0 0;font-size:16px}
+.barre{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.barre>div{max-width:640px;margin:0 auto;display:flex;gap:10px}.barre .clair{width:auto}
+.mot{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:var(--dark);color:#fff;border-radius:18px;padding:12px 18px;font-weight:600;text-align:center;z-index:9;box-shadow:var(--ombre)}
+.prive{font-size:14px;text-align:center}.alerte{background:#FFF4D6;color:#5A4200;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div><i>🪪</i><div><a href="/famille/">← Accès famille</a><h1 id="titre">Le passeport</h1></div></div></header>
+<main id="page"></main>
+<div class="barre" id="barre" hidden><div></div></div>
+<div class="mot" id="mot" role="status" hidden></div>
+<input type="file" id="fichier" accept="image/*" hidden>
+<input type="file" id="fichiers" accept="image/*" multiple hidden>
+<script type="module">
+// 🪪 LE PASSEPORT, côté téléphone : on choisit une photo, on dit qui c'est, c'est rangé. Le cerveau est dans web/js/passeport.js.
+import { accesRange, enLien, lireProfil } from './web/js/famille.js';
+import * as P from './web/js/passeport.js';
+const $ = (i) => document.getElementById(i);
+const el = (n, a = {}, ...e) => { const x = document.createElement(n); for (const [k, v] of Object.entries(a)) { if (k === 'class') x.className = v; else if (k in x) x[k] = v; else x.setAttribute(k, v); } x.append(...e.filter((c) => c != null && c !== '')); return x; };
+
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get('k')) { try { localStorage.setItem('eyzi-vie', JSON.stringify({ k: h.get('k'), m: h.get('m'), e: h.get('e'), s: h.get('s'), p: h.get('p'), f: h.get('f'), n: h.get('n') || '', g: h.get('g') === 'm' ? 'm' : 'f', a: h.get('a') || '' })); } catch {} history.replaceState(null, '', location.pathname); }
+const acces = accesRange(), lien = enLien(acces), prenom = ((acces && acces.n) || '').trim(), moi = { prenom, age: (acces && acces.a) || '' }, enfant = prenom || 'L’enfant';
+$('titre').textContent = prenom ? `Le passeport ${/^[aeiouyhâéèêîôû]/i.test(prenom) ? 'd’' : 'de '}${prenom}` : 'Le passeport';
+
+let fiches = [], cartes = [], attendue = null;           // attendue : la carte dont on change la photo
+const urls = new Map();
+const vue = (f) => { if (!f.photo) return ''; const k = f.photo; if (!urls.has(k)) urls.set(k, URL.createObjectURL(new Blob([k], { type: 'image/jpeg' }))); return urls.get(k); };
+let minuterie; const dire = (t) => { $('mot').textContent = t; $('mot').hidden = false; clearTimeout(minuterie); minuterie = setTimeout(() => { $('mot').hidden = true; }, 3200); };
+const barre = (...b) => { $('barre').firstElementChild.replaceChildren(...b); $('barre').hidden = !b.length; };
+const page = (...e) => { $('page').replaceChildren(...e.filter(Boolean)); scrollTo(0, 0); };
+
+// ---------------------------------------------------------------- les photos : réduites ici, droites, en JPEG
+async function reduire(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = u; await im.decode();
+    const r = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), cv = el('canvas', { width: Math.max(1, Math.round(im.naturalWidth * r)), height: Math.max(1, Math.round(im.naturalHeight * r)) });
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const b = await new Promise((ok, ko) => cv.toBlob((x) => (x ? ok(x) : ko(new Error('jpeg'))), 'image/jpeg', .82));
+    return new Uint8Array(await b.arrayBuffer());
+  } finally { URL.revokeObjectURL(u); }
+}
+async function lues(files) { const l = []; let rates = 0; for (const f of files) try { l.push(await reduire(f)); } catch { rates++; } if (rates) dire(rates > 1 ? `${rates} photos ne s’ouvrent pas.` : 'Une photo ne s’ouvre pas.'); return l; }
+const choisir = (id) => { $(id).value = ''; $(id).click(); };
+
+// ---------------------------------------------------------------- l'accueil
+function accueil() {
+  cartes = []; attendue = null; barre();
+  const dansRub = (r) => P.trier(fiches.filter((f) => f.rub === r && !f.illisible)), muets = fiches.filter((f) => f.illisible).length;
+  page(
+    muets ? el('div', { class: 'alerte', textContent: `${muets} fiche${muets > 1 ? 's' : ''} illisible${muets > 1 ? 's' : ''} : ce téléphone a-t-il le même mot de passe famille que la tablette ? Scanne à nouveau le QR code.` }) : null,
+    el('section', { class: 'carte' },
+      el('button', { type: 'button', class: 'btn jaune', textContent: '📷 Ajouter des photos', onclick: () => choisir('fichiers') }),
+      el('p', { textContent: `Une ou plusieurs. Tu écris « ma tante Julie » ou « la piscine », et Eyzi range chaque photo au bon endroit.` })),
+    ...P.RUBRIQUES.map((r) => {
+      const l = dansRub(r.id), pris = new Set(l.map((f) => f.role));
+      const idees = P.IDEES[r.id].filter((i) => { const c = Array.isArray(i) ? i[0] : i, g = P.gens(c); return !c || (g ? !(g.seul && pris.has(c)) : !pris.has(c)); });
+      return el('section', { class: 'carte' }, el('h2', { textContent: `${r.emoji} ${r.nom}` }), l.length ? null : el('p', { textContent: r.aide }),
+        l.length ? el('div', { class: 'gens' }, ...l.map((f) => { const s = el('span', {}, f.photo ? '' : r.emoji); if (f.photo) s.style.backgroundImage = `url(${vue(f)})`; return el('button', { type: 'button', onclick: () => corriger(f) }, s, f.titre || '…'); })) : null,
+        el('div', { class: 'puces' }, ...idees.map((i) => {
+          const c = Array.isArray(i) ? i[0] : i, g = P.gens(c), nom = Array.isArray(i) ? i[1] : g.mot[0].toUpperCase() + g.mot.slice(1);
+          return el('button', { type: 'button', textContent: `＋ ${nom}`, onclick: () => ajouter(r.id, c, !!g) });
+        })));
+    }),
+    el('p', { class: 'prive', textContent: '🔒 Les photos partent chiffrées, avec le mot de passe famille. Elles ne passent pas par l’IA, et eyzi.fr ne peut pas les voir.' }));
+}
+
+// ---------------------------------------------------------------- une carte à remplir
+const phrase = (c) => {
+  if (c.main) return;                                                       // le parent a écrit la phrase lui-même : on n'y touche plus
+  const f = c.mode === 'personne' ? P.fichePersonne(c.role, c.dit) : c.mode === 'idee' ? P.ficheIdee(c.role, c.rub, moi.prenom, moi.age) : c.mode === 'chose' ? P.ficheChose(c.rub, c.dit) : c.place ? P.ranger(c.dit, c.place, moi) : P.deviner(c.dit, moi);
+  if (c.mode === 'libre') c.rub = c.place || f.rub || ''; Object.assign(c, { role: f.role || (c.mode === 'libre' ? '' : c.role), titre: f.titre || '', sous: f.sous || '', texte: f.texte || '', mot: f.mot || '' });
+};
+function ajouter(rub, role, personne) {
+  const c = { mode: personne ? 'personne' : role ? 'idee' : 'chose', rub, role, dit: '', photo: null }; phrase(c); cartes = [c];
+  if (rub === 'comprendre' || role === 'age') return remplir();             // ces fiches-là vivent très bien sans photo
+  attendue = c; choisir('fichier'); remplir();
+}
+function corriger(f) { cartes = [{ ...f, mode: 'corrige', main: true, dit: '' }]; remplir(); }
+
+function remplir(manque) {
+  const neuf = cartes[0].mode !== 'corrige';
+  page(...cartes.map((c) => {
+    const ta = el('textarea', { maxLength: 220, value: c.texte || '' }), places = el('div', { class: 'puces places' });
+    const boite = el('section', { class: 'carte' + (manque && manque.includes(c) ? ' manque' : '') });
+    const suivre = () => { phrase(c); if (!c.main) ta.value = c.texte; montrerPlaces(); };
+    const montrerPlaces = () => places.replaceChildren(...P.RUBRIQUES.map((r) => el('button', { type: 'button', 'aria-pressed': String(c.rub === r.id), textContent: `${r.emoji} ${r.nom}`, onclick: () => { c.place = c.rub = r.id; if (c.mode === 'chose' && r.id !== 'aime' && r.id !== 'pas') c.mode = 'libre'; suivre(); boite.classList.remove('manque'); } })));
+    ta.oninput = () => { c.texte = ta.value; c.main = true; boite.classList.remove('manque'); };
+    const photo = el('button', { type: 'button', class: 'photo' + (c.photo ? ' pleine' : ''), 'aria-label': c.photo ? 'Changer la photo' : 'Choisir une photo', onclick: () => { attendue = c; choisir('fichier'); } }, c.photo ? el('img', { src: vue(c), alt: '' }) : '📷 Choisir une photo');
+    const g = c.mode === 'personne' ? P.gens(c.role) : null, champ = (nom, ph, v, f) => { const i = el('input', { type: 'text', maxLength: 80, placeholder: ph, value: v || '', autocapitalize: 'sentences', autocomplete: 'off' }); i.oninput = () => { f(i.value); boite.classList.remove('manque'); }; return el('label', { class: 'l' }, nom, i); };
+    boite.append(photo);
+    if (g) boite.append(champ(g.cle === 'chien' || g.cle === 'chat' ? 'Son nom' : `Le prénom : ${g.mot}`, 'si tu veux', c.dit, (v) => { c.dit = v; suivre(); }));
+    else if (c.mode === 'chose') boite.append(champ('Qu’est-ce que c’est ?', c.rub === 'pas' ? 'le bruit, les épinards…' : 'la piscine, les pâtes, danser…', c.dit, (v) => { c.dit = v; suivre(); }));
+    else if (c.mode === 'libre') boite.append(champ('Qui est-ce, ou qu’est-ce que c’est ?', 'ma tante Julie, la piscine, mon AESH…', c.dit, (v) => { c.dit = v; suivre(); }));
+    else if (c.mode === 'corrige') boite.append(champ('Le nom sous la photo', '', c.titre, (v) => { c.titre = v; }));
+    boite.append(el('label', { class: 'l' }, `${enfant} dira`, ta));
+    if (c.mode === 'libre' || c.mode === 'corrige') { boite.append(el('label', { class: 'l', textContent: 'Rangée dans' }), places); montrerPlaces(); }
+    if (!neuf) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Retirer du passeport', onclick: () => oter(c) }));
+    else if (cartes.length > 1) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Ne pas ajouter celle-ci', onclick: () => { cartes = cartes.filter((x) => x !== c); remplir(); } }));
+    return boite;
+  }));
+  barre(el('button', { type: 'button', class: 'btn clair', textContent: '←', 'aria-label': 'Annuler', onclick: accueil }),
+    el('button', { type: 'button', class: 'btn jaune', textContent: neuf ? (cartes.length > 1 ? `Ajouter les ${cartes.length}` : 'Ajouter au passeport') : 'Enregistrer', onclick: envoyer }));
+  if (manque) document.querySelector('.manque')?.scrollIntoView({ block: 'center' });
+}
+
+async function envoyer() {
+  const manque = cartes.filter((c) => !c.rub || !String(c.texte || '').trim() || /…/.test(c.texte));
+  if (manque.length) { remplir(manque); dire(!manque[0].rub ? 'Touche l’endroit où la ranger.' : /…/.test(manque[0].texte || '') ? 'Complète la phrase, à la place des « … ».' : 'Écris ce que c’est.'); return; }
+  const b = $('barre').querySelectorAll('button'); b.forEach((x) => { x.disabled = true; }); let n = 0; const total = cartes.length;
+  try {
+    for (const c of [...cartes]) {
+      b[1].textContent = total > 1 ? `J’envoie ${n + 1} / ${total}…` : 'J’envoie…';
+      const { mode, dit, main, place, ...f } = c; if (!f.titre) f.titre = P.ranger(dit || f.texte, f.rub, moi).titre;
+      const r = await P.deposer(lien, f); fiches = fiches.filter((x) => x.id !== r.id).concat(r); cartes = cartes.filter((x) => x !== c); n++;
+    }
+    accueil(); dire(total > 1 ? `${total} photos rangées. La tablette les prend dans deux minutes.` : 'C’est rangé. La tablette le prend dans deux minutes.');
+  } catch (e) { remplir(); dire(navigator.onLine ? e.message : 'Pas de réseau. Rien n’est perdu : réessaie.'); }
+}
+async function oter(c) {
+  if (!confirm(`Retirer « ${c.titre} » du passeport ? La fiche disparaît aussi de la tablette.`)) return;
+  try { await P.retirer(lien, c); fiches = fiches.filter((x) => x.id !== c.id); accueil(); dire('C’est retiré.'); } catch (e) { dire(e.message); }
+}
+
+$('fichier').onchange = async (e) => { const c = attendue, [p] = await lues([...e.target.files].slice(0, 1)); if (p && c) { c.photo = p; remplir(); } };
+$('fichiers').onchange = async (e) => {
+  const f = [...e.target.files]; if (!f.length) return; dire('Je prépare les photos…');
+  cartes = (await lues(f.slice(0, 20))).map((photo) => ({ mode: 'libre', dit: '', rub: '', role: '', titre: '', sous: '', texte: '', mot: '', photo }));
+  if (cartes.length) { remplir(); if (f.length > 20) dire('20 photos à la fois : ajoute les autres après.'); else $('mot').hidden = true; }
+};
+
+// ---------------------------------------------------------------- c'est parti
+if (!lien) page(el('section', { class: 'carte' }, el('h2', { textContent: 'Relie d’abord ce téléphone' }), el('p', { textContent: 'Sur la tablette Eyzi, touche ⚙, puis « Eyzi sur mon téléphone », et scanne le QR code. C’est à faire une seule fois.' }), el('p', {}, el('a', { href: '/famille/', textContent: 'Aller à l’accès famille' }))));
+else {
+  page(el('section', { class: 'carte' }, el('h2', { textContent: 'J’ouvre le passeport…' }), el('p', { id: 'etat', textContent: '' })));
+  try {
+    fiches = await P.lireTout(lien, (n, t) => { if ($('etat')) $('etat').textContent = `${n} / ${t}`; }); accueil();
+    lireProfil(lien).then((p) => { if (p && !p.passeport) $('page').prepend(el('div', { class: 'alerte', textContent: 'La tablette n’a pas encore la version d’Eyzi qui montre le passeport. Tu peux déjà le remplir : il s’affichera après la mise à jour.' })); }).catch(() => {});
+  } catch (e) { page(el('section', { class: 'carte' }, el('h2', { textContent: 'Le passeport ne s’ouvre pas' }), el('p', { textContent: navigator.onLine ? e.message : 'Pas de réseau.' }), el('p', {}, el('button', { type: 'button', class: 'btn clair', textContent: 'Réessayer', onclick: () => location.reload() })))); }
+}
+</script>
+</body>
+</html>

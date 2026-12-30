@@ -79,6 +79,33 @@ async function lirePaquet(l, chemin) {
   return JSON.parse(td.decode(await ouvrir(new Uint8Array(await r.arrayBuffer()), l)));
 }
 
+// ---------------------------------------------------------------- un dossier du nuage (le passeport s'en sert)
+/** Les noms des fichiers d'un dossier. */
+export async function lister(l, dossier) {
+  const c = await connexion(l), noms = [];
+  for (let debut = 0; debut < 5000; debut += 500) {
+    const r = await fetch(`${SUPABASE}/storage/v1/object/list/familles`, { method: 'POST', headers: { ...entetes(c), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: `${c.id}/${dossier}`, limit: 500, offset: debut, sortBy: { column: 'name', order: 'asc' } }) });
+    if (!r.ok) throw new Error(`Le nuage de la famille ne répond pas (${r.status}).`);
+    const l2 = (await r.json()).map((x) => x.name); noms.push(...l2); if (l2.length < 500) break;
+  }
+  return noms;
+}
+/** Un paquet : ouvert, et tel qu'il est rangé (chiffré). `deja` : les octets chiffrés, s'ils sont déjà sur l'appareil. */
+export async function lireOctets(l, chemin, deja = null) {
+  let chiffre = deja;
+  if (!chiffre) { const c = await connexion(l), r = await fetch(`${SUPABASE}/storage/v1/object/familles/${c.id}/${chemin}`, { headers: entetes(c), cache: 'no-store' }); if (!r.ok) throw new Error(`lecture refusée (${r.status})`); chiffre = new Uint8Array(await r.arrayBuffer()); }
+  return { clair: await ouvrir(chiffre, l), chiffre };
+}
+export async function deposerOctets(l, chemin, clair, chiffrer = true) {
+  const c = await connexion(l), corps = chiffrer ? await fermer(clair, l) : clair;
+  const r = await fetch(`${SUPABASE}/storage/v1/object/familles/${c.id}/${chemin}`, { method: 'POST', headers: { ...entetes(c), 'x-upsert': 'true', 'Content-Type': 'application/octet-stream' }, body: corps });
+  if (!r.ok) throw new Error(`Le nuage de la famille n'a pas voulu ranger la fiche (${r.status}).`);
+}
+export async function effacerPaquet(l, chemin) {
+  const c = await connexion(l), r = await fetch(`${SUPABASE}/storage/v1/object/familles/${c.id}/${chemin}`, { method: 'DELETE', headers: entetes(c) });
+  if (!r.ok) throw new Error(`effacement refusé (${r.status})`);
+}
+
 /** Le profil déposé par la tablette ; null si elle n'en a pas encore envoyé. */
 export const lireProfil = (l) => lirePaquet(l, 'profil.enc');
 

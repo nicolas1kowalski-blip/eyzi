@@ -87,6 +87,7 @@ namespace MesPremiersJeux.Views
             var noms = Appels.Liste().Select(p => p.Nom).ToList();
             bool parler = Licence.HasModule(LesReglages(), "parler");
             col.Children.Add(Ligne("📖", "Ajouter un souvenir", "Des photos pour son cahier de vie", Soleil, () => Aller("souvenir")));
+            col.Children.Add(Ligne("🪪", "Son passeport", "Sa famille, son école, ses goûts", Rose, () => Aller("passeport")));
             if (parler) col.Children.Add(Ligne("👵", "Ajouter un proche", noms.Count == 0 ? "Pour les appels vidéo" : string.Join(", ", noms), Menthe, () => Aller("proche")));
             col.Children.Add(Ligne("📱", "Eyzi sur mon téléphone", "Photos, appels, invitations", Mauve, () => Aller("telephone")));
             var tous = Bouton("⚙  Tous les réglages, et quitter", Brushes.White, Gris, () => { Fermer(); Reglages?.Invoke(""); }, 18);
@@ -109,7 +110,7 @@ namespace MesPremiersJeux.Views
 
         private void Montrer(string quoi)
         {
-            if (quoi == "souvenir") Souvenir(); else if (quoi == "proche") Proche(); else if (quoi == "telephone") Telephone(); else Menu();
+            if (quoi == "souvenir") Souvenir(); else if (quoi == "passeport") SonPasseport(); else if (quoi == "proche") Proche(); else if (quoi == "telephone") Telephone(); else Menu();
         }
 
         /// <summary>Le carnet a changé ailleurs (un proche invité depuis un téléphone) : la page suit, sans effacer un nom en train de s'écrire.</summary>
@@ -275,6 +276,24 @@ namespace MesPremiersJeux.Views
             var b = Bouton("Choisir des photos", Violet, Brushes.White, () => { var l = LivreDeVie.LienVie(LesReglages()); Fermer(); Ouvrir(l); }); b.HorizontalAlignment = HorizontalAlignment.Center;
             ici.Children.Add(b);
             Feuille("souvenir", "Ajouter un souvenir", "Quelques photos, une petite phrase, et la page arrive dans « Ma vie ».", Deux(tel, ici));
+        }
+
+        // ------------------------------------------------------------------ son passeport
+        private void SonPasseport()
+        {
+            const string titre = "Son passeport", sous = "Pour se présenter à quelqu'un de nouveau : sa famille, son école, ce qui lui plaît.";
+            if (Manque("passeport", titre, sous)) return;
+            var tel = new StackPanel();
+            tel.Children.Add(Texte("Depuis votre téléphone", 22, Encre, FontWeights.Bold, TextAlignment.Center));
+            tel.Children.Add(Avec(Qr(LivreDeVie.LienFamille(LesReglages()), 262), new Thickness(0, 10, 0, 0)));
+            tel.Children.Add(Avec(Texte("Scannez une seule fois, puis touchez « Passeport ». Une photo, « ma tante Julie » : c'est rangé.", 17, Gris, FontWeights.SemiBold, TextAlignment.Center), new Thickness(0, 10, 0, 0)));
+            var ici = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            ici.Children.Add(Texte("Depuis cette tablette", 22, Encre, FontWeights.Bold, TextAlignment.Center));
+            ici.Children.Add(Avec(new ContentControl { Content = Art.Visual("", "🪪", 96), Focusable = false, HorizontalAlignment = HorizontalAlignment.Center }, new Thickness(0, 16, 0, 0)));
+            ici.Children.Add(Avec(Texte("Si les photos sont déjà dessus. La page s'ouvre dans le navigateur.", 17, Gris, FontWeights.SemiBold, TextAlignment.Center), new Thickness(0, 14, 0, 14)));
+            var b = Bouton("Ouvrir le passeport", Violet, Brushes.White, () => { var l = LivreDeVie.LienPasseport(LesReglages()); Fermer(); Ouvrir(l); }); b.HorizontalAlignment = HorizontalAlignment.Center;
+            ici.Children.Add(b);
+            Feuille("passeport", titre, sous, Deux(tel, ici));
         }
 
         // ------------------------------------------------------------------ Eyzi sur mon téléphone

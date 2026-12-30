@@ -37,6 +37,7 @@ namespace MesPremiersJeux.Lib
             [DataMember(Name = "azure", Order = 9, EmitDefaultValue = false)] public JAzure Azure;
             [DataMember(Name = "claude", Order = 10, EmitDefaultValue = false)] public string Claude;
             [DataMember(Name = "proches", Order = 11, EmitDefaultValue = false)] public List<JProche> Proches;
+            [DataMember(Name = "passeport", Order = 12)] public bool Passeport = true;      // cette tablette sait montrer le passeport : le téléphone peut le proposer
         }
 
         private static byte[] Json(Settings s, string maj)

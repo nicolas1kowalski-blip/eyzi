@@ -138,6 +138,7 @@ function pageAccueil() {
     porte('💬', '#EDE8FA', 'Communiquer', `Poser une question à ${prenom()}, ses cases, ses mots`, '/web/'),
     enfant ? null : porte('📹', '#D8F5DF', `Appeler ${prenom()}`, moi.moi ? presence : 'En vidéo, sur sa tablette', () => (moi.moi ? appeler() : pageMoi())),
     porte('📔', '#FFF0C9', 'Cahier de vie', 'Envoyer les photos d’un moment', '/vie.html'),
+    acces.pp ? porte('🪪', '#DDEBFF', 'Passeport', `Sa famille, son école, ce que ${prenom()} aime`, '/passeport.html') : null,   // la tablette sait le montrer
     enfant ? null : porte('📨', '#FFE3EC', 'Inviter un proche', 'Lui envoyer son lien par SMS ou WhatsApp', pageInviter),
     installer ? el('button', { type: 'button', class: 'btn principal', textContent: '📲 Mettre Eyzi sur l’écran d’accueil', onclick: () => { installer.prompt(); installer = null; pageAccueil(); } }) : null,
     ios && !seule ? el('p', { class: 'mot', textContent: "📲 Pour retrouver Eyzi d'un doigt, et que l'iPhone sonne même en veille : touchez Partager (le carré avec une flèche), puis «\u00a0Sur l'écran d'accueil\u00a0»." }) : null,
@@ -251,11 +252,11 @@ async function nouvelles() {
   try {
     const p = await F.lireTout(F.enLien(acces));
     if (!p) return;
-    const avant = acces.n;
-    if (p.prenom) { ranger({ ...acces, n: p.prenom, g: p.genre === 'garcon' ? 'm' : 'f', a: String(p.age || acces.a) }); adresse(); }
+    const avant = acces.n, avantPp = !!acces.pp;
+    if (p.prenom) { ranger({ ...acces, n: p.prenom, g: p.genre === 'garcon' ? 'm' : 'f', a: String(p.age || acces.a), pp: !!p.passeport }); adresse(); }
     proches = p.proches || [];
     if (moi.moi && !proches.some((x) => x.id === moi.moi.id)) { arreterVeille(); garder({ role: moi.role }); if (moi.role === 'parent') { pageAccueil(); dire('Votre nom a été retiré des appels sur la tablette. Touchez « Appeler » pour vous inscrire à nouveau.'); } }
-    else if (avant !== acces.n && moi.role === 'parent' && !$('#corps input')) pageAccueil();
+    else if ((avant !== acces.n || avantPp !== !!acces.pp) && moi.role === 'parent' && !$('#corps input')) pageAccueil();
   } catch (e) { console.warn('famille :', e.message); if (/mot de passe/i.test(e.message)) dire("Le mot de passe famille a changé sur la tablette : scannez à nouveau son QR code."); }
 }
 

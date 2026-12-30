@@ -1314,7 +1314,7 @@ namespace MesPremiersJeux
             _coin.Change += (ouvert, page) =>
             {
                 if (ouvert) AdminHint.Visibility = Visibility.Collapsed;
-                if (_coin.Page == "telephone" || _coin.Page == "souvenir") _ = ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand le téléphone le demande
+                if (_coin.Page == "telephone" || _coin.Page == "souvenir" || _coin.Page == "passeport") _ = ProfilWeb.EnvoyerAsync(_settings, force: true); // le profil est là quand le téléphone le demande
                 CoinHost.Visibility = ouvert ? Visibility.Visible : Visibility.Collapsed;
                 if (page && _notice != null) { RootGrid.Children.Remove(_notice); _notice = null; }      // le petit mot ne passe pas devant la page
                 if (page == _coinPause) return;
@@ -2685,6 +2685,12 @@ namespace MesPremiersJeux
                 _accueil?.MontrerVie();
                 _vie?.Recharger();
             }
+            if (await Passeport.ReleverAsync(_settings))
+            {
+                _accueil?.MontrerVie();
+                _vie?.Recharger();
+                ShowParentNotice("🪪 Son passeport est à jour, dans « Ma vie ».");
+            }
             if (n > 0)
             {
                 ShowParentNotice("📖 " + (n > 1 ? n + " nouveaux souvenirs" : "Un nouveau souvenir") + " dans « Ma vie ».");
@@ -2845,6 +2851,7 @@ namespace MesPremiersJeux
         {
             Appels.CarnetChange += () => { RefreshAppelBtn(); _coin?.Rafraichir(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
             CommBoard.AppelerDemande += OuvrirAppel;
+            CommBoard.PresenterDemande += OuvrirPasseport;
             // 📷 Les visages des proches : tout de suite quand l'un d'eux met sa photo, sinon au démarrage puis deux fois par heure.
             Appels.VisageArrive += () => Dispatcher.BeginInvoke(new Action(() => _ = ReleverVisages()));
             Visages.Change += () => _coin?.Rafraichir();
@@ -2876,6 +2883,15 @@ namespace MesPremiersJeux
                 AppelHost.Visibility = Visibility.Hidden;     // cachée, mais vivante : la tablette peut sonner
             }
             _appel.Connecter(_settings);
+        }
+
+        /// <summary>🪪 « Me présenter » : le tableau se referme, le passeport s'ouvre.</summary>
+        private void OuvrirPasseport()
+        {
+            if (AdminHost.Visibility == Visibility.Visible || Passeport.Vide) return;
+            if (_comm.Visibility == Visibility.Visible) CloseComm();
+            Select("vie");
+            _vie.OuvrirPasseport();
         }
 
         private void OuvrirAppel()

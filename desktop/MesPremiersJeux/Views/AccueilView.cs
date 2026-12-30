@@ -706,6 +706,9 @@ namespace MesPremiersJeux.Views
             List<LivreDeVie.Souvenir> tous;
             try { tous = LivreDeVie.Tous(); } catch { tous = new List<LivreDeVie.Souvenir>(); }
             bool avant = _vieLa;
+            // Pas encore de souvenir, mais un passeport : la tuile montre l'enfant, et mène au même endroit.
+            if (tous.Count == 0 && !Passeport.Vide)
+                tous.Add(new LivreDeVie.Souvenir { Titre = "Mon passeport", Emoji = "🪪", Lu = true, Pages = { new LivreDeVie.Page { Chemin = (Passeport.Portrait ?? Passeport.Toutes().FirstOrDefault(f => f.Photo != null))?.Photo } } });
             _vieLa = tous.Count > 0;
             _vieSaut.Children.Clear();
             if (_vieLa)
