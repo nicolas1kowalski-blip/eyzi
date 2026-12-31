@@ -38,6 +38,9 @@ label.l{display:block;font-weight:600;font-size:16px;margin:16px 0 6px}
 input[type=text],textarea{display:block;margin-top:6px;width:100%;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);font-size:19px;outline:none;resize:vertical}
 textarea{min-height:76px}input:focus,textarea:focus{border-color:var(--violet)}
 .manque{outline:3px solid var(--err);outline-offset:4px;border-radius:18px}
+.dit{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:10px 12px;border-radius:14px;background:var(--chip);color:var(--chipInk);font-weight:600;font-size:17px;line-height:1.35}.dit span{flex:1;overflow-wrap:anywhere}.dit textarea{margin:0;font-size:17px}
+.dit button{border:0;background:none;padding:4px 6px;margin:-4px -6px -4px 0;min-width:36px;min-height:36px;font-size:18px}
+.plusloin{border-top:1px solid var(--line);margin:20px 0 0;padding:16px 0 0}.plusloin h2{font-size:20px}.gens small{display:block;font-weight:500;font-size:13px;color:var(--violet);margin-top:2px}.ecouter{margin-top:16px}
 .lien{border:0;background:none;color:var(--muted);text-decoration:underline;padding:12px 0 0;font-size:16px}
 .barre{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .barre>div{max-width:640px;margin:0 auto;display:flex;gap:10px}.barre .clair{width:auto}
@@ -99,7 +102,8 @@ function accueil() {
       const l = dansRub(r.id), pris = new Set(l.map((f) => f.role));
       const idees = P.IDEES[r.id].filter((i) => { const c = Array.isArray(i) ? i[0] : i, g = P.gens(c); return !c || (g ? !(g.seul && pris.has(c)) : !pris.has(c)); });
       return el('section', { class: 'carte' }, el('h2', { textContent: `${r.emoji} ${r.nom}` }), l.length ? null : el('p', { textContent: r.aide }),
-        l.length ? el('div', { class: 'gens' }, ...l.map((f) => { const s = el('span', {}, f.photo ? '' : r.emoji); if (f.photo) s.style.backgroundImage = `url(${vue(f)})`; return el('button', { type: 'button', onclick: () => corriger(f) }, s, f.titre || '…'); })) : null,
+        l.length ? el('div', { class: 'gens' }, ...l.map((f) => { const s = el('span', {}, f.photo ? '' : r.emoji); if (f.photo) s.style.backgroundImage = `url(${vue(f)})`; return el('button', { type: 'button', onclick: () => corriger(f) }, s, f.titre || '…', P.gens(f.role) && !P.DETAILS.some((d) => f[d]) ? el('small', { textContent: '＋ détails' }) : null); })) : null,
+        r.id === 'famille' && l.some((f) => P.gens(f.role)) ? el('p', { textContent: 'Touche une photo pour en dire plus : son surnom, ce qu’elle fait, ce que vous aimez ensemble…' }) : null,
         el('div', { class: 'puces' }, ...idees.map((i) => {
           const c = Array.isArray(i) ? i[0] : i, g = P.gens(c), nom = Array.isArray(i) ? i[1] : g.mot[0].toUpperCase() + g.mot.slice(1);
           return el('button', { type: 'button', textContent: `＋ ${nom}`, onclick: () => ajouter(r.id, c, !!g) });
@@ -110,34 +114,79 @@ function accueil() {
 
 // ---------------------------------------------------------------- une carte à remplir
 const phrase = (c) => {
+  if (c.mode === 'personne') {                                              // des bouts de détails, et une phrase pour chacun
+    const { rub, ...f } = P.fichePersonne(c.role, c.prenom, c.poss, { genre: c.genre, corr: c.corr, ...Object.fromEntries(P.DETAILS.map((d) => [d, c[d] || ''])) });
+    Object.assign(c, f, { rub: c.place || c.rub || rub }); if (c.nomMain && !c.prenom) c.titre = c.nomMain; return;
+  }
   if (c.main) return;                                                       // le parent a écrit la phrase lui-même : on n'y touche plus
-  const f = c.mode === 'personne' ? P.fichePersonne(c.role, c.dit) : c.mode === 'idee' ? P.ficheIdee(c.role, c.rub, moi.prenom, moi.age) : c.mode === 'chose' ? P.ficheChose(c.rub, c.dit) : c.place ? P.ranger(c.dit, c.place, moi) : P.deviner(c.dit, moi);
-  if (c.mode === 'libre') c.rub = c.place || f.rub || ''; Object.assign(c, { role: f.role || (c.mode === 'libre' ? '' : c.role), titre: f.titre || '', sous: f.sous || '', texte: f.texte || '', mot: f.mot || '' });
+  const f = c.mode === 'idee' ? P.ficheIdee(c.role, c.rub, moi.prenom, moi.age) : c.mode === 'chose' ? P.ficheChose(c.rub, c.dit) : c.place ? P.ranger(c.dit, c.place, moi) : P.deviner(c.dit, moi);
+  if (c.mode === 'libre') c.rub = c.place || f.rub || ''; Object.assign(c, { role: f.role || (c.mode === 'libre' ? '' : c.role), titre: f.titre || '', sous: f.sous || '', texte: f.texte || '', mot: f.mot || '', prenom: f.prenom || '', poss: f.poss || '', phrases: f.phrases || [] });
 };
 function ajouter(rub, role, personne) {
-  const c = { mode: personne ? 'personne' : role ? 'idee' : 'chose', rub, role, dit: '', photo: null }; phrase(c); cartes = [c];
+  const c = { mode: personne ? 'personne' : role ? 'idee' : 'chose', rub, role, dit: '', prenom: '', corr: {}, photo: null }; phrase(c); cartes = [c];
   if (rub === 'comprendre' || role === 'age') return remplir();             // ces fiches-là vivent très bien sans photo
   attendue = c; choisir('fichier'); remplir();
 }
-function corriger(f) { cartes = [{ ...f, mode: 'corrige', main: true, dit: '' }]; remplir(); }
+function corriger(f) { const c = { ...P.reprendre(f), mode: P.gens(f.role) ? 'personne' : 'corrige', main: true, dit: '' }; phrase(c); cartes = [c]; remplir(); }
+
+// Quelqu'un : on écrit deux ou trois mots par case, Eyzi en fait une phrase, montrée juste dessous. Le crayon la corrige.
+const EXEMPLES = { tante: 'la sœur de maman', oncle: 'le frère de papa', mamie: 'la maman de papa', papi: 'le papa de maman', cousin: 'le fils de ma tante', cousine: 'la fille de mon oncle', marraine: 'une amie de maman', parrain: 'un ami de papa', frere: 'le plus grand', soeur: 'la plus petite', chien: 'un berger australien', chat: 'un chat tout gris', copain: 'un copain de ma classe', copine: 'une copine de ma classe' };
+function personne(c, champ) {
+  const g = P.gens(c.role), bete = P.animal(c.role), elle = () => (c.genre || P.genreDe(c.role, c.poss)) === 'f', lignes = {}, tout = el('div');
+  const maj = () => { phrase(c); for (const k in lignes) lignes[k].montrer(); };
+  const ligne = (k) => {
+    const d = el('div', { class: 'dit' }), la = () => c.phrases.find((p) => p.c === k);
+    d.montrer = () => { const p = la(); d.hidden = !p; if (p) d.replaceChildren(el('span', { textContent: `« ${p.t} »` }), el('button', { type: 'button', textContent: '✏️', 'aria-label': 'Corriger cette phrase', onclick: () => {
+      const a = el('textarea', { maxLength: 200, value: la().t }); a.oninput = () => { c.corr = { ...c.corr, [k]: a.value }; }; a.onblur = () => { if (!a.value.trim()) delete c.corr[k]; maj(); }; d.replaceChildren(a); a.focus();
+    } })); };
+    lignes[k] = d; return d;
+  };
+  const suit = (k, cle = k) => (v) => { c[cle] = v; if (c.corr) delete c.corr[k]; maj(); };
+  const remplirTout = () => {                                               // « elle » ou « lui » change les questions et les phrases
+    const E = elle() ? 'elle' : 'il', L = elle() ? 'elle' : 'lui', soin = g.rub !== 'famille' && !/^cop/.test(c.role), l = [];
+    l.push(champ(bete ? 'Son nom' : `Son prénom (${g.mot})`, 'si tu veux', c.prenom, suit('qui', 'prenom')));
+    if (P.AMBIGU.test(c.role)) l.push(el('div', { class: 'puces places' }, ...[['f', 'Elle'], ['m', 'Lui']].map(([x, nom]) => el('button', { type: 'button', 'aria-pressed': String(elle() === (x === 'f')), textContent: nom, onclick: () => { c.genre = x; c.poss = P.possDe(c.role, x); phrase(c); remplirTout(); } }))));
+    if (c.role !== 'papa' && c.role !== 'maman') l.push(champ(bete ? 'Comment est-il ?' : `Qui est-ce, exactement ?`, EXEMPLES[c.role] || (g.rub === 'ecole' ? (elle() ? 'celle qui m’aide en classe' : 'celui qui m’aide en classe') : (elle() ? 'celle qui vient le mardi' : 'celui qui vient le mardi')), c.lien, suit('qui', 'lien')));
+    l.push(ligne('qui'), el('div', { class: 'plusloin' }, el('h2', { textContent: 'Plus de détails' }), el('p', { textContent: 'Rien n’est obligatoire. Écris deux ou trois mots, Eyzi fait la phrase.' }),
+      champ('Son surnom', bete ? 'Titou' : 'celui qu’on utilise à la maison', c.surnom, suit('surnom')), ligne('surnom'),
+      champ(`Ce qu’${E} fait`, bete ? 'il dort sur mon lit' : soin ? `m’aide à manger` : 'infirmière, travaille au marché, des gâteaux…', c.fait, suit('fait')), ligne('fait'),
+      champ(`Ce que ${enfant} aime avec ${L}`, bete ? 'le caresser' : 'jouer au ballon, ses câlins…', c.avec, suit('avec')), ligne('avec'),
+      ...(bete || soin ? [] : [champ(`Où ${E} habite`, 'à Lyon, tout près, avec nous…', c.habite, suit('habite')), ligne('habite')]),
+      champ('Autre chose à dire', bete ? 'Il a peur de l’orage.' : `${elle() ? 'Elle' : 'Il'} chante tout le temps.`, c.plus, suit('plus')), ligne('plus'),
+      'speechSynthesis' in window ? el('button', { type: 'button', class: 'btn clair ecouter', textContent: '🔊 Écouter tout', onclick: () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c.phrases.map((p) => p.t).join(' ')); u.lang = 'fr-FR'; speechSynthesis.speak(u); } }) : null));
+    tout.replaceChildren(...l); maj();
+  };
+  remplirTout(); return [tout];
+}
 
 function remplir(manque) {
-  const neuf = cartes[0].mode !== 'corrige'; $('mot').hidden = true;
+  const neuf = !cartes[0].id; $('mot').hidden = true;
   page(...cartes.map((c) => {
     const ta = el('textarea', { maxLength: 220, value: c.texte || '' }), places = el('div', { class: 'puces places' });
     const boite = el('section', { class: 'carte' + (manque && manque.includes(c) ? ' manque' : '') });
-    const suivre = () => { phrase(c); if (!c.main) ta.value = c.texte; montrerPlaces(); };
-    const montrerPlaces = () => places.replaceChildren(...P.RUBRIQUES.map((r) => el('button', { type: 'button', 'aria-pressed': String(c.rub === r.id), textContent: `${r.emoji} ${r.nom}`, onclick: () => { c.place = c.rub = r.id; if (c.mode === 'chose' && r.id !== 'aime' && r.id !== 'pas') c.mode = 'libre'; suivre(); boite.classList.remove('manque'); } })));
+    let apres = () => {};
+    const suivre = () => { phrase(c); if (!c.main) ta.value = c.texte; montrerPlaces(); apres(); };
+    const montrerPlaces = () => places.replaceChildren(...P.RUBRIQUES.map((r) => el('button', { type: 'button', 'aria-pressed': String(c.rub === r.id), textContent: `${r.emoji} ${r.nom}`, onclick: () => { c.place = c.rub = r.id; if (c.mode === 'chose' && r.id !== 'aime' && r.id !== 'pas') c.mode = 'libre'; suivre(); apres(); boite.classList.remove('manque'); } })));
     ta.oninput = () => { c.texte = ta.value; c.main = true; boite.classList.remove('manque'); };
     const photo = el('button', { type: 'button', class: 'photo' + (c.photo ? ' pleine' : ''), 'aria-label': c.photo ? 'Changer la photo' : 'Choisir une photo', onclick: () => { attendue = c; choisir('fichier'); } }, c.photo ? el('img', { src: vue(c), alt: '' }) : '📷 Choisir une photo');
-    const g = c.mode === 'personne' ? P.gens(c.role) : null, champ = (nom, ph, v, f) => { const i = el('input', { type: 'text', maxLength: 80, placeholder: ph, value: v || '', autocapitalize: 'sentences', autocomplete: 'off' }); i.oninput = () => { f(i.value); boite.classList.remove('manque'); }; return el('label', { class: 'l' }, nom, i); };
+    const champ = (nom, ph, v, f) => { const i = el('input', { type: 'text', maxLength: 80, placeholder: ph, value: v || '', autocapitalize: 'sentences', autocomplete: 'off' }); i.oninput = () => { f(i.value); boite.classList.remove('manque'); }; return el('label', { class: 'l' }, nom, i); };
     boite.append(photo);
-    if (g) boite.append(champ(g.cle === 'chien' || g.cle === 'chat' ? 'Son nom' : `Son prénom (${g.mot})`, 'si tu veux', c.dit, (v) => { c.dit = v; suivre(); }));
+    if (c.mode === 'personne') boite.append(...personne(c, champ));
     else if (c.mode === 'chose') boite.append(champ('Qu’est-ce que c’est ?', c.rub === 'pas' ? 'le bruit, les épinards…' : 'la piscine, les pâtes, danser…', c.dit, (v) => { c.dit = v; suivre(); }));
     else if (c.mode === 'libre') boite.append(champ('Qui est-ce, ou qu’est-ce que c’est ?', 'ma tante Julie, la piscine, mon AESH…', c.dit, (v) => { c.dit = v; suivre(); }));
     else if (c.mode === 'corrige') boite.append(champ('Le nom sous la photo', '', c.titre, (v) => { c.titre = v; }));
-    boite.append(el('label', { class: 'l' }, `${enfant} dira`, ta));
-    if (c.mode === 'libre' || c.mode === 'corrige') { boite.append(el('label', { class: 'l', textContent: 'Rangée dans' }), places); montrerPlaces(); }
+    if (c.mode !== 'personne') {
+      const plus = P.gens(c.role) ? null : champ('Un détail en plus, si tu veux', c.rub === 'pas' ? 'surtout quand c’est très fort' : 'surtout avec papa, le mercredi', c.plus, (v) => { c.plus = v; });
+      const quelquun = () => { c.mode = 'personne'; c.corr = c.main && c.texte && !/^C'est [^.]{1,60}\.$/.test(c.texte) ? { qui: c.texte } : {}; c.place = c.rub; phrase(c); remplir(); document.querySelectorAll('.carte')[cartes.indexOf(c)]?.scrollIntoView({ block: 'start' }); };
+      const details = el('button', { type: 'button', onclick: quelquun }), enPlus = el('div', { class: 'puces' }, details);
+      // un prénom tout seul, déjà rangé (« Karine », dans l'école) : on demande qui c'est, et ses détails s'ouvrent
+      const qui = el('div', {});
+      const demander = () => { const l = !P.gens(c.role) && ['famille', 'ecole', 'aides'].includes(c.rub) && /^[A-ZÀ-Ý]/.test(c.dit || c.titre || '') && !P.NOYAU.test((c.dit || c.titre).toLowerCase()) ? P.IDEES[c.rub].filter((k) => typeof k === 'string') : [];
+        qui.replaceChildren(...(l.length ? [el('label', { class: 'l', textContent: `C’est qui, ${c.dit || c.titre} ?` }), el('div', { class: 'puces' }, ...l.map((k) => el('button', { type: 'button', textContent: P.gens(k).mot, onclick: () => { c.prenom = c.dit || c.titre; c.role = k; quelquun(); } })))] : [])); };
+      apres = () => { const p = c.mode === 'libre' && P.gens(c.role); enPlus.hidden = !p; if (p) details.textContent = `＋ En dire plus sur ${c.prenom || p.mot}`; if (plus) plus.hidden = !!p || c.rub === 'comprendre'; demander(); };
+      boite.append(el('label', { class: 'l' }, `${enfant} dira`, ta), enPlus, qui, plus || ''); apres();
+    }
+    if (c.mode === 'libre' || c.id) { boite.append(el('label', { class: 'l', textContent: 'Rangée dans' }), places); montrerPlaces(); }
     if (!neuf) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Retirer du passeport', onclick: () => oter(c) }));
     else if (cartes.length > 1) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Ne pas ajouter celle-ci', onclick: () => { cartes = cartes.filter((x) => x !== c); remplir(); } }));
     return boite;
@@ -154,7 +203,7 @@ async function envoyer() {
   try {
     for (const c of [...cartes]) {
       b[1].textContent = total > 1 ? `J’envoie ${n + 1} / ${total}…` : 'J’envoie…';
-      const { mode, dit, main, place, ...f } = c; if (!f.titre) f.titre = P.ranger(dit || f.texte, f.rub, moi).titre;
+      if (c.mode === 'personne') phrase(c); const { mode, dit, main, place, ...x } = c, f = P.gens(x.role) ? x : P.avecPlus(x); if (!f.titre) f.titre = P.ranger(dit || f.texte, f.rub, moi).titre;
       const r = await P.deposer(lien, f); fiches = fiches.filter((x) => x.id !== r.id).concat(r); cartes = cartes.filter((x) => x !== c); n++;
     }
     accueil(); dire(total > 1 ? `${total} photos rangées. La tablette les prend dans deux minutes.` : 'C’est rangé. La tablette le prend dans deux minutes.');

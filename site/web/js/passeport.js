@@ -66,17 +66,124 @@ const propre = (t) => String(t || '').replace(/’/g, "'").replace(/\s+/g, ' ').
 /** La même longueur que l'original, sans accents : pour couper le vrai texte au même endroit. */
 const plat = (t) => Array.from(String(t)).map((c) => { const s = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return s.length === c.length ? s : (c.length === 1 ? s[0] || c : c); }).join('');
 
-/** La fiche d'une personne : « C'est Julie, ma tante. » */
-export function fichePersonne(cle, nom, poss) {
-  const g = gens(cle), n = propre(nom), m = poss || g.poss, qui = `${m} ${g.mot}`;
-  if (cle === 'papa' || cle === 'maman') return { rub: g.rub, role: cle, titre: cap(g.mot), sous: n, texte: n ? `C'est ${qui}. ${cle === 'papa' ? 'Il' : 'Elle'} s'appelle ${n}.` : `C'est ${qui}.`, mot: g.picto };
-  if ((cle === 'mamie' || cle === 'papi') && n) return { rub: g.rub, role: cle, titre: `${cap(g.mot)} ${n}`, sous: '', texte: `C'est ${cap(g.mot)} ${n}.`, mot: g.picto };
-  return n ? { rub: g.rub, role: cle, titre: n, sous: qui, texte: `C'est ${n}, ${qui}.`, mot: g.picto } : { rub: g.rub, role: cle, titre: cap(qui), sous: '', texte: `C'est ${qui}.`, mot: g.picto };
+// ---------------------------------------------------------------- une personne, en détail
+// Le parent écrit des bouts (« infirmière », « la sœur de maman », « faire des gâteaux ») ; l'enfant dit de vraies phrases.
+// Chaque détail est facultatif, et chaque phrase se corrige à la main : elle est montrée au parent avant d'être rangée.
+const FEMMES = /^(?:maman|demisoeur|bellemere|soeur|mamie|tante|cousine|marraine|maitresse|copine|directrice|nounou|psychomot|docteure|infirmiere|educatrice|aesh|atsem|ortho|ergo|orthoptiste|aidedevie|psy)$/;
+/** Ceux dont le mot ne dit pas si c'est « il » ou « elle » : le téléphone le demande. */
+export const AMBIGU = /^(?:aesh|atsem|kine|ortho|ergo|orthoptiste|aidedevie|psy|docteur|taxi|chien|chat)$/;
+export const genreDe = (cle, poss) => (poss === 'ma' || FEMMES.test(cle) ? 'f' : 'm');
+/** « ma kiné » ou « mon kiné » ; devant une voyelle (« mon AESH »), c'est toujours « mon ». */
+export const possDe = (cle, genre) => (cle === 'kine' || cle === 'psy' ? (genre === 'f' ? 'ma' : 'mon') : gens(cle).poss);
+export const animal = (cle) => cle === 'chien' || cle === 'chat';
+/** Les cases à remplir, dans l'ordre où l'enfant en parle. `sel` : pas pour tout le monde. */
+export const DETAILS = ['lien', 'surnom', 'fait', 'avec', 'habite', 'plus'];
+/** Dans la famille et chez les copains, on dit « ma tante Julie » ; à l'école et chez les soignants, « Karine, mon AESH ». */
+const intime = (g) => g.rub === 'famille' || g.cle === 'copine' || g.cle === 'copain' || g.cle === 'nounou';
+
+const point = (p) => (/[.!?]$/.test(p) ? p : p + '.');
+const sansPoint = (p) => propre(p).replace(/[\s.]+$/, '');
+/** « Infirmière » → « infirmière », mais « AESH », « Lyon » et « Tata Ju » ne bougent pas. */
+const bas = (p) => (/^[A-ZÀ-Ý][a-zà-ÿ'œ-]/.test(p) && !/^[A-ZÀ-Ý][^\s]*\s+(?:de |d')?[A-ZÀ-Ý]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p);
+/** « jouer, lire, danser » → « jouer, lire et danser ». */
+const liste = (p) => { const k = p.lastIndexOf(', '); return k < 0 || / et /.test(p.slice(k)) ? p : p.slice(0, k) + ' et ' + p.slice(k + 2); };
+const PARENTE = { soeur: 'la', frere: 'le', maman: 'la', mere: 'la', papa: 'le', pere: 'le', fille: 'la', fils: 'le', mari: 'le', femme: 'la', compagnon: 'le', compagne: 'la', copain: 'le', copine: 'la', cousin: 'le', cousine: 'la', neveu: 'le', niece: 'la', voisin: 'le', voisine: 'la', ami: "l'", amie: "l'", oncle: "l'", tante: 'la', parrain: 'le', marraine: 'la', jumeau: 'le', jumelle: 'la', chien: 'le', chat: 'le' };
+const QUI = /^(?:(?:c'est|voici|elle est|il est|elle|il)\s+(?=\S))/i;
+// « travaille à l'hôpital », « m'aide à manger », « s'occupe des chevaux » : un verbe déjà accordé
+const V3 = /^(?:(?:me|se|nous|te|ne) |(?:m|s|n)')?(?:est|a|fait|va|vient|vit|dit|lit|rit|met|prend|sait|peut|veut|voit|boit|dort|sort|part|court|tient|suit|conduit|construit|produit|ecrit|peint|coud|vend|rend|repond|entend|attend|defend|apprend|comprend|travaille|soigne|garde|aide|joue|occupe|repare|cuisine|enseigne|dessine|chante|danse|cultive|eleve|plante|coupe|voyage|nage|pilote|mange|aime|adore|etudie|dirige|gere|livre|nettoie|tricote|jardine|bricole|filme|photographie|range|porte|transporte|masse|emmene|amene|accompagne|ronronne|aboie|saute|chasse|grimpe|raconte|invente|fabrique|prepare|donne|lave|habille|change|promene|regarde|ecoute|parle|montre|reste|passe|appelle|apporte|surveille|entraine|marche|roule|monte|pousse|cherche|trouve|ramasse|leche|miaule|cache|caline|embrasse|console|rassure|installe|branche|collectionne)(?=$|[\s,.])/;
+const VERBE3 = { test: (p, q) => V3.test(p) && !/^à(?=\s)/i.test(q) };      // « à la retraite » n'est pas « a la grippe »
+// des métiers qui ressemblent à des verbes (« boulanger », « pompier »)
+const METIER = /^(?:boulang|berg|horlog|fromag|messag|menag)er\b|^(?:polic|offic|epic|pomp|ambulanc|financ|sorc|ecol|hotel|caval|serrur|coutur|ouvr|teintur|templ|roul|usin|charpent|jardin|cuisin)ier\b/;
+const LIEU = /^(?:a|au|aux|en|dans|chez|pres|tout|loin|pas|avec|sur|sous|juste|ici|la-bas|derriere|devant|entre|non)(?=$|[\s'])|^a cote/;
+
+/** Qui c'est : « Voici ma tante Julie, la sœur de maman. » */
+function quiEst(g, n, poss, lien, elle) {
+  let l = sansPoint(lien).replace(QUI, ''); const p = plat(l), tete = p.match(/^[a-z]+/);
+  if (l && tete && PARENTE[tete[0]]) { const a = PARENTE[tete[0]]; l = a + (a.endsWith("'") ? '' : ' ') + bas(l); } else if (l && NOYAU.test(p)) l = bas(l);
+  const qui = `${poss} ${g.mot}`;
+  if (g.cle === 'papa' || g.cle === 'maman') return point(`Voici ${qui}`) + (n ? ` ${elle} s'appelle ${n}.` : '') + (l ? ` C'est ${l}.` : '');
+  if (!l) return point(intime(g) ? `Voici ${qui}${n ? ' ' + n : ''}` : n ? `Voici ${n}, ${qui}` : `Voici ${qui}`);
+  return intime(g) ? point(`Voici ${qui}${n ? ' ' + n : ''}, ${l}`) : point(n ? `Voici ${n}, ${qui}` : `Voici ${qui}`) + ` C'est ${l}.`;
+}
+function ceQuIlFait(v, Elle) {
+  let q = sansPoint(v); const pronom = plat(q).match(/^(?:elle|il|on) (?=\S)/); if (pronom) q = q.slice(pronom[0].length);
+  q = q.replace(/^(?:son )?(?:m[ée]tier|travail)\s*(?::|c'est)\s*/i, '').replace(/^c'est\s+/i, ''); const p = plat(q); if (!q) return '';
+  if (pronom || VERBE3.test(p, q)) return point(`${Elle} ${bas(q)}`);
+  if (METIER.test(p)) return point(`${Elle} est ${bas(q)}`);
+  if (VERBE.test(p)) return point(`Ce qu'${Elle.toLowerCase()} fait, c'est ${bas(liste(q))}`);
+  if (NOYAU.test(p) && !/^(?:la|le|l'|une?)\s*\S*(?:eur|euse|trice|iere|ier|iste|ien|ienne|ecin|esse|chef|cheffe)\b/.test(p)) return point(`${Elle} fait ${bas(liste(q))}`);
+  return point(`${Elle} est ${bas(q)}`);
+}
+function avecLui(v, Elle, lui) {
+  let q = sansPoint(v).replace(/^(?:ce que )?(?:moi,? )?(?:j'|elle |il |on )?(?:aime|adore)(?: bien| beaucoup| trop)?\s+(?=\S)/i, '').replace(/^se (?=\S+(?:er|ir|re)\b)/i, 'me ').replace(/^s'(?=[a-zéè]+er\b)/i, "m'");
+  const p = plat(q); if (!q) return '';
+  if (/^(?:quand|qu')/.test(p)) return point(`J'aime ${bas(q)}`);
+  if (/^(?:on|nous) /.test(p)) return point(`Avec ${lui}, ${bas(liste(q))}`);
+  if (/^(?:elle|il) /.test(p)) return point(cap(q));
+  if (/^(?:son|sa|ses) /.test(p)) return point(`J'aime ${bas(liste(q))}`);
+  if (VERBE.test(p)) return point(`Avec ${lui}, j'aime ${bas(liste(q))}`);
+  if (VERBE3.test(p, q)) return point(`${Elle} ${bas(q)}`);
+  if (NOYAU.test(p)) return point(`Avec ${lui}, j'aime ${bas(liste(q))}`);
+  return point(`Avec ${lui}, j'aime ça : ${bas(q)}`);
+}
+function ouHabite(v, Elle) {
+  let q = sansPoint(v).replace(/^(?:elle |il )?habite\s+/i, ''); const p = plat(q); if (!q) return '';
+  if (LIEU.test(p)) return point(`${Elle} habite ${bas(q)}`);
+  if (/^le /.test(p) && /^Le /.test(q)) return point(`${Elle} habite au ${q.slice(3)}`);
+  if (/^les /.test(p) && /^Les /.test(q)) return point(`${Elle} habite aux ${q.slice(4)}`);
+  if (/^(?:une?|la|le|les|l'|notre|nos|sa|son|mon|ma) ?/.test(p) && /^(?:une? |la |le |les |l'|notre |nos |sa |son |mon |ma )/i.test(q) && !/^La [A-Z]/.test(q)) return point(`${Elle} habite dans ${bas(q)}`);
+  return point(`${Elle} habite à ${q}`);
+}
+// Le mot à dessiner à côté de la phrase : le métier, la chose, l'endroit. Aucun mot sûr : la tablette met un petit dessin neutre.
+function motDe(cle, v) {
+  if (cle === 'habite') return 'maison'; if (cle !== 'fait' && cle !== 'avec') return '';
+  const q = sansPoint(v).replace(/^(?:elle|il|on|c'est) (?:est )?/i, ''), p = plat(q); if (!q) return '';
+  if (cle === 'fait' && !VERBE3.test(p, q) && !NOYAU.test(p) && (METIER.test(p) || !VERBE.test(p))) return /^(?:a|au|aux|en|dans|chez) /.test(p) ? '' : q.split(/[ ,]/)[0];
+  if (VERBE3.test(p, q) && !VERBE.test(p)) { const m = p.match(/^\S+(?: \S+)?? (?:a la|a l'|au|aux|a|des|du|de la|de l'|les|la|le|l'|une?|dans une?|dans la|dans le) ?(?=\S)/); return m ? q.slice(m[0].length).split(/[ ,]/)[0] : ''; }
+  return ficheChose('aime', q.split(',')[0]).mot || '';
+}
+
+/** Tout ce que l'enfant dira de quelqu'un : une phrase par détail. `f.corr` : les phrases que le parent a réécrites lui-même. */
+export function phrasesPersonne(f) {
+  const g = gens(f.role), x = f.genre || genreDe(f.role, f.poss), Elle = x === 'f' ? 'Elle' : 'Il', lui = x === 'f' ? 'elle' : 'lui', corr = f.corr || {};
+  const auto = {
+    qui: quiEst(g, propre(f.prenom), f.poss || g.poss, f.lien || '', Elle),
+    surnom: (() => { const n = propre(f.surnom).replace(/^(?:(?:je|on) l'appelle|son surnom,? c'est|c'est)\s+/i, '').replace(/[«»"“”]/g, '').trim(); return n ? point(`Son surnom, c'est ${cap(n)}`) : ''; })(),
+    fait: ceQuIlFait(f.fait || '', Elle), avec: avecLui(f.avec || '', Elle, lui), habite: ouHabite(f.habite || '', Elle),
+    plus: propre(f.plus) ? point(cap(String(f.plus).replace(/’/g, "'").replace(/\s+/g, ' ').trim())) : '',
+  };
+  return ['qui', 'surnom', 'fait', 'avec', 'habite', 'plus'].map((c) => ({ c, t: String(corr[c] || auto[c] || '').trim(), m: c === 'qui' ? g.picto : motDe(c, f[c] || '') })).filter((p) => p.t);
+}
+/** Les phrases mises bout à bout, sans jamais en couper une (une tablette pas encore à jour ne lit que ce texte-là). */
+export const bout = (phrases, max = 220) => phrases.reduce((s, p) => (s && (s + ' ' + p.t).length > max ? s : (s ? s + ' ' : '') + p.t), '').slice(0, max);
+
+/** La fiche d'une personne : « Voici ma tante Julie. » */
+export function fichePersonne(cle, nom, poss, details = {}) {
+  const g = gens(cle), n = propre(nom), m = poss || g.poss, qui = `${m} ${g.mot}`, f = { role: cle, prenom: n, poss: m, ...details }, phrases = phrasesPersonne(f);
+  const base = { rub: g.rub, role: cle, prenom: n, poss: m, texte: bout(phrases), phrases, mot: g.picto };
+  if (cle === 'papa' || cle === 'maman') return { ...base, titre: cap(g.mot), sous: n };
+  if ((cle === 'mamie' || cle === 'papi') && n) return { ...base, titre: `${cap(g.mot)} ${n}`, sous: '' };
+  return n ? { ...base, titre: n, sous: qui } : { ...base, titre: cap(qui), sous: '' };
+}
+/** Une chose, un endroit, une façon de dire : la phrase, et un détail en plus si le parent en a mis un. */
+export function avecPlus(f) {
+  const plus = propre(f.plus) ? point(cap(String(f.plus).replace(/’/g, "'").replace(/\s+/g, ' ').trim())) : ''; if (!plus) return { ...f, phrases: [], plus: '' };
+  const phrases = [{ c: 'qui', t: String(f.texte || '').trim(), m: f.mot || '' }, { c: 'plus', t: plus, m: '' }]; return { ...f, phrases, texte: bout(phrases) };
+}
+/** Une fiche d'avant les détails : on retrouve le prénom ; si le parent avait écrit sa propre phrase, on la garde. */
+export function reprendre(f) {
+  const g = gens(f.role); if (!g) return { ...f, texte: f.phrases?.[0]?.t || f.texte };
+  if (f.phrases?.length) return { ...f, corr: { ...(f.corr || {}) } };
+  const possible = ['mon', 'ma', 'mes'].find((p) => f.sous === `${p} ${g.mot}`), poss = possible || (f.sous || f.titre || '').match(/^(mon|ma)\b/i)?.[1].toLowerCase() || g.poss;
+  const prenom = f.role === 'papa' || f.role === 'maman' ? f.sous : (f.role === 'mamie' || f.role === 'papi') && simple(f.titre).startsWith(g.mot + ' ') ? f.titre.slice(g.mot.length + 1) : possible ? f.titre : '';
+  const qui = `${poss} ${g.mot}`, avant = [`C'est ${qui}.`, `C'est ${prenom}, ${qui}.`, `C'est ${qui}. Il s'appelle ${prenom}.`, `C'est ${qui}. Elle s'appelle ${prenom}.`, `C'est ${cap(g.mot)} ${prenom}.`, ''];
+  const connu = prenom || simple(f.titre) === simple(qui) || f.role === 'papa' || f.role === 'maman' || !f.titre;
+  return { ...f, prenom, poss, ...(connu ? {} : { nomMain: f.titre }), corr: avant.includes(f.texte || '') ? {} : { qui: f.texte } };
 }
 /** Une idée toute prête (« Comment je dis oui ») ; `prenom` et `age` viennent de la tablette. */
 export function ficheIdee(cle, rub, prenom, age) { const [titre, texte, mot] = DEBUTS[cle](prenom, age); return { rub, role: cle, titre, sous: '', texte, mot }; }
 
-const NOYAU = /^(?:(?:les?|la|une?|des|du|de la|mon|ma|mes|son|sa|ses|notre|nos)\s+|(?:de )?l'\s*)/;
+export const NOYAU = /^(?:(?:les?|la|une?|des|du|de la|mon|ma|mes|son|sa|ses|notre|nos)\s+|(?:de )?l'\s*)/;
 // un verbe au début (« aller à la mer ») : les noms qui y ressemblent (« voiture », « hiver », « cahier ») n'en sont pas
 const VERBE = /^(?:(?!(?:mer|fer|ver|hiver|hamster|laser|poster|burger|hamburger|cheeseburger|scooter|enfer|super|gouter|diner|dejeuner)\b)(?![a-z]*[^cplor]ier\b)(?:se |me |m'|s')?[a-z]{2,}er|(?:se |me |m'|s')?(?:faire|prendre|lire|rire|boire|mettre|attendre|entendre|etre|ecrire|construire|peindre|vivre|suivre|apprendre|descendre|dormir|courir|sortir|partir|voir|avoir|recevoir|finir|venir|tenir|sentir|asseoir)|quand|qu'on|qu')(?= |$|')/;
 /** Ce qu'on aime, ou pas : « J'aime la piscine. » */
@@ -182,7 +289,11 @@ export async function lireTout(l, avance = () => {}) {
 /** Dépose une fiche (nouvelle ou corrigée) et rend sa version rangée. */
 export async function deposer(l, f) {
   const id = f.id || nouvelId(), maj = apres(f.maj), { photo, ...reste } = f;
+  const court = (v, n = 90) => propre(v).slice(0, n), plusieurs = (reste.phrases || []).map((p) => ({ c: String(p.c || ''), t: String(p.t || '').trim().slice(0, 220), m: court(p.m, 40) })).filter((p) => p.t);
   const fiche = { v: 1, id, maj, cree: f.cree || maj, rub: reste.rub, role: reste.role || '', titre: propre(reste.titre).slice(0, 60), sous: propre(reste.sous).slice(0, 60), texte: String(reste.texte || '').trim().slice(0, 220), mot: propre(reste.mot).slice(0, 40) };
+  if (plusieurs.length) fiche.phrases = plusieurs;
+  if (gens(fiche.role)) { for (const c of ['prenom', 'poss', 'genre', 'nomMain', ...DETAILS]) if (reste[c]) fiche[c] = c === 'plus' ? String(reste[c]).trim().slice(0, 200) : court(reste[c]); if (reste.corr && Object.keys(reste.corr).length) fiche.corr = reste.corr; }
+  else if (reste.plus) fiche.plus = String(reste.plus).trim().slice(0, 200);
   await deposerOctets(l, `passeport/${id}_${maj}.enc`, emballer(fiche, photo));
   if (f.maj) effacerPaquet(l, `passeport/${id}_${f.maj}.enc`).catch(() => {});
   return { ...fiche, photo };

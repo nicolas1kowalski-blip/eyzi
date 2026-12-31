@@ -1,21 +1,57 @@
-# Le passeport : on regarde plusieurs fois la même photo de « Ma famille ». La phrase doit aller jusqu'au bout.
+# Le passeport : la phrase va jusqu'au bout même si l'on regarde encore la photo ; les détails, une case chacun ; le doigt.
 attends 8
 passeport-exemple
 aller vie
 attends 2
 regarde "Mon passeport" 2.2
 attends 4
+photo v-0-couverture
 filme
 regarde "Ma famille" 2.2
-attends 3
+attends 1
 photo v-1-famille
-regarde "Marc" 2.2
+attends 6
+regarde "Papa" 2.2
 attends 0.3
-vise 0.5 0.75 1.6
+vise 0.3 0.75 1.6
 vise 0.2 0.35 1.6
+photo v-2-papa-parle
 vise 0.45 0.6 1.6
 vise 0.2 0.7 1.6
+attends 10
+photo v-3-papa
+chevauche papa
+regarde "Papou" 2.2
+photo v-4-surnom
 attends 4
-photo v-2-papa
+regarde "Encore" 2.2
+attends 2
+regarde "Suivant" 2.2
+attends 2
+photo v-5-maman
+chevauche maman
+attends 3
+regarde "Suivant" 2.2
+attends 4
+regarde "Suivant" 2.2
+attends 2
+photo v-6-tante
+chevauche tante
+attends 22
 coupe
+regarde "Suivant" 2.2
+attends 3
+photo v-7-oncle
+chevauche oncle
+regarde "Ma famille" 2.2
+attends 4
+photo v-8-famille-2
+regarde "Mon passeport" 2.2
+attends 2
+regarde "J'aime" 2.2
+attends 5
+regarde "La piscine" 2.2
+attends 4
+photo v-9-piscine
+chevauche piscine
 fin

@@ -211,12 +211,18 @@ namespace MesPremiersJeux.Lib
             catch (Exception ex) { Log.Write("voix", "Voix plus haute : " + ex.Message); return file; }
         }
 
+        private static int _enRoute;
+        /// <summary>Une phrase demandée n'est pas encore prête (tablette lente) : la suite ne doit pas partir avant elle.</summary>
+        public static bool EnRoute => _enRoute > 0;
+
         public static async void Speak(string text, Action onFail, double hauteur = 1)
         {
             int moi = _demande;
+            _enRoute++;
             try
             {
-                var file = await SynthesizeAsync(text);
+                string file;
+                try { file = await SynthesizeAsync(text); } finally { _enRoute--; }
                 if (file == null) { if (moi == _demande) onFail?.Invoke(); return; }
                 if (hauteur != 1) file = PlusHaut(file, hauteur);
                 if (moi != _demande) return; // l'écran a changé pendant que l'audio arrivait

@@ -523,13 +523,15 @@ namespace MesPremiersJeux.Lib
             });
         }
 
-        /// <summary>Petit « pop » joyeux (apparition, rebond).</summary>
+        /// <summary>Le « pop » d'un bouton. La voix hors ligne et les bruitages partagent le même canal de Windows : pendant une phrase, le
+        /// pop se tait, sinon il la couperait net sans que la voix le sache (la suite attendrait en silence).</summary>
         public static void PopSound()
-            => Play("pop", "pop", () => Glide(420, 180, 0.1, 0.5));
+        { if (!Speech.IsBusy) Play("pop", "pop", () => Glide(420, 180, 0.1, 0.5)); }
 
         /// <summary>Le petit « tic » d'une sélection au regard (option du curseur) : court, doux, jamais couvert par une surcouche.</summary>
         public static void GazeClick()
         {
+            if (Speech.IsBusy) return; // il couperait la phrase en cours
             bool h = Hold; Hold = false;
             try { Play("gaze-click", "selection", () => Glide(880, 660, 0.07, 0.35)); } finally { Hold = h; }
         }

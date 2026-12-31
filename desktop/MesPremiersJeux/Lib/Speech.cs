@@ -784,6 +784,9 @@ namespace MesPremiersJeux.Lib
         /// </summary>
         public static void ScreenChanged() => Stop();
 
+        /// <summary>Change à chaque fois que la voix est coupée : une suite de phrases commencée avant sait qu'elle doit s'arrêter.</summary>
+        public static int Tour => _partsToken;
+
         public static void Stop()
         {
             _partsToken++;

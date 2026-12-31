@@ -20,7 +20,9 @@ namespace MesPremiersJeux.Lib
     /// </summary>
     public static class Passeport
     {
-        public sealed class Fiche { public string Id, Maj, Cree, Rub, Role, Titre, Sous, Texte, Mot, Photo; }
+        /// <summary>Une phrase de la fiche : qui (« Voici ma tante Julie. »), surnom, fait, avec, habite, plus ; Mot : ce qu'on dessine à côté.</summary>
+        public sealed class Phrase { public string Cle, Texte, Mot; }
+        public sealed class Fiche { public string Id, Maj, Cree, Rub, Role, Titre, Sous, Texte, Mot, Photo; public List<Phrase> Phrases = new List<Phrase>(); }
         public sealed class Rubrique { public string Id, Nom, Emoji, Mot; public Color Teinte; public string[] Ordre; }
 
         private static Rubrique R(string id, string nom, string emoji, string mot, byte r, byte g, byte b, string ordre) => new Rubrique { Id = id, Nom = nom, Emoji = emoji, Mot = mot, Teinte = Color.FromRgb(r, g, b), Ordre = ordre.Split(' ') };
@@ -42,6 +44,20 @@ namespace MesPremiersJeux.Lib
             [DataMember(Name = "id")] public string Id; [DataMember(Name = "maj")] public string Maj; [DataMember(Name = "cree")] public string Cree;
             [DataMember(Name = "rub")] public string Rub; [DataMember(Name = "role")] public string Role; [DataMember(Name = "titre")] public string Titre;
             [DataMember(Name = "sous")] public string Sous; [DataMember(Name = "texte")] public string Texte; [DataMember(Name = "mot")] public string Mot;
+            [DataMember(Name = "phrases")] public List<JPhrase> Phrases;
+        }
+        [DataContract] private sealed class JPhrase { [DataMember(Name = "c")] public string C; [DataMember(Name = "t")] public string T; [DataMember(Name = "m")] public string M; }
+
+        // Une fiche écrite avant les détails : « C'est Julie, ma tante. » se dit mieux « Voici ma tante Julie. »
+        private static readonly Regex Ancienne = new Regex(@"^C'est ([^,.]{1,60}), ((?:mon|ma) [^,.]{1,40})\.$");
+        private static readonly string[] Intimes = { "copine", "copain", "nounou" };
+        internal static string Mieux(string texte, string rub, string role)
+        {
+            if (string.IsNullOrEmpty(role) || rub == "moi" || rub == "comprendre" || role == "ecole" || role == "classe") return texte;
+            var m = Ancienne.Match(texte);
+            if (m.Success) return rub == "famille" || Intimes.Contains(role) ? "Voici " + m.Groups[2].Value + " " + m.Groups[1].Value + "." : "Voici " + m.Groups[1].Value + ", " + m.Groups[2].Value + ".";
+            m = Regex.Match(texte, @"^C'est (Mamie|Papi) ([^,.]{1,60})\.$"); if (m.Success) return "Voici " + (m.Groups[1].Value == "Mamie" ? "ma mamie " : "mon papi ") + m.Groups[2].Value + ".";
+            return Regex.Replace(texte, @"^C'est (?=(?:mon|ma) )", "Voici ");
         }
 
         /// <summary>À côté des réglages, pas dans le Contenu : chaque tablette prend les fiches dans le nuage, elles n'ont pas à voyager deux fois.</summary>
@@ -66,7 +82,9 @@ namespace MesPremiersJeux.Lib
                             var j = Lire(File.ReadAllBytes(Path.Combine(d, "fiche.json")));
                             if (!Rubriques.Any(r => r.Id == j.Rub) || string.IsNullOrWhiteSpace(j.Texte)) continue;
                             var photo = Path.Combine(d, "photo.jpg");
-                            l.Add(new Fiche { Id = Path.GetFileName(d), Maj = j.Maj ?? "", Cree = j.Cree ?? "", Rub = j.Rub, Role = j.Role ?? "", Titre = Propre(j.Titre, 60), Sous = Propre(j.Sous, 60), Texte = Propre(j.Texte, 220), Mot = Propre(j.Mot, 40), Photo = File.Exists(photo) ? photo : null });
+                            var phrases = (j.Phrases ?? new List<JPhrase>()).Where(p => !string.IsNullOrWhiteSpace(p?.T)).Take(6).Select(p => new Phrase { Cle = p.C ?? "", Texte = Propre(p.T, 220), Mot = Propre(p.M, 40) }).ToList();
+                            if (phrases.Count == 0) phrases.Add(new Phrase { Cle = "qui", Texte = Mieux(Propre(j.Texte, 220), j.Rub, j.Role), Mot = Propre(j.Mot, 40) });
+                            l.Add(new Fiche { Id = Path.GetFileName(d), Maj = j.Maj ?? "", Cree = j.Cree ?? "", Rub = j.Rub, Role = j.Role ?? "", Titre = Propre(j.Titre, 60), Sous = Propre(j.Sous, 60), Texte = phrases[0].Texte, Phrases = phrases, Mot = Propre(j.Mot, 40), Photo = File.Exists(photo) ? photo : null });
                         }
                         catch (Exception ex) { Log.Write("passeport", "Fiche illisible " + Path.GetFileName(d) + " : " + ex.Message); }
             }
