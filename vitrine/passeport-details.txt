@@ -1,4 +1,4 @@
-# Le passeport : la fiche la plus remplie (six phrases), une école, une chose qu'on aime. Le regard repart ailleurs entre deux flèches.
+# Le passeport : la fiche la plus remplie (six phrases) et ses cases, choisies au regard une fois l'histoire finie.
 attends 8
 passeport-exemple
 aller vie
@@ -7,44 +7,25 @@ regarde "Mon passeport" 2.2
 attends 4
 regarde "Ma famille" 2.2
 attends 5
-regarde "Suivant" 2.2
-attends 1
-photo d-1-famille-2
-attends 3
-regarde "Julie" 2.2
+photo d-1-famille
+regarde "Papa" 2.2
 attends 2
-photo d-2-tante
-chevauche tante
-attends 20
-photo d-3-tante-fini
-regarde "Tata Ju" 2.2
-attends 3
-regarde "Suivant" 2.2
-attends 3
-photo d-4-oncle
-chevauche oncle
+photo d-2-papa
+vise 0.5 0.12 0.5
 regarde "Ma famille" 2.2
 attends 1
-vise 0.5 0.6 0.5
-regarde "Mon passeport" 2.2
-attends 3
-regarde "J'aime" 2.2
-attends 5
-photo d-5-aime
-regarde "La piscine" 2.2
-attends 5
-photo d-6-piscine
-chevauche piscine
-regarde "J'aime" 2.2
-attends 1
-vise 0.5 0.6 0.5
-regarde "Mon passeport" 2.2
+regarde "Suivant" 2.2
+attends 4
+regarde "Julie" 2.2
 attends 2
-regarde "Mon école" 2.2
-attends 5
-photo d-7-ecole
-regarde "Karine" 2.2
+photo d-3-tante
+chevauche tante
+attends 26
+photo d-4-tante-fini
+regarde "Tata Ju" 2.2
+photo d-5-surnom
 attends 3
-photo d-8-aesh
-chevauche aesh
+regarde "Encore" 2.2
+attends 2
+photo d-6-encore
 fin

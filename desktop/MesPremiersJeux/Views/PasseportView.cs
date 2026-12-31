@@ -242,19 +242,30 @@ namespace MesPremiersJeux.Views
             else
             {
                 Poser(encoreB, 134, 498, 400, 96);
-                Button Detail(Passeport.Phrase p, double w, double h, bool premiere)
+                // La plus grande taille où la phrase tient dans sa case, mesurée avec la vraie police.
+                int Tient(string phrase, double large, double haut, FontWeight poids)
                 {
-                    var c = new DockPanel { Width = w - 34, Height = h - 32 }; double d = Math.Min(premiere ? 0 : 84, h - 44);
-                    if (d > 0) { var im = Picto(p.Mot, p.Cle == "surnom" ? "💛" : p.Cle == "fait" ? "👋" : p.Cle == "avec" ? "❤️" : p.Cle == "habite" ? "🏠" : "✨", d); if (im != null) { im.VerticalAlignment = VerticalAlignment.Center; im.Margin = new Thickness(0, 0, 12, 0); DockPanel.SetDock(im, Dock.Left); c.Children.Add(im); } }
-                    double large = w - 34 - (d > 0 ? d + 12 : 0); int taille = 34;
-                    while (taille > 15 && Math.Ceiling(p.Texte.Length * taille * 0.56 / large + 0.35) * taille * 1.3 > h - 34) taille--;
-                    var t = Texte(p.Texte, taille, Encre, premiere ? FontWeights.Black : FontWeights.Bold, d > 0 ? TextAlignment.Left : TextAlignment.Center); t.VerticalAlignment = VerticalAlignment.Center; c.Children.Add(t);
+                    for (int taille = 34; taille > 15; taille--)
+                    {
+                        var essai = new TextBlock { Text = phrase, FontFamily = FontFamily, FontSize = taille, FontWeight = poids, TextWrapping = TextWrapping.WrapWithOverflow };
+                        essai.Measure(new Size(large, double.PositiveInfinity));
+                        if (essai.DesiredSize.Height <= haut && essai.DesiredSize.Width <= large + 0.5) return taille;
+                    }
+                    return 15;
+                }
+                Button Detail(Passeport.Phrase p, double w, double h, double dessin, int taille)
+                {
+                    var c = new DockPanel { Width = w - 34, Height = h - 30 };
+                    if (dessin > 0) { var im = Picto(p.Mot, p.Cle == "surnom" ? "💛" : p.Cle == "fait" ? "👋" : p.Cle == "avec" ? "❤️" : p.Cle == "habite" ? "🏠" : "✨", dessin); if (im != null) { im.VerticalAlignment = VerticalAlignment.Center; im.Margin = new Thickness(0, 0, 12, 0); DockPanel.SetDock(im, Dock.Left); c.Children.Add(im); } }
+                    var t = Texte(p.Texte, taille, Encre, dessin > 0 ? FontWeights.Bold : FontWeights.Black, dessin > 0 ? TextAlignment.Left : TextAlignment.Center); t.VerticalAlignment = VerticalAlignment.Center; c.Children.Add(t);
                     Button b = null; b = Bouton(p.Texte, c, Colors.White, () => Dire(new[] { new Morceau { Texte = p.Texte, Case = b } }, cases.ToArray()));
                     cases.Add(b); morceaux.Add(new Morceau { Texte = p.Texte, Case = b }); return b;
                 }
-                Poser(Detail(f.Phrases[0], 592, 116, true), 552, 100, 592, 116);
-                int k = n - 1, colonnes = k <= 3 ? 1 : 2, rangs = (k + colonnes - 1) / colonnes; double dw = colonnes == 1 ? 592 : 290, dh = Math.Min(177, (366 - (rangs - 1) * 12.0) / rangs);
-                for (int q = 0; q < k; q++) Poser(Detail(f.Phrases[q + 1], dw, dh, false), 552 + q % colonnes * (dw + 12), 228 + q / colonnes * (dh + 12), dw, dh);
+                var qui = f.Phrases[0]; Poser(Detail(qui, 592, 116, 0, Tient(qui.Texte, 552, 84, FontWeights.Black)), 552, 100, 592, 116);
+                int k = n - 1, colonnes = k <= 3 ? 1 : 2, rangs = (k + colonnes - 1) / colonnes; double dh = Math.Min(177, (366 - (rangs - 1) * 12.0) / rangs), dessine = colonnes == 1 ? 82 : 60;
+                double Large(int q) => colonnes == 1 || k % 2 == 1 && q == k - 1 ? 592 : 290;      // la dernière, seule sur sa ligne, prend toute la place
+                int meme = Enumerable.Range(0, k).Min(q => Tient(f.Phrases[q + 1].Texte, Large(q) - 34 - dessine - 16, dh - 32, FontWeights.Bold));      // toutes les phrases à la même taille
+                for (int q = 0; q < k; q++) Poser(Detail(f.Phrases[q + 1], Large(q), dh, dessine, meme), 552 + q % colonnes * 302, 228 + q / colonnes * (dh + 12), Large(q), dh);
             }
             Tout();
         }
