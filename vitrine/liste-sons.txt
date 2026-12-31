@@ -1,0 +1,16 @@
+# La liste « Les sons » d'Apprendre, avec « J'entends la lettre », ouverte au regard.
+attends 10
+monde apprendre
+attends 2
+photo s-1-apprendre
+attends 1.5
+regarde "Les sons" 2.6
+attends 2
+photo s-2-les-sons
+chevauche les-sons
+attends 1.5
+regarde "J'entends la lettre" 2.6
+attends 2.5
+photo s-3-ouvert
+attends 1.5
+fin

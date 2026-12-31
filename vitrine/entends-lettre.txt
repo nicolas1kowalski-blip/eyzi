@@ -1,6 +1,6 @@
 # « J'entends la lettre » : une partie entière avec le O, puis le début du M et du H.
 attends 10
-aller apprendre
+monde apprendre
 attends 2
 photo j-apprendre
 attends 1.5
