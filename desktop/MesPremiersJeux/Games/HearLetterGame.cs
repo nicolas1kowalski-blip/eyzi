@@ -57,7 +57,8 @@ namespace MesPremiersJeux.Games
             new Lettre("U", "Usine ~lUne", "jUpe bUs tortUe tUlipe plUme fUsée", "escargot orange basket salade vache ballon train yoyo violon"),
             new Lettre("V", "Vache Vélo Voiture", "Violon aVion liVre cheVal oliVe", "toupie guitare ours dragon pomme kiwi nuage renard souris"),
             new Lettre("W", "~kiWi Wapiti", "sandWich tramWay Wok", "canard moto âne bateau girafe tigre banane fraise cochon"),
-            new Lettre("X", "Xylophone ~taXi", "saXophone boXe miXeur", "poule robot piano fleur lapin chou avion tomate chat"),
+            // Pas « xylophone » : la voix dit « gzilophone », et c'est le bruit « ks » que l'on cherche.
+            new Lettre("X", "~taXi ~boXe", "saXophone miXeur", "poule robot piano fleur lapin chou avion tomate chat"),
             new Lettre("Y", "YoYo Yaourt Yeux", "craYon tuYau", "pastèque arbre tasse koala poisson oignon casque crabe glace"),
             new Lettre("Z", "Zèbre Zéro Zoo", "piZZa léZard onZe", "lune crayon cookie gâteau voiture fée cadeau toupie crocodile"),
         };
@@ -141,7 +142,8 @@ namespace MesPremiersJeux.Games
                 g.Children.Add(Dessinee(l.L, h - 26));
                 if (gagnees.IndexOf(l.L, StringComparison.Ordinal) >= 0)
                 {
-                    var etoile = Art.ForEmoji("⭐", 44);
+                    var etoile = Etoile(46, true);
+                    etoile.Margin = new Thickness(0);
                     etoile.HorizontalAlignment = HorizontalAlignment.Right;
                     etoile.VerticalAlignment = VerticalAlignment.Top;
                     g.Children.Add(etoile);
@@ -194,7 +196,10 @@ namespace MesPremiersJeux.Games
             retour.Click += (s, e) => { if (!Locked) Choisir(); };
             Poser(retour, 40, 520);
 
-            var jouer = Case(Texte("▶  Je joue !", 56, Colors.White), 560, 150, "je joue");
+            var fleche = new StackPanel { Orientation = Orientation.Horizontal };
+            fleche.Children.Add(new System.Windows.Shapes.Polygon { Points = new PointCollection { new Point(0, 0), new Point(48, 30), new Point(0, 60) }, Fill = Brushes.White, Stroke = Brushes.White, StrokeThickness = 8, StrokeLineJoin = PenLineJoin.Round, VerticalAlignment = VerticalAlignment.Center });
+            fleche.Children.Add(Texte("Je joue !", 56, Colors.White, new Thickness(30, 0, 0, 0)));
+            var jouer = Case(fleche, 560, 150, "je joue");
             jouer.Background = new SolidColorBrush(Color.FromRgb(0x2E, 0xA0, 0x57));
             jouer.Click += (s, e) => { if (!Locked) Commencer(); };
             Poser(jouer, 600, 520);
@@ -469,6 +474,22 @@ namespace MesPremiersJeux.Games
 
         private StackPanel _etoiles;
 
+        private static FrameworkElement Etoile(double taille, bool gagnee)
+        {
+            var points = new PointCollection();
+            for (int i = 0; i < 10; i++)
+            {
+                double r = i % 2 == 0 ? 0.46 : 0.225, a = Math.PI * (i / 5.0 - 0.5);
+                points.Add(new Point(taille * (0.5 + r * Math.Cos(a)), taille * (0.5 + r * Math.Sin(a))));
+            }
+            return new System.Windows.Shapes.Polygon
+            {
+                Points = points, Width = taille, Height = taille, Margin = new Thickness(0, 0, taille * 0.12, 0), StrokeLineJoin = PenLineJoin.Round, StrokeThickness = taille * 0.07,
+                Fill = new SolidColorBrush(gagnee ? Color.FromRgb(0xFF, 0xC4, 0x1F) : Color.FromRgb(0xFF, 0xFF, 0xFF)),
+                Stroke = new SolidColorBrush(gagnee ? Color.FromRgb(0xE0, 0x90, 0x00) : Color.FromRgb(0xCF, 0xBF, 0xA6)),
+            };
+        }
+
         /// <summary>Les six étoiles de la lettre : les gagnées brillent, les autres attendent.</summary>
         private void Etoiles(double x, double y, double taille, int gagnees)
         {
@@ -476,13 +497,10 @@ namespace MesPremiersJeux.Games
             _etoiles = new StackPanel { Orientation = Orientation.Horizontal, IsHitTestVisible = false };
             for (int i = 0; i < Questions; i++)
             {
-                var e = Art.ForEmoji("⭐", taille);
-                e.Margin = new Thickness(0, 0, taille * 0.16, 0);
-                e.Opacity = i < gagnees ? 1 : 0.22;
-                _etoiles.Children.Add(e);
+                bool brille = i < gagnees;
+                _etoiles.Children.Add(Etoile(taille, brille));
             }
             Poser(_etoiles, x, y);
-            Emoji.FixTree(_etoiles);
         }
 
         /// <summary>Agit quand la voix s'est vraiment tue : une phrase en plusieurs morceaux a de petits silences au milieu.</summary>

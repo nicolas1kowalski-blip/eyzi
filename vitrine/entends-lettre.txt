@@ -3,6 +3,11 @@ attends 10
 aller apprendre
 attends 2
 photo j-apprendre
+attends 1.5
+regarde "Les sons" 2.4
+attends 2
+photo j-les-sons
+attends 1.5
 essai edu "J'entends la lettre"
 attends 3
 photo j-00-grille
@@ -74,6 +79,7 @@ attends 4
 regarde "Les lettres" 2.4
 attends 2
 photo j-03-grille-etoile
+filme
 regarde "lettre M" 2.4
 attends 9
 regarde "je joue" 2.4
@@ -83,7 +89,8 @@ photo j-M-1
 attends 5
 regarde "Oui" 2.2
 photo j-M-2
-attends 2
+attends 5
+coupe
 essai edu "J'entends la lettre"
 attends 2.5
 regarde "lettre H" 2.4
