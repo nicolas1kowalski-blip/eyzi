@@ -33,7 +33,7 @@ namespace MesPremiersJeux.Views
         private static readonly Domain[] Domains =
         {
             new Domain { Key = "lettres", Name = "Les lettres", Icon = "🔤", Img = "livre", Tint = Color.FromRgb(0xFF, 0xE9, 0xF2),
-                Games = new[] { "NameGame", "LettersGame", "AlphabetBookGame", "SyllableGame", "SoundHouseGame", "EyeWriteGame", "ReadingGame" } },
+                Games = new[] { "NameGame", "LettersGame", "AlphabetBookGame", "SyllableGame", "SoundHouseGame", "HearLetterGame", "EyeWriteGame", "ReadingGame" } },
             new Domain { Key = "nombres", Name = "Les nombres", Icon = "🔢", Img = "cubes", Tint = Color.FromRgb(0xE8, 0xF0, 0xFF),
                 Games = new[] { "NumberPartyGame", "NumbersGame", "CompleteGame", "NumberFormsGame", "ModelCopyGame", "CountGame", "MathGame" } },
             new Domain { Key = "musique", Name = "La musique", Icon = "🎵", Img = "note-musique", Tint = Color.FromRgb(0xFF, 0xF3, 0xD6),

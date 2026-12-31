@@ -6,6 +6,7 @@ export default {
  "AlphabetBookGame": "L'abécédaire",
  "SyllableGame": "Les syllabes",
  "SoundHouseGame": "La maison des sons",
+ "HearLetterGame": "J'entends la lettre",
  "EyeWriteGame": "J'écris !",
  "NumberPartyGame": "Fête des nombres",
  "NumbersGame": "Les nombres",

@@ -205,7 +205,7 @@ namespace MesPremiersJeux.Lib
         {
             ["LessonControl"] = "Mes leçons", ["lecon:explication"] = "Leçons · explications animées",
             ["NameGame"] = "Mon prénom", ["LettersGame"] = "Les lettres", ["AlphabetBookGame"] = "L'abécédaire",
-            ["SyllableGame"] = "Les syllabes", ["SoundHouseGame"] = "La maison des sons", ["EyeWriteGame"] = "J'écris !",
+            ["SyllableGame"] = "Les syllabes", ["SoundHouseGame"] = "La maison des sons", ["HearLetterGame"] = "J'entends la lettre", ["EyeWriteGame"] = "J'écris !",
             ["NumberPartyGame"] = "Fête des nombres", ["NumbersGame"] = "Les nombres", ["CompleteGame"] = "Le panier",
             ["NumberFormsGame"] = "Le nombre dans tous ses états", ["ModelCopyGame"] = "Reproduis le modèle",
             ["ColorMagicGame"] = "Couleurs magiques", ["SizeGame"] = "Grand ou petit", ["PatternGame"] = "Les suites",

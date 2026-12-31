@@ -44,6 +44,7 @@ namespace MesPremiersJeux.Views
                 Icon = "👂", Name = "Les sons", Tint = Color.FromRgb(0xFF, 0xEE, 0xDD),
                 Activities = new (string, string, string, Func<Action, UserControl>)[]
                 {
+                    ("🎧", "J'entends la lettre", "MS · GS", c => new HearLetterGame(c)),
                     ("🥁", "Les syllabes", "MS", c => new SyllableGame(c)),
                     ("🏠", "La maison des sons", "MS", c => new SoundHouseGame(c)),
                     ("👂", "Le son de la fin", "GS", c => new ReadingGame(c, 4)),

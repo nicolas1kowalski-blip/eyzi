@@ -1,0 +1,101 @@
+# « J'entends la lettre » : une partie entière avec le O, puis le début du M et du H.
+attends 10
+aller apprendre
+attends 2
+photo j-apprendre
+essai edu "J'entends la lettre"
+attends 3
+photo j-00-grille
+chevauche grille
+regarde "lettre O" 2.2
+attends 2
+photo j-01-lettre-o
+chevauche lettre-o
+attends 7
+regarde "je joue" 2.4
+attends 0.6
+photo j-o1-a-question
+chevauche question
+attends 5
+regarde "Oui" 2.2
+photo j-o1-b-oui
+regarde "Non" 2.2
+photo j-o1-c-non
+regarde "le mot" 0.4
+attends 5
+attends 1.2
+photo j-o2-a-question
+attends 5
+regarde "Oui" 2.2
+photo j-o2-b-oui
+regarde "Non" 2.2
+photo j-o2-c-non
+regarde "le mot" 0.4
+attends 5
+attends 1.2
+photo j-o3-a-question
+attends 5
+regarde "Oui" 2.2
+photo j-o3-b-oui
+regarde "Non" 2.2
+photo j-o3-c-non
+regarde "le mot" 0.4
+attends 5
+attends 1.2
+photo j-o4-a-question
+attends 5
+regarde "Oui" 2.2
+photo j-o4-b-oui
+regarde "Non" 2.2
+photo j-o4-c-non
+regarde "le mot" 0.4
+attends 5
+attends 1.2
+photo j-o5-a-question
+attends 5
+regarde "Oui" 2.2
+photo j-o5-b-oui
+regarde "Non" 2.2
+photo j-o5-c-non
+regarde "le mot" 0.4
+attends 5
+attends 1.2
+photo j-o6-a-question
+attends 5
+regarde "Oui" 2.2
+photo j-o6-b-oui
+regarde "Non" 2.2
+photo j-o6-c-non
+regarde "le mot" 0.4
+attends 5
+photo j-02-fini
+chevauche fini
+attends 4
+regarde "Les lettres" 2.4
+attends 2
+photo j-03-grille-etoile
+regarde "lettre M" 2.4
+attends 9
+regarde "je joue" 2.4
+attends 7
+regarde "Non" 2.2
+photo j-M-1
+attends 5
+regarde "Oui" 2.2
+photo j-M-2
+attends 2
+essai edu "J'entends la lettre"
+attends 2.5
+regarde "lettre H" 2.4
+attends 9
+regarde "je joue" 2.4
+attends 7
+regarde "Non" 2.2
+photo j-H-1
+attends 5
+regarde "Oui" 2.2
+photo j-H-2
+attends 2
+essai edu "J'entends la lettre"
+attends 2.5
+fin

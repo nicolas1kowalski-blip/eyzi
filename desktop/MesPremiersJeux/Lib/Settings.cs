@@ -40,6 +40,7 @@ namespace MesPremiersJeux.Lib
         public bool TelephonePropose;                      // « Eyzi sur mon téléphone » a déjà été montré après l'activation (une seule fois)
         public bool DoudouAccueil = true;                  // « Mon doudou » sur l'accueil, pour tout le monde (décoché : « Mon humeur » reprend sa place)
         public string DoudouChoix = "ourson";              // le doudou d'Eyzi choisi : ourson, pompon ou filou (sans effet si la famille a le sien)
+        public string LettresGagnees = "";                  // « J'entends la lettre » : les lettres dont les six étoiles sont gagnées (« AOM »)
         public bool DoudouSansCode;                        // « je n'ai pas de code » : ne plus le demander sur la page
         public string DoudouHabits = "";                   // ce qu'il porte : « lunettes,chapeau »
         public bool DoudouOuvre = true;                    // la secouer, depuis l'accueil, ouvre « Mon doudou »
@@ -165,6 +166,7 @@ namespace MesPremiersJeux.Lib
                         case "TelephonePropose": s.TelephonePropose = val == "1"; break;
                         case "DoudouAccueil": s.DoudouAccueil = val != "0"; break;
                         case "DoudouChoix": s.DoudouChoix = val; break;
+                        case "LettresGagnees": s.LettresGagnees = val; break;
                         case "DoudouSansCode": s.DoudouSansCode = val == "1"; break;
                         case "RecevoirAppels": s.RecevoirAppels = val != "0"; break;
                         case "IaToujours": s.IaToujours = val == "1"; break;
@@ -280,6 +282,7 @@ namespace MesPremiersJeux.Lib
                     "TelephonePropose=" + (TelephonePropose ? "1" : "0"),
                     "DoudouAccueil=" + (DoudouAccueil ? "1" : "0"),
                     "DoudouChoix=" + (DoudouChoix ?? ""),
+                    "LettresGagnees=" + LettresGagnees,
                     "DoudouSansCode=" + (DoudouSansCode ? "1" : "0"),
                     "DoudouHabits=" + (DoudouHabits ?? "").Replace("\r", "").Replace("\n", ""),
                     "RecevoirAppels=" + (RecevoirAppels ? "1" : "0"),

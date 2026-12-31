@@ -26,6 +26,11 @@ attends 1.8
 joue 7 1.2
 aller accueil
 attends 0.4
+essai edu "J'entends la lettre"
+attends 1.8
+joue 7 1.2
+aller accueil
+attends 0.4
 essai edu "La maison des sons"
 attends 1.8
 joue 7 1.2

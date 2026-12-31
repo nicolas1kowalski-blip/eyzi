@@ -1,0 +1,135 @@
+# « J'entends la lettre » : les vingt-six présentations, une par une.
+attends 10
+essai edu "J'entends la lettre"
+attends 3
+regarde "lettre A" 2.2
+attends 0.8
+photo l-A
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre B" 2.2
+attends 0.8
+photo l-B
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre C" 2.2
+attends 0.8
+photo l-C
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre D" 2.2
+attends 0.8
+photo l-D
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre E" 2.2
+attends 0.8
+photo l-E
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre F" 2.2
+attends 0.8
+photo l-F
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre G" 2.2
+attends 0.8
+photo l-G
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre H" 2.2
+attends 0.8
+photo l-H
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre I" 2.2
+attends 0.8
+photo l-I
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre J" 2.2
+attends 0.8
+photo l-J
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre K" 2.2
+attends 0.8
+photo l-K
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre L" 2.2
+attends 0.8
+photo l-L
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre M" 2.2
+attends 0.8
+photo l-M
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre N" 2.2
+attends 0.8
+photo l-N
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre O" 2.2
+attends 0.8
+photo l-O
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre P" 2.2
+attends 0.8
+photo l-P
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre Q" 2.2
+attends 0.8
+photo l-Q
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre R" 2.2
+attends 0.8
+photo l-R
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre S" 2.2
+attends 0.8
+photo l-S
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre T" 2.2
+attends 0.8
+photo l-T
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre U" 2.2
+attends 0.8
+photo l-U
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre V" 2.2
+attends 0.8
+photo l-V
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre W" 2.2
+attends 0.8
+photo l-W
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre X" 2.2
+attends 0.8
+photo l-X
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre Y" 2.2
+attends 0.8
+photo l-Y
+regarde "les lettres" 2.2
+attends 0.6
+regarde "lettre Z" 2.2
+attends 0.8
+photo l-Z
+regarde "les lettres" 2.2
+attends 0.6
+fin

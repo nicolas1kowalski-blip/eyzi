@@ -15,6 +15,9 @@ chevauche j-cris
 essai edu "Les syllabes"
 attends 2.6
 chevauche les-syllabes
+essai edu "J'entends la lettre"
+attends 2.6
+chevauche j-entends-la-lettre
 essai edu "La maison des sons"
 attends 2.6
 chevauche la-maison-des-sons

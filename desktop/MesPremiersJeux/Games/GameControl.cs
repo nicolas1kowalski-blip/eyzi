@@ -780,6 +780,7 @@ namespace MesPremiersJeux.Games
             { "NameGame", ("decor-atelier-lettres", 0) },
             { "LettersGame", ("decor-atelier-lettres", 0) },
             { "AlphabetBookGame", ("decor-atelier-lettres", 0) },
+            { "HearLetterGame", ("decor-atelier-lettres", 0) },
             { "EyeWriteGame", ("decor-atelier-lettres", 0) },
             { "ReadingGame", ("decor-atelier-lettres", 0) },
             { "MusicSchoolGame", ("decor-concert", 0) },

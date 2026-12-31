@@ -26,6 +26,11 @@ attends 1.6
 joue-doigt 4
 aller accueil
 attends 0.3
+essai edu "J'entends la lettre"
+attends 1.6
+joue-doigt 4
+aller accueil
+attends 0.3
 essai edu "La maison des sons"
 attends 1.6
 joue-doigt 4
