@@ -309,6 +309,7 @@ namespace MesPremiersJeux
         }
 
 #if VITRINE
+        private void VitrineRepos(string minutes) => _settings.ReposMinutes = int.Parse(minutes);      // éteint d'office dans les essais
         private void VitrineAuDoigt(string oui) { if (oui == "oui") ModeDoigt.IsChecked = true; else ModeYeux.IsChecked = true; }
 #endif
 

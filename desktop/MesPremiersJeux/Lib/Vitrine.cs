@@ -445,6 +445,7 @@ namespace MesPremiersJeux.Lib
                         case "ecran-tactile": Ecrire("   écrans tactiles vus par l'application : " + System.Windows.Input.Tablet.TabletDevices.Count); break;
                         case "messages": CompterMessages(); break;
                         case "touche-bulles": await ToucherBulles((int)Nombre(mots, 1, 6), Nombre(mots, 2, 0.12)); break;
+                        case "repos": Appeler("VitrineRepos", mots.Count > 1 ? mots[1] : "3"); break; // l'écran de repos après N minutes, comme chez les familles
                         case "au-doigt": Appeler("VitrineAuDoigt", mots.Count > 1 ? mots[1] : "oui"); await Task.Delay(300); break;
                         case "admin": Appeler("OpenAdmin", null); Appeler("ShowAdminPage", mots.Count > 1 ? mots[1] : "regard"); await Task.Delay(500); break;
                         case "ferme": FermerSurcouches(); await Task.Delay(500); break;

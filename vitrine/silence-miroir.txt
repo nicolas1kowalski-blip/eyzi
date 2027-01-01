@@ -1,4 +1,5 @@
 # Le miroir allumé, et personne devant : un rappel au plus, le silence, puis l'écran de repos. Puis quelqu'un revient.
+repos 3
 filme
 camera aucune
 essai games "Miroir magique"

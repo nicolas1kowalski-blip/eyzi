@@ -1,0 +1,14 @@
+# Un jeu à réponses, personne devant, le repos après une minute : deux rappels, le silence, l'écran de repos. Puis quelqu'un revient et joue.
+repos 1
+filme
+essai games "Le même"
+vise 0.5 0.03 1
+personne
+attends 105
+photo r-1-repos
+vise 0.35 0.9 2
+vise 0.6 0.95 2
+photo r-2-revient
+attends 20
+coupe
+fin
