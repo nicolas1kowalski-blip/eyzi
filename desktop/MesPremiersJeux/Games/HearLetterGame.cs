@@ -106,7 +106,6 @@ namespace MesPremiersJeux.Games
         private bool _repondu;
         private StackPanel _motEcrit;
         private Button _oui, _non;
-        private int _attente; // change à chaque écran : ce qui attendait la fin d'une phrase de l'écran d'avant est oublié
 
         public HearLetterGame(Action celebrate) : base(celebrate) { }
 
@@ -397,7 +396,7 @@ namespace MesPremiersJeux.Games
         // ------------------------------------------------------------------
         private void Page(string titre)
         {
-            _attente++;
+            OublierLaSuite();
             Locked = false;
             DisarmHint();
             Question.Text = titre;
@@ -501,24 +500,6 @@ namespace MesPremiersJeux.Games
                 _etoiles.Children.Add(Etoile(taille, brille));
             }
             Poser(_etoiles, x, y);
-        }
-
-        /// <summary>Agit quand la voix s'est vraiment tue : une phrase en plusieurs morceaux a de petits silences au milieu.</summary>
-        private void QuandCalme(double auMoins, double auPlus, Action faire)
-        {
-            int moi = ++_attente;
-            var debut = DateTime.Now;
-            DateTime? calme = null;
-            void Voir()
-            {
-                if (moi != _attente) return;
-                var t = DateTime.Now;
-                if (Speech.IsBusy) calme = null; else calme = calme ?? t;
-                double passe = (t - debut).TotalSeconds;
-                if (passe >= auPlus || passe >= auMoins && calme != null && (t - calme.Value).TotalSeconds >= 0.8) { faire(); return; }
-                Schedule(120, Voir);
-            }
-            Schedule(120, Voir);
         }
 
         private static void Pop(FrameworkElement el) => Battre(el, 1.06, 1);

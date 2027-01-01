@@ -13,13 +13,16 @@ namespace MesPremiersJeux.Games
     /// « L'imagier » (PS/MS), refondu en TROIS ACTES progressifs. À chaque partie,
     /// SIX images sont tirées au sort (dessins + photos de famille du dossier
     /// Documents\MesPremiersJeux\Famille) :
-    ///   1. Découverte — regarder une image la fait danser et dit son nom ;
-    ///      chaque image vue gagne son ⭐, on continue quand les six sont vues.
-    ///   2. Montre-moi — « Trouve le chat ! » parmi TROIS images, 🔊 pour
+    ///   1. Découverte — regarder une image la fait danser et dit son nom (autant
+    ///      de fois qu'on veut) ; chaque image vue gagne son ⭐, on continue quand
+    ///      les six sont vues.
+    ///   2. Montre-moi — « Où est le chat ? » parmi TROIS images, 🔊 pour
     ///      réentendre (montrer un modèle donnerait la réponse : ici on travaille
     ///      le mot entendu).
     ///   3. Le grand imagier — même jeu mais parmi les SIX images à la fois.
     /// L'image trouvée surgit en grand au centre, sous les confettis.
+    /// Le nom de l'image est tout le jeu : il va toujours jusqu'au bout. Le regard n'agit qu'une fois la phrase finie (le doigt, lui, a
+    /// le dernier mot), et rien ne s'enchaîne tant que la voix parle.
     /// </summary>
     public sealed class VocabGame : GameControl
     {
@@ -40,6 +43,8 @@ namespace MesPremiersJeux.Games
         private bool[] _seen;
         private List<int> _askOrder;
         private int _askRound, _hardRound;
+        private Button _bonne;      // l'image demandée : elle respire si l'enfant hésite longtemps
+        private Entry _dernier;
 
         public VocabGame(Action celebrate) : base(celebrate)
         {
@@ -81,7 +86,15 @@ namespace MesPremiersJeux.Games
         {
             _session = GameKit.Shuffle(_pool).Take(Math.Min(6, _pool.Count)).ToList();
             StartDiscovery();
+            // Les phrases de la partie se préparent d'avance : la voix répond tout de suite au regard.
+            if (Speech.UsePiper)
+                Schedule(900, () => PiperTts.Prewarm(_session.Select(e => Nom(e)).Concat(_session.Select(e => Ou(e))).Concat(_session.Select(e => Oui(e))).Select(Speech.Fix).ToList()));
         }
+
+        // Ce que dit la voix : le nom de l'image, seul et net ; la question, avec le nom deux fois.
+        private static string Nom(Entry e) => "C'est " + e.Fr + " !";
+        private static string Ou(Entry e) => "Où est " + e.Fr + " ? Regarde " + e.Fr + " !";
+        private static string Oui(Entry e) => "Oui, bravo ! C'est " + e.Fr + " !";
 
         private Button ImageButton(Entry e, double size)
         {
@@ -120,21 +133,23 @@ namespace MesPremiersJeux.Games
                 _canvas.Children.Add(btn);
             }
 
-            var speaker = SpeakerButton(() => "Regarde chaque image pour entendre son nom !");
+            OublierLaSuite();
+            var speaker = SpeakerButton(() => "Regarde chaque image, je te dis son nom !");
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
 
             SetBody(_canvas);
-            Schedule(450, () => Speak("L'imagier ! Regarde chaque image pour entendre son nom !"));
+            Schedule(450, () => SpeakConsigne("L'imagier ! Regarde chaque image, je te dis son nom !"));
         }
 
         private void Discover(Button btn, int i)
         {
-            if (_phase != 1 || Locked || _seen[i]) return;
-            _seen[i] = true;
-            Speak("C'est " + _session[i].Fr + " !");
+            if (_phase != 1 || Locked) return;
+            SpeakConsigne(Nom(_session[i]));
             Bounce(btn);
+            if (_seen[i]) return; // déjà vue : on réentend son nom, tout simplement
+            _seen[i] = true;
             var star = Emoji.Effet("⭐", 40);
             star.SetValue(Panel.ZIndexProperty, 60);
             Canvas.SetLeft(star, Canvas.GetLeft(btn) + btn.Width - 30);
@@ -145,12 +160,16 @@ namespace MesPremiersJeux.Games
             {
                 _phase = 0;
                 Locked = true;
-                Speak("Bravo, tu as tout regardé ! Maintenant, montre-moi !");
-                Schedule(2600, () =>
+                // Le nom de la dernière image d'abord, en entier.
+                QuandCalme(1.0, 8, () =>
                 {
-                    _askOrder = GameKit.Shuffle(Enumerable.Range(0, _session.Count));
-                    _askRound = 0;
-                    NextAsk();
+                    Speak("Bravo, tu as tout regardé ! Maintenant, je te demande une image, et toi, tu la regardes.");
+                    QuandCalme(2.0, 14, () =>
+                    {
+                        _askOrder = GameKit.Shuffle(Enumerable.Range(0, _session.Count));
+                        _askRound = 0;
+                        NextAsk();
+                    });
                 });
             }
         }
@@ -165,8 +184,8 @@ namespace MesPremiersJeux.Games
                 _phase = 0;
                 Locked = true;
                 Celebrate();
-                Speak("Super ! Maintenant, le grand imagier !");
-                Schedule(2800, () => { _hardRound = 0; NextHard(); });
+                Speak("Super ! Maintenant, toutes les images sont là. Écoute bien !");
+                QuandCalme(2.0, 14, () => { _hardRound = 0; _dernier = null; NextHard(); });
                 return;
             }
 
@@ -176,7 +195,7 @@ namespace MesPremiersJeux.Games
             Question.Text = "🔎 Trouve : " + target.Fr;
             _canvas = new Canvas { Width = W, Height = H };
 
-            var speaker = SpeakerButton(() => "Trouve " + target.Fr + " !");
+            var speaker = SpeakerButton(() => Ou(target));
             Canvas.SetLeft(speaker, W / 2 - 54);
             Canvas.SetTop(speaker, 14);
             _canvas.Children.Add(speaker);
@@ -197,6 +216,7 @@ namespace MesPremiersJeux.Games
                 var chosen = it;
                 var captBtn = btn;
                 btn.Click += (s, e) => Answer(captBtn, chosen, target);
+                if (it == target) _bonne = btn;
                 Canvas.SetLeft(btn, x0);
                 Canvas.SetTop(btn, y);
                 x0 += size + gap;
@@ -204,7 +224,13 @@ namespace MesPremiersJeux.Games
             }
 
             SetBody(_canvas);
-            Schedule(400, () => Speak("Trouve " + target.Fr + " !"));
+            Demander(target);
+        }
+
+        private void Demander(Entry target)
+        {
+            Schedule(400, () => SpeakConsigne(Ou(target)));
+            if (_bonne != null) ArmHint(_bonne, () => "Où est " + target.Fr + " ?");
         }
 
         // ==================================================================
@@ -218,18 +244,19 @@ namespace MesPremiersJeux.Games
                 Locked = true;
                 Question.Text = "🎉 Tu connais toutes les images !";
                 Celebrate();
-                Speak("Bravo ! Tu connais tout l'imagier !");
-                ScheduleNext(4600);
+                Speak("Bravo ! Tu connais toutes les images !");
+                QuandCalme(4.0, 14, NewRound);
                 return;
             }
 
             _phase = 3;
             Locked = false;
-            var target = _session[GameKit.RandInt(_session.Count)];
+            var target = GameKit.Rand(_session.Where(e => e != _dernier).ToList()); // jamais deux fois de suite la même
+            _dernier = target;
             Question.Text = "🔎 Trouve : " + target.Fr;
             _canvas = new Canvas { Width = W, Height = H };
 
-            var speaker = SpeakerButton(() => "Cherche bien : trouve " + target.Fr + " !");
+            var speaker = SpeakerButton(() => Ou(target));
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
@@ -245,13 +272,14 @@ namespace MesPremiersJeux.Games
                 var chosen = it;
                 var captBtn = btn;
                 btn.Click += (s, e) => Answer(captBtn, chosen, target);
+                if (it == target) _bonne = btn;
                 Canvas.SetLeft(btn, x0 + (i % cols) * (size + gapX));
                 Canvas.SetTop(btn, y0 + (i / cols) * (size + gapY));
                 _canvas.Children.Add(btn);
             }
 
             SetBody(_canvas);
-            Schedule(400, () => Speak("Trouve " + target.Fr + " !"));
+            Demander(target);
         }
 
         private void Answer(Button btn, Entry chosen, Entry target)
@@ -263,7 +291,7 @@ namespace MesPremiersJeux.Games
                 GameKit.Success();
                 Celebrate();
                 Bounce(btn);
-                Speak("Bravo ! C'est " + target.Fr + " !");
+                Speak(Oui(target));
 
                 // L'image trouvée SURGIT en grand au centre de l'écran.
                 var big = new Border
@@ -289,14 +317,14 @@ namespace MesPremiersJeux.Games
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
                 sc.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
 
-                if (_phase == 2) { _askRound++; Schedule(2500, NextAsk); }
-                else { _hardRound++; Schedule(2500, NextHard); }
+                if (_phase == 2) { _askRound++; QuandCalme(2.3, 12, NextAsk); }
+                else { _hardRound++; QuandCalme(2.3, 12, NextHard); }
             }
             else
             {
                 GameKit.Wrong();
                 Shake(btn);
-                Speak("Non, ça c'est " + chosen.Fr + ". Cherche " + target.Fr + " !");
+                SpeakConsigne("Ça, c'est " + chosen.Fr + ". Écoute encore : où est " + target.Fr + " ?");
             }
         }
 

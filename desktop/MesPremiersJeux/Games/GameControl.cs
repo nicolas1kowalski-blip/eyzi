@@ -720,6 +720,30 @@ namespace MesPremiersJeux.Games
 
         protected void ScheduleNext(int ms) => Schedule(ms, NewRound);
 
+        private int _attente; // change à chaque attente : la précédente est oubliée
+
+        /// <summary>L'écran change : ce qui attendait la fin d'une phrase de l'écran d'avant n'a plus lieu d'être.</summary>
+        protected void OublierLaSuite() => _attente++;
+
+        /// <summary>Agit quand la voix s'est VRAIMENT tue (0,8 s de silence, la phrase suivante arrivée) : aucun mot coupé, même avec une
+        /// phrase en plusieurs morceaux ou une tablette qui met du temps à la préparer. <paramref name="auPlus"/> : la sécurité.</summary>
+        protected void QuandCalme(double auMoins, double auPlus, Action faire)
+        {
+            int moi = ++_attente;
+            var debut = DateTime.Now;
+            DateTime? calme = null;
+            void Voir()
+            {
+                if (moi != _attente) return;
+                var t = DateTime.Now;
+                if (Speech.IsBusy || PiperTts.EnRoute) calme = null; else calme = calme ?? t;
+                double passe = (t - debut).TotalSeconds;
+                if (passe >= auPlus || passe >= auMoins && calme != null && (t - calme.Value).TotalSeconds >= 0.8) { faire(); return; }
+                Schedule(120, Voir);
+            }
+            Schedule(120, Voir);
+        }
+
         protected void Schedule(int ms, Action action)
         {
             if (Closed) return;
