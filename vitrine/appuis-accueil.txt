@@ -1,0 +1,72 @@
+# Une trentaine d'appuis au doigt sur l'accueil (Bonjour, Surprise) : chacun doit être entendu.
+attends 16
+au-doigt oui
+attends 1
+filme
+attends 1
+touche 0.090 0.303 0.05
+attends 1.7
+touche 0.675 0.226 0.08
+attends 1.7
+touche 0.105 0.274 0.12
+attends 1.7
+touche 0.661 0.240 0.2
+attends 1.7
+touche 0.090 0.284 0.35
+attends 1.7
+touche 0.700 0.218 0.05
+attends 1.7
+touche 0.113 0.299 0.08
+attends 1.7
+touche 0.686 0.199 0.12
+attends 1.7
+touche 0.105 0.322 0.2
+attends 1.7
+touche 0.681 0.234 0.35
+attends 1.7
+touche 0.107 0.274 0.05
+attends 1.7
+touche 0.690 0.225 0.08
+attends 1.7
+touche 0.092 0.272 0.12
+attends 1.7
+touche 0.695 0.218 0.2
+attends 1.7
+touche 0.109 0.323 0.35
+attends 1.7
+touche 0.689 0.245 0.05
+attends 1.7
+touche 0.096 0.318 0.08
+attends 1.7
+touche 0.678 0.246 0.12
+attends 1.7
+touche 0.115 0.276 0.2
+attends 1.7
+touche 0.665 0.203 0.35
+attends 1.7
+touche 0.119 0.296 0.05
+attends 1.7
+touche 0.685 0.208 0.08
+attends 1.7
+touche 0.100 0.293 0.12
+attends 1.7
+touche 0.674 0.225 0.2
+attends 1.7
+touche 0.103 0.324 0.35
+attends 1.7
+touche 0.687 0.246 0.05
+attends 1.7
+touche 0.114 0.329 0.08
+attends 1.7
+touche 0.687 0.200 0.12
+attends 1.7
+touche 0.114 0.328 0.2
+attends 1.7
+touche 0.696 0.224 0.35
+attends 1.7
+touche 0.109 0.283 0.05
+attends 1.7
+touche 0.693 0.224 0.08
+attends 1.7
+coupe
+fin
