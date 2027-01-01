@@ -203,9 +203,12 @@ const lesDeux = (q, options) => !/^c'(est|était) /i.test(question(q)) && !/(^| 
   && (options.every((o) => /^(du |de la |de l'|des |un |une |d')/i.test(o)) || options.every((o) => /^(avec )?(papa|maman|mamie|papi|papy|tonton|tata|nounou)$/i.test(o)))
   && !options.some((o) => /^(un |une |des |du )?(pull|veste|manteau|gilet|robe|jupe|pantalon|short|pyjama|chaussures|bottes|baskets|sandales|bonnet|casquette|matin|soir)( |$)/i.test(o));
 
+// « Comment tu te sens ? », « Comment s'est passée ta journée ? » : des façons d'aller, pas des jeux. (Les mêmes règles que Suggest.cs.)
+const SENS = /comment (ça va|(est-ce que )?tu (vas|te sens|es)( |\?|$)|te sens-tu|vas-tu|es-tu)|(te sens|vas|es) comment( |\?|$)|(que|qu'est-ce que tu|tu) ressens/, BILAN = /comment (ça )?s'est passée?|ça s'est passé comment|(c'était|était) comment( |\?|$)|comment (c'était|était)/;
+
 /** Sans IA : des réponses selon le type deviné et l'heure. */
 export function reponsesDevinees(q, heure = new Date().getHours()) {
-  const type = typeDe(q);
+  const dit = String(q || '').toLowerCase().replace(/’/g, "'"), type = SENS.test(dit) || BILAN.test(dit) ? 'ouverte' : typeDe(q);
   const l = [];
   const add = (t, e, phrase) => l.push(R(t, '', e, phrase));
   if (type === 'choix') {
@@ -215,7 +218,9 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
     l.push(AUTRE());
   } else if (type === 'ouverte') {
     const t = String(q || '').toLowerCase();
-    if (/(^| )avec qui( |$|\?)/.test(t)) { add('Papa', '👨'); add('Maman', '👩'); add('Mamie', '👵'); add('Papi', '👴'); add('Toute seule', '🙋'); }
+    if (BILAN.test(dit)) { add("C'était bien", '😊'); add('Je me suis amusée', '🥳'); add('Je suis fatiguée', '😴'); add('Pas bien', '🙁', "Ce n'était pas bien"); add("J'étais triste", '😢'); l.push(AUTRE()); }
+    else if (SENS.test(dit)) { add('Contente', '🥳', 'Je suis contente'); add('Bien', '😊', 'Ça va bien'); add('Fatiguée', '😴', 'Je suis fatiguée'); add('Triste', '😢', 'Je suis triste'); add("J'ai mal", '🤕'); add('Pas bien', '🙁', 'Ça ne va pas'); }
+    else if (/(^| )avec qui( |$|\?)/.test(t)) { add('Papa', '👨'); add('Maman', '👩'); add('Mamie', '👵'); add('Papi', '👴'); add('Toute seule', '🙋'); }
     else if (/mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj/.test(t)) {
       const repas = /dîner|diner|(?<!petit[- ])déj|soir|midi/.test(t);
       const matin = /petit[- ]déj|matin/.test(t) || (heure < 10 && !repas && !/goûter|gouter/.test(t));
@@ -230,7 +235,6 @@ export function reponsesDevinees(q, heure = new Date().getHours()) {
       add('Le bras', '💪', "J'ai mal au bras"); add('Les dents', '🦷', "J'ai mal aux dents"); add('Nulle part', '🙂', "Je n'ai mal nulle part");
     } else if (/(^|[^\p{L}])(qui|avec qui)([^\p{L}]|$)/u.test(t)) { add('Papa', '👨'); add('Maman', '👩'); add('Mamie', '👵'); add('Papi', '👴'); add('Personne', '🙅'); }
     else if (/(^|[^\p{L}])où([^\p{L}]|$)|aller/u.test(t)) { add('Dehors', '🌳'); add('Dans ma chambre', '🛏️'); add('Au parc', '🛝'); add('Chez mamie', '🏡'); add('Nulle part', '🏠'); }
-    else if (/comment ça va|comment tu vas|ça va/.test(t)) { add('Bien', '😊', 'Ça va bien'); add('Pas bien', '😢', 'Ça ne va pas'); add('Fatiguée', '😴', 'Je suis fatiguée'); add("J'ai mal", '🤕'); add('Contente', '🥳', 'Je suis contente'); }
     else if (/raconte|explique/.test(t)) { add("J'ai joué", '🎮'); add("J'ai mangé", '🍽️'); add("J'ai dessiné", '🎨'); add("J'ai vu les copains", '🧒'); add("C'était bien", '😊'); l.push(AUTRE()); }
     else if (/jou(é|er|es) à quoi|à quoi .*jou/.test(t)) { add('Au ballon', '⚽'); add('Aux cubes', '🧱'); add('À la poupée', '🪆'); add('Aux petites voitures', '🚗'); add('Dehors', '🌳'); l.push(AUTRE()); }
     else if (/as (regardé|vu)/.test(t)) { add('Un dessin animé', '📺'); add('Un livre', '📖'); add('Des photos', '🖼️'); add('Des animaux', '🐶'); add('Les copains', '🧒'); l.push(AUTRE()); }

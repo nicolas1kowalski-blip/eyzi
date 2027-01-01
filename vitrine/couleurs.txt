@@ -1,0 +1,28 @@
+# Le positif sur du vert, le négatif sur du rouge : les réponses à une question, puis le passeport.
+attends 9
+question "Tu es contente ?"
+attends 2
+photo k-1-contente
+question "Comment tu te sens ?"
+attends 2
+photo k-2-sens
+question "Tu veux du jus ou de l'eau ?"
+attends 2
+photo k-3-jus
+question "Comment s'est passée ta journée ?"
+attends 2
+photo k-4-journee
+ferme
+passeport-exemple
+aller vie
+attends 2
+regarde "Mon passeport" 2.2
+attends 4
+photo k-5-passeport
+regarde "Pour me comprendre" 2.2
+attends 4
+photo k-6-comprendre
+regarde "Comment je dis non" 2.2
+attends 2
+photo k-7-non
+fin

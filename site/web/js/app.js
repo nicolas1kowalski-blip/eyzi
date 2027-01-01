@@ -3,6 +3,7 @@
 import { chargerPictos, trouver, trouverCase, urlPicto, chercher } from './pictos.js';
 import { reponsesDevinees, estSimple, reglerPrenom, rebonds, jeVeuxDire, rangeeDeBase, mesMotsDeDepart, THEMES, accorder, phraseDe, momentDe } from './devine.js';
 import { effet } from './effets.js';
+import { classeTon } from './ton.js';
 import { creerRegard } from './regard.js';
 import { dire, carillon, voixDeFemme, reglerVoix, voixActuelle } from './voix.js';
 import * as D from './donnees.js';
@@ -64,7 +65,7 @@ async function remplirImage(span, c, question, pris) {
 function caseEl(c, { question = '', classe = '', regarde = true, pris } = {}) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'case' + (classe ? ' ' + classe : '') + (c.texte === 'Autre chose' ? ' autre' : '');
+  b.className = 'case' + (classe ? ' ' + classe : '') + (c.texte === 'Autre chose' ? ' autre' : '') + (/porte|ajout|portrait/.test(classe) ? '' : classeTon(c.texte));
   if (regarde) b.dataset.regard = '';
   const img = document.createElement('span'); img.className = 'img';
   const mot = document.createElement('span'); mot.className = 'mot'; mot.textContent = acc(c.texte);

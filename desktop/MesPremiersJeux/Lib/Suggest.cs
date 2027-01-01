@@ -503,7 +503,9 @@ namespace MesPremiersJeux.Lib
 
         public static Resultat Defaults(string q)
         {
-            var r = new Resultat { Simple = q, Type = TypeDe(q) };
+            var dit = (q ?? "").ToLowerInvariant().Replace('’', '\'');
+            bool sens = Sens.IsMatch(dit), bilan = Bilan.IsMatch(dit);
+            var r = new Resultat { Simple = q, Type = sens || bilan ? "ouverte" : TypeDe(q) };
             void Add(string t, string e) => r.Reponses.Add(new Reponse { Texte = t, Emoji = e, Cle = "", Picto = PictoDe(t) });
             switch (r.Type)
             {
@@ -519,7 +521,9 @@ namespace MesPremiersJeux.Lib
                 case "ouverte":
                 {
                     var t = (q ?? "").ToLowerInvariant();
-                    if (Regex.IsMatch(t, @"\bavec qui\b")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Toute seule", "🙋"); }
+                    if (bilan) { Add("C'était bien", "😊"); Add("Je me suis amusée", "🥳"); Add("Je suis fatiguée", "😴"); Add("Pas bien", "🙁"); Add("J'étais triste", "😢"); Add("Autre chose", "💭"); }
+                    else if (sens) { Add("Contente", "🥳"); Add("Bien", "😊"); Add("Fatiguée", "😴"); Add("Triste", "😢"); Add("J'ai mal", "🤕"); Add("Pas bien", "🙁"); }
+                    else if (Regex.IsMatch(t, @"\bavec qui\b")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Toute seule", "🙋"); }
                     else if (Regex.IsMatch(t, @"mang|goûter|gouter|repas|dîner|diner|déjeun|dejeun|petit[- ]déj"))
                     {
                         int h = DateTime.Now.Hour;
@@ -534,7 +538,6 @@ namespace MesPremiersJeux.Lib
                     else if (Regex.IsMatch(t, @"\bmal\b|bobo|douleur")) { Add("La tête", "🤕"); Add("Le ventre", "🤢"); Add("La jambe", "🦵"); Add("Le bras", "💪"); Add("Les dents", "🦷"); Add("Nulle part", "🙂"); }
                     else if (Regex.IsMatch(t, @"\bqui\b|avec qui")) { Add("Papa", "👨"); Add("Maman", "👩"); Add("Mamie", "👵"); Add("Papi", "👴"); Add("Personne", "🙅"); }
                     else if (Regex.IsMatch(t, @"\boù\b|aller")) { Add("Dehors", "🌳"); Add("Dans ma chambre", "🛏️"); Add("Au parc", "🛝"); Add("Chez mamie", "🏡"); Add("Nulle part", "🏠"); }
-                    else if (Regex.IsMatch(t, @"comment ça va|comment tu vas|ça va")) { Add("Bien", "😊"); Add("Pas bien", "😢"); Add("Fatiguée", "😴"); Add("J'ai mal", "🤕"); Add("Contente", "🥳"); }
                     else if (Regex.IsMatch(t, "raconte|explique")) { Add("J'ai joué", "🎮"); Add("J'ai mangé", "🍽️"); Add("J'ai dessiné", "🎨"); Add("J'ai vu les copains", "🧒"); Add("C'était bien", "😊"); Add("Autre chose", "💭"); }
                     else if (Regex.IsMatch(t, "jou(é|er|es) à quoi|à quoi .*jou")) { Add("Au ballon", "⚽"); Add("Aux cubes", "🧱"); Add("À la poupée", "🪆"); Add("Aux petites voitures", "🚗"); Add("Dehors", "🌳"); Add("Autre chose", "💭"); }
                     else if (Regex.IsMatch(t, "as (regardé|vu)")) { Add("Un dessin animé", "📺"); Add("Un livre", "📖"); Add("Des photos", "🖼️"); Add("Des animaux", "🐶"); Add("Les copains", "🧒"); Add("Autre chose", "💭"); }
@@ -548,6 +551,10 @@ namespace MesPremiersJeux.Lib
             return r;
         }
 
+        // « Comment tu te sens ? », « Comment s'est passée ta journée ? » : des façons d'aller, pas des jeux. (Les mêmes règles que web/js/devine.js.)
+        private static readonly Regex Sens = new Regex(@"comment (ça va|(est-ce que )?tu (vas|te sens|es)( |\?|$)|te sens-tu|vas-tu|es-tu)|(te sens|vas|es) comment( |\?|$)|(que|qu'est-ce que tu|tu) ressens", RegexOptions.CultureInvariant),
+            Bilan = new Regex(@"comment (ça )?s'est passée?|ça s'est passé comment|(c'était|était) comment( |\?|$)|comment (c'était|était)", RegexOptions.CultureInvariant);
+
         // Les mots anglais des réponses de secours, pour la banque de pictos.
         private static readonly Dictionary<string, string> PictoFr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -556,7 +563,7 @@ namespace MesPremiersJeux.Lib
             ["Une banane"] = "banana", ["Un pain au chocolat"] = "croissant", ["Un fruit"] = "fruit", ["De la purée"] = "mashed potato", ["Du poulet"] = "chicken", ["De l'eau"] = "water", ["Du jus"] = "juice", ["Du lait"] = "milk", ["Un chocolat"] = "hot chocolate",
             ["La tête"] = "head", ["Le ventre"] = "tummy", ["La jambe"] = "leg", ["Le bras"] = "arm", ["Les dents"] = "teeth", ["Nulle part"] = "nowhere",
             ["Papa"] = "dad", ["Maman"] = "mum", ["Mamie"] = "grandma", ["Papi"] = "grandad", ["Personne"] = "nobody",
-            ["Dehors"] = "outside", ["Dans ma chambre"] = "bedroom", ["Au parc"] = "park", ["Chez mamie"] = "house", ["Bien"] = "happy", ["Pas bien"] = "sad", ["Fatiguée"] = "tired", ["J'ai mal"] = "pain", ["Contente"] = "happy",
+            ["Dehors"] = "outside", ["Dans ma chambre"] = "bedroom", ["Au parc"] = "park", ["Chez mamie"] = "house", ["Bien"] = "happy", ["Pas bien"] = "sad", ["Triste"] = "sad", ["J'étais triste"] = "sad", ["Je me suis amusée"] = "happy", ["Je suis fatiguée"] = "tired", ["Fatiguée"] = "tired", ["J'ai mal"] = "pain", ["Contente"] = "happy",
             ["Jouer"] = "play", ["Une histoire"] = "book", ["De la musique"] = "music", ["Un câlin"] = "hug", ["Dormir"] = "sleep", ["Manger"] = "eat", ["Boire"] = "drink",
         };
         private static string PictoDe(string t) => PictoFr.TryGetValue(t ?? "", out var p) ? p : "";

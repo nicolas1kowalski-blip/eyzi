@@ -26,14 +26,17 @@ namespace MesPremiersJeux.Lib
         public sealed class Rubrique { public string Id, Nom, Emoji, Mot; public Color Teinte; public string[] Ordre; }
 
         private static Rubrique R(string id, string nom, string emoji, string mot, byte r, byte g, byte b, string ordre) => new Rubrique { Id = id, Nom = nom, Emoji = emoji, Mot = mot, Teinte = Color.FromRgb(r, g, b), Ordre = ordre.Split(' ') };
-        /// <summary>Les rubriques, dans l'ordre où l'on se présente ; dans chacune, l'ordre de la vie (papa, maman, frère…). Le même que sur le téléphone.</summary>
+        /// <summary>La couleur d'une fiche : celle de sa rubrique ; « Comment je dis oui » est verte, « Comment je dis non » rouge.</summary>
+        public static Color TeinteDe(Fiche f, Rubrique r) => f?.Role == "oui" ? Color.FromRgb(0x9F, 0xE4, 0xA8) : f?.Role == "non" ? Color.FromRgb(0xFF, 0xAE, 0xAE) : r.Teinte;
+
+        /// <summary>« J'aime » est vert, « Je n'aime pas » rouge : ces deux couleurs-là ne servent qu'à ça. Les rubriques, dans l'ordre où l'on se présente ; dans chacune, l'ordre de la vie (papa, maman, frère…). Le même que sur le téléphone.</summary>
         public static readonly Rubrique[] Rubriques =
         {
             R("moi", "Moi", "😊", "moi", 0xFF, 0xE3, 0x8A, "portrait age maison doudou"),
-            R("aime", "J'aime", "❤️", "aimer", 0xFF, 0xC9, 0xD6, ""),
-            R("pas", "Je n'aime pas", "🙅", "ne pas aimer", 0xD5, 0xDB, 0xEA, ""),
+            R("aime", "J'aime", "❤️", "aimer", 0xBE, 0xEC, 0xB8, ""),
+            R("pas", "Je n'aime pas", "🙅", "ne pas aimer", 0xFF, 0xBD, 0xBD, ""),
             R("famille", "Ma famille", "🏡", "famille", 0xFF, 0xD9, 0xB0, "papa maman frere soeur mamie papi tante oncle cousin cousine marraine parrain chien chat"),
-            R("ecole", "Mon école", "🏫", "école", 0xBF, 0xEB, 0xD6, "ecole classe maitresse maitre aesh copine copain"),
+            R("ecole", "Mon école", "🏫", "école", 0xFF, 0xD3, 0xE6, "ecole classe maitresse maitre aesh copine copain"),
             R("aides", "Ceux qui m'aident", "🤝", "aider", 0xC6, 0xE2, 0xFC, "nounou aidedevie kine ortho psychomot ergo docteur infirmiere educatrice taxi"),
             R("comprendre", "Pour me comprendre", "💬", "communiquer", 0xDC, 0xD0, 0xFB, "oui non parle mal calme"),
         };

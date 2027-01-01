@@ -262,6 +262,7 @@ namespace MesPremiersJeux.Views
                     t.Tick += (s, e) => { t.Stop(); if (tour != _tour || !EnAppel || !ReferenceEquals(_choisie, b)) return; Montrer(x.suite); if (Pages().TryGetValue(x.suite, out var suite)) Speech.SayAlways(suite.titre); };
                     t.Start();
                 }, _cases);
+                if (x.n > 0) b.Background = Ressenti.Pale(x.n);      // l'échelle garde ses quatre couleurs, du vert au rouge
             }
             Eveiller();
         }
@@ -378,6 +379,7 @@ namespace MesPremiersJeux.Views
                 Style = (Style)Application.Current.Resources["MenuTile"], Width = double.NaN, Height = double.NaN, Margin = new Thickness(large ? 6 : 8),
                 Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(8, 6, 8, 6), Child = st },
             };
+            var fond = Ton.Fond(texte); if (fond != null) b.Background = fond;      // « Oui » vert, « Non » rouge, et ce qui leur ressemble
             b.Click += (s, e) => action();
             Emoji.FixTree(st);
             ou.Children.Add(b);

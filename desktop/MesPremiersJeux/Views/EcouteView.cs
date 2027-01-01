@@ -703,6 +703,7 @@ namespace MesPremiersJeux.Views
                 Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(10, 8, 10, 8), Child = st },
                 Width = double.NaN, Height = double.NaN, Margin = new Thickness(8), Opacity = 0,
             };
+            var fond = Ton.Fond(texte); if (fond != null) b.Background = fond;      // « Oui » vert, « Non » rouge, et ce qui leur ressemble
             b.Click += (s, e) => action();
             Emoji.FixTree(st);
             _answers.Children.Add(b);

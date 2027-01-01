@@ -120,7 +120,7 @@ namespace MesPremiersJeux.Views
         /// <summary>L'image d'une fiche dans un cadre arrondi : sa photo, sinon son pictogramme.</summary>
         private static Border Image(Passeport.Fiche f, Passeport.Rubrique r, double w, double h, double rayon, int pixels)
         {
-            var b = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(rayon), Background = Cadree(f?.Photo, w, h, pixels) ?? B(r.Teinte) };
+            var b = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(rayon), Background = Cadree(f?.Photo, w, h, pixels) ?? B(Passeport.TeinteDe(f, r)) };
             if (f?.Photo == null) { var p = Picto(string.IsNullOrEmpty(f?.Mot) ? r.Mot : f.Mot, r.Emoji, Math.Min(w, h) * 0.66); if (p != null) { p.HorizontalAlignment = HorizontalAlignment.Center; p.VerticalAlignment = VerticalAlignment.Center; b.Child = p; } }
             return b;
         }
@@ -196,7 +196,7 @@ namespace MesPremiersJeux.Views
                 var f = ici[i]; var c = new StackPanel(); c.Children.Add(Image(f, r, w - 34, 340, 24, 700));
                 var t = Texte(f.Titre, f.Titre.Length > 16 ? 25 : 32, Encre, FontWeights.Black); t.MaxHeight = 78; t.MaxWidth = w - 34; t.TextTrimming = TextTrimming.CharacterEllipsis; t.Margin = new Thickness(0, 8, 0, 0); c.Children.Add(t);
                 if (f.Sous.Length > 0) { var s = Texte(f.Sous, 23, Gris, FontWeights.SemiBold); s.MaxWidth = w - 34; c.Children.Add(s); }
-                Poser(Bouton(f.Titre, c, Colors.White, () => { _suite = l; _i = l.IndexOf(f); Montrer(); }), x + i * (w + 18), 100, w, 494);
+                Poser(Bouton(f.Titre, c, f.Role == "oui" || f.Role == "non" ? Passeport.TeinteDe(f, r) : Colors.White, () => { _suite = l; _i = l.IndexOf(f); Montrer(); }), x + i * (w + 18), 100, w, 494);
             }
             if (l.Count > 3)
             {
@@ -214,7 +214,7 @@ namespace MesPremiersJeux.Views
         {
             if (_i < 0 || _i >= _suite.Count) { Ouvrir(false); return; }
             var f = _suite[_i]; var r = Passeport.Rubriques.First(x => x.Id == f.Rub);
-            Taire(); Speech.ScreenChanged(); _page.Children.Clear(); Teinter(r.Teinte);
+            Taire(); Speech.ScreenChanged(); _page.Children.Clear(); Teinter(Passeport.TeinteDe(f, r));
             var tete = _visite ? Entete("Mon passeport", "🪪", () => Ouvrir(false), r.Nom, (_i + 1) + " / " + _suite.Count) : Entete(r.Nom.Length > 13 ? "Retour" : r.Nom, r.Emoji, () => { var ru = r; _debut = Math.Max(0, _suite.IndexOf(f)) / 3 * 3; _rub = ru; Rubrique(ru, false); }, f.Titre, (_i + 1) + " / " + _suite.Count);
             tete.VerticalAlignment = VerticalAlignment.Top; _page.Children.Add(tete);
             Poser(Fleche("◀", _i > 0, () => { _i--; Montrer(); }), 14, 130, 104, 330);

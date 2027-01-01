@@ -87,6 +87,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 2p
 // alors en grandes cases chez l'enfant, qui en choisit une avec ses yeux ou son doigt ; la réponse revient ici, en grand.
 import { Ligne, Contact, secretValide, visioPossible, raisonDite, boiteDe, abonnementDe, garderTelephone, oublierTelephone, sonnerTelephones } from '/web/js/visio.js';
 import { effet } from '/web/js/effets.js';
+import { ton } from '/web/js/ton.js';
 import { carteVisage } from '/web/js/visage.js';
 
 const $ = (s) => document.querySelector(s);
@@ -126,7 +127,7 @@ else {
     quandMot(m) {
       if (m && m.t === 'sait') { $('#envois').hidden = false; return; }      // cet Eyzi sait montrer des étoiles (les versions d'avant, non)
       if (!m || m.t !== 'reponse') return;
-      const r = $('#reponse'); r.textContent = ''; r.className = m.n >= 1 && m.n <= 4 ? 'n' + Math.round(m.n) : '';      // « Comment je me sens » : la couleur de la marche
+      const r = $('#reponse'); r.textContent = ''; r.className = m.n >= 1 && m.n <= 4 ? 'n' + Math.round(m.n) : ton(m.texte) > 0 ? 'n1' : ton(m.texte) < 0 ? 'n4' : '';      // vert si c'est positif, rouge si c'est négatif ; « Comment je me sens » : la couleur de la marche
       const petit = document.createElement('small'); petit.textContent = m.q ? String(m.q).slice(0, 200) : `${Enfant} dit`;
       r.append(petit, document.createTextNode(String(m.texte || '').slice(0, 200))); r.hidden = false; effet(m.texte, document.querySelector('.image'));
     },

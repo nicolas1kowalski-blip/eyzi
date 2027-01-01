@@ -85,6 +85,10 @@ button { cursor: pointer; }
 .case .emoji { font-size: min(52cqh, 46cqw); line-height: 1; }
 .case .mot { flex: none; font-size: clamp(16px, min(13cqh, 11cqw), 40px); line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
 .case .photo { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+/* Positif sur du vert, négatif sur du rouge (js/ton.js) ; « Oui » et « Non » plus francs. Avant « regardée » et « choisie », qui l'emportent. */
+.case { --bien: #CFF2C8; --mal: #FFC4C4; } .case.franc { --bien: #8FE09B; --mal: #FFA3A3; }
+.case.bien { background: var(--bien); border-color: #86CF8C; }
+.case.mal { background: var(--mal); border-color: #F09A9A; }
 .case.regardee { border-color: var(--violet); background: var(--violet-pale); }
 .case.endormi { opacity: .42; }
 .case.choisie { border-color: var(--jaune); background: var(--jaune-pale); }
