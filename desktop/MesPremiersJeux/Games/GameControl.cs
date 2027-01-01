@@ -41,6 +41,15 @@ namespace MesPremiersJeux.Games
         /// verrouillé, ou consigne en train d'être dite (jusqu'au bout).</summary>
         private bool InputBlocked() => Locked || ConsigneProtegee;
 
+        /// <summary>
+        /// APPRENDRE : le regard attend la fin de CHAQUE phrase (le nom de l'image, la question, l'explication), pas seulement des
+        /// consignes longues. Un regard se promène sans rien vouloir ; sans cela, il coupait une phrase sur deux, souvent juste avant le
+        /// mot utile (« Trouve le… »). Un doigt ou une souris, lui, est voulu : il agit tout de suite et coupe la voix. Les petits mots
+        /// (« M ! ») ne font attendre personne. Posé par les pages qui ouvrent ces jeux ; les jeux d'action ne sont pas concernés.
+        /// </summary>
+        public bool VoixEntiere;
+        private bool RegardAttend() => InputBlocked() || VoixEntiere && GateVoice && Speech.EnPhrase && Speech.BusyElapsedSeconds < GateSeconds;
+
         /// <summary>La consigne est en train d'être dite, et on la laisse finir. Pas quand l'enfant choisit au doigt : un
         /// appui est voulu, il compte tout de suite et coupe la voix (un regard, lui, passe sur les réponses en écoutant).</summary>
         private bool ConsigneProtegee => GateVoice && !Settings.Load().AuDoigt && Speech.IsGating && Speech.BusyElapsedSeconds < GateSeconds;
@@ -85,7 +94,7 @@ namespace MesPremiersJeux.Games
                 // Ce dont la voix parle reste EN SURBRILLANCE tant qu'elle parle.
                 Highlight(under);
             };
-            Loaded += (s, e) => InputGate.Set(this, InputBlocked);
+            Loaded += (s, e) => InputGate.Set(this, RegardAttend);
 
             // VRAI PLEIN ÉCRAN : une seule couche — le jeu occupe TOUT l'écran,
             // et la consigne flotte par-dessus le décor dans une petite bulle.

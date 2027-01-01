@@ -264,7 +264,7 @@ namespace MesPremiersJeux.Views
             {
                 if (_current != idx || !Encore(tour)) return; // parcours quitté ou recommencé entre-temps
                 _host.Children.Clear();
-                try { _host.Children.Add(step.Make(OnStepCelebrate)); }
+                try { var jeu = step.Make(OnStepCelebrate); if (jeu is GameControl g) g.VoixEntiere = true; _host.Children.Add(jeu); }
                 catch (Exception ex) { Log.Write("parcours", "Étape « " + step.Label + " » impossible : " + ex); NextStep(); return; }
                 _enPassage = false;
                 Chrome.Immersive = true; // PLEIN ÉCRAN pendant le jeu (la frise reste)

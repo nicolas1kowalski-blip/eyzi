@@ -246,7 +246,10 @@ namespace MesPremiersJeux.Views
             try
             {
                 GameHost.Children.Clear();
-                GameHost.Children.Add(make(ShowConfetti));
+                var jeu = make(ShowConfetti);
+                // Les jeux qui posent une question (« Où est le chat ? ») : le regard attend qu'elle soit finie.
+                if (jeu is SeekFindGame || jeu is ShadowGame || jeu is StringsGame || jeu is CupsGame) ((GameControl)jeu).VoixEntiere = true;
+                GameHost.Children.Add(jeu);
                 MenuRoot.Visibility = Visibility.Collapsed;
                 ListRoot.Visibility = Visibility.Collapsed;
                 PlayRoot.Visibility = Visibility.Visible;

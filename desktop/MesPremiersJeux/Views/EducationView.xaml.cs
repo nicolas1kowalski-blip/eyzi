@@ -268,7 +268,9 @@ namespace MesPremiersJeux.Views
             try
             {
                 GameHost.Children.Clear();
-                GameHost.Children.Add(make(ShowConfetti));
+                var jeu = make(ShowConfetti);
+                if (jeu is GameControl g) g.VoixEntiere = true; // on apprend en écoutant : le regard ne coupe pas la phrase
+                GameHost.Children.Add(jeu);
                 MenuRoot.Visibility = Visibility.Collapsed;
                 ListRoot.Visibility = Visibility.Collapsed;
                 PlayRoot.Visibility = Visibility.Visible;

@@ -253,6 +253,9 @@ namespace MesPremiersJeux.Lib
         /// <summary>La voix parle ET c'est une consigne à écouter.</summary>
         public static bool IsGating => _gate && IsBusy;
 
+        /// <summary>La voix dit une vraie phrase (pas un petit « M ! ») : dans Apprendre, le regard attend qu'elle soit finie.</summary>
+        public static bool EnPhrase => (_currentText ?? "").Length >= 10 && (IsBusy || PiperTts.EnRoute);
+
         /// <summary>La phrase en cours ne doit pas bloquer (voix de papa/maman…).</summary>
         public static void ClearGate() => _gate = false;
 

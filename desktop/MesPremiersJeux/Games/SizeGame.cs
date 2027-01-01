@@ -38,6 +38,14 @@ namespace MesPremiersJeux.Games
             StartDiscovery();
         }
 
+        // « le grand chat », mais « la grande princesse » : l'adjectif s'accorde.
+        private static readonly HashSet<string> Feminins = new HashSet<string> { "licorne", "princesse", "étoile", "fleur", "couronne" };
+        private static bool F(string noun) => Feminins.Contains(noun);
+        /// <summary>« le grand chat », « la petite fleur ».</summary>
+        private static string LeGrand(string noun, bool grand) => (F(noun) ? "la " : "le ") + (grand ? "grand" : "petit") + (F(noun) ? "e" : "");
+        private static string LePlus(string noun, int rang) => rang == 1 ? (F(noun) ? "la moyenne" : "le moyen") : (F(noun) ? "la" : "le") + " plus " + (rang == 0 ? "petit" : "grand") + (F(noun) ? "e" : "");
+        private static string Maj(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
+
         // « le chat » → « chat » (pour dire « le grand chat »).
         private static string StripArticle(string fr)
         {
@@ -74,7 +82,7 @@ namespace MesPremiersJeux.Games
             _sawBig = _sawSmall = false;
             var item = GameKit.Rand(CartoonArt.Items);
             string noun = StripArticle(item.Fr);
-            Question.Text = "📏 Le GRAND et le petit " + noun;
+            Question.Text = "📏 " + Maj(LeGrand(noun, true)) + " et " + LeGrand(noun, false) + " " + noun;
             _canvas = new Canvas { Width = W, Height = H };
 
             var bigBtn = ItemButton(item, 350, 430);
@@ -91,13 +99,13 @@ namespace MesPremiersJeux.Games
             bigBtn.Click += (s, e) => DiscoverSize(captBig, true, noun);
             smallBtn.Click += (s, e) => DiscoverSize(captSmall, false, noun);
 
-            var speaker = SpeakerButton(() => "Regarde le GRAND " + noun + ", et le petit " + noun + " !");
+            var speaker = SpeakerButton(() => "Regarde " + LeGrand(noun, true) + " " + noun + ", et " + LeGrand(noun, false) + " " + noun + " !");
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
 
             SetBody(_canvas);
-            Schedule(450, () => Speak("Le grand " + noun + "... et le petit " + noun + " !"));
+            Schedule(450, () => Speak(Maj(LeGrand(noun, true)) + " " + noun + "... et " + LeGrand(noun, false) + " " + noun + " !"));
         }
 
         private void DiscoverSize(Button btn, bool isBig, string noun)
@@ -109,7 +117,7 @@ namespace MesPremiersJeux.Games
             if (isBig)
             {
                 // Le grand GROSSIT encore, tout fier (voix : « GRAND ! »).
-                Speak("GRAND ! Le GRAND " + noun + " !");
+                Speak((F(noun) ? "Grande ! " : "Grand ! ") + Maj(LeGrand(noun, true)) + " " + noun + " !");
                 var grow = new DoubleAnimation(1, 1.35, TimeSpan.FromMilliseconds(450))
                 { AutoReverse = true, EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 } };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
@@ -119,7 +127,7 @@ namespace MesPremiersJeux.Games
             else
             {
                 // Le petit se blottit (voix douce : « petit ! »).
-                Speak("petit ! Le tout petit " + noun + " !");
+                Speak(F(noun) ? "Petite ! La toute petite " + noun + " !" : "Petit ! Le tout petit " + noun + " !");
                 var shrink = new DoubleAnimation(1, 0.6, TimeSpan.FromMilliseconds(420))
                 { AutoReverse = true, EasingFunction = new SineEase() };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
@@ -174,7 +182,7 @@ namespace MesPremiersJeux.Games
             var item = GameKit.Rand(CartoonArt.Items);
             bool wantBig = GameKit.RandInt(2) == 0;
             string noun = StripArticle(item.Fr);
-            Question.Text = wantBig ? "🔎 Trouve le GRAND " + noun + " !" : "🔎 Trouve le petit " + noun + " !";
+            Question.Text = "🔎 Trouve " + LeGrand(noun, wantBig) + " " + noun + " !";
             _canvas = new Canvas { Width = W, Height = H };
 
             bool bigFirst = GameKit.RandInt(2) == 0;
@@ -191,13 +199,13 @@ namespace MesPremiersJeux.Games
                 x += 610;
             }
 
-            var speaker = SpeakerButton(() => "Trouve le " + (wantBig ? "GRAND " : "petit ") + noun + " !");
+            var speaker = SpeakerButton(() => "Trouve " + LeGrand(noun, wantBig) + " " + noun + " !");
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
 
             SetBody(_canvas);
-            Schedule(400, () => Speak("Trouve le " + (wantBig ? "grand" : "petit") + " " + noun + " !"));
+            Schedule(400, () => Speak("Trouve " + LeGrand(noun, wantBig) + " " + noun + " !"));
         }
 
         private void AnswerFind(Button btn, bool isBig, bool wantBig, string noun)
@@ -215,7 +223,7 @@ namespace MesPremiersJeux.Games
                     : new DoubleAnimation(1, 0.55, TimeSpan.FromMilliseconds(460)) { AutoReverse = true, EasingFunction = new SineEase() };
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
                 sc.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
-                Speak("Bravo ! Ça, c'est le " + (wantBig ? "grand" : "petit") + " " + noun + " !");
+                Speak("Bravo ! Ça, c'est " + LeGrand(noun, wantBig) + " " + noun + " !");
                 _findRound++;
                 Schedule(2300, NextFind);
             }
@@ -223,7 +231,7 @@ namespace MesPremiersJeux.Games
             {
                 GameKit.Wrong();
                 Shake(btn);
-                Speak(wantBig ? "Non, ça c'est le petit ! Cherche le grand !" : "Non, ça c'est le grand ! Cherche le petit !");
+                Speak("Ça, c'est " + LeGrand(noun, !wantBig) + " " + noun + ". Cherche " + LeGrand(noun, wantBig) + " !");
             }
         }
 
@@ -268,15 +276,15 @@ namespace MesPremiersJeux.Games
             }
 
             var speaker = SpeakerButton(() =>
-                _orderStep == 0 ? "Montre le plus petit " + noun + " !"
+                _orderStep == 0 ? "Montre " + LePlus(noun, 0) + " " + noun + " !"
                 : _orderStep == 1 ? "Maintenant, le moyen !"
-                : "Et le plus grand !");
+                : "Et " + LePlus(noun, 2) + " !");
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
 
             SetBody(_canvas);
-            Schedule(400, () => Speak("On les range ! Montre le plus petit " + noun + " !"));
+            Schedule(400, () => Speak("On les range ! Montre " + LePlus(noun, 0) + " " + noun + " !"));
         }
 
         private void AnswerOrder(Button btn, int rank, string noun)
@@ -293,8 +301,8 @@ namespace MesPremiersJeux.Games
                 sc.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
                 sc.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
                 _orderStep++;
-                if (_orderStep == 1) Speak("Oui, le plus petit ! Maintenant, le moyen !");
-                else if (_orderStep == 2) Speak("Le moyen, bravo ! Et le plus grand !");
+                if (_orderStep == 1) Speak("Oui, " + LePlus(noun, 0) + " ! Maintenant, " + LePlus(noun, 1) + " !");
+                else if (_orderStep == 2) Speak(Maj(LePlus(noun, 1)) + ", bravo ! Et " + LePlus(noun, 2) + " !");
                 else
                 {
                     Locked = true;
@@ -308,8 +316,7 @@ namespace MesPremiersJeux.Games
             {
                 GameKit.Wrong();
                 Shake(btn);
-                string want = _orderStep == 0 ? "le plus petit" : _orderStep == 1 ? "le moyen" : "le plus grand";
-                string got = rank == 0 ? "le plus petit" : rank == 1 ? "le moyen" : "le plus grand";
+                string want = LePlus(noun, _orderStep), got = LePlus(noun, rank);
                 Speak("Ça, c'est " + got + ". Cherche " + want + " !");
             }
         }
