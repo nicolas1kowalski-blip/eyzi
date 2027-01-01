@@ -118,6 +118,19 @@ namespace MesPremiersJeux.Lib
             return Seul(k => l[k].Cle != c && !Parents.Contains(c) && !Parents.Contains(l[k].Cle) && Meme(PrenomDe(l[k]), d.Reste, true));      // « Tonton Marc », et Marc est le parrain
         }
 
+        /// <summary>Le texte, sans ces noms : « J'ai joué avec Tata Julie » devient « J'ai joué avec ma tante ». « Mamie » tout court ne nomme personne : il reste.</summary>
+        public static string SansNoms(string texte, IEnumerable<KeyValuePair<string, string>> gens)
+        {
+            if (string.IsNullOrEmpty(texte)) return texte;
+            foreach (var g in gens.Where(g => (g.Key ?? "").Trim().Length > 1).OrderByDescending(g => g.Key.Length))
+            {
+                var d = Decouper(g.Key); if (d.Role != null && d.Reste.Length == 0) continue;
+                var r = RoleDe(g.Value) ?? d.Role; var qui = r == null ? "quelqu'un que je connais" : r.Poss + " " + r.Mot;
+                texte = Regex.Replace(texte, @"(?<![\p{L}\p{N}-])" + Regex.Escape(g.Key.Trim()) + @"(?![\p{L}\p{N}-])", qui.Replace("$", "$$"), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            }
+            return texte;
+        }
+
         /// <summary>« Voici ma tante Julie. » : la phrase de quelqu'un dont on ne sait que le nom.</summary>
         public static string Phrase(Role r, string prenom)
         {

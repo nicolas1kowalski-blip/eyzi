@@ -97,6 +97,13 @@ namespace MesPremiersJeux.Lib
             catch { return null; }
         }
 
+        /// <summary>Ce qui part à l'IA ne nomme pas ceux que seuls le passeport et le carnet des appels connaissent : elle lit « ma tante », pas « Tata Julie ».</summary>
+        public static string SansNoms(string texte)
+        {
+            try { return QuiEstCe.SansNoms(texte, Tous().Where(p => !p.Ancienne).SelectMany(p => new[] { p.Nom, p.Fiche?.Titre }.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().Select(n => new KeyValuePair<string, string>(n, p.Fiche?.Role)))); }
+            catch (Exception ex) { Log.Write("gens", ex.Message); return ""; }      // dans le doute, rien ne part
+        }
+
         // ------------------------------------------------------------------ « Ma famille », dans le passeport
         private static bool Virtuelle(Passeport.Fiche f) => f.Id.StartsWith("appel-", StringComparison.Ordinal);
         /// <summary>Les fiches d'une rubrique, et ceux des appels que le passeport ne connaît pas encore : « Mamie » y est déjà, le parent peut compléter.</summary>

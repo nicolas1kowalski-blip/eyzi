@@ -232,27 +232,29 @@ namespace MesPremiersJeux.Lib
                 ctx = ctx ?? ContexteActuel(s);
                 var habitudes = new List<Habitudes.Entree>();
                 try { habitudes = opt != null && opt.Spontane ? Habitudes.Pour("je veux dire", 8) : Habitudes.Pour(question, 8); } catch { }
+                // Les réponses de l'enfant peuvent nommer quelqu'un du passeport : son nom reste sur la tablette.
+                string Nu(string t) => Esc(Gens.SansNoms(t ?? ""));
                 var sb = new StringBuilder();
                 sb.Append("{\"key\":\"").Append(Esc(s.LicenceKey)).Append("\",\"machine\":\"").Append(Esc(Environment.MachineName))
-                  .Append("\",\"child\":\"").Append(Esc(s.ChildName ?? "")).Append("\",\"question\":\"").Append(Esc(question)).Append("\"")
+                  .Append("\",\"child\":\"").Append(Esc(s.ChildName ?? "")).Append("\",\"question\":\"").Append(opt != null && opt.Rebond ? Nu(question) : Esc(question)).Append("\"")
                   .Append(",\"age\":").Append(s.ChildAge).Append(",\"profil\":\"").Append(Esc(s.ChildProfile ?? "")).Append("\"")
                   .Append(",\"heure\":").Append(DateTime.Now.Hour).Append(",\"moment\":\"").Append(Moment(DateTime.Now)).Append("\"")
                   .Append(",\"lieu\":\"").Append(Esc(ctx.Lieu)).Append("\",\"jour\":\"").Append(Esc(ctx.Jour)).Append("\"");
                 if (ctx.Activites.Count > 0) sb.Append(",\"activites\":[").Append(string.Join(",", ctx.Activites.Select(a => "\"" + Esc(a) + "\""))).Append("]");
-                if (ctx.Preferees.Count > 0) sb.Append(",\"preferees\":[").Append(string.Join(",", ctx.Preferees.Select(a => "\"" + Esc(a) + "\""))).Append("]");
+                if (ctx.Preferees.Count > 0) sb.Append(",\"preferees\":[").Append(string.Join(",", ctx.Preferees.Select(a => "\"" + Nu(a) + "\""))).Append("]");
                 if (vocabulaire != null && vocabulaire.Count > 0)
                     sb.Append(",\"vocab\":[").Append(string.Join(",", vocabulaire.Take(120).Select(m => "{\"cle\":\"" + Esc(m.Cle) + "\",\"mot\":\"" + Esc(m.Label) + "\"}"))).Append("]");
                 if (historique != null && historique.Count > 0)
                     sb.Append(",\"historique\":[").Append(string.Join(",", historique.Skip(Math.Max(0, historique.Count - Conversation.Garder)).Select(h =>
-                        "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse ?? "") + "\",\"t\":\"" + Esc(h.Type ?? "") + "\",\"qui\":\"" + Esc(h.Qui ?? "adulte") + "\",\"il\":" + (int)Math.Max(0, (DateTime.Now - h.At).TotalMinutes)
-                        + (string.IsNullOrEmpty(h.Ecart) ? "" : ",\"ecart\":\"" + Esc(h.Ecart) + "\"") + ",\"p\":[" + string.Join(",", h.Propositions.Take(8).Select(x => "\"" + Esc(x) + "\"")) + "]}"))).Append("]");
+                        "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Nu(h.Reponse) + "\",\"t\":\"" + Esc(h.Type ?? "") + "\",\"qui\":\"" + Esc(h.Qui ?? "adulte") + "\",\"il\":" + (int)Math.Max(0, (DateTime.Now - h.At).TotalMinutes)
+                        + (string.IsNullOrEmpty(h.Ecart) ? "" : ",\"ecart\":\"" + Esc(h.Ecart) + "\"") + ",\"p\":[" + string.Join(",", h.Propositions.Take(8).Select(x => "\"" + Nu(x) + "\"")) + "]}"))).Append("]");
                 if (suite) sb.Append(",\"suite\":true");
                 sb.Append(",\"dit\":true"); // l'IA écrit aussi la phrase entière que la voix dira
                 if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) sb.Append(",\"cleClaude\":\"").Append(Esc(s.ClaudeKey.Trim())).Append("\"");
                 if (habitudes.Count > 0)
-                    sb.Append(",\"habitudes\":[").Append(string.Join(",", habitudes.Select(h => "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Esc(h.Reponse) + "\",\"n\":" + h.N + "}"))).Append("]");
+                    sb.Append(",\"habitudes\":[").Append(string.Join(",", habitudes.Select(h => "{\"q\":\"" + Esc(h.Question) + "\",\"r\":\"" + Nu(h.Reponse) + "\",\"n\":" + h.N + "}"))).Append("]");
                 if (opt != null && opt.Spontane) sb.Append(",\"spontane\":true");
-                if (opt != null && opt.Rebond) sb.Append(",\"rebond\":true,\"reponse\":\"").Append(Esc(opt.Reponse ?? "")).Append("\"");
+                if (opt != null && opt.Rebond) sb.Append(",\"rebond\":true,\"reponse\":\"").Append(Nu(opt.Reponse)).Append("\"");
                 if (opt != null && !string.IsNullOrEmpty(opt.PhotoB64)) sb.Append(",\"vue\":\"").Append(Esc(opt.Vue ?? "scene")).Append("\",\"photo\":\"").Append(opt.PhotoB64).Append("\"");
                 sb.Append("}");
 

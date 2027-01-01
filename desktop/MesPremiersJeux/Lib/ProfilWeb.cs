@@ -48,8 +48,8 @@ namespace MesPremiersJeux.Lib
                 Prenom = (s.ChildName ?? "").Trim(), Genre = s.ChildGarcon ? "garcon" : "fille", Age = s.ChildAge, Profil = (s.ChildProfile ?? "").Trim(),
                 Habitudes = new List<JHabitude>(), Preferees = new List<string>(), Mots = new List<JMot>(),
             };
-            try { p.Habitudes = Lib.Habitudes.Principales(80).Select(h => new JHabitude { Q = h.Question, R = h.Reponse, N = h.N }).ToList(); } catch (Exception ex) { Log.Write("web", "Habitudes : " + ex.Message); }
-            try { p.Preferees = ReponsesPref.Preferees().Select(x => x.Texte).Take(15).ToList(); } catch (Exception ex) { Log.Write("web", "Réponses préférées : " + ex.Message); }
+            try { p.Habitudes = Lib.Habitudes.Principales(80).Where(h => Gens.SansNoms(h.Reponse) == h.Reponse).Select(h => new JHabitude { Q = h.Question, R = h.Reponse, N = h.N }).ToList(); } catch (Exception ex) { Log.Write("web", "Habitudes : " + ex.Message); }
+            try { p.Preferees = ReponsesPref.Preferees().Select(x => x.Texte).Where(x => Gens.SansNoms(x) == x).Take(15).ToList(); } catch (Exception ex) { Log.Write("web", "Réponses préférées : " + ex.Message); }
             try { p.Mots = Views.CommBoard.VocabulairePartage().Take(120).Select(m => new JMot { Cle = m.Cle, Mot = m.LabelIA }).ToList(); } catch (Exception ex) { Log.Write("web", "Mots : " + ex.Message); }
             if (!string.IsNullOrWhiteSpace(s.AzureKey)) p.Azure = new JAzure { Cle = s.AzureKey.Trim(), Region = string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim(), Voix = s.AzureVoice };
             if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) p.Claude = s.ClaudeKey.Trim();
