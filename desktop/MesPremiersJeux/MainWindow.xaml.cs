@@ -1804,7 +1804,7 @@ namespace MesPremiersJeux
                 bool occupe = Speech.IsBusy || GazeGate.IsPaused || Listening.Status == "ecoute"
                     || AdminHost.Visibility == Visibility.Visible
                     || _views.Any(kv => kv.Value.IsVisible && (kv.Key == "tv" || kv.Key == "music" || kv.Key == "humeurs"));
-                if (occupe) { Lib.Repos.Activite(); return; }
+                if (occupe) { Lib.Repos.Occupee(); return; }      // occupée, mais ce n'est pas quelqu'un
                 if (Lib.Repos.SecondesCalmes >= minutes * 60) EntrerEnRepos();
             };
             veille.Start();

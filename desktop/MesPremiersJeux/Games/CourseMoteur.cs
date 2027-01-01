@@ -364,7 +364,7 @@ namespace MesPremiersJeux.Games
             {
                 _sansChoix = 0;
                 for (int k = 0; k < _choix.Count; k++) _choix[k].Hop = -0.25 * k;
-                Dit("Quelle voiture veux-tu ? La rouge, la bleue, la verte ou la jaune ?");
+                Rappelle("Quelle voiture veux-tu ? La rouge, la bleue, la verte ou la jaune ?");
             }
         }
 
@@ -403,8 +403,8 @@ namespace MesPremiersJeux.Games
             if (_sansRegard > 6.5 && _temps > _prochainRappel && !VoixOccupee())
             {
                 _prochainRappel = _temps + 14;
-                _moi.Hop = 0; Son("klaxon", 0);
-                Dit(Rappels[_alea.Next(Rappels.Length)]);
+                _moi.Hop = 0; if (PeutRappeler()) Son("klaxon", 0);      // pas de klaxon non plus quand on ne rappelle plus
+                Rappelle(Rappels[_alea.Next(Rappels.Length)]);
             }
 
             // les autres sont devant (au début), puis on les double

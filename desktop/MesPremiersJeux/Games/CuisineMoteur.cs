@@ -257,7 +257,7 @@ namespace MesPremiersJeux.Games
             {
                 if (_tPhase > .7 && _tPhase - dt <= .7) RefaitZones();
                 if (_regarde) _sansRegard = 0; else _sansRegard += dt;
-                if (_tPhase > 11 && _sansRegard > 6 && _temps >= _prochainRappel) { Dire("Regarde ce que tu veux cuisiner !"); _prochainRappel = _temps + 14; }
+                if (_tPhase > 11 && _sansRegard > 6 && _temps >= _prochainRappel && !VoixOccupee() && _aDire.Count == 0) { Rappelle("Regarde ce que tu veux cuisiner !"); _prochainRappel = _temps + 14; }
                 return;
             }
             if (_tPhase - _tChoisi > 1.05)
@@ -525,7 +525,7 @@ namespace MesPremiersJeux.Games
                     _regarde = vu;
                     if (vu) { _u = Math.Min(1, _u + dt / Duree(p.Geste)); _sansRegard = 0; }
                     else _sansRegard += dt;
-                    if (!vu && _sansRegard > 6.5 && _temps >= _prochainRappel && !VoixOccupee() && _aDire.Count == 0) { Dire(Rappel(p)); _prochainRappel = _temps + 14; _saut = 0; }
+                    if (!vu && _sansRegard > 6.5 && _temps >= _prochainRappel && !VoixOccupee() && _aDire.Count == 0) { Rappelle(Rappel(p)); _prochainRappel = _temps + 14; _saut = 0; }
                     _halo.X = cx; _halo.Y = cy; _halo.SX = rx / 150; _halo.SY = ry / 150;
                     double cible = _sansRegard > 3 ? .55 + .3 * Math.Sin(_temps * 4) : 0;
                     _halo.Op += (cible - _halo.Op) * Math.Min(1, dt * 5);
@@ -999,7 +999,7 @@ namespace MesPremiersJeux.Games
             }
             _regarde = vuUne;
             if (vuUne) _sansRegard = 0; else _sansRegard += dt;
-            if (_tPas > 9 && _sansRegard > 6 && _temps >= _prochainRappel && !VoixOccupee() && _aDire.Count == 0) { Dire("Regarde ce que tu veux mettre !"); _prochainRappel = _temps + 14; }
+            if (_tPas > 9 && _sansRegard > 6 && _temps >= _prochainRappel && !VoixOccupee() && _aDire.Count == 0) { Rappelle("Regarde ce que tu veux mettre !"); _prochainRappel = _temps + 14; }
             if (_tPas > .7 && _tPas - dt <= .7) RefaitZones();
         }
 

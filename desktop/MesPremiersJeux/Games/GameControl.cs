@@ -290,7 +290,8 @@ namespace MesPremiersJeux.Games
             _hint = new DispatcherTimer { Interval = TimeSpan.FromSeconds(12) };
             _hint.Tick += (s, e) =>
             {
-                if (Speech.IsBusy || Locked || Views.CommBoard.IsOpen) return; // on n'interrompt pas la voix
+                if (Speech.IsBusy || Locked || Paused || Views.CommBoard.IsOpen) return; // on n'interrompt pas la voix
+                if (Repos.SecondesSansPersonne > 30) return;      // personne devant : on n'appelle pas une chaise vide
                 _hintStage++;
                 PulseHint();
             };
@@ -314,7 +315,7 @@ namespace MesPremiersJeux.Games
             { AutoReverse = true, RepeatBehavior = new RepeatBehavior(reps), EasingFunction = new SineEase() };
             t.BeginAnimation(OpacityProperty, pulse);
             if (_hintStage == 1 && _hintSay != null) { try { Speak(_hintSay()); } catch { } }
-            else if (_hintStage >= 2) Speak("Regarde ! C'est par ici !");
+            else if (_hintStage == 2) Speak("Regarde ! C'est par ici !");      // ensuite la réponse respire encore, mais sans un mot
         }
 
         /// <summary>

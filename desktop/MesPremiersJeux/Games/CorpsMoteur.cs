@@ -336,7 +336,7 @@ namespace MesPremiersJeux.Games
                         foreach (var c in _cartes) if (c.Pour != _cible && c.Faux < 0) c.Faux = 0;
                         RefaisLesZones();
                     }
-                    if (_depuis > 13 && _muet <= 0 && !VoixOccupee()) { _depuis = 0.01; _muet = 2; Dit(Question(_cible)); }
+                    if (_depuis > 13 && _muet <= 0 && !VoixOccupee()) { _depuis = 0.01; _muet = 2; Rappelle(Question(_cible)); }
                     break;
                 case Etat.Vol:
                 {

@@ -1,0 +1,9 @@
+# Le miroir allumé, et personne devant : un rappel, puis le silence, puis l'écran de repos.
+filme
+camera aucune
+essai games "Miroir magique"
+vise 0.5 0.05 1
+attends 265
+photo s-1-personne
+coupe
+fin

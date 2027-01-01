@@ -90,7 +90,14 @@ namespace MesPremiersJeux.Games
             _hote.Content = _racine;
 
             // Ce que le moteur demande : la voix, les bruits, la fête de fin de scène.
-            _moteur.Dit = s => Speech.Say(s);
+            _moteur.Dit = s =>
+            {
+                if (_consigne == null) _consigne = s;
+                else if (s == _consigne) { Rappeler(s); return; }      // la consigne du début, redite : c'est un rappel
+                _rappels = 0; Speech.Say(s);      // le jeu dit autre chose : il s'est passé quelque chose
+            };
+            _moteur.Rappelle = Rappeler;
+            _moteur.PeutRappeler = () => Repos.RappelUtile(_rappels);
             _moteur.VoixOccupee = () => Speech.IsBusy;
             _moteur.Son = (nom, n) =>
             {
@@ -115,7 +122,7 @@ namespace MesPremiersJeux.Games
                     default: SoundFx.PopSound(); break;
                 }
             };
-            _moteur.Bravo = () => { if (!_incruste) RewardStore.Add(); try { _fete?.Invoke(); } catch { } try { ApresBravo?.Invoke(); } catch { } };
+            _moteur.Bravo = () => { _consigne = null; _rappels = 0; if (!_incruste) RewardStore.Add(); try { _fete?.Invoke(); } catch { } try { ApresBravo?.Invoke(); } catch { } };
 
             // Le doigt et la souris : toucher la scène, c'est y poser le pointeur (et un jeu peut agir tout de suite).
             // Sans cela, dès qu'un capteur de regard est branché, c'est lui seul qui pilote — et s'il ne voit personne
@@ -125,6 +132,7 @@ namespace MesPremiersJeux.Games
                 if (GameControl.Paused) return;
                 if (_montre.Elapsed.TotalSeconds - _clicDuRegard < 0.3) return;      // ce clic-là vient du regard, pas d'un doigt
                 Point p; try { p = e.GetPosition(_monde); } catch { return; }
+                _rappels = 0;
                 _doigt = p; _doigtAppuye = true; _doigtJusqua = _horloge + TenueDuDoigt;
                 try { _moteur.Touche(p.X, p.Y); } catch (Exception ex) { if (_pannes++ < 3) Lib.Log.Write("jeu", _nom + " (doigt) : " + ex); }
             };
@@ -199,7 +207,17 @@ namespace MesPremiersJeux.Games
         /// qui attend le regard (le poisson qui mord) aller au bout.</summary>
         private double TenueDuDoigt => Math.Max(2.0, _moteur.Fixation + 1.0);
         private bool DoigtPose => _doigtAppuye || _horloge < _doigtJusqua;
-        private void SurClicDuRegard(Point ecran) { _clicDuRegard = _montre.Elapsed.TotalSeconds; }
+        private void SurClicDuRegard(Point ecran) { _clicDuRegard = _montre.Elapsed.TotalSeconds; _rappels = 0; }
+
+        // Le jeu redemande parce que rien ne se passe. Deux fois, pas plus, et seulement s'il y a quelqu'un : sinon la tablette parlait
+        // toute seule, sans fin, et sa propre voix l'empêchait de se mettre au repos.
+        private string _consigne;
+        private int _rappels;
+        private void Rappeler(string s)
+        {
+            if (Repos.RappelUtile(_rappels)) { _rappels++; Speech.Say(s); return; }
+            if (_rappels < 99) { _rappels = 99; Lib.Log.Write("jeu", _nom + " : je me tais (" + (Repos.SecondesSansPersonne >= 30 ? "personne devant" : "déjà redit") + ")"); }
+        }
 
         private void SurRegard(Point ecran, bool valide)
         {
@@ -225,6 +243,7 @@ namespace MesPremiersJeux.Games
 
             // Le doigt posé (ou qui vient de toucher) : le pointeur du jeu reste là, quoi que dise le regard.
             if (_doigtAppuye && System.Windows.Input.Mouse.LeftButton != System.Windows.Input.MouseButtonState.Pressed) _doigtAppuye = false;
+            if (_doigtAppuye) Repos.Activite();      // un doigt qui reste posé, c'est quelqu'un
             if (DoigtPose && !_doigtAppuye && _racine.IsMouseOver)
             {
                 // une souris qui repart après le clic reprend la main tout de suite

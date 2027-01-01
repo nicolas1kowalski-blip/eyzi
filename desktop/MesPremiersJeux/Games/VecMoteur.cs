@@ -70,6 +70,8 @@ namespace MesPremiersJeux.Games
 
         // Ce que le moteur demande à l'application.
         public Action<string> Dit = s => { };             // faire parler la voix
+        public Action<string> Rappelle = s => { };        // redemander parce que rien ne se passe : l'application se tait après deux fois, ou s'il n'y a personne
+        public Func<bool> PeutRappeler = () => true;     // est-ce qu'un rappel serait dit ? (pour le bruit qui l'accompagne)
         public Action<string, int> Son = (s, i) => { };   // « klaxon », « pschhh », « plouf », « pop », « note » (+ numéro)
         public Action Bravo = () => { };                  // la fête (confettis, étoile)
         public Func<bool> VoixOccupee = () => false;

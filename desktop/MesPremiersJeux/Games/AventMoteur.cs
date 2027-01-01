@@ -355,7 +355,7 @@ namespace MesPremiersJeux.Games
             // un rappel de temps en temps, s'il reste une case à ouvrir
             if (_phase != Phase.Rien || !_ouvert) return;
             _silence = VoixOccupee() ? 0 : _silence + dt;
-            if (prochaine > 0 && _silence > _rappel + 18) { _silence = 0; Dit("Regarde la case numéro " + prochaine + "."); }
+            if (prochaine > 0 && _silence > _rappel + 18) { _silence = 0; Rappelle("Regarde la case numéro " + prochaine + "."); }
         }
 
         private void AvanceOuverture(double dt)

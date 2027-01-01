@@ -245,7 +245,7 @@ namespace MesPremiersJeux.Games
                         // Le coup de pouce : rien n'avance depuis un moment → la consigne est redite, ce qui reste à faire remue.
                         _sansProgres += dt;
                         if (_indice > 0) _indice -= dt;
-                        if (_sansProgres > 12 && !VoixOccupee()) { _sansProgres = 0; _indice = 3; Dit(_scene.Consigne); }
+                        if (_sansProgres > 12 && !VoixOccupee()) { _sansProgres = 0; _indice = 3; Rappelle(_scene.Consigne); }
                     }
                     break;
                 case Etat.Fete:

@@ -415,7 +415,7 @@ namespace MesPremiersJeux.Games
                     if (_aide > 0) _aide -= dt;
                     // Le coup de pouce : rien ne mord depuis un moment → la consigne est redite, les poissons ralentissent
                     // et le plus proche vient de lui-même vers le bouchon.
-                    if (_sansPrise > 14 && !VoixOccupee()) { _sansPrise = 0; _aide = 9; Dit(Consigne); }
+                    if (_sansPrise > 14 && !VoixOccupee()) { _sansPrise = 0; _aide = 9; Rappelle(Consigne); }
                     if (_arrivee > 0) { _arrivee -= dt; if (_arrivee <= 0) Arrivee(); }
                     break;
                 case Etat.Ferre: AvanceFerre(dt); break;

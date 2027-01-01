@@ -1,0 +1,16 @@
+# Des jeux ouverts, personne devant : combien de fois la voix redemande-t-elle ?
+filme
+essai games "La course"
+vise 0.5 0.03 1
+attends 70
+essai games "La cuisine"
+vise 0.5 0.03 1
+attends 70
+essai games "Patatou"
+vise 0.5 0.03 1
+attends 80
+essai games "La pêche"
+vise 0.5 0.03 1
+attends 60
+coupe
+fin

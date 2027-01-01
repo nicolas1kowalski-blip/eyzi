@@ -669,7 +669,11 @@ namespace MesPremiersJeux.Games
             dt = Math.Min(dt, 0.1);
             _temps += dt; _sansRien += dt; _depuisBravo += dt;
 
-            if (_sansRien > 24 && !_complet && !VoixOccupee()) { _sansRien = 0; Dit(Consigne); }
+            if (_sansRien > 24 && !_complet && !VoixOccupee())
+            {
+                _sansRien = 0;
+                if (_sansCamera || _temps - _dernierVisage < 6) Rappelle(Consigne);      // la caméra ne voit personne : on n'appelle pas une chaise vide
+            }
             if (_avance >= 0 && (_avance -= dt) < 0)
             {
                 int suivante = _familles.FindIndex(f => (f.Cle == "yeux" || f.Cle == "nez" || f.Cle == "bouche") && f.Choix < 0);

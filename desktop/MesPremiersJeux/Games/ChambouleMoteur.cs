@@ -245,7 +245,7 @@ namespace MesPremiersJeux.Games
                         _aide = _temps + 1.1;
                         var b = _boites.Find(q => q.Mode == Mode.Debout && q.Rang == 0) ?? _boites.Find(q => q.Mode == Mode.Debout);
                         if (b != null) for (int k = 0; k < 5; k++) _etoiles.Lance(b.X + Entre(-50, 50) * _e, b.Y + Entre(-60, 60) * _e, Entre(-60, 60), Entre(-160, -60), 200, 0.8, Entre(0.5, 0.9), 0, Entre(-200, 200));
-                        if (_sansLancer > 22 && !VoixOccupee()) { Dit(Consigne); _sansLancer = 9; }
+                        if (_sansLancer > 22 && !VoixOccupee()) { Rappelle(Consigne); _sansLancer = 9; }
                     }
                     if (_bilan >= 0 && _temps >= _bilan) Bilan();
                     if (_volT < 0 && _boites.TrueForAll(b => b.Mode != Mode.Debout)) Fini();

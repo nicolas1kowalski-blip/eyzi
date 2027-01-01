@@ -1,0 +1,57 @@
+# Des jeux à réponses : personne devant, puis quelqu'un qui regarde sans répondre.
+filme
+essai games "Le même"
+vise 0.5 0.03 1
+attends 60
+essai games "Compter"
+vise 0.5 0.03 1
+attends 60
+essai games "Le jet d'eau"
+vise 0.5 0.03 1
+attends 50
+essai games "Chamboule-tout"
+vise 0.5 0.03 1
+attends 70
+essai games "Les ombres"
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+coupe
+fin

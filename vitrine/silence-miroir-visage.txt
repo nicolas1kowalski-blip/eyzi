@@ -1,0 +1,59 @@
+# Le miroir, quelqu'un devant qui regarde ailleurs sans rien choisir : deux rappels, pas plus. Puis elle choisit : la voix répond.
+# (Une vidéo libre, Mixkit n° 42323, licence gratuite, une adulte, remplace la caméra.)
+camera https://assets.mixkit.co/videos/42323/42323-720.mp4 1.2
+filme
+essai games "Miroir magique"
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+vise .35 0.05 1
+attends 4
+vise .62 0.05 1
+attends 4
+vise .45 0.05 1
+attends 4
+vise .7 0.05 1
+attends 4
+photo s-2-devant
+zone c:0
+attends 4
+photo s-3-choisit
+coupe
+fin
