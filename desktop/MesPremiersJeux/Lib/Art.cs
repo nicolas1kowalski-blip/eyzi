@@ -126,7 +126,7 @@ namespace MesPremiersJeux.Lib
             { "🍃", "feuille" }, { "🍂", "feuille" }, { "🐚", "coquillage" }, { "🌈", "arc-en-ciel" },
             { "🌙", "lune" }, { "❄", "flocon" }, { "🌻", "tournesol" }, { "🌵", "cactus" },
             { "☀", "soleil" }, { "🌞", "soleil" }, { "🌸", "fleur" }, { "🌼", "fleur" },
-            { "🌺", "fleur" }, { "🌳", "arbre" }, { "🌲", "arbre" }, { "🌠", "etoile-filante" },
+            { "🌺", "fleur" }, { "🌳", "arbre" }, { "🌠", "etoile-filante" },
             // Objets
             { "🔨", "marteau" }, { "🖌", "pinceau" }, { "🎨", "palette" }, { "🎒", "sac" },
             { "✏", "crayon" }, { "🔭", "telescope" }, { "🏀", "ballon-basket" }, { "🔍", "loupe" },
