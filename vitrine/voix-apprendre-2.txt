@@ -1,0 +1,80 @@
+# Apprendre, 2/3 : chaque phrase de la voix est-elle dite jusqu'au bout quand on joue au regard ?
+attends 10
+filme
+essai edu "Le panier"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Un de plus, un de moins"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Partager en deux"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Couleurs magiques"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Grand ou petit"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les suites"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le collier de perles"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Reproduis le modèle"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le corps"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les émotions"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le corps humain"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Range la maison"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Sur, sous, devant, derrière"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Où habite-t-il ?"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Dans l'ordre"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+coupe
+fin

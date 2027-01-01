@@ -1,0 +1,80 @@
+# Apprendre, 1/3 : chaque phrase de la voix est-elle dite jusqu'au bout quand on joue au regard ?
+attends 10
+filme
+essai edu "Mon prénom"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les lettres"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "L'abécédaire"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "J'écris !"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les syllabes"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "J'entends la lettre"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "La maison des sons"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le son de la fin"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Mon prénom écrit"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le mot et l'image"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les lettres mobiles"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Fête des nombres"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les nombres"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le nombre dans tous ses états"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "La bande numérique"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+coupe
+fin

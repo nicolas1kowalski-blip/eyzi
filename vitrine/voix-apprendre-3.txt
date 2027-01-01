@@ -1,0 +1,75 @@
+# Apprendre, 3/3 : chaque phrase de la voix est-elle dite jusqu'au bout quand on joue au regard ?
+attends 10
+filme
+essai edu "Les bons plats"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "La valise du voyageur"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le tour du monde"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Jour et nuit"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les planètes"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Les oiseaux chanteurs"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le petit orchestre"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le xylophone et la chanson"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Je joue d'un instrument"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "La guitare et ses chansons"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Le piano et ses chansons"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Hello ! Les petits mots"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "The animals"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+essai edu "Colours and numbers"
+attends 2
+joue 11 1.3
+aller accueil
+attends 0.4
+coupe
+fin
