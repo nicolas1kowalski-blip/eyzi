@@ -1,0 +1,15 @@
+# Le passeport : « J'aime » vert, « Je n'aime pas » rouge, « Comment je dis oui » et « non ».
+attends 8
+passeport-exemple
+aller vie
+attends 2
+regarde "Mon passeport" 2.2
+attends 4
+photo k-5-passeport
+regarde "Pour me comprendre" 2.2
+attends 4
+photo k-6-comprendre
+regarde "Comment je dis non" 2.2
+attends 2
+photo k-7-non
+fin
