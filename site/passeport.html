@@ -58,8 +58,11 @@ textarea{min-height:76px}input:focus,textarea:focus{border-color:var(--violet)}
 <input type="file" id="fichiers" accept="image/*" multiple hidden>
 <script type="module">
 // 🪪 LE PASSEPORT, côté téléphone : on choisit une photo, on dit qui c'est, c'est rangé. Le cerveau est dans web/js/passeport.js.
-import { accesRange, enLien, lireProfil } from './web/js/famille.js';
+import { accesRange, enLien, lireProfil, prochesDuNuage, deposerProche } from './web/js/famille.js';
 import * as P from './web/js/passeport.js';
+import * as G from './web/js/gens.js';
+import { versionsVisages, lireVisage } from './web/js/visage.js';
+import { boutonsMessage, leLien, lePetitMot, titreLien, STYLE_MESSAGE } from './web/js/message.js';
 const $ = (i) => document.getElementById(i);
 const el = (n, a = {}, ...e) => { const x = document.createElement(n); for (const [k, v] of Object.entries(a)) { if (k === 'class') x.className = v; else if (k in x) x[k] = v; else x.setAttribute(k, v); } x.append(...e.filter((c) => c != null && c !== '')); return x; };
 
@@ -70,10 +73,25 @@ $('titre').textContent = prenom ? `Le passeport ${/^[aeiouyhâéèêîôû]/i.te
 
 let fiches = [], cartes = [], attendue = null;           // attendue : la carte dont on change la photo
 const urls = new Map();
-const vue = (f) => { if (!f.photo) return ''; const k = f.photo; if (!urls.has(k)) urls.set(k, URL.createObjectURL(new Blob([k], { type: 'image/jpeg' }))); return urls.get(k); };
+const vue = (f) => { if (!f.photo) return visageDe(f); const k = f.photo; if (!urls.has(k)) urls.set(k, URL.createObjectURL(new Blob([k], { type: 'image/jpeg' }))); return urls.get(k); };
+// 👪 Ses gens, une seule fois chacun : ceux de ses appels sont déjà dans le passeport, et leur photo sert des deux côtés.
+document.head.append(Object.assign(document.createElement('style'), { textContent: STYLE_MESSAGE }));
+let proches = [], liens = new Map(); const visages = new Map();             // les proches des appels ; leur fiche ; la photo qu'ils ont mise eux-mêmes
+const relier = () => { liens = G.relier(proches, fiches); };
+const procheDe = (f) => proches.find((p) => f.appel ? p.id === f.appel : f.id && liens.get(p.id)?.id === f.id) || null;
+const visageDe = (f) => { const p = procheDe(f); return (p && visages.get(p.id)) || ''; };
+async function sesAppels(profil) {
+  const nuage = await prochesDuNuage(lien).catch(() => []), carnet = (profil && profil.proches) || [];
+  proches = [...carnet, ...nuage.filter((n) => !carnet.some((x) => x.id === n.id))]; if (!proches.length) return;
+  relier(); if (!cartes.length) accueil(false);
+  const la = await versionsVisages(proches.slice(0, 20).map((p) => p.secret)).catch(() => []);
+  await Promise.all(la.map(async (x) => { const p = proches.find((q) => q.secret === x.secret); try { const v = await lireVisage(x.secret); if (p && v.photo) visages.set(p.id, v.photo); } catch { /* sa photo viendra une autre fois */ } }));
+  if (visages.size && !cartes.length && !ailleurs) accueil(false);
+}
+let ailleurs = false;                                                       // on est sur une autre page (le lien à envoyer) : ne pas la remplacer
 let minuterie; const dire = (t) => { $('mot').textContent = t; $('mot').hidden = false; clearTimeout(minuterie); minuterie = setTimeout(() => { $('mot').hidden = true; }, 3200); };
 const barre = (...b) => { $('barre').firstElementChild.replaceChildren(...b); $('barre').hidden = !b.length; };
-const page = (...e) => { $('page').replaceChildren(...e.filter(Boolean)); scrollTo(0, 0); };
+const page = (...e) => { $('page').replaceChildren(...e.filter(Boolean)); if (enHaut) scrollTo(0, 0); }; let enHaut = true;
 
 // ---------------------------------------------------------------- les photos : réduites ici, droites, en JPEG
 async function reduire(file) {
@@ -90,19 +108,23 @@ async function lues(files) { const l = []; let rates = 0; for (const f of files)
 const choisir = (id) => { $(id).value = ''; $(id).click(); };
 
 // ---------------------------------------------------------------- l'accueil
-function accueil() {
-  cartes = []; attendue = null; barre();
-  const dansRub = (r) => P.trier(fiches.filter((f) => f.rub === r && !f.illisible)), muets = fiches.filter((f) => f.illisible).length;
+function accueil(haut = true) {
+  cartes = []; attendue = null; ailleurs = false; barre(); relier(); enHaut = haut;
+  // ceux des appels que le passeport ne connaît pas : « Mamie » y est déjà, à compléter ; « Julie », on demande qui c'est
+  const sans = proches.filter((p) => !liens.has(p.id)), deja = sans.map((p) => ({ p, f: G.ficheDuProche(p) })), inconnus = [...deja.filter((x) => !x.f).map((x) => x.p), ...proches.filter((p) => liens.get(p.id)?.rub === 'cache')];
+  const dansRub = (r) => P.trier([...fiches.filter((f) => f.rub === r && !f.illisible), ...deja.filter((x) => x.f?.rub === r).map((x) => ({ ...x.f, duProche: x.p, cree: '9' }))]), muets = fiches.filter((f) => f.illisible).length;
   page(
     muets ? el('div', { class: 'alerte', textContent: `${muets} fiche${muets > 1 ? 's' : ''} illisible${muets > 1 ? 's' : ''} : ce téléphone a-t-il le même mot de passe famille que la tablette ? Scanne à nouveau le QR code.` }) : null,
     el('section', { class: 'carte' },
       el('button', { type: 'button', class: 'btn jaune', textContent: '📷 Ajouter des photos', onclick: () => choisir('fichiers') }),
       el('p', { textContent: `Une ou plusieurs. Tu écris « ma tante Julie » ou « la piscine », et Eyzi range chaque photo au bon endroit.` })),
+    inconnus.length ? el('section', { class: 'carte' }, el('h2', { textContent: '📹 Aussi dans ses appels' }), el('p', { textContent: 'Touche un nom pour le mettre dans le passeport.' }),
+      el('div', { class: 'puces' }, ...inconnus.map((p) => el('button', { type: 'button', textContent: `＋ ${p.nom}`, onclick: () => duProche(p) })))) : null,
     ...P.RUBRIQUES.map((r) => {
       const l = dansRub(r.id), pris = new Set(l.map((f) => f.role));
       const idees = P.IDEES[r.id].filter((i) => { const c = Array.isArray(i) ? i[0] : i, g = P.gens(c); return !c || (g ? !(g.seul && pris.has(c)) : !pris.has(c)); });
       return el('section', { class: 'carte' }, el('h2', { textContent: `${r.emoji} ${r.nom}` }), l.length ? null : el('p', { textContent: r.aide }),
-        l.length ? el('div', { class: 'gens' }, ...l.map((f) => { const s = el('span', {}, f.photo ? '' : r.emoji); if (f.photo) s.style.backgroundImage = `url(${vue(f)})`; return el('button', { type: 'button', onclick: () => corriger(f) }, s, f.titre || '…', P.gens(f.role) && !P.DETAILS.some((d) => f[d]) ? el('small', { textContent: '＋ détails' }) : null); })) : null,
+        l.length ? el('div', { class: 'gens' }, ...l.map((f) => { const im = vue(f), s = el('span', {}, im ? '' : r.emoji); if (im) s.style.backgroundImage = `url(${im})`; return el('button', { type: 'button', onclick: () => (f.duProche ? duProche(f.duProche) : corriger(f)) }, s, f.titre || '…', f.duProche ? el('small', { textContent: '📹 à compléter' }) : P.gens(f.role) && !P.DETAILS.some((d) => f[d]) ? el('small', { textContent: '＋ détails' }) : null); })) : null,
         r.id === 'famille' && l.some((f) => P.gens(f.role)) ? el('p', { textContent: 'Touche une photo pour en dire plus : son surnom, ce qu’elle fait, ce que vous aimez ensemble…' }) : null,
         el('div', { class: 'puces' }, ...idees.map((i) => {
           const c = Array.isArray(i) ? i[0] : i, g = P.gens(c), nom = Array.isArray(i) ? i[1] : g.mot[0].toUpperCase() + g.mot.slice(1);
@@ -110,6 +132,26 @@ function accueil() {
         })));
     }),
     el('p', { class: 'prive', textContent: '🔒 Les photos partent chiffrées, avec le mot de passe famille. Elles ne passent pas par l’IA, et eyzi.fr ne peut pas les voir.' }));
+}
+
+// ---------------------------------------------------------------- les appels : compléter quelqu'un, l'ajouter, l'inviter
+function duProche(p) {
+  const f = G.ficheDuProche(p), c = f ? { ...f, mode: 'personne', corr: {}, photo: null } : { mode: 'libre', dit: p.nom, rub: '', role: '', titre: '', sous: '', texte: '', mot: '', photo: null, appel: p.id };
+  phrase(c); cartes = [c]; remplir();
+}
+async function auxAppels(c, bouton) {
+  const nom = G.nomDAppel(c); if (!nom) { dire('Écris d’abord son nom.'); return; }
+  bouton.disabled = true;
+  try {
+    const alea = (n) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const p = { id: alea(6), nom, secret: alea(16) }; await deposerProche(lien, p); proches.push(p);
+    const { mode, dit, main, place, ...x } = c, r = await P.deposer(lien, { ...x, appel: p.id }); fiches = fiches.filter((y) => y.id !== r.id).concat(r); inviter(p, true);
+  } catch (e) { bouton.disabled = false; dire(navigator.onLine ? e.message : 'Pas de réseau. Réessaie.'); }
+}
+function inviter(p, neuf) {
+  cartes = []; ailleurs = true; barre(el('button', { type: 'button', class: 'btn clair', textContent: '←  Le passeport', onclick: accueil })); enHaut = true; const texte = lePetitMot(prenom, p.nom);
+  page(el('section', { class: 'carte' }, el('h2', { textContent: titreLien(p.nom) }), el('p', { textContent: `${neuf ? `${p.nom} est dans ses appels. ` : ''}Envoie-lui ce message : avec son lien, ${p.nom} peut appeler ${prenom || 'l’enfant'} en vidéo, et répondre à ses appels.` }),
+    el('div', { class: 'apercu-message', textContent: texte }), boutonsMessage({ texte, url: leLien(p.secret, prenom, p.nom), dire })));
 }
 
 // ---------------------------------------------------------------- une carte à remplir
@@ -127,7 +169,7 @@ function ajouter(rub, role, personne) {
   if (rub === 'comprendre' || role === 'age') return remplir();             // ces fiches-là vivent très bien sans photo
   attendue = c; choisir('fichier'); remplir();
 }
-function corriger(f) { const c = { ...P.reprendre(f), mode: P.gens(f.role) ? 'personne' : 'corrige', main: true, dit: '' }; phrase(c); cartes = [c]; remplir(); }
+function corriger(f) { enHaut = true; const c = { ...P.reprendre(f), mode: P.gens(f.role) ? 'personne' : 'corrige', main: true, dit: '' }; phrase(c); cartes = [c]; remplir(); }
 
 // Quelqu'un : on écrit deux ou trois mots par case, Eyzi en fait une phrase, montrée juste dessous. Le crayon la corrige.
 const EXEMPLES = { tante: 'la sœur de maman', oncle: 'le frère de papa', mamie: 'la maman de papa', papi: 'le papa de maman', cousin: 'le fils de ma tante', cousine: 'la fille de mon oncle', marraine: 'une amie de maman', parrain: 'un ami de papa', frere: 'le plus grand', soeur: 'la plus petite', chien: 'un berger australien', chat: 'un chat tout gris', copain: 'un copain de ma classe', copine: 'une copine de ma classe' };
@@ -160,6 +202,7 @@ function personne(c, champ) {
 }
 
 function remplir(manque) {
+  enHaut = true;
   const neuf = !cartes[0].id; $('mot').hidden = true;
   page(...cartes.map((c) => {
     const ta = el('textarea', { maxLength: 220, value: c.texte || '' }), places = el('div', { class: 'puces places' });
@@ -168,7 +211,7 @@ function remplir(manque) {
     const suivre = () => { phrase(c); if (!c.main) ta.value = c.texte; montrerPlaces(); apres(); };
     const montrerPlaces = () => places.replaceChildren(...P.RUBRIQUES.map((r) => el('button', { type: 'button', 'aria-pressed': String(c.rub === r.id), textContent: `${r.emoji} ${r.nom}`, onclick: () => { c.place = c.rub = r.id; if (c.mode === 'chose' && r.id !== 'aime' && r.id !== 'pas') c.mode = 'libre'; suivre(); apres(); boite.classList.remove('manque'); } })));
     ta.oninput = () => { c.texte = ta.value; c.main = true; boite.classList.remove('manque'); };
-    const photo = el('button', { type: 'button', class: 'photo' + (c.photo ? ' pleine' : ''), 'aria-label': c.photo ? 'Changer la photo' : 'Choisir une photo', onclick: () => { attendue = c; choisir('fichier'); } }, c.photo ? el('img', { src: vue(c), alt: '' }) : '📷 Choisir une photo');
+    const photo = el('button', { type: 'button', class: 'photo' + (vue(c) ? ' pleine' : ''), 'aria-label': vue(c) ? 'Changer la photo' : 'Choisir une photo', onclick: () => { attendue = c; choisir('fichier'); } }, vue(c) ? el('img', { src: vue(c), alt: '' }) : '📷 Choisir une photo');
     const champ = (nom, ph, v, f) => { const i = el('input', { type: 'text', maxLength: 80, placeholder: ph, value: v || '', autocapitalize: 'sentences', autocomplete: 'off' }); i.oninput = () => { f(i.value); boite.classList.remove('manque'); }; return el('label', { class: 'l' }, nom, i); };
     boite.append(photo);
     if (c.mode === 'personne') boite.append(...personne(c, champ));
@@ -187,7 +230,11 @@ function remplir(manque) {
       boite.append(el('label', { class: 'l' }, `${enfant} dira`, ta), enPlus, qui, plus || ''); apres();
     }
     if (c.mode === 'libre' || c.id) { boite.append(el('label', { class: 'l', textContent: 'Rangée dans' }), places); montrerPlaces(); }
+    const p = procheDe(c);
+    if (p) boite.append(el('p', { class: 'note', textContent: c.photo ? '📹 Dans ses appels aussi. Cette photo y sert tant qu’il n’y en a pas d’autre.' : visages.has(p.id) ? '📹 Dans ses appels aussi : c’est la photo de son lien.' : '📹 Dans ses appels aussi. La photo servira des deux côtés.' }), el('button', { type: 'button', class: 'lien', textContent: `💬 Envoyer son lien à ${p.nom}`, onclick: () => inviter(p) }));
+    else if (!neuf && P.gens(c.role) && !P.animal(c.role)) { const b = el('button', { type: 'button', class: 'btn clair ecouter', textContent: '📹 L’ajouter à ses appels' }); b.onclick = () => auxAppels(c, b); boite.append(b); }
     if (!neuf) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Retirer du passeport', onclick: () => oter(c) }));
+    else if (c.appel) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Ne pas mettre dans le passeport', onclick: () => cacher(c) }));
     else if (cartes.length > 1) boite.append(el('button', { type: 'button', class: 'lien', textContent: '🗑 Ne pas ajouter celle-ci', onclick: () => { cartes = cartes.filter((x) => x !== c); remplir(); } }));
     return boite;
   }));
@@ -205,12 +252,19 @@ async function envoyer() {
       b[1].textContent = total > 1 ? `J’envoie ${n + 1} / ${total}…` : 'J’envoie…';
       if (c.mode === 'personne') phrase(c); const { mode, dit, main, place, ...x } = c, f = P.gens(x.role) ? x : P.avecPlus(x); if (!f.titre) f.titre = P.ranger(dit || f.texte, f.rub, moi).titre;
       const r = await P.deposer(lien, f); fiches = fiches.filter((x) => x.id !== r.id).concat(r); cartes = cartes.filter((x) => x !== c); n++;
+      for (const v of fiches.filter((x) => x.rub === 'cache' && r.appel && x.appel === r.appel)) { fiches = fiches.filter((x) => x !== v); P.retirer(lien, v).catch(() => {}); }
     }
     accueil(); dire(total > 1 ? `${total} photos rangées. La tablette les prend dans deux minutes.` : 'C’est rangé. La tablette le prend dans deux minutes.');
   } catch (e) { remplir(); dire(navigator.onLine ? e.message : 'Pas de réseau. Rien n’est perdu : réessaie.'); }
 }
+/** Quelqu'un des appels que le parent ne veut pas dans le passeport : une fiche qui ne se montre pas s'en souvient. */
+async function cacher(c) {
+  const p = procheDe(c); if (!p) return;
+  try { const r = await P.deposer(lien, { id: c.id, maj: c.maj, cree: c.cree, rub: 'cache', role: c.role || '', prenom: c.prenom || '', titre: c.titre || p.nom, texte: '-', appel: p.id }); fiches = fiches.filter((x) => x.id !== r.id).concat(r); accueil(); dire(`C’est noté. ${p.nom} reste dans ses appels.`); } catch (e) { dire(e.message); }
+}
 async function oter(c) {
-  if (!confirm(`Retirer « ${c.titre} » du passeport ? La fiche disparaît aussi de la tablette.`)) return;
+  const p = procheDe(c); if (!confirm(`Retirer « ${c.titre} » du passeport ? La fiche disparaît aussi de la tablette.${p ? ` ${p.nom} reste dans ses appels.` : ''}`)) return;
+  if (p) return cacher(c);
   try { await P.retirer(lien, c); fiches = fiches.filter((x) => x.id !== c.id); accueil(); dire('C’est retiré.'); } catch (e) { dire(e.message); }
 }
 
@@ -227,7 +281,7 @@ else {
   page(el('section', { class: 'carte' }, el('h2', { textContent: 'J’ouvre le passeport…' }), el('p', { id: 'etat', textContent: '' })));
   try {
     fiches = await P.lireTout(lien, (n, t) => { if ($('etat')) $('etat').textContent = `${n} / ${t}`; }); accueil();
-    lireProfil(lien).then((p) => { if (p && !p.passeport) $('page').prepend(el('div', { class: 'alerte', textContent: 'La tablette n’a pas encore la version d’Eyzi qui montre le passeport. Tu peux déjà le remplir : il s’affichera après la mise à jour.' })); }).catch(() => {});
+    lireProfil(lien).catch(() => null).then((p) => { sesAppels(p).catch((e) => console.warn('appels :', e.message)); if (p && !p.passeport) $('page').prepend(el('div', { class: 'alerte', textContent: 'La tablette n’a pas encore la version d’Eyzi qui montre le passeport. Tu peux déjà le remplir : il s’affichera après la mise à jour.' })); }).catch(() => {});
   } catch (e) { page(el('section', { class: 'carte' }, el('h2', { textContent: 'Le passeport ne s’ouvre pas' }), el('p', { textContent: navigator.onLine ? e.message : 'Pas de réseau.' }), el('p', {}, el('button', { type: 'button', class: 'btn clair', textContent: 'Réessayer', onclick: () => location.reload() })))); }
 }
 </script>

@@ -199,9 +199,19 @@ function pageInviter() {
     try { const p = { id: alea(6), nom: n, secret: alea(16) }; await F.deposerProche(F.enLien(acces), p); proches.push(p); pageMessage(p, true); } catch (e) { dire(e.message || "L'ajout n'est pas passé. Réessayez."); } finally { ok.disabled = false; }
   };
   const autres = proches.filter((p) => !moi.moi || p.id !== moi.moi.id);
+  // ceux que le passeport connaît déjà, et qui ne sont pas encore dans les appels : leur nom et leur photo suivent tout seuls
+  const duPasseport = el('div', { class: 'carte', hidden: true });
+  if (acces.pp) (async () => {
+    const [P, G] = await Promise.all([import('/web/js/passeport.js'), import('/web/js/gens.js')]), fiches = P.trier((await P.lireTout(F.enLien(acces))).filter((f) => G.quelquun(f) && f.rub !== 'cache' && P.gens(f.role) && !P.animal(f.role)));
+    const pris = new Set([...G.relier(proches, fiches).values()]), l = [...fiches.filter((f) => f.rub === 'famille'), ...fiches.filter((f) => f.rub !== 'famille')].filter((f) => !pris.has(f) && G.nomDAppel(f)).slice(0, 12);
+    if (!l.length || !duPasseport.isConnected) return;
+    duPasseport.append(el('h2', { textContent: 'De son passeport' }), el('div', { class: 'puces' }, ...l.map((f) => el('button', { type: 'button', class: 'btn', textContent: G.nomDAppel(f), onclick: () => { nom.value = G.nomDAppel(f); ok.click(); } }))));
+    duPasseport.hidden = false;
+  })().catch((e) => console.warn('passeport :', e.message));
   page('Inviter un proche',
     el('p', { class: 'doux', textContent: `Son lien sert à appeler ${prenom()} en vidéo, et à rien d'autre. Vous l'envoyez depuis votre téléphone.` }),
     autres.length ? el('div', { class: 'carte' }, el('h2', { textContent: 'À qui ?' }), el('div', { class: 'puces' }, ...autres.map((p) => el('button', { type: 'button', class: 'btn', textContent: p.nom, onclick: () => pageMessage(p) })))) : null,
+    duPasseport,
     el('div', { class: 'carte' }, el('h2', { textContent: autres.length ? "Quelqu'un d'autre" : 'Son nom' }), el('p', { class: 'doux', textContent: `C'est le nom que ${prenom()} verra.` }), nom, ok));
   retour(pageAccueil);
 }

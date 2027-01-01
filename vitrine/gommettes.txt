@@ -1,0 +1,23 @@
+# Les gommettes du collage ont la couleur que la voix annonce (« un rond violet », « un carré jaune ») ; et la famille du passeport en gommettes.
+attends 9
+passeport-exemple
+monde creer
+attends 1.5
+regarde "Collage" 2.4
+attends 2.5
+regarde "Formes" 2.2
+attends 1
+photo h-1-formes
+regarde "Nature" 2.2
+attends 1
+photo h-2-nature
+regarde "Gens" 2.2
+attends 1
+photo h-3-gens
+regarde "Mer et espace" 2.2
+attends 1
+photo h-4-espace
+regarde "Ma famille" 2.2
+attends 1
+photo h-5-famille
+fin

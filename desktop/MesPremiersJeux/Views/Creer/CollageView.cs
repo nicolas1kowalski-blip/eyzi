@@ -179,10 +179,12 @@ namespace MesPremiersJeux.Views.Creer
                 int idx = i;
                 var b = new Button { Style = (Style)Application.Current.Resources["BackButton"], Content = new Viewbox { Height = 34, Child = Art.ForEmoji(Categories[i].Emoji, 34) }, MinWidth = 0, Margin = new Thickness(2), ToolTip = Categories[i].Onglet };
                 b.Click += (s, e) => { MontrerCategorie(idx); Speech.Say(Categories[idx].Onglet); };
+                System.Windows.Automation.AutomationProperties.SetName(b, Categories[i].Onglet);
                 _onglets.Children.Add(b);
             }
             var fam = new Button { Style = (Style)Application.Current.Resources["BackButton"], Content = new Viewbox { Height = 34, Child = Art.ForEmoji("📷", 34) }, MinWidth = 0, Margin = new Thickness(2), ToolTip = "Ma famille" };
             fam.Click += (s, e) => { MontrerFamille(); Speech.Say("Ma famille"); };
+            System.Windows.Automation.AutomationProperties.SetName(fam, "Ma famille");
             _onglets.Children.Add(fam);
         }
 

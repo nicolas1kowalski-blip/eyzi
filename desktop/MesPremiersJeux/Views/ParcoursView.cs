@@ -178,7 +178,7 @@ namespace MesPremiersJeux.Views
                     {
                         Children =
                         {
-                            new TextBlock { Text = s.Icon, FontSize = 38, HorizontalAlignment = HorizontalAlignment.Center },
+                            Art.ForEmoji(s.Icon, 46),
                             new TextBlock { Text = s.Label, FontSize = 14, FontWeight = FontWeights.Bold,
                                 Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x2A, 0x5A)), HorizontalAlignment = HorizontalAlignment.Center },
                         },

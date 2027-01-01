@@ -387,7 +387,7 @@ namespace MesPremiersJeux.Games
 
         private void AddDecor(string emoji, double x, double y, double size)
         {
-            var t = new TextBlock { Text = emoji, FontSize = size, IsHitTestVisible = false };
+            var t = new TextBlock { Text = emoji, FontSize = size, IsHitTestVisible = false }; Emoji.Fix(t);
             Canvas.SetLeft(t, x);
             Canvas.SetTop(t, y);
             _canvas.Children.Add(t);

@@ -292,7 +292,7 @@ export async function deposer(l, f) {
   const court = (v, n = 90) => propre(v).slice(0, n), plusieurs = (reste.phrases || []).map((p) => ({ c: String(p.c || ''), t: String(p.t || '').trim().slice(0, 220), m: court(p.m, 40) })).filter((p) => p.t);
   const fiche = { v: 1, id, maj, cree: f.cree || maj, rub: reste.rub, role: reste.role || '', titre: propre(reste.titre).slice(0, 60), sous: propre(reste.sous).slice(0, 60), texte: String(reste.texte || '').trim().slice(0, 220), mot: propre(reste.mot).slice(0, 40) };
   if (plusieurs.length) fiche.phrases = plusieurs;
-  if (/^[A-Za-z0-9_-]{4,20}$/.test(f.appel || '')) fiche.appel = f.appel;      // la même personne que ce proche des appels
+  if (/^[A-Za-z0-9_-]{4,24}$/.test(f.appel || '')) fiche.appel = f.appel;      // la même personne que ce proche des appels
   if (gens(fiche.role)) { for (const c of ['prenom', 'poss', 'genre', 'nomMain', ...DETAILS]) if (reste[c]) fiche[c] = c === 'plus' ? String(reste[c]).trim().slice(0, 200) : court(reste[c]); if (reste.corr && Object.keys(reste.corr).length) fiche.corr = reste.corr; }
   else if (reste.plus) fiche.plus = String(reste.plus).trim().slice(0, 200);
   await deposerOctets(l, `passeport/${id}_${maj}.enc`, emballer(fiche, photo));

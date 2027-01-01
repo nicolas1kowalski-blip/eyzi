@@ -1099,7 +1099,7 @@ namespace MesPremiersJeux.Views
                 {
                     Children =
                     {
-                        new TextBlock { Text = icon, FontSize = 44, HorizontalAlignment = HorizontalAlignment.Center },
+                        Art.ForEmoji(icon, 54),      // en couleur : écrit comme un texte, il sortait tout noir
                         new TextBlock
                         {
                             Text = label,
@@ -1131,7 +1131,7 @@ namespace MesPremiersJeux.Views
                     Orientation = Orientation.Horizontal,
                     Children =
                     {
-                        new TextBlock { Text = icon, FontSize = 44, VerticalAlignment = VerticalAlignment.Center },
+                        Art.ForEmoji(icon, 54),
                         new TextBlock
                         {
                             Text = label,

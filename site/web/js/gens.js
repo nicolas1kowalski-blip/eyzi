@@ -51,6 +51,8 @@ export function relier(proches, fiches) {
   for (const p of proches) { if (par.has(p.id)) continue; const f = trouver(p.nom, [...libres]); if (f) { par.set(p.id, f); libres.delete(f); } }
   return par;
 }
+/** Le nom à mettre dans les appels : ce que l'enfant dit (« Maman », « Mamie Jeanne », « Tata Juju »). */
+export const nomDAppel = (f) => { const s = net(f.surnom); return (f.role !== 'papa' && f.role !== 'maman' && s && s.length <= 20 ? s[0].toUpperCase() + s.slice(1) : String(f.titre || '')).replace(/[|\r\n]+/g, ' ').trim().slice(0, 24); };
 /** La fiche de quelqu'un dont on ne connaît que le nom dans les appels ; null si rien ne dit qui c'est (« Julie »). */
 export function ficheDuProche(p) {
   const d = decouper(p.nom), g = gens(d.role); if (!g) return null;

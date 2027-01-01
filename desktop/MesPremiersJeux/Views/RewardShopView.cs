@@ -128,7 +128,7 @@ namespace MesPremiersJeux.Views
                 int idx = i;
 
                 var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                content.Children.Add(new TextBlock { Text = r.Icon, FontSize = 96, HorizontalAlignment = HorizontalAlignment.Center });
+                content.Children.Add(Art.ForEmoji(r.Icon, 110));
                 content.Children.Add(new TextBlock
                 {
                     Text = r.Name,
@@ -178,6 +178,7 @@ namespace MesPremiersJeux.Views
                 {
                     tile.Click += (s, e) => TileClicked(idx, tile);
                 }
+                Emoji.FixTree(content);
                 _tilesRow.Children.Add(tile);
             }
         }

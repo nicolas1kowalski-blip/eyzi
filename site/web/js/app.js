@@ -727,12 +727,23 @@ async function prendreVisages(tout_de_suite = false) {
     const la = await versionsVisages(etat.proches.map((p) => p.secret)); let change = false;
     for (const p of etat.proches) {
       const v = la.find((x) => x.secret === p.secret)?.v || '';
-      if (v === (p.visage || '')) continue;
+      if (v === (/^pp:/.test(p.visage || '') ? '' : p.visage || '')) continue;
       if (v) { const x = await lireVisage(p.secret); if (!x.photo) continue; p.photo = await D.garderPhoto(await (await fetch(x.photo)).blob()); p.visage = x.v; } else { p.photo = ''; p.visage = ''; }
       change = true;
     }
+    if (etat.lien && etat.proches.some((p) => !p.photo || /^pp:/.test(p.visage || ''))) change = await visagesDuPasseport().catch((e) => { console.warn('passeport :', e.message); return false; }) || change;
     if (change) { D.ecrire(); if ($('#feuille').hidden && vue) { if (vue.accueil) montrerAccueil(); else if (vue.appeler) pageAppeler(); } }
   } catch (e) { console.warn('visages :', e.message); } finally { visagesEnCours = false; }
+}
+/** Un proche qui n'a pas mis sa photo prend celle de sa fiche du passeport : c'est la même personne (js/gens.js). */
+async function visagesDuPasseport() {
+  const [P, G] = await Promise.all([import('./passeport.js'), import('./gens.js')]), fiches = await P.lireTout(etat.lien), liens = G.relier(etat.proches, fiches); let change = false;
+  for (const p of etat.proches) {
+    const ancienne = /^pp:/.test(p.visage || ''); if (p.photo && !ancienne) continue;
+    const f = liens.get(p.id), v = f && f.photo && f.rub !== 'cache' ? `pp:${f.id}_${f.maj}` : ''; if (v === (p.visage || '')) continue;
+    p.photo = v ? await D.garderPhoto(new Blob([f.photo], { type: 'image/jpeg' })) : ''; p.visage = v; change = true;
+  }
+  return change;
 }
 addEventListener('online', () => ligne && ligne.reveiller());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ligne) { ligne.reveiller(); prendreVisages(); } });
