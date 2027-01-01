@@ -108,8 +108,9 @@ namespace MesPremiersJeux.Views
                     if (!IsVisible) return; // déjà parti ailleurs : la narration de l'accueil ne se joue pas
                     var d = DateTime.Now;
                     var bonjour = Speech.EnPhrases(Hello(d) + " " + _name + " ! Aujourd'hui, c'est " + DateText(d) + ". " +
-                               SeasonText(d) + " " + SpecialSay(d) + " L'ami du jour, c'est " + Amis.DuJour(d).Nom + " !");
-                    Speech.Raconter("bonjour", bonjour);
+                               SeasonText(d) + " " + SpecialSay(d));
+                    // … puis l'ami du jour se présente, en entier : son nom tout seul laissait l'enfant sur sa faim. Choisir quoi que ce soit l'arrête.
+                    Speech.Raconter("bonjour", bonjour, () => { if (IsVisible && !CommBoard.IsOpen && !Speech.Hold) Speech.Raconter("ami", PhrasesAmi()); });
                     // La suite, et ce que dira l'ami, se préparent pendant la première phrase : il répondra dès qu'on le choisit.
                     if (Speech.UsePiper) PiperTts.Prewarm(bonjour.Skip(1).Concat(PhrasesAmi()).Select(Speech.Fix).ToList());
                 };

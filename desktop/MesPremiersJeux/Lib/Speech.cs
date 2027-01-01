@@ -157,11 +157,13 @@ namespace MesPremiersJeux.Lib
         // ------------------------------------------------------------------
         private static string _histoire = "";
         private static int _histoireTour = -1;
+        private static Action _ensuite;
 
-        public static void Raconter(string cle, params string[] phrases)
+        /// <summary><paramref name="ensuite"/> : appelé quand tout a été dit (pas si l'on a été coupé).</summary>
+        public static void Raconter(string cle, string[] phrases, Action ensuite = null)
         {
             Stop();
-            _histoire = cle; _histoireTour = _partsToken;
+            _histoire = cle; _histoireTour = _partsToken; _ensuite = ensuite;
             SayPartsFrom(phrases, 0);
         }
 
@@ -190,7 +192,7 @@ namespace MesPremiersJeux.Lib
         {
             int token = _partsToken;
             while (i < parts.Length && string.IsNullOrWhiteSpace(parts[i])) i++;
-            if (i >= parts.Length) { if (token == _histoireTour) _histoireTour = -1; return; }
+            if (i >= parts.Length) { if (token == _histoireTour) { _histoireTour = -1; var e = _ensuite; _ensuite = null; e?.Invoke(); } return; }
             var p = parts[i];
             if (p.StartsWith("@"))
             {

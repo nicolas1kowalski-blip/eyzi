@@ -1,0 +1,8 @@
+# Le bonjour à l'arrivée, sans rien toucher : il va jusqu'aux détails de l'ami du jour. Puis l'ami, retouché.
+filme
+attends 30
+photo ab-1
+touche 0.42 0.62 0.12
+attends 16
+coupe
+fin
