@@ -125,7 +125,7 @@ namespace MesPremiersJeux.Views
                     FadeOutRemove(c, p, 500, begin + 450);
                 }
             }
-            SoundFx.Boom();
+            if (!Speech.EnPhrase) SoundFx.Boom();
         }
 
         // ------------------------------------------------------------------
@@ -240,7 +240,7 @@ namespace MesPremiersJeux.Views
                 tt.BeginAnimation(TranslateTransform.YProperty, hop);
                 Remove(c, t, begin + dur + 100);
             }
-            SoundFx.Note(0);
+            if (!Speech.EnPhrase) SoundFx.Note(0);
         }
 
         // ------------------------------------------------------------------

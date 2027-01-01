@@ -507,24 +507,30 @@ namespace MesPremiersJeux.Lib
             Task.Run(() => { foreach (var p in phrases) { try { Synthesize(p); } catch { } } });
         }
 
-        // Durée d'un WAV d'après son en-tête (fréquence, canaux, bits).
+        // Durée d'un WAV d'après son en-tête (fréquence, canaux, bits). Un fichier tout neuf est souvent tenu un instant par l'antivirus :
+        // on insiste, puis on compte avec sa taille (22 050 Hz, mono, 16 bits : ce que fait Piper). Surtout ne jamais répondre « une
+        // seconde » pour une phrase de huit : le jeu la croirait finie, et le regard la couperait.
         private static double WavDurationSeconds(string path)
         {
-            try
-            {
-                using (var fs = File.OpenRead(path))
-                using (var br = new BinaryReader(fs))
+            long taille = 0;
+            try { taille = new FileInfo(path).Length; } catch { }
+            for (int essai = 0; essai < 3; essai++)
+                try
                 {
-                    fs.Seek(22, SeekOrigin.Begin);
-                    int channels = br.ReadInt16();
-                    int rate = br.ReadInt32();
-                    fs.Seek(34, SeekOrigin.Begin);
-                    int bits = br.ReadInt16();
-                    double bytesPerSec = Math.Max(1, rate * channels * (bits / 8.0));
-                    return Math.Max(0.1, (fs.Length - 44) / bytesPerSec);
+                    using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var br = new BinaryReader(fs))
+                    {
+                        fs.Seek(22, SeekOrigin.Begin);
+                        int channels = br.ReadInt16();
+                        int rate = br.ReadInt32();
+                        fs.Seek(34, SeekOrigin.Begin);
+                        int bits = br.ReadInt16();
+                        double bytesPerSec = Math.Max(1, rate * channels * (bits / 8.0));
+                        return Math.Max(0.1, (fs.Length - 44) / bytesPerSec);
+                    }
                 }
-            }
-            catch { return 1.0; }
+                catch { System.Threading.Thread.Sleep(15); }
+            return taille > 44 ? Math.Max(0.1, (taille - 44) / 44100.0) : 3.0;
         }
     }
 }

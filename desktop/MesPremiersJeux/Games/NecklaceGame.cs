@@ -233,7 +233,7 @@ namespace MesPremiersJeux.Games
 
                 // Collier fini : il brille puis va au cou du nounours.
                 Locked = true;
-                Schedule(900, () =>
+                Schedule(1100, () => // (à partir d'une seconde, on attend la fin du mot : « rouge ! »)
                 {
                     GameKit.Success();
                     Speak("Le collier est fini ! Pour Nounours !");

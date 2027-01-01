@@ -21,7 +21,7 @@ namespace MesPremiersJeux.Games
         public InsideBodyGame(Action celebrate)
         {
             var moteur = new CorpsMoteur { Niveau = Adaptive.Level("organes") };
-            _toile = new VecToile(this, moteur, celebrate, nameof(InsideBodyGame));
+            _toile = new VecToile(this, moteur, celebrate, nameof(InsideBodyGame)) { VoixDAbord = true };
             // le corps est complet : la manche suivante se joue au niveau que l'application a retenu
             _toile.ApresBravo = () => { Adaptive.Report("organes", moteur.MancheReussie); moteur.Niveau = Adaptive.Level("organes"); };
         }

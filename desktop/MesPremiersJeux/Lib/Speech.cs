@@ -556,7 +556,6 @@ namespace MesPremiersJeux.Lib
             text = Fix(Plain(text));      // le texte « normal », pour tout le reste
 #if VITRINE
             Dite = text;
-            Vitrine.Phrase(text);
 #endif
 
             // Si la voix de papa/maman est en train de parler (VoiceBank), on
@@ -573,6 +572,9 @@ namespace MesPremiersJeux.Lib
             if (MustWait()) { Enqueue(raw, false); return; }
             _pendingText = null;
             CouperPage();
+#if VITRINE
+            Vitrine.Phrase(text);
+#endif
 
             // Seules les phrases LONGUES (consignes, explications) verrouillent
             // les clics ; les petits retours laissent l'enfant enchaîner.

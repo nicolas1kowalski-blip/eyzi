@@ -103,7 +103,7 @@ namespace MesPremiersJeux.Games
             var dot = Dot(col.Value, DotSize);
             PlaceWithPop(dot, x, 240);
             Speak(col.Name);
-            Schedule(950, () => WatchStep(i + 1));
+            Schedule(1250, () => WatchStep(i + 1)); // le temps de dire « turquoise » en entier
         }
 
         private void PlaceWithPop(Border dot, double x, double y)
@@ -294,7 +294,7 @@ namespace MesPremiersJeux.Games
             sc.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
             sc.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
             Speak(_pattern[i % patternLen].Name);
-            Schedule(800, () => ReplayStep(i + 1));
+            Schedule(1250, () => ReplayStep(i + 1));
         }
 
         // La ola de la suite complétée, puis la suite du jeu.

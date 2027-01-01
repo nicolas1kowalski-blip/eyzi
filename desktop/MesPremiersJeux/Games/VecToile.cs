@@ -36,6 +36,9 @@ namespace MesPremiersJeux.Games
         /// <summary>La page (1600 × 900), et la feuille d'un de ses calques : pour un jeu qui y glisse autre chose qu'un dessin (l'image de la caméra).</summary>
         public Canvas Monde => _monde;
         public Canvas FeuilleDe(VecCalque calque) => _calques[Array.IndexOf(_moteur.Calques, calque)];
+        /// <summary>Un jeu où l'on apprend : ses bruits se taisent pendant les phrases (une toile incrustée dans une activité le fait toujours).</summary>
+        public bool VoixDAbord;
+
         /// <summary>Appelés avant que le jeu avance, et une fois l'image dessinée.</summary>
         public Action AvantImage, ApresImage;
         private readonly Dictionary<VecObjet, Vue> _vues = new Dictionary<VecObjet, Vue>();
@@ -91,6 +94,7 @@ namespace MesPremiersJeux.Games
             _moteur.VoixOccupee = () => Speech.IsBusy;
             _moteur.Son = (nom, n) =>
             {
+                if ((_incruste || VoixDAbord) && Speech.EnPhrase) return;      // on apprend en écoutant : un « pouf » couperait la phrase net (même canal)
                 switch (nom)
                 {
                     case "klaxon": SoundFx.Honk(); break;
