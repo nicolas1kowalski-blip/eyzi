@@ -1,0 +1,305 @@
+{
+"fiches": [
+{
+"rub": "famille",
+"role": "papa",
+"titre": "Papa",
+"sous": "Nicolas",
+"prenom": "Nicolas"
+},
+{
+"rub": "famille",
+"role": "maman",
+"titre": "Maman",
+"sous": ""
+},
+{
+"rub": "famille",
+"role": "mamie",
+"titre": "Mamie Jeanne",
+"sous": "",
+"prenom": "Jeanne",
+"surnom": "Mamou"
+},
+{
+"rub": "famille",
+"role": "mamie",
+"titre": "Mamie Odette",
+"sous": ""
+},
+{
+"rub": "famille",
+"role": "papi",
+"titre": "Papi",
+"sous": "",
+"prenom": ""
+},
+{
+"rub": "famille",
+"role": "tante",
+"titre": "Julie",
+"sous": "ma tante",
+"prenom": "Julie",
+"surnom": "Tata Juju"
+},
+{
+"rub": "famille",
+"role": "oncle",
+"titre": "Luc",
+"sous": "mon oncle"
+},
+{
+"rub": "famille",
+"role": "parrain",
+"titre": "Marc",
+"sous": "mon parrain",
+"prenom": "Marc"
+},
+{
+"rub": "famille",
+"role": "soeur",
+"titre": "Léa",
+"sous": "ma sœur",
+"prenom": "Léa"
+},
+{
+"rub": "famille",
+"role": "cousin",
+"titre": "Jean-Pierre",
+"sous": "mon cousin",
+"prenom": "Jean-Pierre"
+},
+{
+"rub": "ecole",
+"role": "aesh",
+"titre": "Karine",
+"sous": "mon AESH",
+"prenom": "Karine"
+},
+{
+"rub": "ecole",
+"role": "",
+"titre": "Sophie",
+"sous": ""
+},
+{
+"rub": "aides",
+"role": "nounou",
+"titre": "Ma nounou",
+"sous": "",
+"prenom": ""
+}
+],
+"cas": [
+[
+"Papa",
+"Papa"
+],
+[
+"papa",
+"Papa"
+],
+[
+"Nicolas",
+"Papa"
+],
+[
+"Papa Nicolas",
+"Papa"
+],
+[
+"Maman",
+"Maman"
+],
+[
+"ma maman",
+"Maman"
+],
+[
+"Maman Claire",
+"Maman"
+],
+[
+"Mamie",
+null
+],
+[
+"Mamie Jeanne",
+"Mamie Jeanne"
+],
+[
+"mamie odette",
+"Mamie Odette"
+],
+[
+"Mamou",
+"Mamie Jeanne"
+],
+[
+"Grand-mère Odette",
+"Mamie Odette"
+],
+[
+"Papy",
+"Papi"
+],
+[
+"Papi René",
+"Papi"
+],
+[
+"Tata Julie",
+"Julie"
+],
+[
+"Tatie Julie",
+"Julie"
+],
+[
+"Julie",
+"Julie"
+],
+[
+"Julie Martin",
+"Julie"
+],
+[
+"tata juju",
+"Julie"
+],
+[
+"Tata",
+"Julie"
+],
+[
+"Tata Sylvie",
+null
+],
+[
+"Tonton Luc",
+"Luc"
+],
+[
+"Tonton Marc",
+"Marc"
+],
+[
+"Marc",
+"Marc"
+],
+[
+"Léa",
+"Léa"
+],
+[
+"Lea",
+"Léa"
+],
+[
+"Ma sœur",
+"Léa"
+],
+[
+"Ma soeur Léa",
+"Léa"
+],
+[
+"La maman de Léa",
+null
+],
+[
+"Jean",
+null
+],
+[
+"Jean-Pierre",
+"Jean-Pierre"
+],
+[
+"Karine",
+"Karine"
+],
+[
+"Mon AESH Karine",
+"Karine"
+],
+[
+"AESH",
+"Karine"
+],
+[
+"Sophie",
+"Sophie"
+],
+[
+"Nounou",
+"Ma nounou"
+],
+[
+"Nounou Fatima",
+"Ma nounou"
+],
+[
+"Bernard",
+null
+],
+[
+"",
+null
+],
+[
+"Mamie Nicolas",
+null
+]
+],
+"nets": [
+[
+"Papa",
+"Papa"
+],
+[
+"Mamie",
+null
+],
+[
+"Mamie Jeanne",
+"Mamie Jeanne"
+],
+[
+"Tata Julie",
+"Julie"
+],
+[
+"Léa",
+"Léa"
+],
+[
+"Jouer avec papa",
+null
+],
+[
+"La voiture de papa",
+null
+],
+[
+"papa est parti",
+null
+],
+[
+"Maman !",
+"Maman"
+],
+[
+"Du jus",
+null
+],
+[
+"Julie Martin",
+null
+],
+[
+"Avec maman",
+null
+]
+]
+}

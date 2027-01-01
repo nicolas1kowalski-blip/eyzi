@@ -1,0 +1,51 @@
+# Ses gens, une seule fois chacun : le carnet des appels, la page « Les gens » et « Ma famille » du passeport montrent les mêmes personnes, avec la même photo.
+attends 8
+monde parler
+attends 2
+regarde "Les gens" 2.2
+attends 1
+photo g-00-gens-avant
+passeport-exemple
+carnet "Mamie" "Tata Julie" "Tonton Bruno"
+monde parler
+attends 2
+regarde "Les gens" 2.2
+attends 1
+photo g-01-gens
+cibles
+regarde "Suivant" 2.2
+attends 1
+photo g-02-gens-suite
+regarde "Appeler" 2.5
+attends 3
+photo g-03-qui-appeler
+regarde "Revenir" 2.5
+attends 1
+coin-menu
+doigt "Ajouter un proche"
+attends 0.8
+photo g-04-ajouter-proche
+ferme
+aller vie
+attends 2
+regarde "Mon passeport" 2.2
+attends 4
+photo g-05-couverture
+regarde "Ma famille" 2.2
+attends 5
+photo g-06-famille
+regarde "Suivant" 2.2
+attends 4
+photo g-07-famille-2
+regarde "Suivant" 2.2
+attends 4
+photo g-08-famille-3
+regarde "Julie" 2.2
+attends 3
+photo g-09-julie
+chevauche julie
+attends 24
+regarde "Appeler" 2.5
+attends 4
+photo g-10-appelle-julie
+fin

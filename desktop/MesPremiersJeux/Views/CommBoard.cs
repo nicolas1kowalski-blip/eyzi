@@ -43,6 +43,8 @@ namespace MesPremiersJeux.Views
             public char Nat;                // la nature du mot, pour le code couleur (voir Couleur) ; 0 = d'après la clé
             public bool Alert;              // fait sonner avant de parler (appel, douleur)
             public Func<FrameworkElement> Photo; // photo de famille
+            public string LabelIA;          // ce que l'IA lit à la place du nom (« Mamie » pour « Mamie Jeanne »)
+            public bool Prive;              // quelqu'un que seul le passeport ou le carnet des appels connaît : son nom reste sur la tablette
         }
 
         private sealed class Category
@@ -56,7 +58,8 @@ namespace MesPremiersJeux.Views
         /// <summary>Un mot du vocabulaire de l'enfant, vu de l'extérieur (écoute, prédiction).</summary>
         public sealed class Mot
         {
-            public string Cle, Label, Dit, Img, Emoji;
+            public string Cle, Label, Dit, Img, Emoji, LabelIA;
+            public bool Prive;
             public Func<FrameworkElement> Photo;
         }
 
@@ -69,10 +72,13 @@ namespace MesPremiersJeux.Views
             foreach (var it in all)
             {
                 if (it == null || string.IsNullOrEmpty(it.Key) || !vus.Add(it.Key)) continue;
-                res.Add(new Mot { Cle = it.Key, Label = it.Label, Dit = it.Raconte == null ? it.Say : null /* au passé : ne répond pas à « Tu veux aller où ? » */, Img = it.Img, Emoji = it.Emoji, Photo = it.Photo });
+                res.Add(new Mot { Cle = it.Key, Label = it.Label, Dit = it.Raconte == null ? it.Say : null /* au passé : ne répond pas à « Tu veux aller où ? » */, Img = it.Img, Emoji = it.Emoji, Photo = it.Photo, LabelIA = it.LabelIA ?? it.Label, Prive = it.Prive });
             }
             return res;
         }
+
+        /// <summary>Le même vocabulaire, pour ce qui sort de la tablette (l'IA) : sans les noms que seuls le passeport et le carnet des appels connaissent.</summary>
+        public static List<Mot> VocabulairePartage() => Vocabulaire().Where(m => !m.Prive).ToList();
 
         public static Mot Trouver(string cle)
         {
@@ -366,50 +372,45 @@ namespace MesPremiersJeux.Views
             V("lancer", "Lancer", "🤾"), V("attraper", "Attraper", "🙌"), V("asseoir", "S'asseoir", "💺"), V("lever", "Se lever", "🧍"),
         };
 
-        // Les gens : les PHOTOS de la famille d'abord (Contenu\Famille), puis
-        // les personnes habituelles qui manquent ; et les mots gentils.
+        // Les gens : les PHOTOS de la famille d'abord (Contenu\Famille, les visages des appels), puis les personnes habituelles qui
+        // manquent, avec leur vrai visage si le passeport les connaît ; puis tous les autres (sa sœur, tata Julie, Karine…) ; et les mots
+        // gentils. Les six premières places ne bougent pas quand le passeport se remplit : l'enfant sait où elles sont.
         private static List<Item> People()
         {
             var list = new List<Item>();
-            try
+            var tous = new List<Gens.Personne>(); try { tous = Gens.Tous(); } catch { }
+            var pris = new HashSet<Gens.Personne>();
+            void Mettre(Gens.Personne p, string cle, string pourIA)
             {
-                foreach (var (name, path) in UserContent.LoadFamily().Take(6))
+                pris.Add(p); var photo = p.Photo; var nom = char.ToUpperInvariant(p.Nom[0]) + p.Nom.Substring(1);
+                list.Add(new Item
                 {
-                    var p = path;
-                    var nice = name.Length > 0 ? char.ToUpperInvariant(name[0]) + name.Substring(1) : name;
-                    list.Add(new Item
-                    {
-                        Key = "pers-" + name.ToLowerInvariant(),
-                        Label = nice,
-                        Say = nice + " !",
-                        Photo = () => new Border
-                        {
-                            CornerRadius = new CornerRadius(20),
-                            ClipToBounds = true,
-                            Width = 170,
-                            Height = 170,
-                            Child = new Image { Source = UserContent.LoadBitmap(p, 400), Stretch = Stretch.UniformToFill },
-                        },
-                    });
-                }
+                    Key = cle, Label = nom, Say = nom + " !", LabelIA = pourIA, Prive = pourIA == null, Emoji = "🙂", Img = "",
+                    Mot = photo != null ? null : string.IsNullOrEmpty(p.Fiche?.Mot) ? QuiEstCe.Decouper(p.Nom).Role?.Picto ?? "personne" : p.Fiche.Mot,
+                    Photo = photo == null ? (Func<FrameworkElement>)null : () => new Border { CornerRadius = new CornerRadius(20), Width = 170, Height = 170, Background = Gens.Carre(photo, 400) },
+                });
             }
-            catch { }
+            string Cle(Gens.Personne p) => "pers-" + p.Nom.ToLowerInvariant();
+            foreach (var p in tous.Where(p => p.Ancienne && p.Photo != null && p.Nom.Length > 0).Take(6)) Mettre(p, Cle(p), p.Nom);
             var defaults = new[]
             {
-                I("pers-maman", "Maman", "Maman !", "comm-maman", "👩"),
-                I("pers-papa", "Papa", "Papa !", "comm-papa", "👨"),
-                I("pers-mamie", "Mamie", "Mamie !", "comm-mamie", "👵"),
-                I("pers-papi", "Papi", "Papi !", "comm-papi", "👴"),
-                I("pers-copain", "Mon copain", "Mon copain !", "comm-copain", "🧒"),
-                I("pers-docteur", "Le docteur", "Le docteur.", "comm-docteur", "🩺"),
+                (I("pers-maman", "Maman", "Maman !", "comm-maman", "👩"), "maman"),
+                (I("pers-papa", "Papa", "Papa !", "comm-papa", "👨"), "papa"),
+                (I("pers-mamie", "Mamie", "Mamie !", "comm-mamie", "👵"), "mamie"),
+                (I("pers-papi", "Papi", "Papi !", "comm-papi", "👴"), "papi"),
+                (I("pers-copain", "Mon copain", "Mon copain !", "comm-copain", "🧒"), "copain"),
+                (I("pers-docteur", "Le docteur", "Le docteur.", "comm-docteur", "🩺"), "docteur"),
             };
-            foreach (var d in defaults)
+            string Role(Gens.Personne p) => p.Fiche != null ? p.Fiche.Role : QuiEstCe.Decouper(p.Nom).Role?.Cle ?? "";
+            foreach (var (d, role) in defaults)
             {
                 if (list.Count >= 6) break;
                 if (list.Any(x => string.Equals(x.Label, d.Label, StringComparison.OrdinalIgnoreCase))) continue;
-                list.Add(d);
+                var vrai = tous.FirstOrDefault(p => !pris.Contains(p) && p.Photo != null && p.Nom.Length > 0 && Role(p) == role);
+                if (vrai != null) Mettre(vrai, d.Key, d.Label); else list.Add(d);
             }
-            return list.Take(6).Concat(Social.Take(6)).ToList();
+            foreach (var p in tous.Where(p => !pris.Contains(p) && p.Nom.Length > 0 && !list.Any(x => string.Equals(x.Label, p.Nom, StringComparison.OrdinalIgnoreCase))).Take(18 - list.Count).ToList()) Mettre(p, Cle(p), null);
+            return list.Concat(Social.Take(Math.Min(12, (list.Count <= 12 ? 12 : 24) - list.Count))).ToList();
         }
 
         private static readonly Category[] Cats =

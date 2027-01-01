@@ -2856,6 +2856,8 @@ namespace MesPremiersJeux
             Appels.CarnetChange += () => { RefreshAppelBtn(); _coin?.Rafraichir(); if (AdminHost.Visibility == Visibility.Visible) RefreshProches(); _ = ProfilWeb.EnvoyerAsync(_settings); };
             CommBoard.AppelerDemande += OuvrirAppel;
             CommBoard.PresenterDemande += OuvrirPasseport;
+            PasseportView.PeutAppeler = () => Licence.HasModule(_settings, "parler");
+            PasseportView.AppelerDemande += p => OuvrirAppel(p);
             // 📷 Les visages des proches : tout de suite quand l'un d'eux met sa photo, sinon au démarrage puis deux fois par heure.
             Appels.VisageArrive += () => Dispatcher.BeginInvoke(new Action(() => _ = ReleverVisages()));
             Visages.Change += () => _coin?.Rafraichir();
@@ -2898,12 +2900,13 @@ namespace MesPremiersJeux
             _vie.OuvrirPasseport();
         }
 
-        private void OuvrirAppel()
+        private void OuvrirAppel() => OuvrirAppel(null);
+        private void OuvrirAppel(Appels.Proche qui)
         {
             if (AdminHost.Visibility == Visibility.Visible) return;
             ConnecterAppels();
             MontrerAppel();
-            _appel.Ouvrir(_settings);
+            if (qui == null) _appel.Ouvrir(_settings); else _appel.Appeler(_settings, qui);
         }
 
         /// <summary>L'écran des appels passe devant : l'activité du dessous se tait et attend, comme sous l'écoute.</summary>

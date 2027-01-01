@@ -607,7 +607,7 @@ namespace MesPremiersJeux.Views
             Suggest.Resultat res;
             try
             {
-                var vocab = CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList();
+                var vocab = CommBoard.VocabulairePartage().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.LabelIA }).ToList();
                 res = await Suggest.PourFluxPatient(_settings, text, vocab, histo, Suggest.ContexteActuel(_settings),
                     tete => Dispatcher.BeginInvoke(new Action(() =>
                     {
@@ -832,7 +832,7 @@ namespace MesPremiersJeux.Views
             Suggest.Resultat res;
             try
             {
-                var vocab = CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList();
+                var vocab = CommBoard.VocabulairePartage().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.LabelIA }).ToList();
                 res = await Suggest.PourFluxPatient(_settings, question.Length > 0 ? question : r.Texte, vocab, Conversation.Recents(monEchange), Suggest.ContexteActuel(_settings),
                     tete => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange && _etat == "rebond") _wait.Visibility = Visibility.Collapsed; })),
                     rep => Dispatcher.BeginInvoke(new Action(() => { if (_enCours == monEchange && _etat == "rebond") AjouterCase(rep, "rebond"); })),
@@ -1020,6 +1020,7 @@ namespace MesPremiersJeux.Views
             try
             {
                 if (mot != null && mot.Photo != null) return mot.Photo();
+                if ((r.Texte ?? "").Length <= 24 && Gens.PhotoPour(r.Texte, true) is string visage && Gens.Carre(visage, 400) is Brush la) return new Border { CornerRadius = new CornerRadius(20), Width = 200, Height = 200, Background = la };      // « Mamie » : sa vraie mamie
                 var cle = (r.Texte ?? "").Trim().TrimEnd('!', '.').ToLowerInvariant();
                 FrameworkElement secours = null;
                 if (Fixes.TryGetValue(cle, out var fx))

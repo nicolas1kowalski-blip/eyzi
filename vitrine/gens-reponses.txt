@@ -1,0 +1,26 @@
+# « Avec qui ? » : les réponses montrent les vraies photos de ses gens. Et les gommettes ont la couleur que la voix annonce.
+attends 9
+passeport-exemple
+carnet "Mamie" "Tata Julie"
+question "Avec qui tu as joué ?"
+attends 3
+photo h-1-avec-qui
+ferme
+monde creer
+attends 1.5
+regarde "Collage" 2.4
+attends 2.5
+regarde "⭐" 2.2
+attends 1
+cibles
+photo h-2-formes
+regarde "🌳" 2.2
+attends 1
+photo h-3-nature
+regarde "🧒" 2.2
+attends 1
+photo h-4-gens
+regarde "🚀" 2.2
+attends 1
+photo h-5-espace
+fin

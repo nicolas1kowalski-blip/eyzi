@@ -77,7 +77,7 @@ namespace MesPremiersJeux.Lib
             }
             catch (Exception ex) { Log.Write("appel", "Carnet : " + ex.Message); return; }
             _proches.Clear(); _proches.AddRange(neufs);
-            if (avant != string.Join("|", _proches.Select(p => p.Id + p.Nom))) { EnvoyerCarnet(); CarnetChange?.Invoke(); }
+            if (avant != string.Join("|", _proches.Select(p => p.Id + p.Nom))) { EnvoyerCarnet(); Gens.Oublier(); CarnetChange?.Invoke(); }
         }
 
         private static void Ecrire()
@@ -85,7 +85,7 @@ namespace MesPremiersJeux.Lib
             try { Directory.CreateDirectory(UserContent.RootDir); File.WriteAllLines(Fichier, _proches.Select(p => p.Id + "|" + p.Secret + "|" + p.Nom).Concat(_retires.Skip(Math.Max(0, _retires.Count - 60)).Select(id => id + "||")), new UTF8Encoding(false)); }
             catch (Exception ex) { Log.Write("appel", "Carnet : " + ex.Message); }
             EnvoyerCarnet();
-            CarnetChange?.Invoke();
+            Gens.Oublier(); CarnetChange?.Invoke();
         }
 
         private static string Alea(int octets)

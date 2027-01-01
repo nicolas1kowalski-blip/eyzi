@@ -129,7 +129,9 @@ namespace MesPremiersJeux.Views
             var haut = new StackPanel(); DockPanel.SetDock(haut, Dock.Top); gauche.Children.Add(haut);
             haut.Children.Add(Texte("Qui ajoutez-vous ?", 21, Encre, FontWeights.Bold));
             var puces = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-            foreach (var n in Idees.Where(i => !l.Any(p => MemeNom(p.Nom, i))).Take(6)) { var nom = n; puces.Children.Add(Puce(nom, () => Ajouter(nom))); }
+            // d'abord ceux que le passeport connaît déjà (leur photo suit toute seule), puis les noms habituels
+            var connus = Gens.Tous().Where(g => g.Proche == null && g.Fiche != null && g.Fiche.Role != "chien" && g.Fiche.Role != "chat" && g.Nom.Length <= 24).OrderBy(g => g.Fiche.Rub == "famille" ? 0 : 1).ToList();
+            foreach (var n in connus.Select(g => g.Nom).Concat(Idees.Where(i => !l.Any(p => MemeNom(p.Nom, i)) && !connus.Any(g => MemeNom(g.Nom, i) || QuiEstCe.Decouper(i).Role?.Cle == g.Fiche.Role))).Take(6)) { var nom = n; puces.Children.Add(Puce(nom, () => Ajouter(nom))); }
             haut.Children.Add(puces);
             var saisie = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
             var plus = Bouton("Ajouter", Violet, Brushes.White, () => Ajouter(_nom.Text)); plus.Margin = new Thickness(10, 0, 0, 0);
@@ -253,7 +255,7 @@ namespace MesPremiersJeux.Views
         private static Button Rond(string nom, double cote, Action action)
         {
             UIElement dedans = null;
-            try { var f = Visages.Pour(nom); if (f != null) dedans = new System.Windows.Shapes.Ellipse { Width = cote, Height = cote, Fill = new ImageBrush(UserContent.LoadBitmap(f, (int)(cote * 2))) { Stretch = Stretch.UniformToFill } }; } catch { }
+            try { var f = Visages.Pour(nom); if (f != null) dedans = new System.Windows.Shapes.Ellipse { Width = cote, Height = cote, Fill = Gens.Carre(f, (int)(cote * 2)) }; } catch { }
             if (dedans == null) dedans = new Grid { Width = cote, Height = cote, Children = { new System.Windows.Shapes.Ellipse { Fill = Soleil }, new ContentControl { Content = Art.Visual("", "🙂", cote * 0.62), Focusable = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } } };
             var b = Bouton(null, Brushes.Transparent, Encre, action ?? (() => { })); b.Content = dedans; b.Padding = new Thickness(0); b.MinHeight = 0; b.Margin = new Thickness(0, 0, 12, 0); b.IsHitTestVisible = action != null;
             System.Windows.Automation.AutomationProperties.SetName(b, "La photo : " + nom);

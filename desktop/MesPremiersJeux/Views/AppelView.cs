@@ -126,6 +126,16 @@ namespace MesPremiersJeux.Views
             if (_etat == "libre") { PageQui(); Speech.SayAlways("Qui veux-tu appeler ?"); }
         }
 
+        /// <summary>Appeler quelqu'un tout droit (« Appeler », sur sa page du passeport) : dès que la ligne est ouverte. Sinon, on reste devant « Qui veux-tu appeler ? ».</summary>
+        public async void Appeler(Settings s, Appels.Proche p)
+        {
+            _s = s; _ouvert = true; _venuSeul = false; _fin.Stop();
+            if (_etat != "libre") return;
+            PageQui(); Speech.SayAlways("J'appelle " + p.Nom + ".");
+            for (int k = 0; k < 50 && !Appels.EnLigne; k++) { await System.Threading.Tasks.Task.Delay(200); if (!_ouvert || _etat != "libre") return; }
+            if (_ouvert && _etat == "libre" && Appels.EnLigne) Appels.Appeler(p);
+        }
+
         private void Fermer() { if (EnAppel) return; if (!_venuSeul) _manque = ""; _ouvert = _venuSeul = false; _tour++; _eveil.Stop(); _fin.Stop(); CloseRequested?.Invoke(); }
 
         // ------------------------------------------------------------------ les pages
@@ -301,7 +311,7 @@ namespace MesPremiersJeux.Views
             {
                 try
                 {
-                    var vocab = CommBoard.Vocabulaire().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.Label }).ToList();
+                    var vocab = CommBoard.VocabulairePartage().Select(m => new Suggest.Mot { Cle = m.Cle, Label = m.LabelIA }).ToList();
                     res = await Suggest.PourFluxPatient(_s, q, vocab, Conversation.Recents(), Suggest.ContexteActuel(_s), null, r => Dispatcher.BeginInvoke(new Action(() => Ajouter(r))));
                 }
                 catch (Exception ex) { Log.Write("appel", "Question : " + ex.Message); }
@@ -393,8 +403,8 @@ namespace MesPremiersJeux.Views
                 var f = Visages.Pour(nom);
                 if (f != null)
                 {
-                    var src = UserContent.LoadBitmap(f, 600);
-                    if (src != null) return new Border { Width = 230, Height = 230, CornerRadius = new CornerRadius(28), Background = new ImageBrush(src) { Stretch = Stretch.UniformToFill } };
+                    var visage = Gens.Carre(f, 600);
+                    if (visage != null) return new Border { Width = 230, Height = 230, CornerRadius = new CornerRadius(28), Background = visage };
                 }
             }
             catch { }

@@ -510,15 +510,8 @@ namespace MesPremiersJeux.Lib
             }
             catch { }
             if (proches)
-                try
-                {
-                    foreach (var p in Appels.Liste())
-                    {
-                        var v = Visages.Chemin(p);
-                        if (v != null && !list.Any(x => string.Equals(x.Item1, p.Nom, StringComparison.CurrentCultureIgnoreCase))) list.Add((p.Nom, v));
-                    }
-                }
-                catch { }
+                // les mêmes gens partout : ses photos de famille, ceux qui ont mis leur visage dans les appels, et la famille du passeport (Gens.cs)
+                try { return Gens.Tous().Where(p => p.Photo != null && (p.Ancienne || p.Proche != null || p.Fiche?.Rub == "famille")).Select(p => (p.Nom, p.Photo)).ToList(); } catch { }
             return list;
         }
 

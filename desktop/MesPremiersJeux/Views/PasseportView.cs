@@ -117,11 +117,16 @@ namespace MesPremiersJeux.Views
             try { if (!string.IsNullOrWhiteSpace(mot)) p = Arasaac.Picture(mot, taille, null, null, null); } catch { }
             return p ?? Art.ForEmoji(emoji, taille * 0.86);
         }
-        /// <summary>L'image d'une fiche dans un cadre arrondi : sa photo, sinon son pictogramme.</summary>
+        /// <summary>« Appeler », sur la page de quelqu'un qui est aussi dans ses appels.</summary>
+        public static event Action<Appels.Proche> AppelerDemande;
+        public static Func<bool> PeutAppeler = () => false;
+
+        /// <summary>L'image d'une fiche dans un cadre arrondi : sa photo (ou celle que la même personne a mise dans les appels), sinon son pictogramme.</summary>
         private static Border Image(Passeport.Fiche f, Passeport.Rubrique r, double w, double h, double rayon, int pixels)
         {
-            var b = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(rayon), Background = Cadree(f?.Photo, w, h, pixels) ?? B(Passeport.TeinteDe(f, r)) };
-            if (f?.Photo == null) { var p = Picto(string.IsNullOrEmpty(f?.Mot) ? r.Mot : f.Mot, r.Emoji, Math.Min(w, h) * 0.66); if (p != null) { p.HorizontalAlignment = HorizontalAlignment.Center; p.VerticalAlignment = VerticalAlignment.Center; b.Child = p; } }
+            var visage = Gens.PhotoDe(f);
+            var b = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(rayon), Background = Cadree(visage, w, h, pixels) ?? B(Passeport.TeinteDe(f, r)) };
+            if (visage == null) { var p = Picto(string.IsNullOrEmpty(f?.Mot) ? r.Mot : f.Mot, r.Emoji, Math.Min(w, h) * 0.66); if (p != null) { p.HorizontalAlignment = HorizontalAlignment.Center; p.VerticalAlignment = VerticalAlignment.Center; b.Child = p; } }
             return b;
         }
         private DockPanel Entete(string retour, string emoji, Action action, string titre, string droite, UIElement coin = null)
@@ -166,12 +171,12 @@ namespace MesPremiersJeux.Views
             Poser(Bouton("Je me présente", Texte("▶  Je me présente", 34, Encre, FontWeights.Black), Jaune, Visite), 18, 494, 380, 104);
 
             // À droite, les rubriques remplies (six au plus), sans aller sous la tuile « Parler ».
-            var l = Passeport.Rubriques.Skip(1).Where(r => Passeport.De(r.Id).Count > 0).ToList();
+            var l = Passeport.Rubriques.Skip(1).Where(r => Gens.De(r.Id).Count > 0).ToList();
             int col = l.Count <= 2 ? Math.Max(1, l.Count) : l.Count <= 4 ? 2 : 3, lig = l.Count <= 2 ? 1 : 2;
             double x0 = 418, larg = 728, haut = 498, w = (larg - (col - 1) * 14) / col, h = (haut - (lig - 1) * 14) / lig;
             for (int i = 0; i < l.Count; i++)
             {
-                var r = l[i]; var premiere = Passeport.De(r.Id).FirstOrDefault(f => f.Photo != null) ?? Passeport.De(r.Id)[0];
+                var r = l[i]; var dedans = Gens.De(r.Id); var premiere = dedans.FirstOrDefault(f => Gens.PhotoDe(f) != null) ?? dedans[0];
                 var c = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 c.Children.Add(Image(premiere, r, w - 34, h - (lig == 1 ? 110 : 88), 22, 640));
                 var t2 = Texte(r.Nom, w > 300 ? 34 : r.Nom.Length > 14 ? 24 : 29, Encre, FontWeights.Black); t2.TextWrapping = TextWrapping.NoWrap;
@@ -187,7 +192,7 @@ namespace MesPremiersJeux.Views
         {
             if (_rub != r) _debut = 0;
             Taire(); _rub = r; _visite = false; _page.Children.Clear(); Teinter(r.Teinte);
-            var l = Passeport.De(r.Id); if (l.Count == 0) { Ouvrir(false); return; }
+            var l = Gens.De(r.Id); if (l.Count == 0) { Ouvrir(false); return; }
             if (_debut >= l.Count) _debut = 0;
             var tete = Entete("Mon passeport", "🪪", () => Ouvrir(false), r.Nom, l.Count > 3 ? (_debut / 3 + 1) + " / " + ((l.Count + 2) / 3) : ""); tete.VerticalAlignment = VerticalAlignment.Top; _page.Children.Add(tete);
             var ici = l.Skip(_debut).Take(3).ToList(); double w = 324, x = 640 - (ici.Count * (w + 18) - 18) / 2;
@@ -208,7 +213,7 @@ namespace MesPremiersJeux.Views
         }
 
         // ------------------------------------------------------------------ une fiche, en grand
-        private void Visite() { _suite = Passeport.Toutes().ToList(); _i = 0; _visite = true; Montrer(); }
+        private void Visite() { _suite = Gens.Toutes(); _i = 0; _visite = true; Montrer(); }
 
         private void Montrer()
         {
@@ -228,20 +233,29 @@ namespace MesPremiersJeux.Views
             var photo = Bouton(f.Titre, Image(f, r, pw - 24, details ? 362 : 470, 28, 1200), Colors.White, Tout); GazeTargets.SetParentOnly(photo, true);
             Poser(photo, 134, 100, pw, details ? 386 : 494);
 
-            Button Encore() { var c = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; var em = Art.ForEmoji("🔊", 44); if (em != null) { em.Margin = new Thickness(0, 0, 14, 0); c.Children.Add(em); } c.Children.Add(Texte("Encore", 32, Encre, FontWeights.Black)); return Bouton("Encore", c, Jaune, Tout); }
+            Button Encore() { var c = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; var em = Art.ForEmoji("🔊", 44); if (em != null) { em.Margin = new Thickness(0, 0, 14, 0); c.Children.Add(em); } c.Children.Add(Texte("Encore", 32, Encre, FontWeights.Black)); return Bouton("Encore", Serrer(c), Jaune, Tout); }
+            // Quelqu'un de ses appels : on peut l'appeler d'ici. Pas pendant la visite guidée : on est en train de se présenter.
+            var proche = !_visite && PeutAppeler() ? Gens.ProcheDe(f) : null;
+            FrameworkElement Serrer(FrameworkElement e) => proche == null ? e : new Viewbox { Child = e, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(6, 0, 6, 0) };
+            Button Appeler() { var c = new StackPanel { Orientation = Orientation.Horizontal }; var em = Art.ForEmoji("📹", 44); if (em != null) { em.Margin = new Thickness(0, 0, 14, 0); c.Children.Add(em); } c.Children.Add(Texte("Appeler", 32, Encre, FontWeights.Black)); return Bouton("Appeler " + f.Titre, Serrer(c), Color.FromRgb(0xBE, 0xEC, 0xB8), () => { Taire(); AppelerDemande?.Invoke(proche); }); }
+            void PoserEncore(Button e, double x, double y, double w, double h)
+            {
+                if (proche == null) { Poser(e, x, y, w, h); return; }
+                double m = (w - 12) / 2; Poser(e, x, y, m, h); Poser(Appeler(), x + m + 12, y, m, h);
+            }
             var encoreB = Encore(); cases.Add(encoreB);
             if (!details)
             {
                 var pile = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; var texte = f.Phrases[0].Texte;
-                if (f.Photo != null) { var p = Picto(f.Mot, r.Emoji, 104); if (p != null) { p.HorizontalAlignment = HorizontalAlignment.Center; p.Margin = new Thickness(0, 0, 0, 10); pile.Children.Add(p); } }
+                if (Gens.PhotoDe(f) != null) { var p = Picto(f.Mot, r.Emoji, 104); if (p != null) { p.HorizontalAlignment = HorizontalAlignment.Center; p.Margin = new Thickness(0, 0, 0, 10); pile.Children.Add(p); } }
                 pile.Children.Add(Texte(texte, texte.Length > 110 ? 26 : texte.Length > 60 ? 30 : 38, Encre, FontWeights.Bold));
                 Poser(new Border { Background = B(Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF)), CornerRadius = new CornerRadius(30), Padding = new Thickness(24), Child = pile }, 742, 100, 402, 376);
-                Poser(encoreB, 742, 490, 402, 104);
+                PoserEncore(encoreB, 742, 490, 402, 104);
                 morceaux.Add(new Morceau { Texte = texte });
             }
             else
             {
-                Poser(encoreB, 134, 498, 400, 96);
+                PoserEncore(encoreB, 134, 498, 400, 96);
                 // La plus grande taille où la phrase tient dans sa case, mesurée avec la vraie police.
                 int Tient(string phrase, double large, double haut, FontWeight poids)
                 {

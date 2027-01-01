@@ -28,6 +28,7 @@ namespace MesPremiersJeux.Lib
 
         /// <summary>Un visage a changé (reçu, mis ou retiré).</summary>
         public static event Action Change;
+        static Visages() { Change += Gens.Oublier; }
 
         private static string Dossier => Path.Combine(UserContent.RootDir, "Proches");
         private static string FichierVersions => Path.Combine(Dossier, "versions.ini");
@@ -39,13 +40,13 @@ namespace MesPremiersJeux.Lib
             try { var f = p == null ? null : Fichier(p.Id); return f != null && File.Exists(f) ? f : null; } catch { return null; }
         }
 
-        /// <summary>La photo à montrer pour ce nom : celle du proche, sinon celle des photos de famille.</summary>
+        /// <summary>La photo à montrer pour ce nom : celle du proche, sinon celle des photos de famille, sinon celle du passeport.</summary>
         public static string Pour(string nom)
         {
             var c = Chemin(Appels.Liste().FirstOrDefault(p => string.Equals(p.Nom, nom, StringComparison.CurrentCultureIgnoreCase)));
             if (c != null) return c;
             var f = UserContent.LoadFamily(false).FirstOrDefault(x => string.Equals(x.Name, nom, StringComparison.CurrentCultureIgnoreCase));
-            return string.IsNullOrEmpty(f.Path) ? null : f.Path;
+            return string.IsNullOrEmpty(f.Path) ? Gens.PhotoPour(nom) : f.Path;
         }
 
         // ------------------------------------------------------------------ les versions déjà prises

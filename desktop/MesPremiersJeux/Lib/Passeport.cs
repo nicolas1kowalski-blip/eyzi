@@ -22,7 +22,7 @@ namespace MesPremiersJeux.Lib
     {
         /// <summary>Une phrase de la fiche : qui (« Voici ma tante Julie. »), surnom, fait, avec, habite, plus ; Mot : ce qu'on dessine à côté.</summary>
         public sealed class Phrase { public string Cle, Texte, Mot; }
-        public sealed class Fiche { public string Id, Maj, Cree, Rub, Role, Titre, Sous, Texte, Mot, Photo; public List<Phrase> Phrases = new List<Phrase>(); }
+        public sealed class Fiche { public string Id, Maj, Cree, Rub, Role, Titre, Sous, Texte, Mot, Photo, Prenom /* null : une ancienne fiche ne le notait pas */, Surnom = "", Appel = "" /* la même personne que ce proche des appels */; public List<Phrase> Phrases = new List<Phrase>(); }
         public sealed class Rubrique { public string Id, Nom, Emoji, Mot; public Color Teinte; public string[] Ordre; }
 
         private static Rubrique R(string id, string nom, string emoji, string mot, byte r, byte g, byte b, string ordre) => new Rubrique { Id = id, Nom = nom, Emoji = emoji, Mot = mot, Teinte = Color.FromRgb(r, g, b), Ordre = ordre.Split(' ') };
@@ -48,6 +48,7 @@ namespace MesPremiersJeux.Lib
             [DataMember(Name = "rub")] public string Rub; [DataMember(Name = "role")] public string Role; [DataMember(Name = "titre")] public string Titre;
             [DataMember(Name = "sous")] public string Sous; [DataMember(Name = "texte")] public string Texte; [DataMember(Name = "mot")] public string Mot;
             [DataMember(Name = "phrases")] public List<JPhrase> Phrases;
+            [DataMember(Name = "prenom")] public string Prenom; [DataMember(Name = "surnom")] public string Surnom; [DataMember(Name = "appel")] public string Appel;
         }
         [DataContract] private sealed class JPhrase { [DataMember(Name = "c")] public string C; [DataMember(Name = "t")] public string T; [DataMember(Name = "m")] public string M; }
 
@@ -66,7 +67,10 @@ namespace MesPremiersJeux.Lib
         /// <summary>À côté des réglages, pas dans le Contenu : chaque tablette prend les fiches dans le nuage, elles n'ont pas à voyager deux fois.</summary>
         public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MesPremiersJeux", "Passeport");
         private static readonly Regex NomPaquet = new Regex(@"^([a-z0-9]{6,24})_(\d{17})\.(enc|sup)$");
-        private static List<Fiche> _toutes;
+        private static List<Fiche> _toutes, _cachees;
+        /// <summary>« Mamie » est dans les appels, et le parent ne la veut pas dans le passeport : une fiche qui ne se montre pas le dit.</summary>
+        public const string Cachee = "cache";
+        internal static List<Fiche> Cachees() { Toutes(); return _cachees; }
 
         private static JFiche Lire(byte[] utf8) { using (var ms = new MemoryStream(utf8)) return (JFiche)new DataContractJsonSerializer(typeof(JFiche)).ReadObject(ms); }
         private static string Propre(string s, int max) { var t = (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); return t.Length > max ? t.Substring(0, max) : t; }
@@ -75,7 +79,7 @@ namespace MesPremiersJeux.Lib
         public static List<Fiche> Toutes()
         {
             if (_toutes != null) return _toutes;
-            var l = new List<Fiche>();
+            var l = new List<Fiche>(); var cachees = new List<Fiche>();
             try
             {
                 if (Directory.Exists(Dir))
@@ -83,18 +87,25 @@ namespace MesPremiersJeux.Lib
                         try
                         {
                             var j = Lire(File.ReadAllBytes(Path.Combine(d, "fiche.json")));
+                            string prenom = j.Prenom == null ? null : Propre(j.Prenom, 60), surnom = Propre(j.Surnom, 60), appel = Propre(j.Appel, 24);
+                            if (j.Rub == Cachee) { cachees.Add(new Fiche { Id = Path.GetFileName(d), Rub = Cachee, Role = j.Role ?? "", Titre = Propre(j.Titre, 60), Sous = Propre(j.Sous, 60), Prenom = prenom, Surnom = surnom, Appel = appel }); continue; }
                             if (!Rubriques.Any(r => r.Id == j.Rub) || string.IsNullOrWhiteSpace(j.Texte)) continue;
                             var photo = Path.Combine(d, "photo.jpg");
                             var phrases = (j.Phrases ?? new List<JPhrase>()).Where(p => !string.IsNullOrWhiteSpace(p?.T)).Take(6).Select(p => new Phrase { Cle = p.C ?? "", Texte = Propre(p.T, 220), Mot = Propre(p.M, 40) }).ToList();
                             if (phrases.Count == 0) phrases.Add(new Phrase { Cle = "qui", Texte = Mieux(Propre(j.Texte, 220), j.Rub, j.Role), Mot = Propre(j.Mot, 40) });
-                            l.Add(new Fiche { Id = Path.GetFileName(d), Maj = j.Maj ?? "", Cree = j.Cree ?? "", Rub = j.Rub, Role = j.Role ?? "", Titre = Propre(j.Titre, 60), Sous = Propre(j.Sous, 60), Texte = phrases[0].Texte, Phrases = phrases, Mot = Propre(j.Mot, 40), Photo = File.Exists(photo) ? photo : null });
+                            l.Add(new Fiche { Prenom = prenom, Surnom = surnom, Appel = appel, Id = Path.GetFileName(d), Maj = j.Maj ?? "", Cree = j.Cree ?? "", Rub = j.Rub, Role = j.Role ?? "", Titre = Propre(j.Titre, 60), Sous = Propre(j.Sous, 60), Texte = phrases[0].Texte, Phrases = phrases, Mot = Propre(j.Mot, 40), Photo = File.Exists(photo) ? photo : null });
                         }
                         catch (Exception ex) { Log.Write("passeport", "Fiche illisible " + Path.GetFileName(d) + " : " + ex.Message); }
             }
             catch (Exception ex) { Log.Write("passeport", ex.Message); }
+            _cachees = cachees; return _toutes = Ranger(l);
+        }
+        /// <summary>L'ordre de la présentation : la rubrique, puis celui de la vie (papa, maman, frère…), puis l'ordre d'arrivée.</summary>
+        internal static List<Fiche> Ranger(List<Fiche> l)
+        {
             int Rub(Fiche f) => Array.FindIndex(Rubriques, r => r.Id == f.Rub);
             int Rang(Fiche f) { int i = f.Role.Length == 0 ? -1 : Array.IndexOf(Rubriques[Rub(f)].Ordre, f.Role); return i < 0 ? 99 : i; }
-            return _toutes = l.OrderBy(Rub).ThenBy(Rang).ThenBy(f => f.Cree, StringComparer.Ordinal).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
+            return l.OrderBy(Rub).ThenBy(Rang).ThenBy(f => f.Cree, StringComparer.Ordinal).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
         }
         public static bool Vide => Toutes().Count == 0;
         public static List<Fiche> De(string rub) => Toutes().Where(f => f.Rub == rub).ToList();
@@ -119,7 +130,7 @@ namespace MesPremiersJeux.Lib
             File.WriteAllText(Path.Combine(tmp, "maj.txt"), maj);
             if (Directory.Exists(dossier)) Directory.Delete(dossier, true);
             Directory.Move(tmp, dossier);
-            _toutes = null;
+            _toutes = null; Gens.Oublier();
         }
         private static string Ici(string id) { try { var f = Path.Combine(Dir, id, "maj.txt"); return File.Exists(f) ? File.ReadAllText(f).Trim() : ""; } catch { return ""; } }
 
@@ -143,7 +154,7 @@ namespace MesPremiersJeux.Lib
                         if (m.Groups[3].Value == "sup")
                         {
                             var d = Path.Combine(Dir, id);
-                            if (Directory.Exists(d)) { Directory.Delete(d, true); _toutes = null; change = true; Log.Write("passeport", "Fiche retirée : " + id); }
+                            if (Directory.Exists(d)) { Directory.Delete(d, true); _toutes = null; Gens.Oublier(); change = true; Log.Write("passeport", "Fiche retirée : " + id); }
                             continue;
                         }
                         var clair = await FamilyCloud.LireAsync(s, "passeport/" + nom);

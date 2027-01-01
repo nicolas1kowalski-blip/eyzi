@@ -373,6 +373,7 @@ namespace MesPremiersJeux.Lib
                             }
                         case "ado": Ecrire("   ADO : " + ((MainWindow)_w).VitrineAdo(mots.Count > 1 ? mots[1] : "", mots.Count > 2 ? mots[2] : "")); await Task.Delay(500); break; // « ado oui | non | etat | lecon espace:2 | theme route | page parler »
                         case "ferme-admin": Appeler("CloseAdmin", null); await Task.Delay(400); break;
+                        case "carnet": foreach (var nom in mots.Skip(1)) Appels.Ajouter(nom); Ecrire("   SES GENS : " + string.Join(" · ", Gens.Tous().Select(x => x.Nom + (x.Fiche != null ? " [passeport]" : "") + (x.Proche != null ? " [appels]" : "") + (x.Photo != null ? " [photo]" : "")))); break;       // des proches dans le carnet des appels
                         case "proche": await OuvrirProche(mots.Count > 1 ? mots[1] : "Mamie"); break;       // un proche, sur la vraie page eyzi.fr, dans une fenêtre hors de l'écran
                         case "proche-photo": // le proche met sa photo depuis son lien : la vraie page, le vrai serveur. « proche-photo <vidéo> <instant> <cadre> »
                         {

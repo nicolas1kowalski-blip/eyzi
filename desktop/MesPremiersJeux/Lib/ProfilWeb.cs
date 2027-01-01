@@ -50,7 +50,7 @@ namespace MesPremiersJeux.Lib
             };
             try { p.Habitudes = Lib.Habitudes.Principales(80).Select(h => new JHabitude { Q = h.Question, R = h.Reponse, N = h.N }).ToList(); } catch (Exception ex) { Log.Write("web", "Habitudes : " + ex.Message); }
             try { p.Preferees = ReponsesPref.Preferees().Select(x => x.Texte).Take(15).ToList(); } catch (Exception ex) { Log.Write("web", "Réponses préférées : " + ex.Message); }
-            try { p.Mots = Views.CommBoard.Vocabulaire().Take(120).Select(m => new JMot { Cle = m.Cle, Mot = m.Label }).ToList(); } catch (Exception ex) { Log.Write("web", "Mots : " + ex.Message); }
+            try { p.Mots = Views.CommBoard.VocabulairePartage().Take(120).Select(m => new JMot { Cle = m.Cle, Mot = m.LabelIA }).ToList(); } catch (Exception ex) { Log.Write("web", "Mots : " + ex.Message); }
             if (!string.IsNullOrWhiteSpace(s.AzureKey)) p.Azure = new JAzure { Cle = s.AzureKey.Trim(), Region = string.IsNullOrWhiteSpace(s.AzureRegion) ? "francecentral" : s.AzureRegion.Trim(), Voix = s.AzureVoice };
             if (!string.IsNullOrWhiteSpace(s.ClaudeKey)) p.Claude = s.ClaudeKey.Trim();
             var proches = Appels.Liste();
