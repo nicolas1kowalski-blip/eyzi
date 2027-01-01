@@ -1,0 +1,9 @@
+# « Le son de la fin » : la question en entier, puis les images nommées par le regard.
+attends 10
+filme
+essai edu "Le son de la fin"
+attends 2
+joue 26 1.3
+photo r-1
+coupe
+fin

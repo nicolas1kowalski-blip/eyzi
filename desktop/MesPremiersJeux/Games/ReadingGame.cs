@@ -388,18 +388,23 @@ namespace MesPremiersJeux.Games
             }
             // Un regard nomme l'image (on écoute la fin du mot) ; la fixation choisit.
             var list = choices;
-            SetGazePads(pads, i => { if (i >= 0 && _act == 4 && !Locked) Speak(list[i].Said + "..."); });
+            SetGazePads(pads, i => { if (i >= 0 && _act == 4 && !Locked && !_ecoute) Speak(list[i].Said + "..."); });
 
             var speaker = SpeakerButton(() => "", 96); // le clic dit la séquence ci-dessous (son exact ou enregistré)
-            speaker.Click += (o, ev) => { if (_act == 4) Speech.SayParts(Parts("Quel mot finit par le son", "comme dans " + example + " ? Écoute : " + string.Join("... ", list.Select(x => x.Said)) + ". Lequel finit par le son").Concat(new[] { Speech.SoundPart(sound, Speech.SoundIpa(sound)), "?" }).ToArray()); };
+            speaker.Click += (o, ev) => { if (_act == 4) { Speech.SayParts(Parts("Quel mot finit par le son", "comme dans " + example + " ? Écoute : " + string.Join("... ", list.Select(x => x.Said)) + ". Lequel finit par le son").Concat(new[] { Speech.SoundPart(sound, Speech.SoundIpa(sound)), "?" }).ToArray()); Ecouter(); } };
             Canvas.SetLeft(speaker, W - 140);
             Canvas.SetTop(speaker, 20);
             _canvas.Children.Add(speaker);
             SetConsigne(new TextBlock { Text = family.Sound.ToUpperInvariant(), FontSize = 64, FontWeight = FontWeights.ExtraBold, Foreground = new SolidColorBrush(Color.FromRgb(0x7E, 0x3F, 0xF2)) },
                 () => "Quel mot finit comme « " + example + " » ? Regarde une image pour l'entendre !");
             SetBody(_canvas);
-            Schedule(400, () => { if (!Closed) Speech.SayParts(Parts("Quel mot finit par le son", "comme dans " + example + " ?")); });
+            _ecoute = true;
+            Schedule(400, () => { if (!Closed) { Speech.SayParts(Parts("Quel mot finit par le son", "comme dans " + example + " ?")); Ecouter(); } });
         }
+
+        // Pendant la question (en plusieurs morceaux), passer le regard sur une image ne la nomme pas : sinon on n'entend jamais la fin.
+        private bool _ecoute;
+        private void Ecouter() { _ecoute = true; QuandCalme(1.0, 16, () => { _ecoute = false; RelireLeRegard(); }); }
 
         private void AnswerRhyme(Button btn, Word w, string sound)
         {
@@ -422,6 +427,7 @@ namespace MesPremiersJeux.Games
                 Shake(btn);
                 var sp = Speech.SoundPart(sound, Speech.SoundIpa(sound));
                 Speech.SayParts(Cap(w.Said) + "... non, ça ne finit pas par le son", sp, "Écoute encore !");
+                Ecouter();
             }
         }
 

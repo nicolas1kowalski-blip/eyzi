@@ -600,6 +600,9 @@ namespace MesPremiersJeux.Games
         protected Point LastGazeScreen { get; private set; }
         protected DateTime LastGazeAt { get; private set; } = DateTime.MinValue;
 
+        /// <summary>La zone que le regard touche déjà compte comme une nouvelle entrée (la question est finie : il peut la nommer).</summary>
+        protected void RelireLeRegard() => _gazeIdx = -1;
+
         private void OnGazeSample(Point screen, bool valid)
         {
             if (valid) { LastGazeScreen = screen; LastGazeAt = DateTime.Now; }
