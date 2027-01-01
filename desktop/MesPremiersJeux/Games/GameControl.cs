@@ -694,7 +694,7 @@ namespace MesPremiersJeux.Games
                     VerticalAlignment = VerticalAlignment.Center,
                 },
             };
-            b.Click += (s, e) => { try { Speak(text()); } catch { } };
+            b.Click += (s, e) => { try { SpeakConsigne(text()); } catch { } }; // demandée exprès : elle va jusqu'au bout
             return b;
         }
 
