@@ -8,15 +8,19 @@ attends 2.5
 regarde "Formes" 2.2
 attends 1
 photo h-1-formes
+vise 0.4 0.6 1
 regarde "Nature" 2.2
 attends 1
 photo h-2-nature
+vise 0.4 0.6 1
 regarde "Gens" 2.2
 attends 1
 photo h-3-gens
+vise 0.4 0.6 1
 regarde "Mer et espace" 2.2
 attends 1
 photo h-4-espace
+vise 0.4 0.6 1
 regarde "Ma famille" 2.2
 attends 1
 photo h-5-famille

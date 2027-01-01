@@ -420,7 +420,7 @@ namespace MesPremiersJeux.Views
             new Category { Icon = "🙌", Name = "Je veux", Tint = Green, Items = () => Wants.Concat(WantsPlus).ToList() },
             new Category { Icon = "🏃", Name = "Les actions", Tint = Green, Items = () => Verbs.Concat(VerbsPlus).ToList() },
             new Category { Icon = "🤕", Name = "J'ai mal où ?", Tint = Red, Items = () => Body.Concat(BodyPlus).ToList() },
-            new Category { Icon = "👪", Name = "Les gens", Tint = Yellow, Items = People },
+            new Category { Icon = "🧑‍🤝‍🧑", Name = "Les gens", Tint = Yellow, Items = People },
             new Category { Icon = "👋", Name = "Bonjour, merci", Tint = Pink, Items = () => Social.Concat(SocialPlus).ToList() },
             new Category { Key = "themes", Icon = "📚", Name = "Les thèmes", Tint = Color.FromRgb(0xEC, 0xEC, 0xF6), Items = () => new List<Item>() },
             new Category { Key = "jour", Icon = "📅", Name = "Ma journée", Tint = Pink, Items = () => DayItems },
