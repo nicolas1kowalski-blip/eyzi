@@ -49,6 +49,8 @@ namespace MesPremiersJeux.Views
         public ColoringView()
         {
             InitializeComponent();
+            // On revient sur un dessin laissé ouvert : il reprend tout l'écran, sans la barre ni « Oui / Non » sur la palette.
+            IsVisibleChanged += (s, e) => { if ((bool)e.NewValue && _pageIdx >= 0) Dispatcher.BeginInvoke(new Action(() => { if (IsVisible && _pageIdx >= 0) Chrome.Immersive = true; })); };
             UserContent.EnsureFolders();
 
             // Décor de fond avec profondeur, derrière la galerie et le coloriage.
