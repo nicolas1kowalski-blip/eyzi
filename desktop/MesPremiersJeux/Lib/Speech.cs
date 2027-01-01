@@ -151,6 +151,37 @@ namespace MesPremiersJeux.Lib
             SayPartsFrom(parts, 0);
         }
 
+        // ------------------------------------------------------------------
+        //  UNE PETITE HISTOIRE (le bonjour, l'ami du jour) : dite phrase par phrase. La première part tout de suite, au lieu d'attendre
+        //  que tout le texte soit prêt, et l'on sait si elle est en cours : la redemander ne la coupe pas.
+        // ------------------------------------------------------------------
+        private static string _histoire = "";
+        private static int _histoireTour = -1;
+
+        public static void Raconter(string cle, params string[] phrases)
+        {
+            Stop();
+            _histoire = cle; _histoireTour = _partsToken;
+            SayPartsFrom(phrases, 0);
+        }
+
+        /// <summary>Cette histoire est en train d'être dite (elle n'a été ni finie, ni coupée).</summary>
+        public static bool Raconte(string cle) => _histoire == cle && _histoireTour == _partsToken;
+
+        /// <summary>Un texte coupé en phrases, à dire l'une après l'autre ; les toutes petites (« Cocorico ! ») restent avec la suivante.</summary>
+        public static string[] EnPhrases(string texte)
+        {
+            var l = new List<string>(); var ici = "";
+            foreach (var p in System.Text.RegularExpressions.Regex.Split((texte ?? "").Trim(), @"(?<=[.!?…])\s+(?![:;!?»])"))
+            {
+                if (string.IsNullOrWhiteSpace(p)) continue;
+                ici = ici.Length == 0 ? p : ici + " " + p;
+                if (ici.Length >= 40) { l.Add(ici); ici = ""; }
+            }
+            if (ici.Length > 0) { if (l.Count > 0 && ici.Length < 20) l[l.Count - 1] += " " + ici; else l.Add(ici); }
+            return l.ToArray();
+        }
+
         // Jeton de la séquence en cours : Stop() l'invalide, et les morceaux
         // restants d'une séquence coupée ne sont jamais joués.
         private static int _partsToken;
@@ -159,7 +190,7 @@ namespace MesPremiersJeux.Lib
         {
             int token = _partsToken;
             while (i < parts.Length && string.IsNullOrWhiteSpace(parts[i])) i++;
-            if (i >= parts.Length) return;
+            if (i >= parts.Length) { if (token == _histoireTour) _histoireTour = -1; return; }
             var p = parts[i];
             if (p.StartsWith("@"))
             {
@@ -178,7 +209,7 @@ namespace MesPremiersJeux.Lib
             {
                 double sec = (DateTime.Now - start).TotalSeconds;
                 if (token != _partsToken) { t.Stop(); return; } // séquence coupée par un clic
-                if (sec < 0.4 || (IsBusy && sec < 12)) return;
+                if (sec < 0.4 || ((IsBusy || PiperTts.EnRoute) && sec < 15)) return;
                 t.Stop();
                 SayPartsFrom(parts, i + 1);
             };

@@ -10,10 +10,10 @@ touche 0.40 0.65 0.12
 attends 16
 photo ad-1
 touche 0.42 0.62 0.12
-attends 14
+attends 15
 touche 0.1 0.3 0.12
 attends 3
 touche 0.42 0.62 0.12
-attends 14
+attends 15
 coupe
 fin

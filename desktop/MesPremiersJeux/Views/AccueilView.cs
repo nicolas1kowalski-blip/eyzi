@@ -107,12 +107,25 @@ namespace MesPremiersJeux.Views
                     t.Stop();
                     if (!IsVisible) return; // déjà parti ailleurs : la narration de l'accueil ne se joue pas
                     var d = DateTime.Now;
-                    Speech.Say(Hello(d) + " " + _name + " ! Aujourd'hui, c'est " + DateText(d) + ". " +
+                    var bonjour = Speech.EnPhrases(Hello(d) + " " + _name + " ! Aujourd'hui, c'est " + DateText(d) + ". " +
                                SeasonText(d) + " " + SpecialSay(d) + " L'ami du jour, c'est " + Amis.DuJour(d).Nom + " !");
+                    Speech.Raconter("bonjour", bonjour);
+                    // La suite, et ce que dira l'ami, se préparent pendant la première phrase : il répondra dès qu'on le choisit.
+                    if (Speech.UsePiper) PiperTts.Prewarm(bonjour.Skip(1).Concat(PhrasesAmi()).Select(Speech.Fix).ToList());
                 };
                 t.Start();
             };
         }
+
+        /// <summary>L'enfant a choisi : ce que disait la page s'arrête, et on lui répond tout de suite (au doigt comme au regard).</summary>
+        private static void Choisi()
+        {
+            if (Speech.IsBusy || PiperTts.EnRoute) Speech.ScreenChanged();
+            SoundFx.PopSound();
+        }
+
+        /// <summary>Ce que dit l'ami du jour : qui il est, sa petite phrase, puis où il habite et ce qu'il mange.</summary>
+        private string[] PhrasesAmi() => string.IsNullOrEmpty(_ami.Nom) ? new string[0] : Speech.EnPhrases("L'ami du jour, c'est " + _ami.Nom + " ! " + _ami.Phrase + " " + AmisPresentation.De(_ami));
 
         // ------------------------------------------------------------------
         //  Le jour et l'heure
@@ -309,7 +322,7 @@ namespace MesPremiersJeux.Views
             int tour = -1;
             t.Bouton.Click += (s2, e) =>
             {
-                SoundFx.PopSound();
+                Choisi();
                 string hello = Hello(DateTime.Now);
                 string texte;
                 ImageSource portrait = null;
@@ -460,8 +473,9 @@ namespace MesPremiersJeux.Views
                 var a = new DoubleAnimation(1, 1.12, TimeSpan.FromMilliseconds(160)) { AutoReverse = true, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                 _amiEchelle.BeginAnimation(ScaleTransform.ScaleXProperty, a);
                 _amiEchelle.BeginAnimation(ScaleTransform.ScaleYProperty, a);
-                SoundFx.PopSound();
-                Speech.Say(("L'ami du jour, c'est " + _ami.Nom + " ! " + _ami.Phrase + " " + AmisPresentation.De(_ami)).Trim()); // … puis où il habite, ce qu'il mange
+                if (Speech.Raconte("ami")) return; // il parle déjà : le toucher encore (ou le regarder) ne le coupe pas
+                Choisi();
+                Speech.Raconter("ami", PhrasesAmi());
             };
         }
 
@@ -608,7 +622,7 @@ namespace MesPremiersJeux.Views
             Placer(saut, ImageAccueil("tuile-cadeau", 128, 128, -4) ?? Tourner(Art.Visual("cadeau", "🎁", 128), -4), 42, 6);
             t.Bouton.Click += (s, e) =>
             {
-                SoundFx.PopSound();
+                Choisi();
                 CelebrationKit.Play(_fx);
                 string[] wow = { "Ooooh !", "Waouh !", "Regarde le ciel !", "Que c'est beau !", "Encore ?", "Tadaaa !" };
                 Speech.Say(wow[_rng.Next(wow.Length)]);
