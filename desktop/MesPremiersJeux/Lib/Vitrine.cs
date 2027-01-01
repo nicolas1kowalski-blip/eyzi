@@ -267,6 +267,7 @@ namespace MesPremiersJeux.Lib
                                 break;
                             }
                         case "coup-d-oeil": await Regarder(mots.Count > 1 ? mots[1] : "", Nombre(mots, 2, 0.5), false); break;
+                        case "personne": _fige = true; break; // plus personne devant : le pointeur reste figé là où le regard l'a laissé (jusqu'au prochain regard)
                         case "vise":
                             {
                                 var p = PointFenetre(Nombre(mots, 1, 0.5), Nombre(mots, 2, 0.5));
@@ -744,8 +745,10 @@ namespace MesPremiersJeux.Lib
             _w.Dispatcher.BeginInvoke(new Action(GazeGate.Pop));
         }
 
+        private static volatile bool _fige;
         private static void Sauter(double x, double y)
         {
+            _fige = false;
             Lacher();
             lock (_verrou)
             {
@@ -818,6 +821,7 @@ namespace MesPremiersJeux.Lib
                 try
                 {
                     double x, y;
+                    if (_fige) { Thread.Sleep(30); continue; }
                     lock (_verrou)
                     {
                         (x, y) = PositionActuelle(Stopwatch.GetTimestamp());

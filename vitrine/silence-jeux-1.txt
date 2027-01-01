@@ -1,16 +1,21 @@
-# Des jeux ouverts, personne devant : combien de fois la voix redemande-t-elle ?
+# Des jeux ouverts, personne devant : la voix redemande une ou deux fois, puis se tait.
 filme
 essai games "La course"
 vise 0.5 0.03 1
-attends 70
+personne
+attends 60
 essai games "La cuisine"
 vise 0.5 0.03 1
-attends 70
+personne
+attends 60
 essai games "Patatou"
 vise 0.5 0.03 1
-attends 80
+personne
+attends 70
 essai games "La pêche"
 vise 0.5 0.03 1
-attends 60
+personne
+attends 115
+photo s-peche
 coupe
 fin

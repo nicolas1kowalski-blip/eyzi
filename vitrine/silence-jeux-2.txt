@@ -1,57 +1,58 @@
-# Des jeux à réponses : personne devant, puis quelqu'un qui regarde sans répondre.
+# Des jeux à réponses : personne devant ; puis quelqu'un qui regarde à côté sans répondre.
 filme
 essai games "Le même"
 vise 0.5 0.03 1
-attends 60
-essai games "Compter"
-vise 0.5 0.03 1
+personne
 attends 60
 essai games "Le jet d'eau"
 vise 0.5 0.03 1
+personne
 attends 50
 essai games "Chamboule-tout"
 vise 0.5 0.03 1
-attends 70
-essai games "Les ombres"
-vise .35 0.05 1
+personne
+attends 65
+essai games "Compter"
+vise 0.03 0.5 1
 attends 4
-vise .62 0.05 1
+vise 0.04 0.8 1
 attends 4
-vise .45 0.05 1
+vise 0.03 0.6 1
 attends 4
-vise .7 0.05 1
+vise 0.05 0.75 1
 attends 4
-vise .35 0.05 1
+vise 0.03 0.5 1
 attends 4
-vise .62 0.05 1
+vise 0.04 0.8 1
 attends 4
-vise .45 0.05 1
+vise 0.03 0.6 1
 attends 4
-vise .7 0.05 1
+vise 0.05 0.75 1
 attends 4
-vise .35 0.05 1
+vise 0.03 0.5 1
 attends 4
-vise .62 0.05 1
+vise 0.04 0.8 1
 attends 4
-vise .45 0.05 1
+vise 0.03 0.6 1
 attends 4
-vise .7 0.05 1
+vise 0.05 0.75 1
 attends 4
-vise .35 0.05 1
+vise 0.03 0.5 1
 attends 4
-vise .62 0.05 1
+vise 0.04 0.8 1
 attends 4
-vise .45 0.05 1
+vise 0.03 0.6 1
 attends 4
-vise .7 0.05 1
+vise 0.05 0.75 1
 attends 4
-vise .35 0.05 1
+vise 0.03 0.5 1
 attends 4
-vise .62 0.05 1
+vise 0.04 0.8 1
 attends 4
-vise .45 0.05 1
+vise 0.03 0.6 1
 attends 4
-vise .7 0.05 1
+vise 0.05 0.75 1
 attends 4
+photo s-compter
 coupe
 fin

@@ -207,6 +207,9 @@ namespace MesPremiersJeux.Games
         /// qui attend le regard (le poisson qui mord) aller au bout.</summary>
         private double TenueDuDoigt => Math.Max(2.0, _moteur.Fixation + 1.0);
         private bool DoigtPose => _doigtAppuye || _horloge < _doigtJusqua;
+        /// <summary>Rien n'a bougé depuis une minute : l'enfant est parti et le pointeur est resté là. Sans cela, le jeu continuait tout seul
+        /// (les poissons mordaient sous un pointeur immobile, et la voix les nommait). Le premier vrai mouvement rend la main.</summary>
+        private static bool PointeurFige => Repos.SecondesSansPersonne > 60;
         private void SurClicDuRegard(Point ecran) { _clicDuRegard = _montre.Elapsed.TotalSeconds; _rappels = 0; }
 
         // Le jeu redemande parce que rien ne se passe. Deux fois, pas plus, et seulement s'il y a quelqu'un : sinon la tablette parlait
@@ -224,7 +227,7 @@ namespace MesPremiersJeux.Games
             _flux = _horloge;      // le moteur du regard tourne (même si l'enfant regarde ailleurs)
             if (!valide) return;
             _fluxValide = _horloge;
-            if (DoigtPose) return;      // le doigt posé a la main
+            if (DoigtPose || PointeurFige) return;      // le doigt posé a la main ; un pointeur figé n'est personne
             try { var p = _monde.PointFromScreen(ecran); _moteur.Regard(p.X, p.Y); } catch { }
         }
 
@@ -250,7 +253,7 @@ namespace MesPremiersJeux.Games
                 try { var m = System.Windows.Input.Mouse.GetPosition(_monde); if (Math.Abs(m.X - _doigt.X) + Math.Abs(m.Y - _doigt.Y) > 30) _doigtJusqua = -1; } catch { }
             }
             if (DoigtPose) _moteur.Regard(_doigt.X, _doigt.Y);
-            else if (_racine.IsMouseOver && !(_moteur.ChoisitEnFixant && Lib.Settings.Load().AuDoigt))
+            else if (_racine.IsMouseOver && !PointeurFige && !(_moteur.ChoisitEnFixant && Lib.Settings.Load().AuDoigt))
             {
                 try
                 {
