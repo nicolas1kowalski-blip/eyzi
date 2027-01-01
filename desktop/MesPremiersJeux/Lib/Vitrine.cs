@@ -1177,6 +1177,13 @@ namespace MesPremiersJeux.Lib
             try { lock (_sonVerrou) NoterSon(t, canal, "fin", ""); } catch { }
         }
 
+        /// <summary>Une phrase vient d'être demandée à la voix : la trace du son dira si elle a été dite, et jusqu'au bout.</summary>
+        public static void Phrase(string texte)
+        {
+            if (!EnFilm()) return;
+            try { lock (_sonVerrou) NoterSon(_depuisFilm.Elapsed.TotalSeconds, "voix", "demande", (texte ?? "").Replace("\t", " ").Replace("\n", " ")); } catch { }
+        }
+
         private static bool EnFilm() => _dir != null && _ffmpeg != null;
 
         private static string DossierSon()

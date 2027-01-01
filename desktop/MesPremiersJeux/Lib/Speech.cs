@@ -553,6 +553,7 @@ namespace MesPremiersJeux.Lib
             text = Fix(Plain(text));      // le texte « normal », pour tout le reste
 #if VITRINE
             Dite = text;
+            Vitrine.Phrase(text);
 #endif
 
             // Si la voix de papa/maman est en train de parler (VoiceBank), on

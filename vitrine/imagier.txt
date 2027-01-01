@@ -1,0 +1,13 @@
+# L'imagier joué au regard, et chaque phrase de la voix notée : a-t-elle été dite jusqu'au bout ?
+attends 10
+essai edu "L'imagier"
+attends 0.5
+filme
+attends 3
+photo i-1
+joue 24 1.3
+photo i-2
+joue 30 1.3
+photo i-3
+coupe
+fin
