@@ -1,0 +1,16 @@
+# L'ami du jour, regard : pendant le bonjour, puis plusieurs fois de suite. Chaque phrase va-t-elle jusqu'au bout, et tout de suite ?
+filme
+attends 3.5
+regarde "L'ami du jour" 2
+vise 0.44 0.45 1.4
+vise 0.36 0.62 1.4
+vise 0.46 0.68 1.4
+attends 16
+photo ar-1
+vise 0.8 0.9 0.5
+regarde "L'ami du jour" 2
+vise 0.36 0.4 1.4
+vise 0.46 0.68 1.4
+attends 14
+coupe
+fin

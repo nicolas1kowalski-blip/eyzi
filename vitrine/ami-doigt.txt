@@ -1,0 +1,19 @@
+# L'ami du jour, doigt : pendant le bonjour, puis plusieurs fois de suite. Chaque phrase va-t-elle jusqu'au bout, et tout de suite ?
+filme
+au-doigt oui
+attends 3.5
+touche 0.42 0.62 0.12
+attends 3
+touche 0.45 0.55 0.12
+attends 1.2
+touche 0.40 0.65 0.12
+attends 16
+photo ad-1
+touche 0.42 0.62 0.12
+attends 14
+touche 0.1 0.3 0.12
+attends 3
+touche 0.42 0.62 0.12
+attends 14
+coupe
+fin
